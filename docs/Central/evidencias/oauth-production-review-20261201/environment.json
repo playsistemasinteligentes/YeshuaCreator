@@ -1,0 +1,31 @@
+{
+  "checkedAtUtc": "2026-12-01T12:12:45.974Z",
+  "health": {
+    "mcp": "healthy",
+    "loki": "healthy",
+    "tempo": "healthy",
+    "prometheus": "healthy"
+  },
+  "availableYeshuaTools": [
+    "mcp__yeshua_operational__yeshua_database_select",
+    "mcp__yeshua_operational__yeshua_errors_query",
+    "mcp__yeshua_operational__yeshua_health",
+    "mcp__yeshua_operational__yeshua_logs_query",
+    "mcp__yeshua_operational__yeshua_logs_source_context",
+    "mcp__yeshua_operational__yeshua_metrics_query",
+    "mcp__yeshua_operational__yeshua_source_search",
+    "mcp__yeshua_operational__yeshua_storage_usage",
+    "mcp__yeshua_operational__yeshua_traces_query"
+  ],
+  "effectiveProcessProfile": {
+    "AgentOAuth__ProfileJson": "absent",
+    "YESHUA_DEPLOY_SECRETS_FILE": "absent",
+    "defaultPrivateFile": "PermissionError",
+    "dockerSocket": "absent"
+  },
+  "limits": [
+    "No deploy tool announced",
+    "Connected private read-only health/metrics/storage tools respond; full tunnel lifecycle not tested",
+    "No host configuration or database inspected"
+  ]
+}

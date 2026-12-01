@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: deploy seleciona tag exata com props fixado e exporta commit; nao calcula versao
+ok 1 - deploy seleciona tag exata com props fixado e exporta commit; nao calcula versao
+  ---
+  duration_ms: 354.461725
+  type: 'test'
+  ...
+# Subtest: deploy recusa tag ausente, formato antigo ou Version divergente antes de checkout
+ok 2 - deploy recusa tag ausente, formato antigo ou Version divergente antes de checkout
+  ---
+  duration_ms: 305.290883
+  type: 'test'
+  ...
+# Subtest: skip update valida HEAD e props; nao retorna para main
+ok 3 - skip update valida HEAD e props; nao retorna para main
+  ---
+  duration_ms: 531.329675
+  type: 'test'
+  ...
+# Subtest: entrada publica atualiza checkout desatualizado pela main sem selecionar tag
+ok 4 - entrada publica atualiza checkout desatualizado pela main sem selecionar tag
+  ---
+  duration_ms: 957.686801
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2249.344737

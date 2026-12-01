@@ -1,0 +1,619 @@
+{
+  "recordedAtUtc": "2026-12-01T12:21:21.356487+00:00",
+  "testedCommit": "2dedf16382dfeb3f67d9e7648e3212e2487937db",
+  "runtimeChangesThisReview": false,
+  "productionCalls": false,
+  "dotnet": [
+    {
+      "suite": "central",
+      "command": "YESHUA_TEST_NGINX=/tmp/oauth-nginx/root/usr/sbin/nginx dotnet test tests/Central/Yeshua.Central.BusinessMcp.Tests/Yeshua.Central.BusinessMcp.Tests.csproj --no-build --no-restore",
+      "counters": {
+        "total": "117",
+        "executed": "117",
+        "passed": "117",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "trxSha256": "ac3daafa1aecd937e228bdc052dda6f646eede4ee1caf6b50e1e500388420dfe",
+      "tests": [
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/operational/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.WrongDestinationSchemaIsNotReturnedToAgent",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidDestinationPreparationReturnsProtocolErrorWithoutEmittingToken(failure: \"multiple\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.AnotherOwnerOrTenantCannotRevokeConsent(owner: 18, tenant: 7)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidDestinationPreparationReturnsProtocolErrorWithoutEmittingToken(failure: \"timeout\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.MalformedRevokeDoesNotThrowOrTouchOtherGrants(value: \"\\\"\\\"\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":2,\\\"items\\\":[{}]}\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 403, outcome: \"destination_denied\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.TimeoutOrAdapterFailureHasUnknownOutcomeWithoutRetryOrPrivateDetails(timeout: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.UnknownOrInternalOperationsAreNotExecutable(operation: \"Sample.Commands.Execute/../../admin\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"origin\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.RefreshCannotExpandTheScopesOfConsent",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CodeIsBoundToPkceClientResourceAndRedirect(scenario: \"wrong-resource\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"client\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.EmptyExposureDoesNotPublishEverySwaggerEndpoint",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.ExpiredConsentAndScopeEscalationAreRejected",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.OldRefreshAndAuthorizationCodesCannotBeReused",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidAuthorizationNeverAuthenticatesOwner(scenario: \"missing-resource\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.RefreshPreparesFreshApplicationIdentityBeforeAnyBusinessRequest",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidAuthorizationNeverAuthenticatesOwner(scenario: \"unknown-redirect\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.MetadataAdvertisesOnlyTheConfiguredResourceAndIssuer",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"http://clinica.test/apps/clinica/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"expired\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.UnavailableAuditPreventsBusinessSideEffect",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.RevocationAndPermissionRemovalApplyToAlreadyAuthenticatedCalls",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.SessionExchangeHappensOnlyDuringIssuanceAndWorksWithoutCacheAfterRestart",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidDestinationPreparationReturnsProtocolErrorWithoutEmittingToken(failure: \"expired\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":2,\\\"items\\\":[{\\\"kind\\\":\\\"A\\\"}],\\\"url\"\u00b7\u00b7\u00b7)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.CentralLoginSessionTests.InvalidConventionalCredentialsAndCrossTenantRenewalAreDenied",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"identity-input\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DelegationCannotChangeSubjectTenantClientOrIdentityKind(sub: \"17\", tenant: 8, client: \"synthetic-client\", kind: \"delegated\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":2,\\\"items\\\":[]}\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DelegationCannotChangeSubjectTenantClientOrIdentityKind(sub: \"18\", tenant: 7, client: \"synthetic-client\", kind: \"delegated\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.OAuthIssuedTokenConnectsToTheExistingOfficialBusinessMcpTransport",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/clinica/yapi/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.ExpiredCredentialDeniesLocallyWithoutRefreshingOrSending",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ConsentRequiresCsrfAndExplicitDecision",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.StartupFailsWithoutMandatorySecurityAdapters",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.OfficialClientDiscoversAndExecutesAgainstAnIndependentlyAuthorizedDestination",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"owner\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"tampered\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidAuthorizationNeverAuthenticatesOwner(scenario: \"unknown-scope\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.CentralLoginSessionTests.DeletedOwnerAndExpiredApplicationsNeverReappearAtRenewal",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"query\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/clinica\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"administrative\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"external-ref\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.SqlServerDdlContainsOnlyTheFourProtocolTables",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"signature\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/%63linica/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"tenant\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps//clinica/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"missing-id\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.WrongLoginCannotProduceAuthorizationCode(username: \"wrong@example.test\", password: \"synthetic-password\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ProtocolRevocationEndpointDeniesRenewalAndMcpRejectsInvalidSyntheticCommandsBeforeDelivery",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ResourceRejectsExpiredTokensOtherAudiencesAndNonAccessTokens(scenario: \"audience\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidDestinationPreparationReturnsProtocolErrorWithoutEmittingToken(failure: \"signature\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://user@clinica.test/apps/clinica/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.DestinationSessionDeniedDuringEmissionCannotBeDeferredUntilBusinessExecution",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InsufficientScopeHidesOperationsAndBlocksExecution",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 409, outcome: \"conflict\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CodeIsBoundToPkceClientResourceAndRedirect(scenario: \"wrong-client\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"client\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.OAuthToOfficialMcpToApplicationAdapterReauthorizesWithDistinctCredential",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CurrentAccessRemovalPreventsRefreshAndDoesNotCreateAnotherUser",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.InvalidAuthorizationNeverAuthenticatesOwner(scenario: \"pkce-plain\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 202, outcome: \"accepted\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ForeignBrowserOriginIsRejectedBeforeMcpDispatch",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"application\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"issuer\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.FirstAndRepeatedMcpRequestsHaveZeroAuthorizationIoEvenWithBackendsOffline",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ToolBoundaryRejectsUrlArgumentsAndNullApplication",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/clinica/?query=1\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CodeIsBoundToPkceClientResourceAndRedirect(scenario: \"wrong-verifier\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.CentralLoginSessionTests.ConventionalLoginAndOAuthUseTheSameRepositoriesAndCatalogueResolution",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.IssuanceRejectsWrongTenantFromExistingSessionExchange",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":2,\\\"items\\\":[{\\\"kind\\\":\\\"A\\\"}],\\\"ten\"\u00b7\u00b7\u00b7)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"anonymous\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":2,\\\"items\\\":[{\\\"kind\\\":\\\"internal\\\"}\"\u00b7\u00b7\u00b7)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.AnotherOwnerOrTenantCannotRevokeConsent(owner: 17, tenant: 8)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"missing-snapshot\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ResourceRejectsExpiredTokensOtherAudiencesAndNonAccessTokens(scenario: \"expired\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.UnknownOrInternalOperationsAreNotExecutable(operation: \"https://evil.test\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.AuthorizationCodePkceRefreshRotationAndOwnerRevocationWorkWithPersistentProtocolStore",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"legacy\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DelegationCannotChangeSubjectTenantClientOrIdentityKind(sub: \"17\", tenant: 7, client: \"synthetic-client\", kind: \"autonomous\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"missing\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"grant\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CodeCannotBeRedeemedAfterItsOwnerChangesTenant",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ConsentCannotGrantAnApplicationTheOwnerDoesNotHave",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.IneligibleCatalogEntriesFailClosed(scenario: \"internal\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DelegationCannotChangeSubjectTenantClientOrIdentityKind(sub: \"17\", tenant: 7, client: \"other-client\", kind: \"delegated\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 500, outcome: \"destination_failed\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ProtocolPersistenceSurvivesRestartAndDoesNotStoreClientTokensOrPasswordInCleartext",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayPreservesCorrelationAuthorizationPrefixAndOverwritesSpoofedScheme",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.MalformedRevokeDoesNotThrowOrTouchOtherGrants(value: \"\\\" \\\"\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/other/../clinica/\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":0,\\\"items\\\":[{\\\"kind\\\":\\\"A\\\"}]}\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 429, outcome: \"rate_limited\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.CodeIsBoundToPkceClientResourceAndRedirect(scenario: \"wrong-redirect\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayCarriesLargeSignedSelfContainedTokenAndKeepsAdministrativeSessionSeparate",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DiscoveryAndExecutionUseTrustedContractAndKeepIdentity",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.LocalAuthorizationCostTests.MeasureLocalAuthorizationComparedWithConventionalJwtValidation",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.TimeoutOrAdapterFailureHasUnknownOutcomeWithoutRetryOrPrivateDetails(timeout: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.DestinationErrorsAndAsyncAcceptanceAreNotReportedAsCompletion(status: 302, outcome: \"destination_failed\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixIsPreparedAndBoundWithoutOriginOrSiblingFallback",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.UnknownOrInternalOperationsAreNotExecutable(operation: \"internal\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.MalformedRevokeDoesNotThrowOrTouchOtherGrants(value: \"null\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.DiscoveryAndChallengesUseFixedIssuerAndResource",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTests.InvalidParametersNeverReachDestination(input: \"{\\\"quantity\\\":\\\"2\\\",\\\"items\\\":[{\\\"kind\\\":\\\"A\\\"}]}\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"tenant\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.PrefixConfigurationFailsClosedForNonCanonicalBases(address: \"https://clinica.test/apps/clinica/#fragment\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.OversizedSelfContainedSnapshotIsRejectedInsteadOfCreatingLookupFallback",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.WrongLoginCannotProduceAuthorizationCode(username: \"owner@example.test\", password: \"wrong-password\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentApplicationSenderTests.InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(scenario: \"missing-scope\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.ResourceRejectsExpiredTokensOtherAudiencesAndNonAccessTokens(scenario: \"type\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "Yeshua.Central.BusinessMcp.Tests.BusinessMcpTransportTests.ResourceServerRejectsInvalidTokensBeforeDispatch(scenario: \"audience\")",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    {
+      "suite": "operational",
+      "command": "YESHUA_TEST_NGINX=/tmp/oauth-nginx/root/usr/sbin/nginx dotnet test tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/Yeshua.OperationalIntelligence.Api.Tests.csproj --no-build --no-restore --filter 'FullyQualifiedName~McpCompatibilityTests|FullyQualifiedName~McpOutputContractTests'",
+      "counters": {
+        "total": "13",
+        "executed": "13",
+        "passed": "13",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "trxSha256": "a93af554e52e09f066142272abbc645112b227508df2980abcca0991cad5c2a2",
+      "tests": [
+        {
+          "name": "NginxPublicRouteCannotPromoteBearerOrForwardedHeadersToAdministrativeMcp",
+          "outcome": "Passed"
+        },
+        {
+          "name": "LegacyInitializeIsHandledByStandardTransport",
+          "outcome": "Passed"
+        },
+        {
+          "name": "PrivateMcpMediatesAccountSwitchAndPreservesTaskAndThreadWithoutReplayingOrders",
+          "outcome": "Passed"
+        },
+        {
+          "name": "InvalidTaskArgumentsReturnToolErrorsWithoutExecution",
+          "outcome": "Passed"
+        },
+        {
+          "name": "SqlAndAgentTypedResultsMatchSchemasAndMissingEvidenceIsRejected",
+          "outcome": "Passed"
+        },
+        {
+          "name": "PrivateRecoveryInterruptsExactOrderWithoutReplayAndPublicRecoveryIsDenied",
+          "outcome": "Passed"
+        },
+        {
+          "name": "PrivateMcpAdvertisesBaseRefAndWorkerReceivesExactM00CommitOnce",
+          "outcome": "Passed"
+        },
+        {
+          "name": "OfficialClientDiscoversPublicHealthWithSchemasAndSafetyAnnotations",
+          "outcome": "Passed"
+        },
+        {
+          "name": "OfficialClientDiscoversTheCompleteProductionCatalogWithoutQueryingData",
+          "outcome": "Passed"
+        },
+        {
+          "name": "PrivateConnectionQueuesOnceReadsProgressAndContinuesExactConversation",
+          "outcome": "Passed"
+        },
+        {
+          "name": "PublicConnectionCannotSubmitTasksEvenWhenForwardedHeadersClaimLoopback",
+          "outcome": "Passed"
+        },
+        {
+          "name": "ProductionPublicCatalogIncludesReadOnlyIndexedSources",
+          "outcome": "Passed"
+        },
+        {
+          "name": "ActualPublicInterfaceAndTelemetryResultsMatchAdvertisedContracts",
+          "outcome": "Passed"
+        }
+      ]
+    }
+  ],
+  "otherChecks": [
+    {
+      "suite": "routes",
+      "passed": 5,
+      "failed": 0,
+      "command": "python3 tests/ReleaseAutomation/agent-oauth-deploy.test.py -v",
+      "evidence": "routes.txt"
+    },
+    {
+      "suite": "orchestration",
+      "passed": 2,
+      "failed": 0,
+      "command": "python3 tests/ReleaseAutomation/presenca-deploy.test.py PresencaDeploymentTests.test_main_orchestrates_shared_front_and_presenca_without_requiring_optional_app PresencaDeploymentTests.test_gateway_waits_for_configured_presenca_and_preserves_existing_apps_without_it -v",
+      "evidence": "orchestration.txt"
+    },
+    {
+      "suite": "bridge",
+      "passed": 16,
+      "failed": 0,
+      "command": "python3 tests/ReleaseAutomation/deploy-bridge.test.py",
+      "evidence": "bridge.txt"
+    },
+    {
+      "suite": "entry",
+      "passed": 4,
+      "failed": 0,
+      "command": "node --test tests/ReleaseAutomation/deploy.test.cjs",
+      "evidence": "entry.txt"
+    }
+  ],
+  "staticChecks": [
+    "bash -n infra/docker/deploy.sh: passed",
+    "git diff --check: passed",
+    "Operational source/Shared Compose/operational route unchanged against base: passed"
+  ],
+  "knownUnresolvedLimitations": [
+    "Previous physical filesystem suite: 2 passed, 3 errors (read-only home), not rerun",
+    "Windows ACL and Compose coverage pending",
+    "Real OAuth profile/database/client/tenant/consent validation pending; not part of this no-deploy review",
+    "No GitHub check-runs or commit statuses published at lookup"
+  ]
+}

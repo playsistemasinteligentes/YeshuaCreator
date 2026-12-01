@@ -1,0 +1,7 @@
+test_main_orchestrates_shared_front_and_presenca_without_requiring_optional_app (__main__.PresencaDeploymentTests.test_main_orchestrates_shared_front_and_presenca_without_requiring_optional_app) ... ok
+test_gateway_waits_for_configured_presenca_and_preserves_existing_apps_without_it (__main__.PresencaDeploymentTests.test_gateway_waits_for_configured_presenca_and_preserves_existing_apps_without_it) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 30.157s
+
+OK
