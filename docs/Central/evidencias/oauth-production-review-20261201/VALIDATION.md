@@ -1,5 +1,54 @@
 # OAuth — revisão operacional de 2026-12-01
 
+## Continuidade: ordem corrigida, revisão do PR #80
+
+O operador substituiu a autorização operacional anterior: **não executar deploy
+nem merge**. Esta continuidade apenas revisa a alteração e os testes, prepara
+as evidências e deixa a publicação da branch pelo mecanismo do aplicativo.
+As instruções operacionais/rollback mais abaixo são documentação para eventual
+ordem futura; não são etapas autorizadas para esta continuidade.
+
+[Consulta à API GitHub](pr80-review/remote.json), em 2026-12-01 12:20:23 UTC:
+[PR #80](https://github.com/playsistemasinteligentes/YeshuaCreator/pull/80)
+aberto, draft, merged=false, mergeable=true e mergeable_state=clean.
+Head remoto `2dedf16382dfeb3f67d9e7648e3212e2487937db`, igual ao HEAD local,
+na branch `codex/task-482b7b68f67043f98b9f3a5c5e6a5fb3`.
+Base main `5e842674a3208e404fc87ea4bbcef506dd6466c8`.
+Isso confirma a publicação do incremento anterior, antes não verificada.
+Não havia reviews, check-runs ou commit statuses publicados. O status agregado
+`pending` com zero statuses não representa uma execução CI em andamento nem
+aprovação CI. Mergeability clean também não é aprovação de revisão/merge.
+
+Revisão do diff completo contra a base: mudança de runtime limitada à preparação
+da rota dentro da entrada oficial, sem novo executor/provider de segredo ou
+mudança de autenticação. Exportação do loader continua disponível por include-shared
+nos alvos da entrada pública. Enabled ausente/false não ativa OAuth; true depende
+do HTTPS preparado; falhas tratadas não revelam o JSON. A função não abre SQL,
+registra clientes nem altera catálogos. Não foi encontrada outra correção
+necessária no código nesta continuidade.
+
+`git diff --quiet <base> HEAD` confirmou ausência de alterações em
+`src/OperationalIntelligence`, diretório operacional Shared, Compose Shared e
+rota `30-operational-intelligence.conf`. As verificações locais não acessam nem
+reiniciam MCP/túnel reais. Sua preservação permanece obrigatória.
+
+Os testes reexecutados e seus resultados estão registrados em
+[resultados da revisão](pr80-review/tests.json). Permanecem pendentes integração
+positiva de filesystem/ACL real, Windows/Compose e homologação OAuth com perfil,
+cliente/redirect, instância/base e tenant/ator explicitamente identificados,
+incluindo consentimento humano. Os três erros ambientais físicos anteriores
+continuam não resolvidos; não foram reclassificados como aprovação virtual.
+Essas pendências não autorizam deploy ou operação real e não impedem revisar a
+correção local da rota. Nenhuma sondagem de produção foi repetida nesta continuidade.
+
+Alterações deste turno: esta seção, checkpoint de `AGENTS.md` e evidências de
+consulta/testes sob `pr80-review/`. Sem mudança adicional de runtime/testes.
+O commit/push destas novas evidências será responsabilidade do aplicativo após
+o turno e **ainda não foi verificado**. O SHA acima não inclui estes arquivos
+novos; não foi alegado um SHA futuro. Sem commit/push/merge/deploy pelo terminal.
+
+## Registro da implementação e primeira validação
+
 Task `482b7b68f67043f98b9f3a5c5e6a5fb3`, branch preparada
 `codex/task-482b7b68f67043f98b9f3a5c5e6a5fb3`.
 Base confirmada: `5e842674a3208e404fc87ea4bbcef506dd6466c8` (versão 1.0.25).
@@ -10,11 +59,11 @@ OAuth de produção continua sem homologação: as rotas públicas sondadas reto
 404. Sem perfil efetivo, cliente autorizado identificado ou ferramenta de deploy
 anunciada nesta sessão, não houve ativação, migration, registro de cliente,
 consentimento, emissão/refresh/revogação real ou operação de negócio.
-A autorização do operador para revisar/corrigir/testar/deployar foi considerada;
+Na primeira etapa, a autorização para revisar/corrigir/testar/deployar foi considerada;
 essas lacunas são de acesso/evidência, não um pedido de repetir a autorização.
 Git de escrita e deploy pelo terminal foram expressamente proibidos nesta task.
-Commit/push/PR em rascunho pelo aplicativo após o turno ainda não verificados.
-Nenhuma URL de PR ou novo SHA de commit foi presumido.
+Naquela etapa, commit/push/PR pelo aplicativo ainda não estavam verificados.
+A continuidade acima confirma o PR e SHA então publicados.
 
 ## Configuração e correção mínima
 

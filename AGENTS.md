@@ -3,6 +3,16 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Ordem corrigida do operador em 2026-12-01, continuidade da task 482b7b68:
+  NAO executar deploy nem merge. Finalizar revisao/testes e publicacao da branch
+  do PR #80 somente pelo aplicativo, preservando MCP operacional e tunel.
+  PR #80 confirmado aberto/draft, sem merge, head remoto
+  2dedf16382dfeb3f67d9e7648e3212e2487937db igual ao HEAD local na consulta.
+  Novas evidencias deste turno ainda dependem da publicacao posterior pelo app;
+  nao confundir o SHA ja verificado com um commit futuro. Sem Git de escrita
+  pelo terminal. Pendencias reais de OAuth continuam documentadas, sem impedir
+  a revisao local. Snapshot em docs/Central/evidencias/oauth-production-review-20261201/pr80-review/remote.json.
+
 - Revisao OAuth de 2026-12-01 na task 482b7b68: preservar MCP operacional,
   ferramentas publicas/privadas e tunel; nao unificar MCPs. Deploy oficial agora
   reconcilia somente a rota 15-agent-oauth pelo Enabled booleano do mesmo perfil

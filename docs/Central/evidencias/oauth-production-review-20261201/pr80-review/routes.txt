@@ -1,0 +1,10 @@
+test_disabled_or_absent_profile_removes_only_oauth_route (__main__.AgentOAuthRoutesTests.test_disabled_or_absent_profile_removes_only_oauth_route) ... ok
+test_enabled_profile_reconciles_template_idempotently_and_disable_rolls_back_route (__main__.AgentOAuthRoutesTests.test_enabled_profile_reconciles_template_idempotently_and_disable_rolls_back_route) ... ok
+test_enabled_without_validated_https_or_template_fails_before_mutation (__main__.AgentOAuthRoutesTests.test_enabled_without_validated_https_or_template_fails_before_mutation) ... ok
+test_malformed_profile_fails_closed_without_disclosing_or_changing_routes (__main__.AgentOAuthRoutesTests.test_malformed_profile_fails_closed_without_disclosing_or_changing_routes) ... ok
+test_public_entry_prepares_oauth_after_https_and_before_nginx (__main__.AgentOAuthRoutesTests.test_public_entry_prepares_oauth_after_https_and_before_nginx) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.489s
+
+OK
