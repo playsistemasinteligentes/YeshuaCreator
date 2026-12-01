@@ -1,5 +1,40 @@
 # OAuth de agentes externos — issue #76
 
+## Estado da preparacao em 2026-12-01
+
+Os PRs #75, #80, #81 e #84 estao integrados. O operador autorizou avancar com a
+publicacao e preparacao do servidor; as restricoes de publicacao descritas abaixo
+pertencem aos ensaios anteriores, nao sao o estado desta continuidade.
+
+- Recurso configurado: `https://playsis.com.br/operational/mcp`; emissor
+  `https://playsis.com.br/`. Descoberta publica e privada usa o mesmo catalogo.
+- Cliente publico pre-registrado: `yeshua-chatgpt`, aplicativo `Presenca`, PKCE
+  S256, sem client secret. Callback estavel suportado pelo protocolo com `iss`:
+  `https://chatgpt.com/connector_platform_oauth_redirect`. Conferir essa mesma
+  URI no produto ao vincular a conexao; nao adicionar callbacks por suposicao.
+- O perfil real foi colocado no `Apps.Central.AgentOAuth` do arquivo privado
+  existente, com RSA propria e proxy Nginx explicitamente conhecido. A copia local
+  foi sincronizada sem substituir outras configuracoes nem as permissoes do arquivo.
+- As quatro tabelas oficiais de protocolo foram criadas no banco existente
+  `YESHUA_CENTRAL`, e o cliente foi registrado pela entrada explicita
+  `--agent-oauth-register-clients`. Nao houve concessao editorial, login humano,
+  consulta de registros editoriais ou publicacao de conteudo.
+- Para aplicar o DDL por `sqlcmd`, usar `-I` (QUOTED_IDENTIFIER ON), alem de `-b`.
+  Os indices filtrados exigem essa opcao; sem ela a transacao foi revertida e
+  nenhuma tabela permaneceu. A aplicacao com a opcao foi conferida: quatro tabelas.
+- A descoberta OAuth anuncia `none` para cliente publico nos endpoints de token
+  e revogacao e nao anuncia `openid`, que o receiver nao aceita. Mantem somente
+  os scopes de negocio/renovacao configurados, sem introduzir OIDC/UserInfo.
+- Regressao do protocolo apos esse ajuste: 115 testes aprovados, dois de Nginx
+  local pulados. No VPS, o catalogo instalado foi lido por MCP: 7 ferramentas
+  publicas e 24 privadas, dois contratos Presenca, sem execucao anonima.
+
+O usuario optou por fazer o login no ChatGPT depois. Consentimento, troca de
+codigo feita pelo produto e execucao real como usuario seguem pendentes. Nao
+confundir a prontidao do servidor ou os ensaios com SDK com essa homologacao.
+
+## Registro dos ensaios anteriores
+
 Continuidade da [issue #76](https://github.com/playsistemasinteligentes/YeshuaCreator/issues/76)
 na branch `codex/task-85374af22c2449068d7c25b90bb3122e` e na
 [PR #75 existente](https://github.com/playsistemasinteligentes/YeshuaCreator/pull/75),
