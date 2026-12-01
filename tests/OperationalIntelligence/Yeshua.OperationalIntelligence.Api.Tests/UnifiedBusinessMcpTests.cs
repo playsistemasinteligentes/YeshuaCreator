@@ -1,0 +1,268 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Central.AgentOAuth;
+using Central.BusinessMcp;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
+
+namespace Yeshua.OperationalIntelligence.Api.Tests;
+
+public sealed partial class McpCompatibilityTests
+{
+    [TestMethod]
+    public async Task UnifiedCatalogIsAnonymousExplicitAndDoesNotGrantAdministrativeAccess()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        await using var client = await ConnectAsync(host.PublicUrl);
+        var tools = await client.ListToolsAsync();
+        Assert.AreEqual(7, tools.Count);
+        var execute = tools.Single(t => t.Name == "yeshua_business_execute").ProtocolTool;
+        Assert.AreEqual(false, execute.Annotations!.ReadOnlyHint);
+        Assert.AreEqual(false, execute.Annotations.IdempotentHint);
+        Assert.IsTrue(execute.Meta!.ToJsonString().Contains("oauth2"));
+        var apps = await client.CallToolAsync("yeshua_business_applications");
+        Assert.AreEqual("Sample", apps.StructuredContent!.Value.GetProperty("applications")[0].GetProperty("id").GetString());
+        var methods = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Sample" });
+        var publicMethods = methods.StructuredContent!.Value.GetProperty("operations");
+        Assert.AreEqual(1, publicMethods.GetArrayLength());
+        Assert.AreEqual("Sample.Execute", publicMethods[0].GetProperty("id").GetString());
+        Assert.IsFalse(methods.StructuredContent.Value.ToString().Contains("sample.test"));
+        var denied = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+        Assert.AreEqual(true, denied.IsError);
+        Assert.IsTrue(denied.Meta!.ToJsonString().Contains("mcp/www_authenticate"));
+        Assert.IsTrue(denied.Meta.ToJsonString().Contains("resource_metadata"));
+        Assert.AreEqual(true, (await client.CallToolAsync("yeshua_task_read", new Dictionary<string, object?>())).IsError);
+        Assert.AreEqual(0, fixture.Destination.Calls);
+        // The administrative listener does not substitute for Central OAuth.
+        await using var admin = await ConnectAsync(host.PrivateUrl);
+        Assert.AreEqual(true, (await admin.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);
+        Assert.AreEqual(0, fixture.Destination.Calls);
+    }
+
+    [TestMethod]
+    public async Task UnifiedDefaultCatalogRemainsClosedAndRejectsCredentials()
+    {
+        await using var host = await McpHost.StartAsync(productionCatalog: true);
+        await using var client = await ConnectAsync(host.PublicUrl);
+        var apps = await client.CallToolAsync("yeshua_business_applications");
+        Assert.AreEqual(0, apps.StructuredContent!.Value.GetProperty("applications").GetArrayLength());
+        var args = BusinessFixture.Arguments();
+        args["token"] = "must-not-be-accepted";
+        Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
+        args.Remove("token");
+        args["parameters"] = new { nested = new { access_token = "must-not-be-accepted" } };
+        Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
+        Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);
+    }
+
+    [TestMethod]
+    public async Task UnifiedExecutionValidatesTokensAndTenantsLocallyAcrossFreshHosts()
+    {
+        var fixture = new BusinessFixture();
+        var validToken = fixture.Token();
+        for (var restart = 0; restart < 2; restart++)
+        {
+            await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+            foreach (var scenario in new[] { "expired", "audience", "issuer", "signature", "type", "legacy", "tenant", "client", "owner", "grant", "scope", "catalog", "corrupt-jwe" })
+            {
+                await using var invalid = await BusinessConnect(host.PublicUrl, fixture.Token(scenario));
+                var denied = await invalid.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+                Assert.AreEqual(true, denied.IsError, scenario);
+                // Public tools stay anonymous even with an invalid bearer header.
+                Assert.AreEqual(false, (await invalid.CallToolAsync("yeshua_business_applications")).IsError ?? false, scenario);
+            }
+            Assert.AreEqual(restart, fixture.Destination.Calls);
+            await using var client = await BusinessConnect(host.PublicUrl, validToken);
+            var executed = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+            Assert.AreEqual(false, executed.IsError ?? false, executed.Content.OfType<TextContentBlock>().First().Text);
+            Assert.AreEqual("completed", executed.StructuredContent!.Value.GetProperty("outcome").GetString());
+            Assert.AreEqual(restart + 1, fixture.Destination.Calls);
+            // A business bearer never grants private operational capabilities.
+            Assert.AreEqual(true, (await client.CallToolAsync("yeshua_storage_usage")).IsError);
+            var args = BusinessFixture.Arguments(); args["operation"] = "yeshua_deploy";
+            Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
+            args["operation"] = "Sample.Execute"; args["parameters"] = new { tenantId = 8 };
+            Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
+            Assert.AreEqual(restart + 1, fixture.Destination.Calls);
+        }
+    }
+
+    private static Task<McpClient> BusinessConnect(string url, string token) => McpClient.CreateAsync(new HttpClientTransport(new()
+    {
+        Endpoint = new Uri(url), TransportMode = HttpTransportMode.StreamableHttp,
+        AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + token }
+    }));
+
+    private sealed class BusinessFixture
+    {
+        private const string Root = "synthetic-unified-business-root-at-least-32-bytes";
+        private readonly AgentOAuthOptions options;
+        public readonly BusinessDestination Destination = new();
+        public BusinessFixture()
+        {
+            using var rsa = RSA.Create(2048);
+            options = new() { Enabled = true, Issuer = "https://central.test/", Resource = "https://central.test/business/mcp",
+                SigningPrivateKeyPem = rsa.ExportRSAPrivateKeyPem(), Clients = [new() { ClientId = "fixture", DisplayName = "Fixture",
+                    Applications = ["Sample"], RedirectUris = ["https://client.test/callback"] }] };
+        }
+        private static JsonElement Json(string value) => JsonDocument.Parse(value).RootElement.Clone();
+        public void Configure(IServiceCollection services)
+        {
+            services.AddUnifiedBusinessExecution(options, Root);
+            services.AddSingleton<IDelegationRepository, ForbiddenGrantRepository>();
+            services.AddSingleton(new TrustedBusinessCatalog([new("Sample", new Uri("https://sample.test/apps/sample/"), Json("""
+                {
+                  "openapi": "3.0.1",
+                  "paths": {
+                    "/yapi/Sample/Execute": {
+                      "post": {
+                        "operationId": "Sample.Execute",
+                        "description": "Public synthetic command",
+                        "security": [
+                          {
+                            "Bearer": []
+                          }
+                        ],
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "properties": {
+                                  "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  }
+                                },
+                                "required": [
+                                  "quantity"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ok": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "ok"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "/yapi/Sample/Hidden": {
+                      "post": {
+                        "operationId": "Sample.Hidden",
+                        "description": "Private metadata",
+                        "security": [
+                          {
+                            "Bearer": []
+                          }
+                        ],
+                        "requestBody": {
+                          "content": {
+                            "application/json": {
+                              "schema": {
+                                "type": "object",
+                                "properties": {
+                                  "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  }
+                                },
+                                "required": [
+                                  "quantity"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "responses": {
+                          "200": {
+                            "content": {
+                              "application/json": {
+                                "schema": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ok": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "ok"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """), [new("Sample.Execute", "existing-policy", "application:Sample", PublicMetadata: true),
+                    new("Sample.Hidden", "existing-policy", "application:Sample")]) ]));
+            services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>().ConfigurePrimaryHttpMessageHandler(() => Destination);
+        }
+        public string Token(string scenario = "valid")
+        {
+            var expiration = DateTimeOffset.UtcNow.AddMinutes(4);
+            var credentials = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = Root }, TimeProvider.System);
+            var envelope = credentials.Protect("17", 7, "fixture", "grant-1",
+                [new("Sample", "https://sample.test", "prepared-only-for-tenant-7", expiration, "/apps/sample/")], expiration);
+            var claims = new Claim[] { new("sub", scenario == "owner" ? "18" : "17"), new("tenantId", scenario == "tenant" ? "8" : "7"),
+                new("client_id", scenario == "client" ? "other" : "fixture"), new("delegation_id", scenario == "grant" ? "other" : "grant-1"),
+                new("token_kind", scenario == "legacy" ? "legacy" : "delegated"), new("delegation_kind", "external_agent"),
+                new("scope", scenario == "scope" ? "business:discover" : "business:discover application:Sample"),
+                new("userCatalogs", scenario == "catalog" ? "Other" : "Sample"),
+                new(AgentApplicationCredentials.ClaimType, scenario == "corrupt-jwe" ? "invalid" : envelope.ProtectedValue) };
+            using var other = RSA.Create(2048);
+            return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
+            {
+                Issuer = scenario == "issuer" ? "https://other.test/" : options.Issuer,
+                Audience = scenario == "audience" ? "other" : options.Resource, Subject = new ClaimsIdentity(claims),
+                NotBefore = DateTime.UtcNow.AddMinutes(-10), Expires = scenario == "expired" ? DateTime.UtcNow.AddMinutes(-1) : expiration.UtcDateTime,
+                SigningCredentials = new(scenario == "signature" ? new RsaSecurityKey(other) : options.SigningKey(), SecurityAlgorithms.RsaSha256),
+                TokenType = scenario == "type" ? "JWT" : "at+jwt"
+            });
+        }
+        public static Dictionary<string, object?> Arguments() => new() { ["application"] = "Sample", ["operation"] = "Sample.Execute", ["parameters"] = new { quantity = 1 } };
+    }
+    private sealed class ForbiddenGrantRepository : IDelegationRepository
+    {
+        public Task<Delegation?> FindAsync(string id, CancellationToken cancellationToken) =>
+            throw new AssertFailedException("Authorization repository I/O is forbidden after issuance.");
+    }
+    private sealed class BusinessDestination : HttpMessageHandler
+    {
+        public int Calls;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Assert.AreEqual("https://sample.test/apps/sample/yapi/Sample/Execute", request.RequestUri!.AbsoluteUri);
+            Assert.AreEqual("prepared-only-for-tenant-7", request.Headers.Authorization!.Parameter);
+            Calls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") });
+        }
+        protected override void Dispose(bool disposing) { }
+    }
+}

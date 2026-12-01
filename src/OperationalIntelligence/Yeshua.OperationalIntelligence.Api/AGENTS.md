@@ -6,7 +6,12 @@ para aplicativos Yeshua e sistemas legados.
 Tambem hospeda a ponte administrativa `AgentTasks`, autorizada em 2026-10-23,
 no mesmo processo/container dos agentes. Entradas MCP usam o SDK oficial e
 ficam em Modules/Mcp. O endpoint publico anuncia yeshua_health, yeshua_explorer
-e yeshua_app_explore, alem de yeshua_source_search;
+e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
+as tres tools yeshua_business_applications/operations/execute: descoberta anonima
+somente de metadados explicitamente publicos; execucao exige scheme OAuth da
+Central mesmo no listener privado. Catalogo real fechado e execucao desabilitada
+sem o mesmo perfil privado/root da Central. Reutiliza receiver/sender do
+Infrastructure.Shared da Central, sem consulta de autorizacao por operacao;
 consultas runtime/banco e yeshua_task_send/yeshua_task_read exigem loopback na porta
 privada, acessada pelo Secure MCP Tunnel do workspace autorizado. Headers de
 proxy nao autorizam acesso. O protocolo registra pedidos/respostas pelo

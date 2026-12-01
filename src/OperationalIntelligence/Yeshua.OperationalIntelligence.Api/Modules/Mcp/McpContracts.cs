@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
@@ -10,7 +11,8 @@ public sealed record McpContentItem(string Type, string Text)
 public sealed record McpToolResult(
     IReadOnlyList<McpContentItem> Content,
     object? StructuredContent = null,
-    bool IsError = false)
+    bool IsError = false,
+    JsonObject? Meta = null)
 {
     public static McpToolResult Ok(string text, object? structuredContent = null) =>
         new([McpContentItem.TextItem(text)], structuredContent);
@@ -36,5 +38,7 @@ public interface IMcpTool
     bool IsPublic => false;
     bool IsReadOnly => true;
     bool IsOpenWorld => !IsReadOnly;
+    bool IsIdempotent => true;
+    JsonObject? Metadata => null;
     Task<McpToolResult> CallAsync(JsonElement arguments, CancellationToken cancellationToken);
 }

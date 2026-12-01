@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: compose unifies API and agents and retains existing data and DNS aliases
+ok 1 - compose unifies API and agents and retains existing data and DNS aliases
+  ---
+  duration_ms: 2.010381
+  type: 'test'
+  ...
+# Subtest: private MCP and tunnel administration are loopback only and never published by Docker or nginx
+ok 2 - private MCP and tunnel administration are loopback only and never published by Docker or nginx
+  ---
+  duration_ms: 1.133546
+  type: 'test'
+  ...
+# Subtest: root bootstrap copies restricted source then drops privileges before running the API
+ok 3 - root bootstrap copies restricted source then drops privileges before running the API
+  ---
+  duration_ms: 1.468571
+  type: 'test'
+  ...
+# Subtest: Docker build inputs exist and every application sends OTLP to the renamed observability service
+ok 4 - Docker build inputs exist and every application sends OTLP to the renamed observability service
+  ---
+  duration_ms: 49.121946
+  type: 'test'
+  ...
+# Subtest: host CPU and memory dashboard cards reduce live hostmetrics into visible values
+ok 5 - host CPU and memory dashboard cards reduce live hostmetrics into visible values
+  ---
+  duration_ms: 1.329431
+  type: 'test'
+  ...
+# Subtest: general dashboard is the Grafana home and combines infrastructure, diagnosis and technical detail
+ok 6 - general dashboard is the Grafana home and combines infrastructure, diagnosis and technical detail
+  ---
+  duration_ms: 1.09883
+  type: 'test'
+  ...
+# Subtest: backup observability is semantic, low-cardinality and covered by actionable alerts
+ok 7 - backup observability is semantic, low-cardinality and covered by actionable alerts
+  ---
+  duration_ms: 11.524198
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 260.143918

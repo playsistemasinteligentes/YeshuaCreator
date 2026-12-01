@@ -34,6 +34,11 @@ builder.Services
     .AddOptions<OperationalControlOptions>()
     .Bind(builder.Configuration.GetSection(OperationalControlOptions.SectionName));
 builder.Services.AddSingleton<OperationalPolicyState>();
+var agentOAuthJson = builder.Configuration["AgentOAuth:ProfileJson"];
+var agentOAuth = string.IsNullOrWhiteSpace(agentOAuthJson) ? null
+    : System.Text.Json.JsonSerializer.Deserialize<Central.AgentOAuth.AgentOAuthOptions>(agentOAuthJson);
+if (agentOAuth is { Enabled: true })
+    builder.Services.AddUnifiedBusinessExecution(agentOAuth, builder.Configuration["JwtSettings:SecretKey"] ?? "");
 builder.Services.AddYeshuaMcp();
 builder.Services.AddAgentTasks();
 

@@ -411,3 +411,18 @@ Só derive Explorer App, Business ou Arquiteto quando o tamanho e o uso justific
 Trechos de fontes/DSL são evidências disponíveis na pesquisa. Operações
 que alteram estado, autenticam contas, enviam tarefas ou reiniciam agentes continuam
 fora do GET público e exigem autorização própria.
+
+## Métodos de negócio por OAuth
+
+O catálogo inclui `yeshua_business_applications` e `yeshua_business_operations`:
+descoberta anônima de metadados explicitamente aprovados para publicação e seus
+contratos OpenAPI, sem dados de contas. Um catálogo vazio não comprova ausência
+de aplicativos; significa que não há metadados públicos aprovados nessa instalação.
+
+`yeshua_business_execute` também é descobrível, mas exige OAuth da Central e
+autorização de aplicativo, operação e tenant. A autenticação ocorre no cliente MCP,
+nunca por ferramenta de login ou credenciais nos argumentos. O túnel administrativo
+não substitui essa autorização. A API de destino mantém suas policies e regras.
+`accepted` indica aceite; timeout pode deixar resultado desconhecido. Não repetir
+mutações automaticamente. A execução pode estar desabilitada; o catálogo de
+ferramentas não comprova ativação nem homologação OAuth em produção.

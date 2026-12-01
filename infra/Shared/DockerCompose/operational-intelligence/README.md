@@ -32,7 +32,7 @@ Docker e os demais escopos foram entregues e a limitacao foi explicitada.
 
 | Entrada | Uso |
 | --- | --- |
-| `https://playsis.com.br/operational/mcp` | MCP publico: `yeshua_health`, `yeshua_explorer`, `yeshua_app_explore` e `yeshua_source_search`. |
+| `https://playsis.com.br/operational/mcp` | MCP publico: `yeshua_health`, `yeshua_explorer`, `yeshua_app_explore`, `yeshua_source_search` e as tres `yeshua_business_*` (execucao exige OAuth e perfil explicitamente habilitado; catalogo de negocio fechado por padrao). |
 | `https://playsis.com.br/operational/api/source-context/search?kind=applications` | GET/POST da mesma pesquisa indexada do MCP; next.arguments preserva filtros e snapshot. |
 | `https://playsis.com.br/operational/explorer/apps` | Descoberta atual do Front; application e screen delimitam os arquivos publicos da tela. |
 | `https://playsis.com.br/operational/explorer` | GET publico, sem parametros: guia de exploracao para a IA, proposito e arquitetura. |

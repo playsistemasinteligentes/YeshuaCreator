@@ -86,6 +86,7 @@ public static class McpServiceCollectionExtensions
         services.AddScoped<DatabaseReadOnlySqlGuard>();
         services.AddScoped<McpToolRegistry>();
         services.AddHttpContextAccessor();
+        services.AddUnifiedBusinessTools();
         services.AddScoped<McpAccessPolicy>();
         services.AddOptions<McpTunnelOptions>().BindConfiguration("McpTunnel")
             .Validate(options => string.IsNullOrWhiteSpace(options.Id) ||

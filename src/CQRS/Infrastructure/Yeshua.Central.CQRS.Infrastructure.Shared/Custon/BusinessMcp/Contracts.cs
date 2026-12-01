@@ -24,7 +24,7 @@ public interface IBusinessPermissionReader
 }
 // Exposure is a trusted, reviewed projection of DSL authorization definitions, never
 // client input or inference from Swagger visibility, menu presence, or the Admin role.
-public sealed record BusinessExposure(string OperationId, string Grant, string Scope);
+public sealed record BusinessExposure(string OperationId, string Grant, string Scope, bool PublicMetadata = false);
 public sealed record BusinessOperation(string Application, string Id, string Description,
     JsonElement InputSchema, JsonElement OutputSchema);
 public sealed record BusinessApplication(string Id);

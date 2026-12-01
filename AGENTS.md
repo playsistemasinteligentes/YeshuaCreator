@@ -3,6 +3,23 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Issue #79: MCP operacional acrescenta yeshua_business_applications,
+  yeshua_business_operations e yeshua_business_execute no mesmo registry/SDK.
+  Metadados anonimos exigem BusinessExposure.PublicMetadata explicito; catalogo
+  real continua fechado. Execucao exige scheme OAuth Central local, inclusive
+  no listener privado, e usa o mesmo receiver/sender/JWE de #76. Componentes
+  reutilizados pertencem ao Infrastructure.Shared da Central existente; nao ha
+  proxy remoto para autorizacao nem outro executor. Policy operacional, tools
+  anteriores, tunel e endpoint BusinessMcp da Central permanecem. Desafio por
+  ferramenta usa securitySchemes e mcp/www_authenticate em _meta, sem login tool.
+  Perfil/root sao os mesmos do provider privado; nenhum perfil foi ativado ou
+  exportado ao host operacional nesta tarefa. PR #80 nao foi incorporado nem
+  alterado: afeta publicacao OAuth futura, nao testes locais. Homologacao real,
+  compatibilidade da UI ChatGPT e escolha/revisao da audiencia canonica frente
+  ao alias operacional continuam obrigatorias antes de publicar a unificacao.
+  Sem merge, deploy, banco real ou delegacao humana. Detalhes e limites em
+  docs/operational/UNIFICACAO_MCP_OAUTH.md.
+
 - Atualizacao do operador #76: nao existe SQL Server separado de homologacao.
   Nao criar infraestrutura separada nem bloquear conclusao local por sua ausencia.
   Homologacao futura sera na base de producao destinada a testes, somente apos

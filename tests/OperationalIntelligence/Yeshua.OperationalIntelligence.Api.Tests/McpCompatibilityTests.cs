@@ -27,7 +27,7 @@ public sealed partial class McpCompatibilityTests
         await using var host = await McpHost.StartAsync(productionCatalog: true);
         await using var client = await ConnectAsync(host.PrivateUrl);
         var tools = await client.ListToolsAsync();
-        Assert.AreEqual(21, tools.Count);
+        Assert.AreEqual(24, tools.Count);
         var deploy = tools.Single(tool => tool.Name == "yeshua_deploy").ProtocolTool;
         Assert.AreEqual(false, deploy.Annotations!.ReadOnlyHint);
         Assert.AreEqual(true, deploy.Annotations.DestructiveHint);
@@ -56,7 +56,7 @@ public sealed partial class McpCompatibilityTests
         await using var host = await McpHost.StartAsync(productionCatalog: true);
         await using var client = await ConnectAsync(host.PublicUrl);
         var tools = await client.ListToolsAsync();
-        CollectionAssert.AreEquivalent(new[] { "yeshua_explorer", "yeshua_health", "yeshua_app_explore", "yeshua_source_search" },
+        CollectionAssert.AreEquivalent(new[] { "yeshua_explorer", "yeshua_health", "yeshua_app_explore", "yeshua_source_search", "yeshua_business_applications", "yeshua_business_operations", "yeshua_business_execute" },
             tools.Select(tool => tool.Name).ToArray());
         var disk = await client.CallToolAsync("yeshua_storage_usage");
         Assert.AreEqual(true, disk.IsError);
@@ -323,7 +323,7 @@ public sealed partial class McpCompatibilityTests
         public ControlledExecutor Executor => executor;
         public CodexAccountTestFactory Accounts => accounts;
 
-        public static async Task<McpHost> StartAsync(bool productionCatalog = false, bool authentication = false, bool workspaceWrite = false)
+        public static async Task<McpHost> StartAsync(bool productionCatalog = false, bool authentication = false, bool workspaceWrite = false, Action<IServiceCollection>? businessSetup = null)
         {
             var authHome = Path.Combine(Path.GetTempPath(), "yeshua-mcp-auth-test-" + Guid.NewGuid());
             using var reservation = new TcpListener(IPAddress.Loopback, 0);
@@ -367,6 +367,7 @@ public sealed partial class McpCompatibilityTests
             builder.Services.AddSingleton<ICodexAccountClientFactory>(accounts);
             builder.Services.AddSingleton<IAgentTaskRepository>(repository);
             builder.Services.AddSingleton<IAgentTaskExecutor>(executor);
+            businessSetup?.Invoke(builder.Services);
             var app = builder.Build();
             app.MapMcpEndpoints();
             await app.StartAsync();

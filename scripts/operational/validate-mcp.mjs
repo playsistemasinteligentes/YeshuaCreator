@@ -111,9 +111,14 @@ export async function runAcceptance(options) {
   await client.connect();
   report.endpoints.public = { protocol: client.protocol, tools: client.tools.map(tool => tool.name) };
   await check('public.catalog', async () => {
-    requireEvidence(client.tools.length === 4 && ['yeshua_health', 'yeshua_explorer', 'yeshua_app_explore', 'yeshua_source_search']
+    requireEvidence(client.tools.length === 7 && ['yeshua_health', 'yeshua_explorer', 'yeshua_app_explore', 'yeshua_source_search',
+      'yeshua_business_applications', 'yeshua_business_operations', 'yeshua_business_execute']
       .every(name => client.tools.some(tool => tool.name === name)), 'Public catalog mismatch');
-    requireEvidence(client.tools.every(tool => tool.annotations?.readOnlyHint === true), 'Public mutation advertised');
+    requireEvidence(client.tools.filter(tool => tool.name !== 'yeshua_business_execute')
+      .every(tool => tool.annotations?.readOnlyHint === true), 'Unexpected public mutation advertised');
+    const execution = client.tools.find(tool => tool.name === 'yeshua_business_execute');
+    requireEvidence(execution.annotations?.readOnlyHint === false && execution.annotations?.idempotentHint === false &&
+      execution._meta?.securitySchemes?.some(scheme => scheme.type === 'oauth2'), 'Business executor must declare OAuth and mutation semantics');
     for (const tool of client.tools) requireEvidence(tool.outputSchema?.properties || tool.outputSchema?.anyOf, 'Undeclared output shape');
   });
   await check('public.health', async () => {
