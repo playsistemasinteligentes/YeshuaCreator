@@ -39,8 +39,15 @@ public sealed partial class McpCompatibilityTests
         Assert.AreEqual(true, denied.IsError);
         Assert.IsTrue(denied.Meta!.ToJsonString().Contains("mcp/www_authenticate"));
         Assert.IsTrue(denied.Meta.ToJsonString().Contains("resource_metadata"));
+        Assert.IsTrue(denied.Meta.ToJsonString().Contains("business:discover application:Sample"));
+        var unknown = BusinessFixture.Arguments(); unknown["application"] = "Unknown\" scope=injected";
+        var unknownDenied = await client.CallToolAsync("yeshua_business_execute", unknown);
+        Assert.IsFalse(unknownDenied.Meta!.ToJsonString().Contains("injected"));
         Assert.AreEqual(true, (await client.CallToolAsync("yeshua_task_read", new Dictionary<string, object?>())).IsError);
         Assert.AreEqual(0, fixture.Destination.Calls);
+        StringAssert.Contains(client.ServerInstructions!, "yeshua_business_applications");
+        StringAssert.Contains(client.ServerInstructions!, "yeshua_business_operations");
+        StringAssert.Contains(client.ServerInstructions!, "yeshua_business_execute");
         // The administrative listener does not substitute for Central OAuth.
         await using var admin = await ConnectAsync(host.PrivateUrl);
         Assert.AreEqual(true, (await admin.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);

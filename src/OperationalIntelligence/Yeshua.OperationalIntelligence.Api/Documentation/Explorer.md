@@ -47,6 +47,35 @@ yeshua_source_search. A leitura de trechos do código indexado e da própria DSL
 faz parte da exploração. Isso não autoriza alteração no Git ou execução de tarefas.
 Os métodos de investigação de dados runtime descritos adiante conservam sua conexão atual.
 
+### Descobrir métodos e operar um aplicativo pelo MCP
+
+Há três catálogos diferentes: `yeshua_app_explore` encontra interfaces públicas;
+`yeshua_source_search` encontra snapshots indexados; `yeshua_business_applications`
+encontra aplicativos com operações revisadas para execução. A ausência em um
+catálogo não prova ausência nos outros.
+
+Para consultar dados ou executar uma intenção do usuário no aplicativo:
+
+1. Consulte `yeshua_business_applications` com `{}`. Essa descoberta é anônima.
+2. Escolha um `id` retornado e chame `yeshua_business_operations` com
+   `{"application":"ID_RETORNADO"}`. Leia a descrição, `inputSchema` e
+   `outputSchema` de cada operação; não deduza parâmetros pelo nome.
+3. Escolha a operação correspondente à intenção do usuário e reúna somente os
+   parâmetros exigidos pelo contrato. Para executar, use `yeshua_business_execute`
+   com `application`, o `operation` retornado e `parameters` conforme o schema.
+4. A execução exige OAuth da Central, inclusive no túnel privado. Se houver
+   desafio de autenticação, use a vinculação OAuth oferecida pelo cliente; não
+   peça senhas/tokens na conversa ou nos argumentos. Tenant e usuário vêm da
+   identidade autorizada. Descobrir o método não concede direito de executá-lo.
+5. Interprete o resultado da aplicação. `accepted` confirma recebimento, não
+   conclusão. Não repita uma execução automaticamente após timeout; o resultado
+   pode estar desconhecido. Não invente uma rota GET para executar comandos.
+
+As mesmas três ferramentas são anunciadas nas entradas pública e privada. As
+ferramentas administrativas continuam restritas à conexão privada. Se a sessão
+não anunciar uma ferramenta, informe essa diferença de catálogo; não alegue que
+a chamou nem use outro agente para contornar a ausência.
+
 ### Pesquisa progressiva: mesmo núcleo por MCP, POST e GET
 
 Comece por esta consulta, sem pedir ao usuário nomes técnicos que o índice pode informar:
