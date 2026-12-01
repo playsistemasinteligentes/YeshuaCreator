@@ -1,0 +1,32 @@
+{
+  "checkedAtUtc": "2026-12-01T12:20:23.406609+00:00",
+  "pr": {
+    "number": 80,
+    "html_url": "https://github.com/playsistemasinteligentes/YeshuaCreator/pull/80",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "updated_at": "2026-12-01T12:16:54Z"
+  },
+  "head": {
+    "ref": "codex/task-482b7b68f67043f98b9f3a5c5e6a5fb3",
+    "sha": "2dedf16382dfeb3f67d9e7648e3212e2487937db"
+  },
+  "base": {
+    "ref": "main",
+    "sha": "5e842674a3208e404fc87ea4bbcef506dd6466c8"
+  },
+  "localHead": "2dedf16382dfeb3f67d9e7648e3212e2487937db",
+  "checks": {
+    "totalCount": 0,
+    "runs": []
+  },
+  "status": {
+    "state": "pending",
+    "totalCount": 0,
+    "statuses": []
+  },
+  "reviews": []
+}

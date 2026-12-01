@@ -1,0 +1,52 @@
+test_link_cannot_bypass_loader_guards (test_fixture_security.FixtureSecurityTests.test_link_cannot_bypass_loader_guards) ... ERROR
+test_read_preserves_private_permissions_and_bytes (test_fixture_security.FixtureSecurityTests.test_read_preserves_private_permissions_and_bytes) ... ERROR
+test_world_readable_file_is_still_rejected (test_fixture_security.FixtureSecurityTests.test_world_readable_file_is_still_rejected) ... ERROR
+test_insecure_temporary_ancestor_is_denied_on_real_filesystem (test_fixture_security.PhysicalSandboxGuardsTests.test_insecure_temporary_ancestor_is_denied_on_real_filesystem) ... ok
+test_repository_destination_is_denied_before_file_creation (test_fixture_security.PhysicalSandboxGuardsTests.test_repository_destination_is_denied_before_file_creation) ... ok
+
+======================================================================
+ERROR: test_link_cannot_bypass_loader_guards (test_fixture_security.FixtureSecurityTests.test_link_cannot_bypass_loader_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tasks/482b7b68f67043f98b9f3a5c5e6a5fb3/tests/Infrastructure/PrivateConfig/test_fixture_security.py", line 31, in test_link_cannot_bypass_loader_guards
+    with tempfile.TemporaryDirectory(dir=self.fixture_root) as directory:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 1009, in __init__
+    self.name = mkdtemp(suffix, prefix, dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 523, in mkdtemp
+    _os.mkdir(file, 0o700)
+OSError: [Errno 30] Read-only file system: '/home/agent/tmpe_5j70pl'
+
+======================================================================
+ERROR: test_read_preserves_private_permissions_and_bytes (test_fixture_security.FixtureSecurityTests.test_read_preserves_private_permissions_and_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tasks/482b7b68f67043f98b9f3a5c5e6a5fb3/tests/Infrastructure/PrivateConfig/test_fixture_security.py", line 13, in test_read_preserves_private_permissions_and_bytes
+    with tempfile.TemporaryDirectory(dir=self.fixture_root) as directory:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 1009, in __init__
+    self.name = mkdtemp(suffix, prefix, dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 523, in mkdtemp
+    _os.mkdir(file, 0o700)
+OSError: [Errno 30] Read-only file system: '/home/agent/tmpkj48okse'
+
+======================================================================
+ERROR: test_world_readable_file_is_still_rejected (test_fixture_security.FixtureSecurityTests.test_world_readable_file_is_still_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tasks/482b7b68f67043f98b9f3a5c5e6a5fb3/tests/Infrastructure/PrivateConfig/test_fixture_security.py", line 22, in test_world_readable_file_is_still_rejected
+    with tempfile.TemporaryDirectory(dir=self.fixture_root) as directory:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 1009, in __init__
+    self.name = mkdtemp(suffix, prefix, dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 523, in mkdtemp
+    _os.mkdir(file, 0o700)
+OSError: [Errno 30] Read-only file system: '/home/agent/tmpshlh5bby'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+FAILED (errors=3)

@@ -1,0 +1,20 @@
+ok 7 - skip update valida HEAD e props; nao retorna para main
+  ---
+  duration_ms: 562.850908
+  type: 'test'
+  ...
+# Subtest: entrada publica atualiza checkout desatualizado pela main sem selecionar tag
+ok 8 - entrada publica atualiza checkout desatualizado pela main sem selecionar tag
+  ---
+  duration_ms: 1280.741693
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4113.658211

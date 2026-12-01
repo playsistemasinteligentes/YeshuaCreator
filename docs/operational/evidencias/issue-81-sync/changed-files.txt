@@ -1,0 +1,47 @@
+Alteracoes rastreadas neste turno:
+M	AGENTS.md
+M	Directory.Build.props
+M	docs/Central/AGENT_OAUTH.md
+M	infra/docker/deploy.sh
+M	tests/ReleaseAutomation/deploy.test.cjs
+
+Arquivos novos (evidencias da main preservadas e evidencias deste turno):
+docs/Central/evidencias/oauth-production-review-20261201/VALIDATION.md
+docs/Central/evidencias/oauth-production-review-20261201/deploy-bridge.txt
+docs/Central/evidencias/oauth-production-review-20261201/deploy-entry-final.txt
+docs/Central/evidencias/oauth-production-review-20261201/deploy-entry-initial-failed.txt
+docs/Central/evidencias/oauth-production-review-20261201/disk-metrics.json
+docs/Central/evidencias/oauth-production-review-20261201/environment.json
+docs/Central/evidencias/oauth-production-review-20261201/http.json
+docs/Central/evidencias/oauth-production-review-20261201/local-authorization-cost.json
+docs/Central/evidencias/oauth-production-review-20261201/mcp-validator.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/bridge.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/central.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/entry.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/operational.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/orchestration.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/remote.json
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/routes.txt
+docs/Central/evidencias/oauth-production-review-20261201/pr80-review/tests.json
+docs/Central/evidencias/oauth-production-review-20261201/private-physical-failed.txt
+docs/Central/evidencias/oauth-production-review-20261201/private-virtual.txt
+docs/Central/evidencias/oauth-production-review-20261201/public-mcp.json
+docs/Central/evidencias/oauth-production-review-20261201/tests.json
+docs/Central/evidencias/oauth-production-review-20261201/zero-authorization-io.json
+docs/operational/evidencias/issue-81-sync/VALIDATION.md
+docs/operational/evidencias/issue-81-sync/bridge.txt
+docs/operational/evidencias/issue-81-sync/content-verification.json
+docs/operational/evidencias/issue-81-sync/infrastructure.txt
+docs/operational/evidencias/issue-81-sync/node-validator-deploy.txt
+docs/operational/evidencias/issue-81-sync/oauth-deploy.txt
+docs/operational/evidencias/issue-81-sync/oauth-initial-build-error.txt
+docs/operational/evidencias/issue-81-sync/oauth.txt
+docs/operational/evidencias/issue-81-sync/observability.txt
+docs/operational/evidencias/issue-81-sync/operational-first-environment-error.txt
+docs/operational/evidencias/issue-81-sync/operational.txt
+docs/operational/evidencias/issue-81-sync/presenca-environment-error.txt
+docs/operational/evidencias/issue-81-sync/release-failures.txt
+docs/operational/evidencias/issue-81-sync/release-main-baseline.txt
+docs/operational/evidencias/issue-81-sync/remote-state-before-publication.json
+docs/operational/evidencias/issue-81-sync/remote-state-final.json
+tests/ReleaseAutomation/agent-oauth-deploy.test.py

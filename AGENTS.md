@@ -3,22 +3,29 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
-- Issue #79: MCP operacional acrescenta yeshua_business_applications,
-  yeshua_business_operations e yeshua_business_execute no mesmo registry/SDK.
-  Metadados anonimos exigem BusinessExposure.PublicMetadata explicito; catalogo
-  real continua fechado. Execucao exige scheme OAuth Central local, inclusive
-  no listener privado, e usa o mesmo receiver/sender/JWE de #76. Componentes
-  reutilizados pertencem ao Infrastructure.Shared da Central existente; nao ha
-  proxy remoto para autorizacao nem outro executor. Policy operacional, tools
-  anteriores, tunel e endpoint BusinessMcp da Central permanecem. Desafio por
-  ferramenta usa securitySchemes e mcp/www_authenticate em _meta, sem login tool.
-  Perfil/root sao os mesmos do provider privado; nenhum perfil foi ativado ou
-  exportado ao host operacional nesta tarefa. PR #80 nao foi incorporado nem
-  alterado: afeta publicacao OAuth futura, nao testes locais. Homologacao real,
-  compatibilidade da UI ChatGPT e escolha/revisao da audiencia canonica frente
-  ao alias operacional continuam obrigatorias antes de publicar a unificacao.
-  Sem merge, deploy, banco real ou delegacao humana. Detalhes e limites em
-  docs/operational/UNIFICACAO_MCP_OAUTH.md.
+- Ordem corrigida do operador em 2026-12-01, continuidade da task 482b7b68:
+  NAO executar deploy nem merge. Finalizar revisao/testes e publicacao da branch
+  do PR #80 somente pelo aplicativo, preservando MCP operacional e tunel.
+  PR #80 confirmado aberto/draft, sem merge, head remoto
+  2dedf16382dfeb3f67d9e7648e3212e2487937db igual ao HEAD local na consulta.
+  Novas evidencias deste turno ainda dependem da publicacao posterior pelo app;
+  nao confundir o SHA ja verificado com um commit futuro. Sem Git de escrita
+  pelo terminal. Pendencias reais de OAuth continuam documentadas, sem impedir
+  a revisao local. Snapshot em docs/Central/evidencias/oauth-production-review-20261201/pr80-review/remote.json.
+
+- Revisao OAuth de 2026-12-01 na task 482b7b68: preservar MCP operacional,
+  ferramentas publicas/privadas e tunel; nao unificar MCPs. Deploy oficial agora
+  reconcilia somente a rota 15-agent-oauth pelo Enabled booleano do mesmo perfil
+  privado exportado, exigindo HTTPS validado; desativacao remove somente essa
+  rota. Correcao/testes locais, sem acesso ao perfil efetivo da Central, SQL,
+  migration, registro de cliente ou deploy real. Probes publicos retornaram 404
+  para OAuth e 200 para saude operacional; isso nao identifica a causa do 404.
+  Cliente/redirect/tenant/ator de teste e consentimento humano seguem pendentes.
+  Tres ferramentas de negocio publicas na descoberta, com executor protegido,
+  sao estrategia futura; nao remover OAuth da descoberta nesta tarefa.
+  Evidencias e rollback em docs/Central/evidencias/oauth-production-review-20261201/VALIDATION.md.
+  Commit/push/PR pelo aplicativo ao finalizar ainda precisam de verificacao;
+  nao executar Git de escrita ou deploy pelo terminal desta task.
 
 - Atualizacao do operador #76: nao existe SQL Server separado de homologacao.
   Nao criar infraestrutura separada nem bloquear conclusao local por sua ausencia.
@@ -2802,3 +2809,31 @@ aplicativos sem misturar registries, rotas, sagas ou dependencias.
   identificadores de tela/botao/campo e resultado da acao; depois permitir
   capturas de tela selecionadas. O usuario revisa o conjunto antes do envio;
   nao gravar senhas ou valores sensiveis de campos por captura automatica.
+
+## Reconciliacao de conteudo do PR #81 em 2026-12-01
+
+A main consultada em 1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9 ja inclui o
+PR #80 e a versao 1.0.26. Seu conteudo foi reconciliado no workspace com o
+PR #81, preservando integralmente as instrucoes anteriores. A ancestralidade
+Git e a publicacao ainda dependem do mecanismo autorizado do aplicativo;
+importar conteudo nao constitui merge de main nem confirma PR mergeable.
+Nao interferir na tarefa OAuth separada d80a8b0c-cc86-4b9d-a5fb-9fd6ff567cb7.
+
+## Registro da issue #79 anterior a essa reconciliacao
+
+- Issue #79: MCP operacional acrescenta yeshua_business_applications,
+  yeshua_business_operations e yeshua_business_execute no mesmo registry/SDK.
+  Metadados anonimos exigem BusinessExposure.PublicMetadata explicito; catalogo
+  real continua fechado. Execucao exige scheme OAuth Central local, inclusive
+  no listener privado, e usa o mesmo receiver/sender/JWE de #76. Componentes
+  reutilizados pertencem ao Infrastructure.Shared da Central existente; nao ha
+  proxy remoto para autorizacao nem outro executor. Policy operacional, tools
+  anteriores, tunel e endpoint BusinessMcp da Central permanecem. Desafio por
+  ferramenta usa securitySchemes e mcp/www_authenticate em _meta, sem login tool.
+  Perfil/root sao os mesmos do provider privado; nenhum perfil foi ativado ou
+  exportado ao host operacional nesta tarefa. PR #80 nao foi incorporado nem
+  alterado: afeta publicacao OAuth futura, nao testes locais. Homologacao real,
+  compatibilidade da UI ChatGPT e escolha/revisao da audiencia canonica frente
+  ao alias operacional continuam obrigatorias antes de publicar a unificacao.
+  Sem merge, deploy, banco real ou delegacao humana. Detalhes e limites em
+  docs/operational/UNIFICACAO_MCP_OAUTH.md.

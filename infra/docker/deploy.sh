@@ -234,6 +234,38 @@ prepare_presenca_routes() {
   fi
 }
 
+prepare_agent_oauth_routes() {
+  local route="$SHARED_DIR/nginx/routes/15-agent-oauth.conf"
+  local enabled
+  # Use only the profile exported by the existing private loader. Never print
+  # its JSON (it contains the private signing key), even on malformed input.
+  enabled="$(python3 - <<'PY'
+import json, os, sys
+try:
+    profile = json.loads(os.environ.get('YESHUA_CENTRAL_AGENT_OAUTH_JSON') or '{"Enabled":false}')
+    if not isinstance(profile, dict) or type(profile.get('Enabled', False)) is not bool:
+        raise ValueError()
+    print('true' if profile.get('Enabled', False) else 'false')
+except (ValueError, TypeError):
+    print('Perfil AgentOAuth invalido; conteudo omitido.', file=sys.stderr)
+    sys.exit(1)
+PY
+  )" || return 1
+  if [[ "$enabled" == true ]]; then
+    if [[ ! -f "$SHARED_DIR/nginx/conf.d/20-https.conf" ]]; then
+      echo "AgentOAuth exige HTTPS validado antes de ativar a rota." >&2
+      return 1
+    fi
+    if [[ ! -f "$route.disabled" ]]; then
+      echo "Template de rota AgentOAuth ausente." >&2
+      return 1
+    fi
+    cp "$route.disabled" "$route"
+  else
+    rm -f "$route"
+  fi
+}
+
 deploy_gateway() {
   deploy_step gateway preparation prepare_https_config
 
@@ -242,6 +274,7 @@ deploy_gateway() {
     return
   fi
 
+  deploy_step gateway agent-oauth-routes prepare_agent_oauth_routes
   deploy_step gateway routes prepare_presenca_routes
   cd "$SHARED_DIR"
   deploy_step gateway containers docker compose up -d nginx

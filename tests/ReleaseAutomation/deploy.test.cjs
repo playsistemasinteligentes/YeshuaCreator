@@ -79,7 +79,7 @@ if (args.join(' ') === 'pull origin main') {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, 'latest-main-sha');
     assert.deepEqual(readFileSync(logfile, 'utf8').trim().split('\n').map(JSON.parse),
-      [['reset', '--hard'], ['clean', '-fd'], ['pull', 'origin', 'main']]);
+      [['reset', '--hard'], ['clean', '-fd'], ['pull', 'origin', 'main'], ['rev-parse', 'HEAD']]);
     const failed = spawnSync('bash', [fixture, 'all'], {
       env: { ...env, FAIL_PULL: '1' }, encoding: 'utf8'
     });

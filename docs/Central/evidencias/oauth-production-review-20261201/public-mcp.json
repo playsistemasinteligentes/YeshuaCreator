@@ -1,0 +1,77 @@
+{
+  "checkedAtUtc": "2026-12-01T12:11:11.211Z",
+  "url": "https://playsis.com.br/operational/mcp",
+  "mutationsCalled": false,
+  "checks": [
+    {
+      "invalidBearer": false,
+      "protocol": "2025-06-18",
+      "tools": [
+        "yeshua_app_explore",
+        "yeshua_explorer",
+        "yeshua_health",
+        "yeshua_source_search"
+      ],
+      "expectedPublicCatalog": true,
+      "privateToolsAdvertised": false,
+      "requests": [
+        {
+          "method": "initialize",
+          "durationMs": 10716,
+          "httpStatus": 200,
+          "bytes": 6062,
+          "sha256": "6e5e12d235c55372a976d6a754189e74905eebfb82d4662d1ffb1b8e0fcd5fad"
+        },
+        {
+          "method": "notifications/initialized",
+          "durationMs": 9858,
+          "httpStatus": 202,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "tools/list",
+          "durationMs": 4368,
+          "httpStatus": 200,
+          "bytes": 10791,
+          "sha256": "6792f30643dea18fe48dfaf0099d70a5210320706cbf078093e18ea11b9afbe2"
+        }
+      ]
+    },
+    {
+      "invalidBearer": true,
+      "protocol": "2025-06-18",
+      "tools": [
+        "yeshua_app_explore",
+        "yeshua_explorer",
+        "yeshua_health",
+        "yeshua_source_search"
+      ],
+      "expectedPublicCatalog": true,
+      "privateToolsAdvertised": false,
+      "requests": [
+        {
+          "method": "initialize",
+          "durationMs": 3322,
+          "httpStatus": 200,
+          "bytes": 6062,
+          "sha256": "6e5e12d235c55372a976d6a754189e74905eebfb82d4662d1ffb1b8e0fcd5fad"
+        },
+        {
+          "method": "notifications/initialized",
+          "durationMs": 908,
+          "httpStatus": 202,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "tools/list",
+          "durationMs": 1317,
+          "httpStatus": 200,
+          "bytes": 10791,
+          "sha256": "6792f30643dea18fe48dfaf0099d70a5210320706cbf078093e18ea11b9afbe2"
+        }
+      ]
+    }
+  ]
+}

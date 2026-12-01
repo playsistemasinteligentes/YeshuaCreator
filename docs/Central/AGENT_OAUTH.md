@@ -23,6 +23,11 @@ persistência, refresh e revogação. Desativada por padrão. Nenhum schema, cli
 chave ou configuração real foi aplicado; não houve merge/deploy. A homologação
 externa permanece pendente de ambiente específico. [Evidências](evidencias/issue-76/VALIDATION.md).
 
+Revisão operacional de 2026-12-01: [estado público, correção da ativação da rota,
+testes e limites de produção](evidencias/oauth-production-review-20261201/VALIDATION.md).
+O deploy passa a reconciliar a rota pelo mesmo perfil privado; aplicação em
+produção e consentimento com cliente autorizado continuam sem comprovação.
+
 ## Permissões existentes confirmadas antes da alteração
 
 | Caminho | Comportamento observado e preservado |
@@ -234,9 +239,15 @@ Preparação em ambiente autorizado, depois de revisar perfil/backup:
    processado. Defaults implícitos de rede/loopback são removidos; com lista vazia,
    processamento forwarded fica desligado. Não confiar em qualquer origem nem
    desabilitar HTTPS.
-4. Revisar/ativar o template `15-agent-oauth.conf.disabled` no gateway aprovado.
-   Ele inclui somente os endpoints OAuth/discovery e o recurso de negócio;
-   não altera `/operational/mcp`. O template está desativado e não foi recarregado.
+4. O deploy oficial reconcilia `15-agent-oauth.conf` a partir do template
+   `15-agent-oauth.conf.disabled`, somente quando `Enabled` for booleano `true`
+   no perfil exportado pelo loader existente. Exige a configuração HTTPS
+   previamente validada por `prepare_https_config`; perfil inválido ou template
+   ausente encerra antes de alterar essa rota. Perfil ausente/desativado remove
+   somente a rota OAuth ativa. Não ativar por cópia manual como estado permanente.
+   Ela inclui somente os endpoints OAuth/discovery e o recurso de negócio;
+   não altera `/operational/mcp`. A reconciliação está implementada/testada
+   localmente, sem ativação/reload em produção nesta revisão.
    A suíte opt-in validou `nginx -t`, TLS e proxy de verdade com Nginx extraído
    em `/tmp`, sem instalação global ou reload. Docker/Compose e configuração
    efetiva do servidor continuam sem validação neste executor.

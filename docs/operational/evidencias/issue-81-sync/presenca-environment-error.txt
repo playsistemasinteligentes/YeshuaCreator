@@ -1,0 +1,18 @@
+..E
+======================================================================
+ERROR: test_real_application_script_loads_only_its_runtime_and_removes_temporary_secrets (__main__.PresencaDeploymentTests.test_real_application_script_loads_only_its_runtime_and_removes_temporary_secrets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tasks/dfdacb60af90415080847626715fd16e/tests/ReleaseAutomation/presenca-deploy.test.py", line 85, in test_real_application_script_loads_only_its_runtime_and_removes_temporary_secrets
+    tempfile.TemporaryDirectory(prefix='presenca-private-fixture-',
+  File "/usr/lib/python3.11/tempfile.py", line 1009, in __init__
+    self.name = mkdtemp(suffix, prefix, dir)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/tempfile.py", line 523, in mkdtemp
+    _os.mkdir(file, 0o700)
+OSError: [Errno 30] Read-only file system: '/home/agent/presenca-private-fixture-ccq9m519'
+
+----------------------------------------------------------------------
+Ran 3 tests in 29.326s
+
+FAILED (errors=1)

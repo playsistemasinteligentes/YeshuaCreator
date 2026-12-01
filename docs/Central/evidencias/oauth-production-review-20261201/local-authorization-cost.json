@@ -1,0 +1,44 @@
+{
+  "runtime": "8.0.34",
+  "configuration": "Debug",
+  "processors": 2,
+  "iterationsPerBatch": 1000,
+  "batches": 5,
+  "warmups": 100,
+  "measurement": "Local CPU only, warm crypto: conventional Central JWT/policy; previous MCP RSA JWT/claims with preloaded local cache; new self-contained MCP JWT/claims and protected credential. Excludes business execution, transport, issuance and destination JWT validation common to delivery.",
+  "conventionalMicrosecondsPerOperation": 21.4606,
+  "previousWarmMcpMicrosecondsPerOperation": 66.223,
+  "delegatedMicrosecondsPerOperation": 282.4473,
+  "additionalMicrosecondsVsPreviousWarmMcp": 216.22429999999997,
+  "additionalLocalMicroseconds": 260.9867,
+  "ratio": 13.161202389495168,
+  "conventionalSamples": [
+    28.3477,
+    21.4606,
+    99.4455,
+    15.2689,
+    12.8126
+  ],
+  "previousWarmMcpSamples": [
+    188.39829999999998,
+    66.223,
+    124.16810000000001,
+    65.4477,
+    64.84440000000001
+  ],
+  "delegatedSamples": [
+    304.5595,
+    462.3014,
+    282.4473,
+    203.8204,
+    216.9864
+  ],
+  "conventionalJwtBytes": 405,
+  "previousMcpJwtBytes": 775,
+  "mcpJwtBytes": 3155,
+  "authorizationDatabaseCalls": 0,
+  "authorizationHttpCalls": 0,
+  "remoteCacheCalls": 0,
+  "introspectionCalls": 0,
+  "note": "The new path has no repository, identity service, cache or HTTP client. The previous warm control includes an explicitly preloaded in-process cache only; old cold session resolution is excluded and is not compliant. Not a production latency/SLO benchmark."
+}
