@@ -268,6 +268,100 @@ de recurso e `offline_access` não é anunciado no desafio MCP.
 
 ## Limites desta entrega
 
+### Diagnóstico após deploy da PR #80 — 2026-12-01
+
+A tarefa `d80a8b0ccc864b9da5fb9fd6ff567cb7` parte da main
+`1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9`. O recibo da ponte existente
+`oauth-pr80-central-20261201` e o journal/Loki confirmam `Succeeded`, exit 0,
+às 12:51:34 UTC, com reconciliação OAuth, `nginx -t` e reload concluídos.
+Isso comprova o deploy, não a ativação do perfil: a preparação também termina
+com sucesso quando `Enabled` está ausente/false e remove a rota.
+
+[Sondagens posteriores](evidencias/oauth-production-review-20261201/post-deploy/http.json)
+encontraram HTTP 404 nos discoveries RFC 8414/OIDC/RFC 9728, JWKS,
+authorize, token/revoke vazios e MCP de negócio. O mesmo resultado ocorre na
+origem pública e diretamente em `central-api:7214`, onde Swagger responde 200.
+DNS funcionou; também se usou o Nginx pela rede Docker. A tentativa inicial em
+8080 foi recusada; o upstream versionado correto é 7214. Não houve login,
+emissão de token, SELECT, migration, cadastro de cliente ou operação de negócio.
+`/operational/health` e o MCP privado continuam saudáveis.
+
+O 404 direto na API afasta uma explicação limitada ao roteamento público.
+Em `Program.cs`, o registro dos serviços e endpoints OAuth depende de
+`AgentOAuth:ProfileJson` com `Enabled=true`. Perfil ausente/desativado é hipótese
+compatível, ainda sem confirmação do valor efetivo; tampouco se confirmou o
+digest da imagem no container. Nenhuma mudança de código/perfil foi justificada
+por causa comprovada nesta sessão. Não habilitar por padrão, inventar cliente,
+copiar chave de teste ou contornar TLS para fazer discovery aparecer.
+
+O sandbox não tem Docker/socket nem shell administrativo do host. O caminho
+privado `/root/YeshuaPrivate` é inacessível. A chave montada em
+`/run/yeshua-deploy` serve à ponte com comando forçado, cujo protocolo aceita
+somente execute/status; foi usada somente a consulta status. Não permite
+`nginx -T`, `docker inspect` ou edição do perfil. Portanto essas inspeções
+permanecem pendentes, sem criar ferramenta ou ampliar a ponte.
+
+Comandos somente de leitura para o administrador executar **no host**, em shell
+sem xtrace. Saída filtrada; nunca compartilhar `docker inspect` ou env brutos:
+
+```bash
+set -o pipefail
+docker exec yeshua-nginx nginx -T 2>&1 | python3 -c '
+import re, sys
+for line in sys.stdin:
+    if re.match(r"^# configuration file /etc/nginx/", line) or re.match(r"^\s*(?:listen|server_name|include|upstream|location|proxy_pass)\s", line) or "syntax is ok" in line or "test is successful" in line:
+        print(line.rstrip())
+'
+central_container=$(docker ps -q --filter label=com.docker.compose.project=playsis-central --filter label=com.docker.compose.service=central-api)
+test -n "$central_container"
+docker inspect "$central_container" | python3 -c '
+import json, sys
+for container in json.load(sys.stdin):
+    env = dict(value.split("=", 1) for value in container["Config"].get("Env", []) if "=" in value)
+    raw = env.get("AgentOAuth__ProfileJson", "")
+    out = {"imageId": container.get("Image"), "profilePresent": bool(raw.strip())}
+    try:
+        profile = json.loads(raw) if raw.strip() else {}
+        out.update(enabled=profile.get("Enabled", False), issuer=profile.get("Issuer"), resource=profile.get("Resource"), knownProxies=profile.get("KnownProxies", []), clientCount=len(profile.get("Clients", [])), signingKeyPresent=bool(profile.get("SigningPrivateKeyPem")))
+    except (ValueError, TypeError, AttributeError):
+        out["profileInvalid"] = True
+    print(json.dumps(out))
+'
+python3 -c '
+import json
+with open("/root/YeshuaPrivate/production/credentials.json") as source:
+    profile = json.load(source).get("Apps", {}).get("Central", {}).get("AgentOAuth", {})
+print(json.dumps({"enabled": profile.get("Enabled", False), "issuer": profile.get("Issuer"), "resource": profile.get("Resource"), "knownProxies": profile.get("KnownProxies", []), "clientCount": len(profile.get("Clients", [])), "signingKeyPresent": bool(profile.get("SigningPrivateKeyPem"))}))
+'
+docker inspect yeshua-nginx --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{println}}{{end}}'
+```
+
+O administrador deve comparar perfil privado e efetivo, imagem e proxy real.
+Se o perfil estiver desativado/ausente, a ação é completar/revisar
+`Apps.Central.AgentOAuth` **no arquivo privado existente**, com issuer/resource,
+RSA, clientes/redirects e IPs já aprovados; só então habilitar `Enabled` booleano.
+Não há comando seguro de ativação automática sem conhecer esses valores e o
+provisionamento existente. Se arquivo e container divergirem, corrigir pelo
+loader/Compose existentes. Alteração de produção e novo deploy dependem de ordem
+operacional; esta tarefa proíbe deploy pelo terminal. Não aplicar DDL ou registrar
+clientes apenas para diagnosticar discovery, nem copiar manualmente a rota.
+Após correção autorizada, exigir discoveries 200 com issuer/resource corretos,
+JWKS pública e desafio MCP 401 antes da homologação de consentimento.
+
+[Evidências operacionais](evidencias/oauth-production-review-20261201/post-deploy/operational.json)
+preservam o journal e o relatório de disco. A coleta de disco é parcial,
+com timeout no host/Docker; não demonstra causa da falha OAuth. Nenhuma limpeza,
+reinicialização ou alteração do MCP/túnel/PR #81 foi feita.
+
+[Regressão executada nesta tarefa](evidencias/oauth-production-review-20261201/post-deploy/tests.json):
+117 testes Central/OAuth/MCP passaram, sem skips, incluindo Nginx/TLS local;
+5 de preparação OAuth e 4 da entrada de deploy passaram. `bash -n` da entrada
+e dos comandos de leitura documentados, JSONs e `git diff --check` aprovados.
+A primeira tentativa .NET com `--no-restore` falhou em NETSDK1004 por ausência
+de assets; a nova execução com restore concluiu os 117 testes. Esses resultados
+não tornam o discovery de produção aprovado: ele continua HTTP 404.
+Publicação das alterações documentais pelo aplicativo ainda não verificada.
+
 Diretriz posterior do operador: não criar SQL Server separado de homologação;
 sua ausência não bloqueia a conclusão local. A homologação futura será na base
 de produção destinada a testes, após confirmar identificação exata, tenant e

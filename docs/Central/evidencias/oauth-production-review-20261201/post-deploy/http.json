@@ -1,0 +1,239 @@
+{
+  "collectedAtUtc": "2026-12-01T13:23:39.493444+00:00",
+  "dns": {
+    "playsis.com.br": [
+      "69.164.247.138"
+    ],
+    "yeshua-nginx": [
+      "172.18.0.4"
+    ],
+    "central-api": [
+      "172.18.0.17"
+    ]
+  },
+  "http": [
+    {
+      "url": "https://playsis.com.br/.well-known/oauth-authorization-server",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/.well-known/openid-configuration",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/.well-known/oauth-protected-resource/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/.well-known/jwks",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/oauth/authorize",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/.well-known/oauth-authorization-server",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/.well-known/openid-configuration",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/.well-known/oauth-protected-resource/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/.well-known/jwks",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://yeshua-nginx/oauth/authorize",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://central-api:7214/.well-known/oauth-authorization-server",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/.well-known/openid-configuration",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/.well-known/oauth-protected-resource/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/.well-known/jwks",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/business/mcp",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/oauth/authorize",
+      "method": "GET",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "http://central-api:7214/swagger/v1/swagger.json",
+      "method": "GET",
+      "status": 200,
+      "bodyLength": 241187,
+      "headers": {
+        "Content-Type": "application/json;charset=utf-8",
+        "Server": "Kestrel"
+      },
+      "info": {
+        "title": "Yeshua.Central.CQRS.Infrastructure.Api",
+        "version": "v1"
+      },
+      "oauthPaths": []
+    },
+    {
+      "url": "https://playsis.com.br/operational/health",
+      "method": "GET",
+      "status": 200,
+      "bodyLength": 150,
+      "headers": {
+        "Server": "nginx/1.27.5",
+        "Content-Type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/oauth/token",
+      "method": "POST",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://central-api:7214/oauth/token",
+      "method": "POST",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    },
+    {
+      "url": "https://playsis.com.br/oauth/revoke",
+      "method": "POST",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "nginx/1.27.5"
+      }
+    },
+    {
+      "url": "http://central-api:7214/oauth/revoke",
+      "method": "POST",
+      "status": 404,
+      "bodyLength": 0,
+      "headers": {
+        "Server": "Kestrel"
+      }
+    }
+  ]
+}

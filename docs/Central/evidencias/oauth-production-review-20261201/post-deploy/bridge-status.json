@@ -1,0 +1,20 @@
+{
+  "requestId": "oauth-pr80-central-20261201",
+  "target": "central",
+  "status": "Succeeded",
+  "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+  "exitCode": 0,
+  "startedAtUtc": "2026-12-01T12:45:27.595280+00:00",
+  "finishedAtUtc": "2026-12-01T12:51:34.651975+00:00",
+  "lastCompletedStep": {
+    "module": "gateway",
+    "stage": "deployment",
+    "timestampUtc": "2026-12-01T12:51:34.529926+00:00",
+    "durationSeconds": 7.521148204803467,
+    "exitCode": 0
+  },
+  "telemetrySource": "persisted-script-journal",
+  "hasMore": false,
+  "cursorTruncated": false,
+  "collectedAtUtc": "2026-12-01T13:25:02.311952+00:00"
+}

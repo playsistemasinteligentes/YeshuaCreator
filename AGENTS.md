@@ -3,6 +3,24 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Diagnostico pos-deploy #76 em 2026-12-01, task d80a8b0c: operador informa
+  PR #80 integrado e deploy Central concluido; base local main 1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9.
+  Journal/Loki e status pela ponte SSH existente confirmam esse SHA, Succeeded
+  em 12:51:34 UTC, reconciliacao OAuth, nginx -t e reload. Discovery/MCP OAuth
+  ainda 404 tanto na origem publica quanto no upstream central-api:7214;
+  Swagger direto 200 e saude operacional 200. DNS funcionou e diagnostico
+  local Docker tambem foi usado. Isso afasta causa exclusivamente na rota
+  publica, mas nao confirma Enabled nem imagem efetiva. Perfil privado e
+  nginx -T continuam inacessiveis: sandbox sem Docker/socket/shell do host,
+  SSH disponivel somente por protocolo forcado execute/status, usado so status.
+  Nao inventar perfil, cliente, chave ou ampliar ferramentas para ativar OAuth.
+  Comandos sanitizados de leitura e acao condicional do administrador em
+  docs/Central/AGENT_OAUTH.md, diagnostico apos deploy. Evidencias em
+  docs/Central/evidencias/oauth-production-review-20261201/post-deploy.
+  Sem mudanca de runtime/perfil por causa nao comprovada; MCP/tunel e PR #81
+  preservados. Sem deploy ou Git de escrita pelo terminal. Publicacao destas
+  evidencias pelo aplicativo ainda nao verificada.
+
 - Ordem corrigida do operador em 2026-12-01, continuidade da task 482b7b68:
   NAO executar deploy nem merge. Finalizar revisao/testes e publicacao da branch
   do PR #80 somente pelo aplicativo, preservando MCP operacional e tunel.

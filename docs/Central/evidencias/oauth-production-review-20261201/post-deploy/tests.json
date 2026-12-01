@@ -1,0 +1,42 @@
+{
+  "collectedAtUtc": "2026-12-01T13:25:53.972289+00:00",
+  "tests": [
+    {
+      "command": "python3 tests/ReleaseAutomation/agent-oauth-deploy.test.py",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/ReleaseAutomation/deploy.test.cjs",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "command": "dotnet test tests/Central/Yeshua.Central.BusinessMcp.Tests/Yeshua.Central.BusinessMcp.Tests.csproj --no-restore --verbosity quiet",
+      "exitCode": 1,
+      "error": "NETSDK1004: project.assets.json absent; first attempt failed before tests."
+    },
+    {
+      "command": "YESHUA_TEST_NGINX=/tmp/oauth-nginx/root/usr/sbin/nginx dotnet test tests/Central/Yeshua.Central.BusinessMcp.Tests/Yeshua.Central.BusinessMcp.Tests.csproj --verbosity quiet",
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0,
+      "summary": "Passed!  - Failed:     0, Passed:   117, Skipped:     0, Total:   117, Duration: 35 s - Yeshua.Central.BusinessMcp.Tests.dll (net8.0)",
+      "notes": "Restore/build completed. Existing compiler warnings; SDK reports user-private fallback for VSTest artifacts."
+    },
+    {
+      "command": "bash -n infra/docker/deploy.sh",
+      "exitCode": 0
+    },
+    {
+      "command": "bash -n on host read-only commands documented in AGENT_OAUTH.md (stdin only, no execution)",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "productionDiscovery": "FAILED: HTTP 404 externally and directly on central-api:7214; no production correction applied",
+  "publication": "Application publication has not been verified; no terminal Git writes, merge or deploy."
+}

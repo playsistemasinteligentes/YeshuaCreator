@@ -1,0 +1,315 @@
+{
+  "collectedAtUtc": "2026-12-01 13:23:21 UTC",
+  "baseSha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+  "deploy": [
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "agent-oauth-routes",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.5653786659240723,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 361.331051,
+      "sequence": 1796129489574065400,
+      "timestampUtc": "2026-12-01T12:51:29.574067+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "routes",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.8073883056640625,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 361.572943,
+      "sequence": 1796129489815974000,
+      "timestampUtc": "2026-12-01T12:51:29.815975+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "health-config",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.8257646560668945,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 363.5933,
+      "sequence": 1796129491836321500,
+      "timestampUtc": "2026-12-01T12:51:31.836323+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "preparation",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.9342696666717529,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 359.701195,
+      "sequence": 1796129487944174000,
+      "timestampUtc": "2026-12-01T12:51:27.944175+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "health-front",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 1.427908182144165,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 366.193071,
+      "sequence": 1796129494436010800,
+      "timestampUtc": "2026-12-01T12:51:34.436012+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "reload",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 1.4982960224151611,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 364.270174,
+      "sequence": 1796129492513206000,
+      "timestampUtc": "2026-12-01T12:51:32.513208+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "health-https",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 1.6311101913452148,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 365.406111,
+      "sequence": 1796129493649165600,
+      "timestampUtc": "2026-12-01T12:51:33.649167+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "containers",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 2.0425968170166016,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 362.809527,
+      "sequence": 1796129491053577700,
+      "timestampUtc": "2026-12-01T12:51:31.053579+00:00"
+    },
+    {
+      "event": "finished",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "host",
+      "stage": "deployment",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 366.6226100921631,
+      "images": [],
+      "status": "Succeeded",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 366.388963,
+      "sequence": 1796129494632008000,
+      "timestampUtc": "2026-12-01T12:51:34.632009+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "deployment",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 7.521148204803467,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 366.286884,
+      "sequence": 1796129494529924600,
+      "timestampUtc": "2026-12-01T12:51:34.529926+00:00"
+    }
+  ],
+  "routeReconciliation": [
+    {
+      "event": "step_started",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "agent-oauth-routes",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.4325230121612549,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 361.199141,
+      "sequence": 1796129489442165500,
+      "timestampUtc": "2026-12-01T12:51:29.442167+00:00"
+    },
+    {
+      "event": "output",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "host",
+      "stage": "git-update",
+      "message": " docs/Central/AGENT_OAUTH.md                        |   17 +-",
+      "sequence": 1796129133667359200,
+      "timestampUtc": "2026-12-01T12:45:33.667360+00:00"
+    },
+    {
+      "event": "output",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "host",
+      "stage": "git-update",
+      "message": " tests/ReleaseAutomation/agent-oauth-deploy.test.py |   87 ++",
+      "sequence": 1796129133690259200,
+      "timestampUtc": "2026-12-01T12:45:33.690260+00:00"
+    },
+    {
+      "event": "step_completed",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "agent-oauth-routes",
+      "sha": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+      "exitCode": 0,
+      "durationSeconds": 0.5653786659240723,
+      "images": [],
+      "status": "Running",
+      "startedAtUtc": "2026-12-01T12:45:28.242798+00:00",
+      "elapsedSeconds": 361.331051,
+      "sequence": 1796129489574065400,
+      "timestampUtc": "2026-12-01T12:51:29.574067+00:00"
+    },
+    {
+      "event": "output",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "host",
+      "stage": "git-update",
+      "message": " create mode 100644 tests/ReleaseAutomation/agent-oauth-deploy.test.py",
+      "sequence": 1796129133700026400,
+      "timestampUtc": "2026-12-01T12:45:33.700027+00:00"
+    }
+  ],
+  "gatewayOutput": [
+    {
+      "event": "output",
+      "requestId": "oauth-pr80-central-20261201",
+      "target": "central",
+      "environment": "Production",
+      "module": "gateway",
+      "stage": "deployment",
+      "message": "Gateway reconciliado: configuracao validada e recarregada.",
+      "sequence": 1796129494455748600,
+      "timestampUtc": "2026-12-01T12:51:34.455753+00:00"
+    }
+  ],
+  "disk": {
+    "retrievedAtUtc": "2026-12-01T13:21:46.553533+00:00",
+    "isStale": false,
+    "ageSeconds": 294.301732,
+    "collectedAtUtc": "2026-12-01T13:16:52.251801+00:00",
+    "status": "partial",
+    "filesystem": {
+      "path": "/",
+      "capacityBytes": 166856495104,
+      "usedBytes": 140830396416,
+      "availableBytes": 17526951936,
+      "reservedBytes": 8499146752,
+      "usedPercent": 88.93
+    },
+    "sections": [
+      {
+        "name": "host",
+        "status": "partial",
+        "timedOut": true,
+        "truncated": false
+      },
+      {
+        "name": "storage",
+        "status": "complete",
+        "timedOut": false,
+        "truncated": false
+      },
+      {
+        "name": "docker-files",
+        "status": "partial",
+        "timedOut": true,
+        "truncated": false
+      },
+      {
+        "name": "repository",
+        "status": "complete",
+        "timedOut": false,
+        "truncated": false
+      },
+      {
+        "name": "system-logs",
+        "status": "complete",
+        "timedOut": false,
+        "truncated": false
+      }
+    ],
+    "warnings": [
+      "Collection is partial; inspect each section before drawing conclusions."
+    ]
+  },
+  "diskMetric": {
+    "query": "100 * (1 - node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})",
+    "result": {
+      "resultType": "matrix",
+      "result": []
+    }
+  }
+}
