@@ -1,0 +1,48 @@
+Rastreados alterados (sete arquivos foram movidos da Api/Custon para Central.Infrastructure.Shared/Custon):
+M	AGENTS.md
+M	infra/Shared/DockerCompose/operational-intelligence/Dockerfile
+M	infra/Shared/DockerCompose/operational-intelligence/README.md
+M	scripts/operational/validate-mcp.mjs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/AgentOAuth/AgentApplicationCredentials.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/AgentOAuth/AgentBusinessAdapters.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/AgentOAuth/AgentOAuthOptions.cs
+M	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/AgentOAuth/AgentOAuthRegistration.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/BusinessMcp/BusinessMcpReceiver.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/BusinessMcp/Contracts.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/BusinessMcp/DelegatedAccess.cs
+D	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/BusinessMcp/TrustedBusinessCatalog.cs
+M	src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Yeshua.Central.CQRS.Infrastructure.Shared.csproj
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/AGENTS.md
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Documentation/Explorer.md
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/McpContracts.cs
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/McpOutputSchemas.cs
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/McpServiceCollectionExtensions.cs
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/McpToolRegistry.cs
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Program.cs
+M	src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj
+M	tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/McpCompatibilityTests.cs
+
+Arquivos novos:
+docs/operational/UNIFICACAO_MCP_OAUTH.md
+docs/operational/evidencias/issue-79/VALIDATION.md
+docs/operational/evidencias/issue-79/changed-files.txt
+docs/operational/evidencias/issue-79/deploy-bridge.txt
+docs/operational/evidencias/issue-79/deploy-existing-failure.txt
+docs/operational/evidencias/issue-79/infrastructure.txt
+docs/operational/evidencias/issue-79/oauth-after.txt
+docs/operational/evidencias/issue-79/oauth-baseline.txt
+docs/operational/evidencias/issue-79/operational-final.txt
+docs/operational/evidencias/issue-79/operational.trx
+docs/operational/evidencias/issue-79/publish.txt
+docs/operational/evidencias/issue-79/validator.txt
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/AgentOAuth/AgentApplicationCredentials.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/AgentOAuth/AgentBusinessAdapters.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/AgentOAuth/AgentOAuthOptions.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/AgentOAuth/AgentResourceAuthentication.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/BusinessMcpReceiver.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/Contracts.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/DelegatedAccess.cs
+src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/TrustedBusinessCatalog.cs
+src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/Business/UnifiedBusinessRegistration.cs
+src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Modules/Mcp/Business/UnifiedBusinessTool.cs
+tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/UnifiedBusinessMcpTests.cs

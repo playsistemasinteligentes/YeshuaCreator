@@ -3,10 +3,24 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/
+COPY src/CQRS/Application/Yeshua.CQRS.Application.Command/Yeshua.CQRS.Application.Command.csproj src/CQRS/Application/Yeshua.CQRS.Application.Command/
+COPY src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/Yeshua.CQRS.Application.RepositoryInterfaces.csproj src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/
+COPY src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Yeshua.Central.CQRS.Application.RepositoryInterfaces.csproj src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/
+COPY src/CQRS/Domain/Yeshua.CQRS.Domain/Yeshua.CQRS.Domain.csproj src/CQRS/Domain/Yeshua.CQRS.Domain/
+COPY src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Yeshua.Central.CQRS.Domain.csproj src/CQRS/Domain/Yeshua.Central.CQRS.Domain/
+COPY src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Yeshua.CQRS.Infrastructure.Shared.csproj src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/
+COPY src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Yeshua.Central.CQRS.Infrastructure.Shared.csproj src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/
 ENV DOTNET_PROCESSOR_COUNT=1 DOTNET_GCHeapHardLimit=0x20000000
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet restore src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj --disable-parallel
 COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/ src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/
+COPY src/CQRS/Application/Yeshua.CQRS.Application.Command/ src/CQRS/Application/Yeshua.CQRS.Application.Command/
+COPY src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/ src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/
+COPY src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/ src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/
+COPY src/CQRS/Domain/Yeshua.CQRS.Domain/ src/CQRS/Domain/Yeshua.CQRS.Domain/
+COPY src/CQRS/Domain/Yeshua.Central.CQRS.Domain/ src/CQRS/Domain/Yeshua.Central.CQRS.Domain/
+COPY src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/ src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/
+COPY src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/ src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/
 # A cached restore layer does not guarantee the disposable NuGet mount survived GC.
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet publish src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj -p:RestoreForce=true -p:RestoreDisableParallel=true -c Release -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -o /app/publish

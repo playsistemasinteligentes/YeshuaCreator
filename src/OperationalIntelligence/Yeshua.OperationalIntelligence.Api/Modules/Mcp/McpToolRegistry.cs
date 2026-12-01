@@ -28,11 +28,12 @@ public sealed class McpToolRegistry
                 Description = tool.Description,
                 InputSchema = JsonSerializer.SerializeToElement(tool.InputSchema, JsonOptions),
                 OutputSchema = McpOutputSchemas.For(tool.Name),
+                Meta = tool.Metadata,
                 Annotations = new ToolAnnotations
                 {
                     ReadOnlyHint = tool.IsReadOnly,
                     DestructiveHint = !tool.IsReadOnly,
-                    IdempotentHint = true,
+                    IdempotentHint = tool.IsIdempotent,
                     OpenWorldHint = tool.IsOpenWorld
                 }
             })
@@ -55,6 +56,7 @@ public sealed class McpToolRegistry
             {
                 Content = result.Content.Select(item => (ContentBlock)new TextContentBlock { Text = item.Text }).ToArray(),
                 StructuredContent = structured,
+                Meta = result.Meta,
                 IsError = result.IsError
             };
         }

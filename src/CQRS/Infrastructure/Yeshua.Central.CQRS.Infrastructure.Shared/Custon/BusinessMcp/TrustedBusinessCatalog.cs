@@ -9,7 +9,7 @@ namespace Central.BusinessMcp;
 // versioned OpenAPI from an approved application's existing Swagger pipeline.
 public sealed class TrustedBusinessCatalog
 {
-    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, Uri Target, string Grant, string Scope, JsonSchema Validator);
+    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, Uri Target, string Grant, string Scope, JsonSchema Validator, bool PublicMetadata);
     private readonly FrozenDictionary<(string, string), Entry> entries;
 
     public sealed record Source(string Application, Uri BaseAddress, JsonElement OpenApi,
@@ -60,7 +60,7 @@ public sealed class TrustedBusinessCatalog
                     .GetProperty("application/json").GetProperty("schema"), false);
                 var contract = new BusinessOperation(source.Application, exposure.OperationId, description, input, output);
                 result.Add((source.Application, exposure.OperationId), new(contract, source.BaseAddress, new Uri(source.BaseAddress, path.Name.TrimStart('/')),
-                    exposure.Grant, exposure.Scope, JsonSchema.FromText(input.GetRawText())));
+                    exposure.Grant, exposure.Scope, JsonSchema.FromText(input.GetRawText()), exposure.PublicMetadata));
             }
         }
         entries = result.ToFrozenDictionary();
@@ -78,6 +78,10 @@ public sealed class TrustedBusinessCatalog
             && segment is not ("." or "..") && segment != "yapi"
             && segment.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')));
     }
+    // Only explicitly reviewed public metadata. No identity, grants or target URLs.
+    public IReadOnlyList<BusinessOperation> PublicOperations(string? application = null) => entries.Values
+        .Where(e => e.PublicMetadata && (application is null || e.Contract.Application == application))
+        .Select(e => e.Contract).OrderBy(c => c.Application).ThenBy(c => c.Id).ToArray();
     internal IEnumerable<Entry> Entries => entries.Values;
     internal Entry? Find(string app, string operation) => entries.GetValueOrDefault((app, operation));
     private static bool Flag(JsonElement element, string key) => element.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.True;

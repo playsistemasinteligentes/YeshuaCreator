@@ -1,0 +1,3 @@
+  Yeshua.Central.CQRS.Infrastructure.Shared -> /workspace/tasks/dfdacb60af90415080847626715fd16e/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/bin/Release/net8.0/Yeshua.Central.CQRS.Infrastructure.Shared.dll
+  Yeshua.OperationalIntelligence.Api -> /workspace/tasks/dfdacb60af90415080847626715fd16e/src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/bin/Release/net8.0/Yeshua.OperationalIntelligence.Api.dll
+  Yeshua.OperationalIntelligence.Api -> /tmp/issue79-publish/

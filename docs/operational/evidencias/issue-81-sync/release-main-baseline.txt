@@ -1,0 +1,143 @@
+TAP version 13
+# Subtest: primeiro merge: um incremento; tag aponta para props correto e commit associado a PR
+not ok 1 - primeiro merge: um incremento; tag aponta para props correto e commit associado a PR
+  ---
+  duration_ms: 5.504284
+  type: 'test'
+  location: '/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '1.0.27' !== '1.0.1'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1.0.1'
+  actual: '1.0.27'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:85:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: rerun antigo depois de outro merge nao incrementa nem cria segunda tag
+ok 2 - rerun antigo depois de outro merge nao incrementa nem cria segunda tag
+  ---
+  duration_ms: 3.998381
+  type: 'test'
+  ...
+# Subtest: falha entre commit e tag recupera somente tag
+ok 3 - falha entre commit e tag recupera somente tag
+  ---
+  duration_ms: 1.461177
+  type: 'test'
+  ...
+# Subtest: respostas perdidas apos update e tag sao idempotentes
+ok 4 - respostas perdidas apos update e tag sao idempotentes
+  ---
+  duration_ms: 1.044529
+  type: 'test'
+  ...
+# Subtest: tres merges concorrentes e reruns concorrentes preservam todos os incrementos
+not ok 5 - tres merges concorrentes e reruns concorrentes preservam todos os incrementos
+  ---
+  duration_ms: 4.805679
+  type: 'test'
+  location: '/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   '1.0.27',
+    +   '1.0.28',
+    +   '1.0.29'
+    -   '1.0.1',
+    -   '1.0.2',
+    -   '1.0.3'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '1.0.1'
+    1: '1.0.2'
+    2: '1.0.3'
+  actual:
+    0: '1.0.27'
+    1: '1.0.28'
+    2: '1.0.29'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:112:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: main protegida recusa escrita sem tag e sem contorno
+ok 6 - main protegida recusa escrita sem tag e sem contorno
+  ---
+  duration_ms: 0.486278
+  type: 'test'
+  ...
+# Subtest: colisao de tag nunca move tag nem grava props
+not ok 7 - colisao de tag nunca move tag nem grava props
+  ---
+  duration_ms: 0.606112
+  type: 'test'
+  location: '/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:121:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:123:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: dry run sem escrita; dispatch restrito a main e PR incorporada
+not ok 8 - dry run sem escrita; dispatch restrito a main e PR incorporada
+  ---
+  duration_ms: 0.450471
+  type: 'test'
+  location: '/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '1.0.27' !== '1.0.1'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1.0.1'
+  actual: '1.0.27'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/issue81-release-main-check/tests/ReleaseAutomation/release.test.cjs:127:52)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: aprovacao, abertura e fechamento sem merge nao publicam
+ok 9 - aprovacao, abertura e fechamento sem merge nao publicam
+  ---
+  duration_ms: 0.693795
+  type: 'test'
+  ...
+# Subtest: formato unico .NET, patch e limite de assembly
+ok 10 - formato unico .NET, patch e limite de assembly
+  ---
+  duration_ms: 0.706348
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 6
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156.324396

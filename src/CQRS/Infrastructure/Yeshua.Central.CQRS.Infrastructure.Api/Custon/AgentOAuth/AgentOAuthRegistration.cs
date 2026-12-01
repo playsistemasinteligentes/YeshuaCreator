@@ -90,25 +90,7 @@ public static class AgentOAuthRegistration
                 return default;
             }));
         });
-        services.AddAuthentication().AddJwtBearer(AgentOAuthOptions.ResourceScheme, bearer =>
-        {
-            bearer.MapInboundClaims = false;
-            bearer.Configuration = new OpenIdConnectConfiguration { Issuer = options.Issuer };
-            bearer.TokenValidationParameters = new()
-            {
-                ValidateIssuer = true, ValidIssuer = options.Issuer,
-                ValidateAudience = true, ValidAudience = options.Resource,
-                ValidateLifetime = true, ClockSkew = TimeSpan.Zero,
-                RequireExpirationTime = true, RequireSignedTokens = true, ValidateIssuerSigningKey = true,
-                IssuerSigningKey = options.SigningKey(), ValidTypes = ["at+jwt"]
-            };
-            bearer.Events = new JwtBearerEvents { OnChallenge = context =>
-            {
-                context.HandleResponse(); context.Response.StatusCode = 401;
-                context.Response.Headers.WWWAuthenticate = $"Bearer resource_metadata=\"{MetadataUri(options)}\", scope=\"business:discover\"";
-                return Task.CompletedTask;
-            } };
-        });
+        services.AddCentralAgentResourceAuthentication(options);
         services.AddAuthorization(authorization => authorization.AddPolicy(AgentOAuthOptions.ResourcePolicy, policy =>
             policy.AddAuthenticationSchemes(AgentOAuthOptions.ResourceScheme).RequireAuthenticatedUser()
                 .RequireClaim("token_kind", "delegated").RequireClaim("delegation_kind", "external_agent").RequireClaim("tenantId").RequireClaim("client_id").RequireClaim("delegation_id")));

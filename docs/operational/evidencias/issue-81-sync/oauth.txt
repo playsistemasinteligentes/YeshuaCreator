@@ -1,0 +1,9 @@
+Test run for /tmp/issue81-sync-dotnet/bin/Yeshua.Central.BusinessMcp.Tests/debug/Yeshua.Central.BusinessMcp.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:21.47]     Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayCarriesLargeSignedSelfContainedTokenAndKeepsAdministrativeSessionSeparate [SKIP]
+  Skipped Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayCarriesLargeSignedSelfContainedTokenAndKeepsAdministrativeSessionSeparate [1 ms]
+[xUnit.net 00:00:22.20]     Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayPreservesCorrelationAuthorizationPrefixAndOverwritesSpoofedScheme [SKIP]
+  Skipped Yeshua.Central.BusinessMcp.Tests.AgentOAuthFlowTests.GatewayPreservesCorrelationAuthorizationPrefixAndOverwritesSpoofedScheme [1 ms]
+
+Passed!  - Failed:     0, Passed:   115, Skipped:     2, Total:   117, Duration: 28 s - Yeshua.Central.BusinessMcp.Tests.dll (net8.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

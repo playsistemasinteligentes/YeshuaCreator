@@ -1,0 +1,142 @@
+{
+  "pinnedMain": "1c91fabe40ea6e4be7e8fe885462ce0cf0d1e2e9",
+  "unchangedHead": "552df521c87d9313c8b58b828822300d863a5073",
+  "mainAgentsPreservedAsPrefix": true,
+  "mainFiles": [
+    {
+      "path": "Directory.Build.props",
+      "blobSha": "5b15f82e187ad8468289c3687201bad7a254f973",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/AGENT_OAUTH.md",
+      "blobSha": "36031e8fd3b618c94285454a73749747ffb04fb8",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/VALIDATION.md",
+      "blobSha": "1ed1cefd360766578a7d5ec1b761c966014edd09",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/deploy-bridge.txt",
+      "blobSha": "c990bc1607de5ef7fe8fd9fb7de2aa8feeab2140",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/deploy-entry-final.txt",
+      "blobSha": "b90b082504cde16d21654eb26226e37f7b0cf977",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/deploy-entry-initial-failed.txt",
+      "blobSha": "dc7f4ad6504f2d2be1b4fe227ccdeb1c225e48b3",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/disk-metrics.json",
+      "blobSha": "7857cec127718818b549928e5cb6f6b3bc01ef71",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/environment.json",
+      "blobSha": "0f02018ebb9e7136648f35c0aeb40dfcda5e0aa7",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/http.json",
+      "blobSha": "7005570cf32acda194bd1f626abb30554d0f1717",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/local-authorization-cost.json",
+      "blobSha": "5a915edfe7b52cc0b8ba419ca21b4aa404a4bfff",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/mcp-validator.txt",
+      "blobSha": "e4f9035fa6551f0740a384dec1e4a4bd318ab836",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/bridge.txt",
+      "blobSha": "2acf1c4f9e843017b297a8e99a0991cb8831e99f",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/central.txt",
+      "blobSha": "91adc15c3a7e26001bcd103331a26e77289f26c8",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/entry.txt",
+      "blobSha": "3af7e52e196bc38fe441b7504fe17ba1c115a442",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/operational.txt",
+      "blobSha": "3b9fb73b3a431a8fd9907db58aa33c69c4217d04",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/orchestration.txt",
+      "blobSha": "0bff167e14727c8e0a1b25c78041d46f7b291164",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/remote.json",
+      "blobSha": "ae976df226e887dca43473ccdcff4b7bad34a9c1",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/routes.txt",
+      "blobSha": "aaa3c5c78f1d13d8bdcfb1037a4dbe41f196d2f9",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/pr80-review/tests.json",
+      "blobSha": "7a4f9b919637e90bd1ecfe71b89b195b0006e759",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/private-physical-failed.txt",
+      "blobSha": "e434a7331004406dddec633f227320d4dde2c020",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/private-virtual.txt",
+      "blobSha": "47d75206840ab831061d351c64c0ea3d6bc4f2dd",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/public-mcp.json",
+      "blobSha": "00af9ee29e9c291fce7e6c1a48e37bf4cb553390",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/tests.json",
+      "blobSha": "07c32f43e6328f2681e9db671d0a6f08dbb02ec7",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "docs/Central/evidencias/oauth-production-review-20261201/zero-authorization-io.json",
+      "blobSha": "fff6bfac6ade599e29aa686c1b8eb6e86cf6af14",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "infra/docker/deploy.sh",
+      "blobSha": "ea078117c8fcb76fcf6aa47a9c83f22fe43e4b21",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "tests/ReleaseAutomation/agent-oauth-deploy.test.py",
+      "blobSha": "3adb2725017864c5eae00f5ca81f4fe66d1c6035",
+      "matchesPinnedMain": true
+    },
+    {
+      "path": "tests/ReleaseAutomation/deploy.test.cjs",
+      "blobSha": "878c66323de1fe96e8e1ee70b1ebbd0ea52d656f",
+      "matchesPinnedMain": true
+    }
+  ]
+}

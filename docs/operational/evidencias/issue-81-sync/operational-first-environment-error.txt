@@ -1,0 +1,22 @@
+  Yeshua.Central.CQRS.Domain -> /tmp/issue81-sync-dotnet/bin/Yeshua.Central.CQRS.Domain/debug/Yeshua.Central.CQRS.Domain.dll
+  Yeshua.CQRS.Application.RepositoryInterfaces -> /tmp/issue81-sync-dotnet/bin/Yeshua.CQRS.Application.RepositoryInterfaces/debug/Yeshua.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.Central.CQRS.Application.RepositoryInterfaces -> /tmp/issue81-sync-dotnet/bin/Yeshua.Central.CQRS.Application.RepositoryInterfaces/debug/Yeshua.Central.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.CQRS.Application.Command -> /tmp/issue81-sync-dotnet/bin/Yeshua.CQRS.Application.Command/debug/Yeshua.CQRS.Application.Command.dll
+  Yeshua.CQRS.Infrastructure.Shared -> /tmp/issue81-sync-dotnet/bin/Yeshua.CQRS.Infrastructure.Shared/debug/Yeshua.CQRS.Infrastructure.Shared.dll
+  Yeshua.Central.CQRS.Infrastructure.Shared -> /tmp/issue81-sync-dotnet/bin/Yeshua.Central.CQRS.Infrastructure.Shared/debug/Yeshua.Central.CQRS.Infrastructure.Shared.dll
+  Yeshua.OperationalIntelligence.Api -> /tmp/issue81-sync-dotnet/bin/Yeshua.OperationalIntelligence.Api/debug/Yeshua.OperationalIntelligence.Api.dll
+  Yeshua.OperationalIntelligence.Api.Tests -> /tmp/issue81-sync-dotnet/bin/Yeshua.OperationalIntelligence.Api.Tests/debug/Yeshua.OperationalIntelligence.Api.Tests.dll
+Test run for /tmp/issue81-sync-dotnet/bin/Yeshua.OperationalIntelligence.Api.Tests/debug/Yeshua.OperationalIntelligence.Api.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+  Skipped OptionalNativeCodexProbeUsesEmptyHomeAndDoesNotStartLoginOrModel [23 ms]
+  Skipped NginxPublicRouteCannotPromoteBearerOrForwardedHeadersToAdministrativeMcp [6 ms]
+  Failed VersionedDeployDashboardIsDiscoveredWithoutPerPanelAdapter [18 ms]
+  Error Message:
+   Assert.IsNotNull failed. 
+  Stack Trace:
+     at Yeshua.OperationalIntelligence.Api.Tests.ObservabilityDashboardCatalogTests.VersionedDeployDashboardIsDiscoveredWithoutPerPanelAdapter() in /workspace/tasks/dfdacb60af90415080847626715fd16e/tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/ObservabilityDashboardCatalogTests.cs:line 64
+
+  Skipped SqlDiscoveryPinsBuildsReadsStoredCodeAndBoundsCyclicRelations [19 ms]
+
+Failed!  - Failed:     1, Passed:   122, Skipped:     3, Total:   126, Duration: 23 s - Yeshua.OperationalIntelligence.Api.Tests.dll (net8.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.
