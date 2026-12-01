@@ -17,6 +17,13 @@ public static class AgentTaskProtocol
         Diferencie o Front atual do snapshot indexado e dados runtime de inferencias do codigo.
         Ocorrencia textual e pista, nao prova de execucao. A leitura nao autoriza alterar Git ou enviar tarefas.
         Use yeshua_health para verificar a conexao. Dados de contas/logs mantem seu acesso proprio.
+        Para operar um aplicativo, descubra yeshua_business_applications e depois
+        yeshua_business_operations com o application retornado; leia descricao e schemas.
+        yeshua_business_execute recebe application, operation e parameters do contrato.
+        A descoberta e anonima; execucao exige OAuth da Central tambem no tunel privado.
+        Nao envie credenciais ou identidade de tenant/usuario nos argumentos.
+        Interfaces publicas, fontes indexadas e operacoes executaveis sao catalogos diferentes.
+        accepted nao significa conclusao; nao repita automaticamente uma execucao apos timeout.
         As ferramentas administrativas abaixo so existem quando anunciadas na conexao privada.
         Logs/erros usam periodo e aplicativo; includeKnowledgeReferences relaciona-os aos fontes.
         yeshua_logs_source_context parte de um log conhecido. Traces e metricas usam seus metodos proprios.
