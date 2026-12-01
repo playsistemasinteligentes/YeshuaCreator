@@ -3,6 +3,20 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Revisao OAuth de 2026-12-01 na task 482b7b68: preservar MCP operacional,
+  ferramentas publicas/privadas e tunel; nao unificar MCPs. Deploy oficial agora
+  reconcilia somente a rota 15-agent-oauth pelo Enabled booleano do mesmo perfil
+  privado exportado, exigindo HTTPS validado; desativacao remove somente essa
+  rota. Correcao/testes locais, sem acesso ao perfil efetivo da Central, SQL,
+  migration, registro de cliente ou deploy real. Probes publicos retornaram 404
+  para OAuth e 200 para saude operacional; isso nao identifica a causa do 404.
+  Cliente/redirect/tenant/ator de teste e consentimento humano seguem pendentes.
+  Tres ferramentas de negocio publicas na descoberta, com executor protegido,
+  sao estrategia futura; nao remover OAuth da descoberta nesta tarefa.
+  Evidencias e rollback em docs/Central/evidencias/oauth-production-review-20261201/VALIDATION.md.
+  Commit/push/PR pelo aplicativo ao finalizar ainda precisam de verificacao;
+  nao executar Git de escrita ou deploy pelo terminal desta task.
+
 - Atualizacao do operador #76: nao existe SQL Server separado de homologacao.
   Nao criar infraestrutura separada nem bloquear conclusao local por sua ausencia.
   Homologacao futura sera na base de producao destinada a testes, somente apos
