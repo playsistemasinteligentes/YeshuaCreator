@@ -407,6 +407,9 @@ public sealed partial class AgentOAuthFlowTests
         var metadata = Json(await client.GetStringAsync("/.well-known/oauth-authorization-server"));
         Assert.Equal(Issuer, metadata.GetProperty("issuer").GetString());
         Assert.True(metadata.GetProperty("authorization_response_iss_parameter_supported").GetBoolean());
+        Assert.Contains("none", metadata.GetProperty("token_endpoint_auth_methods_supported").EnumerateArray().Select(x => x.GetString()));
+        Assert.Contains("none", metadata.GetProperty("revocation_endpoint_auth_methods_supported").EnumerateArray().Select(x => x.GetString()));
+        Assert.DoesNotContain("openid", metadata.GetProperty("scopes_supported").EnumerateArray().Select(x => x.GetString()));
         Assert.Contains("S256", metadata.GetProperty("code_challenge_methods_supported").GetRawText());
         var keys = Json(await client.GetStringAsync(metadata.GetProperty("jwks_uri").GetString()));
         var key = keys.GetProperty("keys")[0];

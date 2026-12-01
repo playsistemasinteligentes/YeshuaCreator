@@ -65,6 +65,13 @@ public static class AgentOAuthRegistration
             server.AllowAuthorizationCodeFlow().AllowRefreshTokenFlow().RequireProofKeyForCodeExchange();
             server.RegisterScopes(options.SupportedScopes.ToArray());
             server.RegisterResources(options.Resource);
+            server.Configure(configuration =>
+            {
+                // Public clients already use code + PKCE without a secret.
+                // Publish that method and only the scopes this receiver accepts.
+                configuration.ClientAuthenticationMethods.Add("none");
+                configuration.Scopes.Remove(Scopes.OpenId);
+            });
             server.Configure(configuration => configuration.CodeChallengeMethods.Remove(CodeChallengeMethods.Plain));
             server.SetAuthorizationCodeLifetime(TimeSpan.FromMinutes(2));
             server.SetAccessTokenLifetime(TimeSpan.FromMinutes(5));
