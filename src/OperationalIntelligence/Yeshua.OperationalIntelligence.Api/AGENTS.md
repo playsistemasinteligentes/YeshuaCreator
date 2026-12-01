@@ -9,7 +9,9 @@ ficam em Modules/Mcp. O endpoint publico anuncia yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
 somente de metadados explicitamente publicos; execucao exige scheme OAuth da
-Central mesmo no listener privado. Catalogo real fechado e execucao desabilitada
+Central mesmo no listener privado. Catalogo real revisado em
+Infrastructure.Shared/Custon/BusinessMcp/Catalog, inicialmente duas consultas do
+Presenca; nao confundir com todos os apps indexados. Execucao desabilitada
 sem o mesmo perfil privado/root da Central. Reutiliza receiver/sender do
 Infrastructure.Shared da Central, sem consulta de autorizacao por operacao;
 consultas runtime/banco e yeshua_task_send/yeshua_task_read exigem loopback na porta

@@ -55,9 +55,7 @@ if (agentOAuth?.Enabled == true)
     var centralWriteConnection = builder.Configuration["MyConfig:WriteConectionString"];
     if (string.IsNullOrWhiteSpace(centralWriteConnection)) throw new InvalidOperationException("Agent OAuth requires the existing Central write connection.");
     builder.Services.AddCentralAgentOAuth(agentOAuth, jwtSettings.SecretKey, db => db.UseSqlServer(centralWriteConnection));
-    // Keep the existing business catalogue closed until its separate exposure
-    // mapping is reviewed. OAuth does not manufacture public business operations.
-    builder.Services.AddCentralBusinessMcp(new(new Uri(agentOAuth.Resource), new Uri(agentOAuth.Issuer)), new TrustedBusinessCatalog([]));
+    builder.Services.AddCentralBusinessMcp(new(new Uri(agentOAuth.Resource), new Uri(agentOAuth.Issuer)), PublishedBusinessCatalog.Load());
 }
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

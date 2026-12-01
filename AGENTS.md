@@ -3,6 +3,21 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Continuidade do operador em 2026-12-01, homologacao publica e privada:
+  o mesmo registry anuncia as tres tools de negocio nas duas entradas. O catalogo
+  compartilhado pelos hosts Central/Operational agora le uma projecao OpenAPI
+  revisada e embutida no Infrastructure.Shared da Central; comeca pelas consultas
+  ConsultarIdentidades/ConsultarRedacao do Presenca, sem exposicao automatica de
+  todos os endpoints. Schemas continuam produzidos pelo Swagger da API, com IDs,
+  descricoes da DSL e autorizacao efetiva dos endpoints. A projecao e atualizada
+  por scripts/operational/project-business-catalog.py, nunca por fetch/SQL em cada
+  chamada. Resource canonico novo e /operational/mcp; configuracao legada explicita
+  /business/mcp permanece aceita, com uma unica audiencia exata por perfil.
+  Discovery nao concede execucao: ambas as entradas exigem o mesmo OAuth para
+  negocio; ferramentas administrativas permanecem privadas. Login/consentimento
+  real e binding de cliente/base continuam necessarios antes de declarar o fluxo
+  do celular homologado. Nao presumir que SDK local ou tools/list valide essa UI.
+
 - Ordem corrigida do operador em 2026-12-01, continuidade da task 482b7b68:
   NAO executar deploy nem merge. Finalizar revisao/testes e publicacao da branch
   do PR #80 somente pelo aplicativo, preservando MCP operacional e tunel.

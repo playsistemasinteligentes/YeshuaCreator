@@ -374,6 +374,12 @@ Command
             return this;
         }
 
+        public UseCaseGroup Description(string description)
+        {
+            UseCaseSubGroup.Last().UseCaseCommand.Last().Description = description;
+            return this;
+        }
+
         public UseCaseGroup Internal()
         {
             UseCaseSubGroup.Last().UseCaseCommand.Last().IsInternal = true;

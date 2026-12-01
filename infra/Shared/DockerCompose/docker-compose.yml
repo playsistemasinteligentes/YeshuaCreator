@@ -52,6 +52,8 @@ services:
       ASPNETCORE_URLS: "http://0.0.0.0:5728;http://127.0.0.1:5729"
       ASPNETCORE_ENVIRONMENT: "Production"
       ConnectionStrings__OperationalIntelligence: "${YESHUA_SQL_OPERATIONAL_INTELLIGENCE:?Configure credentials.json}"
+      AgentOAuth__ProfileJson: "${YESHUA_CENTRAL_AGENT_OAUTH_JSON:-}"
+      JwtSettings__SecretKey: "${YESHUA_JWT_SECRET:?Configure credentials.json}"
       Mcp__LokiBaseUrl: "http://yeshua-observability:3100"
       Mcp__TempoBaseUrl: "http://yeshua-observability:3200"
       Mcp__PrometheusBaseUrl: "http://yeshua-observability:9090"

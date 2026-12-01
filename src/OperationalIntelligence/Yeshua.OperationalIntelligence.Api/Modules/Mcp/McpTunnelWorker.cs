@@ -12,7 +12,7 @@ public sealed class McpTunnelOptions
 
 public sealed class McpTunnelWorker(
     IOptions<McpTunnelOptions> options, IOptions<McpOptions> mcpOptions,
-    ILogger<McpTunnelWorker> logger) : BackgroundService
+    ILogger<McpTunnelWorker> logger, Central.AgentOAuth.AgentOAuthOptions? agentOAuth = null) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -66,6 +66,8 @@ public sealed class McpTunnelWorker(
             if (value is not null) start.Environment[name] = value;
         }
         start.Environment["CONTROL_PLANE_API_KEY"] = settings.ApiKey;
+        if (agentOAuth is { Enabled: true })
+            start.Environment["MCP_OAUTH_TRUSTED_ORIGINS"] = new Uri(agentOAuth.Issuer).GetLeftPart(UriPartial.Authority);
         using var process = new Process { StartInfo = start };
         if (!process.Start()) throw new InvalidOperationException("Tunnel client did not start.");
         try

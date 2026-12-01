@@ -97,8 +97,8 @@ public sealed class M000001 : MigrationBase
   commands.AddCommand("ConfigurarCanal", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
   commands.AddCommand("CriarPautaManual", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
   commands.AddCommand("SalvarRascunho", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
-  commands.AddCommand("ConsultarIdentidades", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
-  commands.AddCommand("ConsultarRedacao", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
+  commands.AddCommand("ConsultarIdentidades", new EditorialInput(), new EditorialOutput()).Description("Lista as identidades publicadoras acessíveis ao usuário autenticado no tenant atual. Não altera dados. Use os campos vazios e Dados como {}. Resultado contém o JSON retornado pela consulta editorial.").Authorization(Authorization.User).AddScope("presenca.editorial");
+  commands.AddCommand("ConsultarRedacao", new EditorialInput(), new EditorialOutput()).Description("Consulta a redação da identidade publicadora indicada em IdentidadeId, respeitando os vínculos editoriais do usuário e tenant autenticados. Não altera dados. Resultado contém o JSON da redação.").Authorization(Authorization.User).AddScope("presenca.editorial");
   commands.AddCommand("SubmeterRevisao", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
   commands.AddCommand("AprovarVersao", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");
   commands.AddCommand("RejeitarVersao", new EditorialInput(), new EditorialOutput()).Authorization(Authorization.User).AddScope("presenca.editorial");

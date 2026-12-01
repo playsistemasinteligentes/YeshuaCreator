@@ -20,6 +20,10 @@ class AgentOAuthCredentialsTests(unittest.TestCase):
         self.assertNotIn('\n', value)
         self.assertEqual(profile, json.loads(value))
         self.assertEqual(value, credentials.environment(doc, Path('/restored'), 'central')['YESHUA_CENTRAL_AGENT_OAUTH_JSON'])
+        for target in ('shared', 'all'):
+            exported = credentials.environment(doc, Path('/private'), target)
+            self.assertEqual(value, exported['YESHUA_CENTRAL_AGENT_OAUTH_JSON'])
+            self.assertEqual(credentials.environment(doc, Path('/private'), 'central')['YESHUA_JWT_SECRET'], exported['YESHUA_JWT_SECRET'])
 
     def test_rejects_truthy_enable_and_unconfigured_enabled_server(self):
         for profile in ({'Enabled': 'true'}, {'Enabled': 1}, {'Enabled': True}, {'Enabled': False, 'PermissionStore': 'parallel'}):

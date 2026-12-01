@@ -40,8 +40,8 @@ public sealed class AgentOAuthOptions
                 || uri.Query != "" || uri.Fragment != "") throw new InvalidOperationException("Agent OAuth requires fixed HTTPS issuer/resource URIs.");
         Issuer = new Uri(Issuer).AbsoluteUri;
         Resource = new Uri(Resource).AbsoluteUri;
-        if (new Uri(Resource).AbsolutePath != "/business/mcp" || new Uri(Resource).GetLeftPart(UriPartial.Authority) != new Uri(Issuer).GetLeftPart(UriPartial.Authority))
-            throw new InvalidOperationException("The agent resource must be /business/mcp on the configured Central issuer origin.");
+        if (new Uri(Resource).AbsolutePath is not ("/business/mcp" or "/operational/mcp") || new Uri(Resource).GetLeftPart(UriPartial.Authority) != new Uri(Issuer).GetLeftPart(UriPartial.Authority))
+            throw new InvalidOperationException("The agent resource must be /operational/mcp or the legacy /business/mcp on the configured Central issuer origin.");
         if (new Uri(Issuer).AbsolutePath != "/") throw new InvalidOperationException("Agent OAuth issuer must be an origin ending in '/'.");
         if (Clients.Count == 0 || Clients.Select(c => c.ClientId).Distinct(StringComparer.Ordinal).Count() != Clients.Count)
             throw new InvalidOperationException("Pre-registered agent clients are required.");

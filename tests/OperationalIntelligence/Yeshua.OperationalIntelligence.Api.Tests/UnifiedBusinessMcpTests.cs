@@ -48,12 +48,24 @@ public sealed partial class McpCompatibilityTests
     }
 
     [TestMethod]
-    public async Task UnifiedDefaultCatalogRemainsClosedAndRejectsCredentials()
+    public async Task UnifiedPublishedCatalogDiscoversRealContractsAndRejectsCredentials()
     {
         await using var host = await McpHost.StartAsync(productionCatalog: true);
         await using var client = await ConnectAsync(host.PublicUrl);
         var apps = await client.CallToolAsync("yeshua_business_applications");
-        Assert.AreEqual(0, apps.StructuredContent!.Value.GetProperty("applications").GetArrayLength());
+        Assert.AreEqual(false, apps.IsError ?? false, apps.Content.OfType<TextContentBlock>().First().Text);
+        var applications = apps.StructuredContent!.Value.GetProperty("applications");
+        Assert.AreEqual(1, applications.GetArrayLength());
+        Assert.AreEqual("Presenca", applications[0].GetProperty("id").GetString());
+        var contracts = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Presenca" });
+        var operations = contracts.StructuredContent!.Value.GetProperty("operations");
+        Assert.AreEqual(2, operations.GetArrayLength());
+        Assert.IsTrue(operations.EnumerateArray().All(op => op.GetProperty("id").GetString()!.StartsWith("Presenca.Presenca.Editorial.Consultar", StringComparison.Ordinal)));
+        Assert.IsFalse(contracts.StructuredContent.Value.GetRawText().Contains("https://playsis.com.br/apps/"));
+        Assert.IsFalse(contracts.StructuredContent.Value.GetRawText().Contains("presenca.editorial"));
+        await using var privateClient = await ConnectAsync(host.PrivateUrl);
+        var privateApps = await privateClient.CallToolAsync("yeshua_business_applications");
+        Assert.AreEqual(apps.StructuredContent.Value.GetRawText(), privateApps.StructuredContent!.Value.GetRawText());
         var args = BusinessFixture.Arguments();
         args["token"] = "must-not-be-accepted";
         Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
@@ -61,6 +73,26 @@ public sealed partial class McpCompatibilityTests
         args["parameters"] = new { nested = new { access_token = "must-not-be-accepted" } };
         Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", args)).IsError);
         Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);
+    }
+
+    [TestMethod]
+    public async Task UnifiedPrivateExecutionUsesTheSameOAuthWithoutTurningItIntoAdministrativeAccess()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        await using var anonymous = await ConnectAsync(host.PrivateUrl);
+        using var http = new HttpClient();
+        var metadata = JsonDocument.Parse(await http.GetStringAsync(new Uri(new Uri(host.PrivateUrl), "/.well-known/oauth-protected-resource/mcp"))).RootElement;
+        Assert.AreEqual("https://central.test/operational/mcp", metadata.GetProperty("resource").GetString());
+        Assert.AreEqual("https://central.test/", metadata.GetProperty("authorization_servers")[0].GetString());
+        Assert.IsFalse(metadata.GetRawText().Contains("PRIVATE KEY"));
+        Assert.AreEqual(true, (await anonymous.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);
+        Assert.AreEqual(0, fixture.Destination.Calls);
+        await using var authorized = await BusinessConnect(host.PrivateUrl, fixture.Token());
+        var result = await authorized.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+        Assert.AreEqual(false, result.IsError ?? false, result.Content.OfType<TextContentBlock>().First().Text);
+        Assert.AreEqual("completed", result.StructuredContent!.Value.GetProperty("outcome").GetString());
+        Assert.AreEqual(1, fixture.Destination.Calls);
     }
 
     [TestMethod]
@@ -109,7 +141,7 @@ public sealed partial class McpCompatibilityTests
         public BusinessFixture()
         {
             using var rsa = RSA.Create(2048);
-            options = new() { Enabled = true, Issuer = "https://central.test/", Resource = "https://central.test/business/mcp",
+            options = new() { Enabled = true, Issuer = "https://central.test/", Resource = "https://central.test/operational/mcp",
                 SigningPrivateKeyPem = rsa.ExportRSAPrivateKeyPem(), Clients = [new() { ClientId = "fixture", DisplayName = "Fixture",
                     Applications = ["Sample"], RedirectUris = ["https://client.test/callback"] }] };
         }
@@ -240,7 +272,7 @@ public sealed partial class McpCompatibilityTests
             return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
             {
                 Issuer = scenario == "issuer" ? "https://other.test/" : options.Issuer,
-                Audience = scenario == "audience" ? "other" : options.Resource, Subject = new ClaimsIdentity(claims),
+                Audience = scenario == "audience" ? "https://central.test/business/mcp" : options.Resource, Subject = new ClaimsIdentity(claims),
                 NotBefore = DateTime.UtcNow.AddMinutes(-10), Expires = scenario == "expired" ? DateTime.UtcNow.AddMinutes(-1) : expiration.UtcDateTime,
                 SigningCredentials = new(scenario == "signature" ? new RsaSecurityKey(other) : options.SigningKey(), SecurityAlgorithms.RsaSha256),
                 TokenType = scenario == "type" ? "JWT" : "at+jwt"

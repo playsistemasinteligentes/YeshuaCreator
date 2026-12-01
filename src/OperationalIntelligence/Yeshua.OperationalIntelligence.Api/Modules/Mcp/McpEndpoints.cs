@@ -12,6 +12,15 @@ public static class McpEndpoints
             return;
 
         app.MapMcp("/mcp");
+        // The tunnel probes the local /mcp binding. Publish the same fixed
+        // resource metadata as Central, never an identity derived from Host.
+        var agentOAuth = app.Services.GetService<Central.AgentOAuth.AgentOAuthOptions>();
+        if (agentOAuth is { Enabled: true })
+            app.MapGet("/.well-known/oauth-protected-resource/mcp", (HttpContext context) =>
+            {
+                context.Response.Headers.CacheControl = "no-store";
+                return Results.Json(Central.AgentOAuth.AgentResourceAuthentication.Metadata(agentOAuth));
+            }).AllowAnonymous();
         app.MapGet("/explorer/apps", async (HttpContext context, PublicAppExplorer explorer,
             string? application, string? screen, CancellationToken cancellationToken) =>
         {

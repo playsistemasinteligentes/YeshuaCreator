@@ -3653,7 +3653,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.CriarIdentidade")
+.WithDescription("")
+.Produces<Command.UseCase.CriarIdentidadeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialDefinirVinculoUseCase", async ([FromServices] Command.Receivers.UseCase.DefinirVinculoHandler receiver, [FromBody] Command.UseCase.DefinirVinculoInputCommand command) =>
@@ -3674,7 +3677,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.DefinirVinculo")
+.WithDescription("")
+.Produces<Command.UseCase.DefinirVinculoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialConfigurarCanalUseCase", async ([FromServices] Command.Receivers.UseCase.ConfigurarCanalHandler receiver, [FromBody] Command.UseCase.ConfigurarCanalInputCommand command) =>
@@ -3695,7 +3701,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ConfigurarCanal")
+.WithDescription("")
+.Produces<Command.UseCase.ConfigurarCanalOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialCriarPautaManualUseCase", async ([FromServices] Command.Receivers.UseCase.CriarPautaManualHandler receiver, [FromBody] Command.UseCase.CriarPautaManualInputCommand command) =>
@@ -3716,7 +3725,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.CriarPautaManual")
+.WithDescription("")
+.Produces<Command.UseCase.CriarPautaManualOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialSalvarRascunhoUseCase", async ([FromServices] Command.Receivers.UseCase.SalvarRascunhoHandler receiver, [FromBody] Command.UseCase.SalvarRascunhoInputCommand command) =>
@@ -3737,7 +3749,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.SalvarRascunho")
+.WithDescription("")
+.Produces<Command.UseCase.SalvarRascunhoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialConsultarIdentidadesUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarIdentidadesHandler receiver, [FromBody] Command.UseCase.ConsultarIdentidadesInputCommand command) =>
@@ -3758,7 +3773,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ConsultarIdentidades")
+.WithDescription("Lista as identidades publicadoras acess\u00EDveis ao usu\u00E1rio autenticado no tenant atual. N\u00E3o altera dados. Use os campos vazios e Dados como {}. Resultado cont\u00E9m o JSON retornado pela consulta editorial.")
+.Produces<Command.UseCase.ConsultarIdentidadesOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialConsultarRedacaoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarRedacaoHandler receiver, [FromBody] Command.UseCase.ConsultarRedacaoInputCommand command) =>
@@ -3779,7 +3797,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ConsultarRedacao")
+.WithDescription("Consulta a reda\u00E7\u00E3o da identidade publicadora indicada em IdentidadeId, respeitando os v\u00EDnculos editoriais do usu\u00E1rio e tenant autenticados. N\u00E3o altera dados. Resultado cont\u00E9m o JSON da reda\u00E7\u00E3o.")
+.Produces<Command.UseCase.ConsultarRedacaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialSubmeterRevisaoUseCase", async ([FromServices] Command.Receivers.UseCase.SubmeterRevisaoHandler receiver, [FromBody] Command.UseCase.SubmeterRevisaoInputCommand command) =>
@@ -3800,7 +3821,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.SubmeterRevisao")
+.WithDescription("")
+.Produces<Command.UseCase.SubmeterRevisaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialAprovarVersaoUseCase", async ([FromServices] Command.Receivers.UseCase.AprovarVersaoHandler receiver, [FromBody] Command.UseCase.AprovarVersaoInputCommand command) =>
@@ -3821,7 +3845,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.AprovarVersao")
+.WithDescription("")
+.Produces<Command.UseCase.AprovarVersaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialRejeitarVersaoUseCase", async ([FromServices] Command.Receivers.UseCase.RejeitarVersaoHandler receiver, [FromBody] Command.UseCase.RejeitarVersaoInputCommand command) =>
@@ -3842,7 +3869,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.RejeitarVersao")
+.WithDescription("")
+.Produces<Command.UseCase.RejeitarVersaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialSolicitarPublicacaoUseCase", async ([FromServices] Command.Receivers.UseCase.SolicitarPublicacaoHandler receiver, [FromBody] Command.UseCase.SolicitarPublicacaoInputCommand command) =>
@@ -3863,7 +3893,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.SolicitarPublicacao")
+.WithDescription("")
+.Produces<Command.UseCase.SolicitarPublicacaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialConsultarOperacaoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarOperacaoHandler receiver, [FromBody] Command.UseCase.ConsultarOperacaoInputCommand command) =>
@@ -3884,7 +3917,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ConsultarOperacao")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarOperacaoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialReprocessarEntregaUseCase", async ([FromServices] Command.Receivers.UseCase.ReprocessarEntregaHandler receiver, [FromBody] Command.UseCase.ReprocessarEntregaInputCommand command) =>
@@ -3905,7 +3941,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ReprocessarEntrega")
+.WithDescription("")
+.Produces<Command.UseCase.ReprocessarEntregaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialReconciliarEntregaUseCase", async ([FromServices] Command.Receivers.UseCase.ReconciliarEntregaHandler receiver, [FromBody] Command.UseCase.ReconciliarEntregaInputCommand command) =>
@@ -3926,7 +3965,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ReconciliarEntrega")
+.WithDescription("")
+.Produces<Command.UseCase.ReconciliarEntregaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialConsultarAuditoriaUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarAuditoriaHandler receiver, [FromBody] Command.UseCase.ConsultarAuditoriaInputCommand command) =>
@@ -3947,7 +3989,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ConsultarAuditoria")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarAuditoriaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Presenca/EditorialReprocessarStatusEducacionalUseCase", async ([FromServices] Command.Receivers.UseCase.ReprocessarStatusEducacionalHandler receiver, [FromBody] Command.UseCase.ReprocessarStatusEducacionalInputCommand command) =>
@@ -3968,7 +4013,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Presenca.Editorial.ReprocessarStatusEducacional")
+.WithDescription("")
+.Produces<Command.UseCase.ReprocessarStatusEducacionalOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
@@ -3989,7 +4037,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.FileUpload.Infra.StarSessionUpload")
+.WithDescription("")
+.Produces<Command.UseCase.StarSessionUploadOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraSendFileUseCase", async ([FromServices] Command.Receivers.UseCase.SendFileHandler receiver, [FromForm] Command.UseCase.SendFileInputCommand command) =>
@@ -4010,7 +4061,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).DisableAntiforgery()
+}).WithName("Presenca.FileUpload.Infra.SendFile")
+.WithDescription("")
+.Produces<Command.UseCase.SendFileOutputCommand>(StatusCodes.Status200OK)
+.DisableAntiforgery()
 .Accepts<Command.UseCase.SendFileInputCommand>("multipart/form-data")
 .RequireAuthorization();
 
@@ -4033,7 +4087,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Saga.Operacao.RetrySagaStep")
+.WithDescription("")
+.Produces<Command.UseCase.RetrySagaStepOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContascreateContaUseCase", async ([FromServices] Command.Receivers.UseCase.CreateContaHandler receiver, [FromBody] Command.UseCase.CreateContaInputCommand command) =>
@@ -4054,7 +4111,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-});
+}).WithName("Presenca.Y.Contas.CreateConta")
+.WithDescription("")
+.Produces<Command.UseCase.CreateContaOutputCommand>(StatusCodes.Status200OK)
+;
 
 
 app.MapPost("/yapi/Y/ContasLoginUseCase", async ([FromServices] Command.Receivers.UseCase.LoginHandler receiver, [FromBody] Command.UseCase.LoginInputCommand command) =>
@@ -4075,7 +4135,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Y.Contas.Login")
+.WithDescription("")
+.Produces<Command.UseCase.LoginOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasRecoveryAccountUseCase", async ([FromServices] Command.Receivers.UseCase.RecoveryAccountHandler receiver, [FromBody] Command.UseCase.RecoveryAccountInputCommand command) =>
@@ -4096,7 +4159,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Y.Contas.RecoveryAccount")
+.WithDescription("")
+.Produces<Command.UseCase.RecoveryAccountOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasOpenApplicationSessionUseCase", async ([FromServices] Command.Receivers.UseCase.OpenApplicationSessionHandler receiver, [FromBody] Command.UseCase.OpenApplicationSessionInputCommand command) =>
@@ -4117,10 +4183,24 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Presenca.Y.Contas.OpenApplicationSession")
+.WithDescription("")
+.Produces<Command.UseCase.OpenApplicationSessionOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 #endregion
+}
+}
+public sealed class YeshuaAuthorizationOperationFilter : Swashbuckle.AspNetCore.SwaggerGen.IOperationFilter
+{
+public void Apply(Microsoft.OpenApi.Models.OpenApiOperation operation, Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext context)
+{
+var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+var description = metadata.OfType<Microsoft.AspNetCore.Http.Metadata.IEndpointDescriptionMetadata>().LastOrDefault()?.Description;
+if (!string.IsNullOrWhiteSpace(description)) operation.Description = description;
+if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()) return;
+operation.Security = new List<Microsoft.OpenApi.Models.OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } };
 }
 }
 }
