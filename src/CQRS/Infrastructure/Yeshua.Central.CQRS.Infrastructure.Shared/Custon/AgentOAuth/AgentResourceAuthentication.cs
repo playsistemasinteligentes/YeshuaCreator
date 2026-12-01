@@ -31,4 +31,9 @@ public static class AgentResourceAuthentication
     }
     public static string MetadataUri(AgentOAuthOptions options) => new Uri(options.Resource).GetLeftPart(UriPartial.Authority)
         + "/.well-known/oauth-protected-resource" + new Uri(options.Resource).AbsolutePath;
+    public static object Metadata(AgentOAuthOptions options) => new
+    {
+        resource = options.Resource, authorization_servers = new[] { options.Issuer },
+        bearer_methods_supported = new[] { "header" }, scopes_supported = options.SupportedScopes
+    };
 }

@@ -72,8 +72,8 @@ public static class AgentOAuthEndpoints
         app.MapGet(new Uri(AgentOAuthRegistration.MetadataUri(options)).AbsolutePath, (HttpContext http) =>
         {
             Secure(http);
-            return Results.Json(new { resource = options.Resource, authorization_servers = new[] { options.Issuer },
-                bearer_methods_supported = new[] { "header" }, scopes_supported = new[] { "business:discover" } });
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Json(AgentResourceAuthentication.Metadata(options));
         }).AllowAnonymous();
         // A regular Central session owns grant management. No OAuth delegate, Admin
         // inference, tenant/user form field, or guessed grant ID can revoke another owner.

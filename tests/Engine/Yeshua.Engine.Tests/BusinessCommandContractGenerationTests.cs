@@ -23,6 +23,9 @@ public class BusinessCommandContractGenerationTests
             StringAssert.Contains(code, ".WithName(\"Sample.Commands.Actions.Execute\")");
             StringAssert.Contains(code, "ExecuteOutputCommand>(StatusCodes.Status200OK)");
             StringAssert.Contains(code, ".WithDescription(");
+            StringAssert.Contains(code, "Description from the DSL");
+            StringAssert.Contains(code, "YeshuaAuthorizationOperationFilter");
+            StringAssert.Contains(code, "IAllowAnonymous");
             Assert.IsFalse(code.Contains("ActionsHiddenUseCase"));
             Assert.AreEqual("custom-owned", File.ReadAllText(custom));
         }
@@ -33,7 +36,7 @@ public class BusinessCommandContractGenerationTests
         public override void Up()
         {
             var group = AddUsecaseGroup("Commands").AddUseCaseSubGrup("Actions");
-            group.AddCommand("Execute", new Input(), new Output());
+            group.AddCommand("Execute", new Input(), new Output()).Description("Description from the DSL");
             group.AddCommand("Hidden", new Input(), new Output()).Internal();
         }
     }

@@ -406,6 +406,7 @@ public sealed partial class AgentOAuthFlowTests
         await using var host = await Host.Start(); using var client = host.Client();
         var metadata = Json(await client.GetStringAsync("/.well-known/oauth-authorization-server"));
         Assert.Equal(Issuer, metadata.GetProperty("issuer").GetString());
+        Assert.True(metadata.GetProperty("authorization_response_iss_parameter_supported").GetBoolean());
         Assert.Contains("S256", metadata.GetProperty("code_challenge_methods_supported").GetRawText());
         var keys = Json(await client.GetStringAsync(metadata.GetProperty("jwks_uri").GetString()));
         var key = keys.GetProperty("keys")[0];
@@ -413,6 +414,7 @@ public sealed partial class AgentOAuthFlowTests
         Assert.False(key.TryGetProperty("d", out _));
         var resource = Json(await client.GetStringAsync("/.well-known/oauth-protected-resource/business/mcp"));
         Assert.Equal(Resource, resource.GetProperty("resource").GetString());
+        Assert.Contains("application:Central", resource.GetProperty("scopes_supported").GetRawText());
         using var rejected = await client.GetAsync("/business/mcp");
         Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
         Assert.Contains("resource_metadata", rejected.Headers.WwwAuthenticate.ToString());

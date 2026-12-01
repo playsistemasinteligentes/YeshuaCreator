@@ -605,6 +605,17 @@ namespace Dominio.Schemas.CQRS
 
             sb.AppendLine("}");
             sb.AppendLine("}");
+            sb.AppendLine("public sealed class YeshuaAuthorizationOperationFilter : Swashbuckle.AspNetCore.SwaggerGen.IOperationFilter");
+            sb.AppendLine("{");
+            sb.AppendLine("public void Apply(Microsoft.OpenApi.Models.OpenApiOperation operation, Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext context)");
+            sb.AppendLine("{");
+            sb.AppendLine("var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;");
+            sb.AppendLine("var description = metadata.OfType<Microsoft.AspNetCore.Http.Metadata.IEndpointDescriptionMetadata>().LastOrDefault()?.Description;");
+            sb.AppendLine("if (!string.IsNullOrWhiteSpace(description)) operation.Description = description;");
+            sb.AppendLine("if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()) return;");
+            sb.AppendLine("operation.Security = new List<Microsoft.OpenApi.Models.OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = \"Bearer\" } }] = Array.Empty<string>() } };");
+            sb.AppendLine("}");
+            sb.AppendLine("}");
             sb.AppendLine("}");
 
             return sb;

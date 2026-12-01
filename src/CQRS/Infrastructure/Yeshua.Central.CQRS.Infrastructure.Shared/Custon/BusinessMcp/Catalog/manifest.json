@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "application": "Presenca",
+      "baseAddress": "https://playsis.com.br/apps/presenca/",
+      "openApi": "Presenca.openapi.json",
+      "exposures": [
+        {
+          "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
+          "grant": "presenca.editorial",
+          "scope": "application:Presenca",
+          "publicMetadata": true
+        },
+        {
+          "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
+          "grant": "presenca.editorial",
+          "scope": "application:Presenca",
+          "publicMetadata": true
+        }
+      ]
+    }
+  ]
+}

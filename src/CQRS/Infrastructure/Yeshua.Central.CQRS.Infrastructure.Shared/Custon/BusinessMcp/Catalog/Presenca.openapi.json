@@ -1,0 +1,164 @@
+{
+  "components": {
+    "schemas": {
+      "ConsultarIdentidadesInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "chave": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dados": {
+            "nullable": true,
+            "type": "string"
+          },
+          "identidadeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registroId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "versaoEsperada": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarIdentidadesOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "resultado": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarRedacaoInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "chave": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dados": {
+            "nullable": true,
+            "type": "string"
+          },
+          "identidadeId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registroId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "versaoEsperada": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarRedacaoOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "resultado": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.Presenca.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/Presenca/EditorialConsultarIdentidadesUseCase": {
+      "post": {
+        "description": "Lista as identidades publicadoras acessíveis ao usuário autenticado no tenant atual. Não altera dados. Use os campos vazios e Dados como {}. Resultado contém o JSON retornado pela consulta editorial.",
+        "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarIdentidadesInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarIdentidadesOutputCommand"
+                }
+              }
+            },
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Presenca.CQRS.Infrastructure.Api"
+        ]
+      }
+    },
+    "/yapi/Presenca/EditorialConsultarRedacaoUseCase": {
+      "post": {
+        "description": "Consulta a redação da identidade publicadora indicada em IdentidadeId, respeitando os vínculos editoriais do usuário e tenant autenticados. Não altera dados. Resultado contém o JSON da redação.",
+        "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarRedacaoInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarRedacaoOutputCommand"
+                }
+              }
+            },
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Presenca.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

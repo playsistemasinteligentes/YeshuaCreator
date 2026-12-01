@@ -8,8 +8,7 @@ public static class UnifiedBusinessRegistration
 {
     public static IServiceCollection AddUnifiedBusinessTools(this IServiceCollection services)
     {
-        // Deliberately closed until a reviewed, versioned OpenAPI projection is supplied.
-        services.TryAddSingleton(new TrustedBusinessCatalog([]));
+        services.TryAddSingleton(PublishedBusinessCatalog.Load());
         services.AddScoped<IMcpTool>(sp => new UnifiedBusinessTool("applications", sp));
         services.AddScoped<IMcpTool>(sp => new UnifiedBusinessTool("operations", sp));
         services.AddScoped<IMcpTool>(sp => new UnifiedBusinessTool("execute", sp));

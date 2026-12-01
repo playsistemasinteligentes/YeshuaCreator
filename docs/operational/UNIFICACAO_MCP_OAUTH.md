@@ -1,7 +1,9 @@
 # Unificacao MCP e OAuth — issue #79
 
-Implementacao local na branch preparada para a task. Nao ativa perfil, catalogo,
-rota, cliente, banco ou publicacao. Nao altera o PR #80 nem incorpora seus commits.
+Atualizacao de homologacao em 2026-12-01. A implementacao unificada ja esta na
+main (PR #81); esta continuidade completa a alimentacao do catalogo e a preparacao
+das duas entradas. Nao equivale a login/consentimento real nem ativa OAuth por si.
+Os registros abaixo sobre PR #80 descrevem a etapa anterior, ja integrada.
 
 ## Contrato
 
@@ -18,8 +20,20 @@ anteriores e mais tres:
 versionada/revisada do OpenAPI e dos grants pode marcar exposicoes publicas. Nao ha
 fetch de Swagger por chamada, URL do cliente, inferencia pelo menu ou liberacao de
 todo endpoint HTTP. Metadados nao incluem destino, grants, contas ou configuracao.
-O catalogo real permanece vazio, como em #76. Descoberta vazia nao prova que nao
-existem aplicativos. A descoberta publica nao concede direito de executar.
+O catalogo compartilhado PublishedBusinessCatalog le somente os JSON embutidos de
+Custon/BusinessMcp/Catalog no Infrastructure.Shared da Central, uma vez no startup.
+A primeira projecao revisada publica Presenca e as consultas ConsultarIdentidades
+e ConsultarRedacao, com grant presenca.editorial e scope application:Presenca.
+Outros aplicativos indexados nao entram automaticamente no executor. Descoberta
+nao concede direito de executar nem afirma que todos os aplicativos foram expostos.
+
+Os contratos sao extraidos do Swagger real pelo modo offline --export-openapi da
+API e recortados por scripts/operational/project-business-catalog.py conforme o
+manifest revisado. Nao se escrevem schemas de DTO manualmente. A Engine gera ID,
+saida tipada e filtro que preserva a descricao DSL e a autorizacao do endpoint;
+o filtro nunca declara autenticacao para endpoint anonimo. Regeneracao foi feita
+em diretorio de trabalho descartavel e somente EndPoints.cs do Presenca foi
+incorporado; Custon permanece preservado.
 
 Execucao exige o scheme `CentralAgentOAuth`, validacao local de assinatura, tipo
 `at+jwt`, issuer, audiencia e validade, alem de identidade de agente externo,
@@ -54,17 +68,26 @@ listener, usuario e mounts permanecem iguais.
 A API operacional reconhece `AgentOAuth:ProfileJson` e `JwtSettings:SecretKey`, os
 mesmos contratos derivados do provider privado unico da Central. Sem perfil habilitado,
 a execucao responde `business_execution_unavailable`. Perfil habilitado invalido falha
-na inicializacao. Nenhum novo arquivo de segredos, provider, env export ou alteracao
-de Compose/deploy foi introduzido. Nao ativar essas variaveis manualmente para contornar
-a etapa operacional de homologacao. A futura preparacao do ambiente deve reutilizar o
-loader privado existente e exigir ordem explicita.
+na inicializacao. O Compose Shared recebe agora AgentOAuth__ProfileJson e JwtSettings__SecretKey
+do mesmo exportador privado ja usado pela Central. Nao existe segundo arquivo de
+segredos. Perfil desabilitado segue desabilitado; habilitacao/provisioning real
+continuam sendo uma etapa separada, nao um efeito de compilar ou descobrir tools.
 
-O `Resource` canonico de #76 (`/business/mcp`) continua sendo a audiencia exata,
-sem aceitar `/mcp` ou outra audiencia como fallback. O desafio aponta para a mesma
-metadata canonica da Central. Nao houve migracao silenciosa de clientes/tokens.
-A compatibilidade do alias publico `/operational/mcp` com essa identidade de recurso
-precisa ser verificada no cliente real antes da publicacao; se o cliente exigir
-identidade diferente, a mudanca de protocolo/audiencia exige revisao especifica.
+O recurso canonico da conexao unificada e https://playsis.com.br/operational/mcp.
+O perfil pode escolher explicitamente esse caminho ou o legado /business/mcp,
+sempre na origem HTTPS do issuer; uma unica audiencia exata e validada. Token para
+o caminho legado e rejeitado quando o perfil escolhe o caminho unificado, sem
+fallback. A rota Nginx de metadata aceita os dois caminhos, sem substituir a rota
+operacional nem expor ferramentas administrativas.
+
+O listener local publica /.well-known/oauth-protected-resource/mcp com a mesma
+metadata fixa da Central quando OAuth esta habilitado. O filho tunnel-client
+recebe somente a origem do issuer em MCP_OAUTH_TRUSTED_ORIGINS; nao herda o perfil,
+chave RSA ou raiz JWT. A chave de transporte continua sendo somente a do tunel.
+O cliente instalado suporta esse parametro. O tunel encaminha bearer, mas a
+vinculacao OAuth da conexao e a identidade resource apresentada pelo produto ainda
+precisam ser conferidas no ChatGPT real; nao relaxar a audiencia para contornar
+uma eventual reescrita pelo tunel. O usuario deixou esse login para depois.
 
 ## ChatGPT e dependencia #80
 
@@ -80,13 +103,17 @@ consultadas em 2026-12-01. O cliente MCP oficial .NET foi exercitado. Nao foi te
 a UI de vinculacao do ChatGPT nem um conector instalado. Clientes pre-registrados
 continuam sendo exigidos por #76; nao foram criados DCR, CIMD ou login tool.
 
-O [PR #80](https://github.com/playsistemasinteligentes/YeshuaCreator/pull/80)
-estava **open**, nao integrado, HEAD `702f58afc1efe548992f289ea15162ffd008322a`
-na consulta. Ele altera a entrada de deploy, testes e documentacao/evidencias de
-ativacao OAuth. Nao altera os adapters de runtime usados nesta implementacao.
-Portanto nao impede implementacao/testes sinteticos locais. Publicacao real depende
-da revisao desse caminho de ativacao e da homologacao separada de #76, antes de
-publicar a unificacao. Nao foi feito cherry-pick, merge, deploy ou alteracao do PR.
+O PR #80 de reconciliacao das rotas e o PR #81 de unificacao estao integrados.
+Na verificacao do VPS em 2026-12-01, o checkout instalado ainda era 1c91fabe4
+(1.0.26), a descoberta tinha 4 ferramentas publicas e 21 privadas, sem as tres de
+negocio. O perfil Apps.Central.AgentOAuth estava ausente no credentials.json local
+e no servidor: Central recebia Enabled=false e o host operacional nao recebia o
+perfil. As rotas OAuth publicas retornavam 404. Esse diagnostico nao depende de SQL.
+
+O Swagger real do Fiscal tambem retornava 500: duplicidade de POST para a Inbox de
+YeshuaModuleEvent, gerada pela DSL e declarada novamente no Custon. A duplicata
+customizada e seu bootstrap SQL paralelo foram retirados; permanece a borda DSL
+com autenticacao, validacao do contrato e persistencia standard de Inbox.
 
 ## Antes de publicar
 
@@ -99,3 +126,20 @@ TLS/metadata, escopos, consentimento humano e comportamento do cliente real.
 Nenhum destes acessos ou efeitos foi executado nesta tarefa.
 
 Resultados e limites executados: [evidencias/issue-79/VALIDATION.md](evidencias/issue-79/VALIDATION.md).
+
+## Reproduzir a projecao sem acessar bancos
+
+1. Compilar o Studio e gerar em uma copia de trabalho com os projetos Shared e
+   a solucao presentes. Incorporar somente a saida regenerada necessaria.
+2. Compilar a API Presenca. Para exportar offline, fornecer uma chave JWT apenas
+   sintetica de pelo menos 32 bytes e YeshuaProcessing__Scope=contract-export.
+   Executar o DLL com --export-openapi <arquivo.json>. O modo materializa metadata
+   de routing sem iniciar o host, workers ou consultar SQL.
+3. Executar project-business-catalog.py com --manifest apontando para
+   Custon/BusinessMcp/Catalog/manifest.json, --application Presenca e --openapi
+   apontando para o export real. O script copia apenas operacoes revisadas e suas
+   referencias de schemas; falha para IDs ausentes/ambiguos ou referencias externas.
+4. Revisar o diff do JSON projetado e do manifest; executar os testes de catalogo,
+   compatibilidade MCP, OAuth e exportacao de configuracao privada.
+
+Nenhum teste descartavel deve ser apontado para as bases reais.

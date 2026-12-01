@@ -189,8 +189,8 @@ export async function runAcceptance(options) {
     const admin = new McpClient(options.privateUrl); clients.push(admin); await admin.connect();
     report.endpoints.private = { protocol: admin.protocol, tools: admin.tools.map(tool => tool.name) };
     await check('private.catalog', async () => {
-      requireEvidence(admin.tools.length === 15, 'Private catalog mismatch');
-      requireEvidence(admin.tools.filter(tool => tool.annotations?.readOnlyHint === false).length === 3, 'Mutation annotations mismatch');
+      requireEvidence(admin.tools.length === 24, 'Private catalog mismatch');
+      requireEvidence(admin.tools.filter(tool => tool.annotations?.readOnlyHint === false).length === 5, 'Mutation annotations mismatch');
       for (const tool of admin.tools) requireEvidence(tool.outputSchema?.properties || tool.outputSchema?.anyOf, `${tool.name}: no output contract`);
     });
     await check('private.task-base-ref', async () => {

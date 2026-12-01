@@ -2345,6 +2345,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<API.Migrations.YeshuaAuthorizationOperationFilter>();
     options.SwaggerDoc(""v1"", new OpenApiInfo { Title = builder.Environment.ApplicationName, Version = ""v1"" });
     options.AddSecurityDefinition(""Bearer"", new OpenApiSecurityScheme
     {
@@ -2433,6 +2434,16 @@ app.UseAuthorization();
 
 API.Migrations.Endpoints.MapEndpoints(app);
 API.Migrations.EndpointsCuston.MapEndpoints(app);
+
+if (args.Length == 2 && args[0] == ""--export-openapi"")
+{
+    app.UseRouting();
+    app.UseEndpoints(_ => { });
+    var document = app.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>().GetSwagger(""v1"");
+    using var output = File.CreateText(args[1]);
+    document.SerializeAsV3(new Microsoft.OpenApi.Writers.OpenApiJsonWriter(output));
+    return;
+}
 
 app.Run();".Replace("{APPLICATION}", GetApplicationName()));
 
