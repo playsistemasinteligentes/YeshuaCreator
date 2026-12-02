@@ -91,6 +91,9 @@ builder.Services.AddTransient<IRepository.Read.IDireitoUsoContratadoReadReposito
 builder.Services.AddTransient<IRepository.Write.IContratacaoUsoWriteRepository, Input.Repository.ContratacaoUso.ContratacaoUsoWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IContratacaoUsoReadRepository, Read.Repository.ContratacaoUsoReadRepository>();
 
+builder.Services.AddTransient<IRepository.Write.IyDatacenterAccessWriteRepository, Input.Repository.yDatacenterAccess.yDatacenterAccessWriteRepository>();
+builder.Services.AddTransient<IRepository.Read.IyDatacenterAccessReadRepository, Read.Repository.yDatacenterAccessReadRepository>();
+
 builder.Services.AddTransient<IRepository.Write.IyFileUploadWriteRepository, Input.Repository.yFileUpload.yFileUploadWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyFileUploadReadRepository, Read.Repository.yFileUploadReadRepository>();
 builder.Services.AddTransient<IQuery.Read.IyFileUploadQueryRead, Query.Read.yFileUploadQueryRead>();
@@ -358,6 +361,8 @@ builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarFinanceiroHandle
 builder.Services.AddTransient<Command.Receivers.UseCase.AdicionarCreditosCarteiraHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.AlocarCreditosCarteiraHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConfigurarAcessoDatacenterHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 

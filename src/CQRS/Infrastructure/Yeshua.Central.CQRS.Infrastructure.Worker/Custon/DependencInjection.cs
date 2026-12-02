@@ -3,11 +3,19 @@
 using Central.Infrastructure.OutboxDelivery;
 using Command.Patterns.OutBox;
 using Shared.Operational;
+using Shered.DB.Connection;
+using RepositoryInterfaces.Patterns.UnitOfWork;
 
 public static class CustonDependenceInjection
 {
     public static void MapCustonDependenceInjection(WebApplicationBuilder builder)
     {
+        builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository, Central.Repository.Security.DatacenterAccessReadRepository>();
+        builder.Services.AddKeyedScoped<IUnitOfWork>("Central.Datacenter.Write", (sp, _) =>
+            new InstrumentedUnitOfWork(new UnitOfWork(new SqlFactory(EnumSqlConections.SqlServer,
+                builder.Configuration["MyConfig:WriteConectionString"] ?? "")), sp.GetRequiredService<RepositoryTelemetry>()));
+        builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessWriteRepository>(sp =>
+            new Central.Repository.Security.DatacenterAccessWriteRepository(sp.GetRequiredKeyedService<IUnitOfWork>("Central.Datacenter.Write")));
         builder.Services.AddSingleton<Command.Patterns.FileUpload.UploadTokenHelper>(_ =>
             new(builder.Configuration["UploadTokens:SigningKey"] ?? string.Empty));
         if (!Enum.TryParse<TranscriptionDeliveryProvider>(

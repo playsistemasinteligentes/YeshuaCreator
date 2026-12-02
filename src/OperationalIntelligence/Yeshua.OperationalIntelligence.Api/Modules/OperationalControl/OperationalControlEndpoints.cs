@@ -1,3 +1,5 @@
+using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
+
 namespace Yeshua.OperationalIntelligence.Api.Modules.OperationalControl;
 
 public static class OperationalControlEndpoints
@@ -38,7 +40,7 @@ public static class OperationalControlEndpoints
                     return Results.BadRequest(new { error = exception.Message });
                 }
             })
-            .WithName("ReplaceOperationalLoggingPolicy");
+            .WithName("ReplaceOperationalLoggingPolicy").AddEndpointFilter<DatacenterHttpAccessFilter>();
 
         group.MapDelete("/{application}/{environment}/override", (
                 string application,
@@ -50,6 +52,6 @@ public static class OperationalControlEndpoints
                     ? Results.NotFound(new { error = $"Application '{application}' in environment '{environment}' has no baseline configuration." })
                     : Results.Ok(policy);
             })
-            .WithName("ResetOperationalLoggingPolicy");
+            .WithName("ResetOperationalLoggingPolicy").AddEndpointFilter<DatacenterHttpAccessFilter>();
     }
 }

@@ -3,6 +3,23 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Decisao de 2026-12-02: o MCP remoto unificado anuncia todas as ferramentas.
+  As 17 administrativas exigem OAuth da Central, scope `datacenter:admin` e a
+  permissao global `datacenter.administrar`. Ela pertence a conta da Central,
+  na tabela global/interna `yDatacenterAccess`, declarada na DSL da Central;
+  nunca inferir por tenant, perfil Admin, email ou consentimento OAuth.
+  Conceder/revogar e uma acao administrativa explicita pelo Command interno
+  `ConfigurarAcessoDatacenter`, acionado pelo modo de host `--datacenter-access`.
+  Deploy/migration nao concedem direitos nem reativam revogacoes. A concessao
+  acompanha o backup da Central. OAuth revalida na emissao/renovacao e o MCP
+  verifica o snapshot assinado, sem SQL por chamada, com residuo maximo de 5 min.
+  O agente interno preserva o listener local 5729; o tunel remoto pode ser
+  desativado por `McpTunnel.Enabled=false` no provider privado, sem alterar
+  logins Codex/Git ou tarefas. Rotas HTTP que devolvem evidencia runtime ou
+  alteram controle operacional usam a mesma decisao de acesso. Fontes/DSL e
+  descoberta publica continuam anonimas; permissao de datacenter nao substitui
+  os acessos convencionais dos aplicativos.
+
 - Direcao aprovada em 2026-12-02: o catalogo de negocio do MCP nasce da DSL,
   por `AddCommand(...).Description(...).ExposeToAgents()`. A Engine gera
   `Migration/BusinessCatalog.json` e o filtro Swagger tipado no projeto API.
@@ -15,8 +32,7 @@ Refinar este documento sempre que uma decisao arquitetural importante ficar mais
   no caminho de execucao. Exposicao nao concede direitos: OAuth, consentimento e
   permissoes do aplicativo continuam valendo. Novos contratos ainda usam Commands
   autenticados POST/JSON; CRUD PUT/DELETE e multipart nao sao inferidos ou adaptados
-  silenciosamente. A migracao dos metodos administrativos do tunel para OAuth
-  permanece somente para discussao posterior, sem implementacao nesta entrega.
+  silenciosamente. A direcao administrativa posterior esta registrada acima.
 
 - Continuidade do operador em 2026-12-01, homologacao publica e privada:
   o mesmo registry anuncia as tres tools de negocio nas duas entradas. O catalogo

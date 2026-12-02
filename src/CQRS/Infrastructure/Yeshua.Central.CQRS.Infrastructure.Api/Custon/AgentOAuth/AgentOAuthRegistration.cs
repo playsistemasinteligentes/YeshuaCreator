@@ -126,6 +126,8 @@ public static class AgentOAuthRegistration
                 Permissions.GrantTypes.RefreshToken, Permissions.ResponseTypes.Code,
                 Permissions.Prefixes.Scope + "business:discover"]);
             descriptor.AddResourcePermissions(options.Resource);
+            if (client.AllowDatacenterAdministration)
+                descriptor.Permissions.Add(Permissions.Prefixes.Scope + DatacenterDelegation.Scope);
             foreach (var app in client.Applications) descriptor.Permissions.Add(Permissions.Prefixes.Scope + AgentOAuthOptions.ApplicationScope(app));
             descriptor.Requirements.Add(Requirements.Features.ProofKeyForCodeExchange);
             var existing = await manager.FindByClientIdAsync(client.ClientId, ct);

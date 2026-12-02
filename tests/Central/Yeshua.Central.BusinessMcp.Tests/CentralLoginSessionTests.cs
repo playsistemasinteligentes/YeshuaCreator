@@ -10,6 +10,7 @@ using IRepository.Write;
 using Moq;
 using Repositorio.Outputs;
 using RepositoryInterfaces.Commercial.Central;
+using RepositoryInterfaces.Security.Central;
 using RepositoryInterfaces.Patterns.UnitOfWork;
 
 namespace Yeshua.Central.BusinessMcp.Tests;
@@ -56,6 +57,7 @@ public sealed class CentralLoginSessionTests
         internal Mock<IyUserWriteRepository> Writes = new();
         internal Mock<IyTenantApplicationReadRepository> Apps = new();
         internal Mock<IFinanceiroRepository> Finance = new();
+        internal Mock<IDatacenterAccessReadRepository> Datacenter = new();
         internal LoginHandler Login;
         internal CentralAgentIdentity OAuth;
         internal Fixture()
@@ -70,10 +72,11 @@ public sealed class CentralLoginSessionTests
                 new() { applicationkey = "Expired", tenantid = 7, validuntil = DateTime.UtcNow.AddDays(-1) },
                 new() { applicationkey = "Deleted", tenantid = 7, deleted = true, validuntil = DateTime.UtcNow.AddDays(1) }]);
             Finance.Setup(r => r.ReadRights(7)).Returns(Array.Empty<UsageRight>());
+            Datacenter.Setup(r => r.ReadPermissions(It.IsAny<int>())).Returns(Array.Empty<string>());
             var context = new Mock<IExecutionContext>();
             Login = new(new Mock<IUnitOfWork>().Object, new Mock<Dominio.Interfaces.ILogger>().Object,
-                context.Object, new Mock<IDomainTrackingPolicy>().Object, users.Object, Writes.Object, Apps.Object, tenants.Object, Finance.Object);
-            OAuth = new(Login, new CentralLoginSessionReader(users.Object, tenants.Object, Apps.Object, Finance.Object, context.Object));
+                context.Object, new Mock<IDomainTrackingPolicy>().Object, users.Object, Writes.Object, Apps.Object, tenants.Object, Finance.Object, Datacenter.Object);
+            OAuth = new(Login, new CentralLoginSessionReader(users.Object, tenants.Object, Apps.Object, Finance.Object, context.Object, Datacenter.Object));
         }
     }
 }

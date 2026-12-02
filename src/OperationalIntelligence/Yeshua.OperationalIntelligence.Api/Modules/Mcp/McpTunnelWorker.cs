@@ -5,6 +5,7 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
 public sealed class McpTunnelOptions
 {
+    public bool Enabled { get; init; }
     public string Id { get; init; } = "";
     public string ApiKey { get; init; } = "";
     public string Executable { get; init; } = "tunnel-client";
@@ -16,7 +17,7 @@ public sealed class McpTunnelWorker(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (string.IsNullOrWhiteSpace(options.Value.Id))
+        if (!options.Value.Enabled || string.IsNullOrWhiteSpace(options.Value.Id))
             return;
         while (!stoppingToken.IsCancellationRequested)
         {

@@ -49,11 +49,14 @@ public static class AgentOAuthEndpoints
                     {
                         "business:discover" => "Descobrir aplicativos e operações permitidos",
                         "offline_access" => "Renovar o acesso do agente por até sete dias",
+                        DatacenterDelegation.Scope => "Administrar todo o datacenter: consultar evidências e bancos, controlar agentes, tarefas e deploys. Exige concessão global explícita na Central",
                         _ when scope.StartsWith("application:", StringComparison.Ordinal) => "Usar " + scope["application:".Length..] + " com seus acessos atuais",
                         _ => scope
                     })).Append("</li>");
                 body.Append("</ul>")
-                    .Append("<p>O agente executará como você no seu tenant, sujeito aos acessos atuais. A renovação pode ser revogada na Central.</p>")
+                    .Append(request.GetScopes().Contains(DatacenterDelegation.Scope)
+                        ? "<p>Este acesso administrativo abrange a instalação e seus tenants. Consentir não concede essa permissão: sua conta já deve estar autorizada na Central. A renovação pode ser revogada na Central.</p>"
+                        : "<p>O agente executará como você no seu tenant, sujeito aos acessos atuais. A renovação pode ser revogada na Central.</p>")
                     .Append("<form class=\"yeshua-auth-form\" method=\"post\" action=\"/oauth/authorize\">");
                 foreach (var key in new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource" })
                 {

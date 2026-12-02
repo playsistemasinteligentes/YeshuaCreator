@@ -131,6 +131,25 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public static MyApp.QueryBuilder.Query<ContratacaoUso> Query() => new MyApp.QueryBuilder.Query<ContratacaoUso>();
     }
 
+    public class yDatacenterAccess
+    {
+        public string? Id { get; set; }
+        public int CentralUserId { get; set; }
+        public string Permission { get; set; }
+        public string SubjectEmail { get; set; }
+        public bool Enabled { get; set; }
+        public DateTime GrantedAtUtc { get; set; }
+        public DateTime? RevokedAtUtc { get; set; }
+        public string ChangedBy { get; set; }
+        public bool? Deleted { get; set; }
+        public DateTime? Changed { get; set; }
+        public int? UserId { get; set; }
+        public yUser yUser { get; set; }
+        public string OperationalEntityId { get; set; }
+
+        public static MyApp.QueryBuilder.Query<yDatacenterAccess> Query() => new MyApp.QueryBuilder.Query<yDatacenterAccess>();
+    }
+
     public class yFileUpload
     {
         public int? Id { get; set; }

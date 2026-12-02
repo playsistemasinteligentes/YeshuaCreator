@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -61,10 +62,10 @@ public sealed class DeployTests
         context.Connection.LocalIpAddress = IPAddress.Loopback;
         context.Connection.RemoteIpAddress = IPAddress.Loopback;
         context.Request.Headers["X-Forwarded-Port"] = "5729";
-        var access = new McpAccessPolicy(new HttpContextAccessor { HttpContext = context }, Options.Create(new McpOptions()));
+        var access = new McpAccessPolicy(new HttpContextAccessor { HttpContext = context }, Options.Create(new McpOptions()), new ServiceCollection().BuildServiceProvider());
         var registry = new McpToolRegistry([tool], access);
         var arguments = JsonSerializer.SerializeToElement(new { action = "execute", requestId = "test", target = "all" });
-        Assert.AreEqual(0, registry.List().Count);
+        Assert.AreEqual(1, registry.List().Count);
         Assert.IsTrue((await registry.CallAsync("yeshua_deploy", arguments, default)).IsError ?? false);
         Assert.AreEqual(0, bridge.Calls);
         context.Connection.LocalPort = 5729;

@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Command.UseCase;
 using Dominio.Commercial;
+using Dominio.Security.Central;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -113,6 +114,8 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         var requested = scopes.ToArray();
         return requested.Contains("business:discover", StringComparer.Ordinal)
             && requested.All(scope => scope is "business:discover" or "offline_access" ||
+                (scope == DatacenterDelegation.Scope && client.AllowDatacenterAdministration
+                    && owner.DatacenterPermissions.Contains(DatacenterPermissions.Administer, StringComparer.Ordinal)) ||
                 client.Applications.Any(app => AgentOAuthOptions.ApplicationScope(app) == scope
                     && owner.catalogos.Contains(app, StringComparer.OrdinalIgnoreCase)));
     }
@@ -126,6 +129,9 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         identity.SetClaim("owner_sub", owner.UserId.ToString());
         identity.SetClaim("token_kind", "delegated");
         identity.SetClaim("delegation_kind", "external_agent");
+        if (scopes.Contains(DatacenterDelegation.Scope, StringComparer.Ordinal)
+            && owner.DatacenterPermissions.Contains(DatacenterPermissions.Administer, StringComparer.Ordinal))
+            identity.SetClaim(DatacenterDelegation.PermissionClaim, DatacenterPermissions.Administer);
         // OAuth protocol constraints only narrow the existing application catalogue.
         var catalogs = owner.catalogos.Where(app => scopes.Contains(AgentOAuthOptions.ApplicationScope(app), StringComparer.Ordinal)).ToArray();
         identity.SetClaim("userCatalogs", string.Join(',', catalogs));

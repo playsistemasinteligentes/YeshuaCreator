@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
+using Central.AgentOAuth;
 
 namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
@@ -20,7 +21,6 @@ public sealed class McpToolRegistry
 
     public IList<Tool> List() =>
         _tools.Values
-            .Where(tool => tool.IsPublic || _access.HasPrivateAccess)
             .OrderBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase)
             .Select(tool => new Tool
             {
@@ -32,7 +32,13 @@ public sealed class McpToolRegistry
                 Meta = tool.Metadata ?? (tool.IsPublic ? new JsonObject
                 {
                     ["securitySchemes"] = new JsonArray(new JsonObject { ["type"] = "noauth" })
-                } : null),
+                } : new JsonObject
+                {
+                    ["securitySchemes"] = new JsonArray(new JsonObject
+                    {
+                        ["type"] = "oauth2", ["scopes"] = new JsonArray("business:discover", DatacenterDelegation.Scope)
+                    })
+                }),
                 Annotations = new ToolAnnotations
                 {
                     ReadOnlyHint = tool.IsReadOnly,
@@ -46,9 +52,11 @@ public sealed class McpToolRegistry
     public async Task<CallToolResult> CallAsync(
         string name, JsonElement arguments, CancellationToken cancellationToken)
     {
-        if (!_tools.TryGetValue(NormalizeName(name), out var tool) ||
-            (!tool.IsPublic && !_access.HasPrivateAccess))
-            return Error("Ferramenta indisponivel nesta conexao. Use o MCP privado pelo tunel autorizado.");
+        if (!_tools.TryGetValue(NormalizeName(name), out var tool))
+            return Error("Ferramenta desconhecida.");
+
+        if (!tool.IsPublic && await _access.AuthorizeAdministrationAsync() is { } denied)
+            return denied;
 
         try
         {
