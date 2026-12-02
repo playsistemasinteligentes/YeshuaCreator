@@ -1,23 +1,89 @@
 {
+  "generatedBy": "Yeshua.Engine + Swagger",
   "sources": [
+    {
+      "application": "APS.ADM",
+      "baseAddress": "https://playsis.com.br/apps/aps-adm/",
+      "exposures": [
+        {
+          "grant": "apsadm.planejamento-transporte.lentes.listar",
+          "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.ListarLentesPlanejamentoTransporte",
+          "publicMetadata": true,
+          "scope": "application:APS.ADM"
+        }
+      ],
+      "openApi": "APS.ADM.openapi.json"
+    },
+    {
+      "application": "Central",
+      "baseAddress": "https://playsis.com.br/apps/central/",
+      "exposures": [
+        {
+          "grant": "application:Central",
+          "operationId": "Central.Central.Financeiro.ConsultarFinanceiro",
+          "publicMetadata": true,
+          "scope": "application:Central"
+        }
+      ],
+      "openApi": "Central.openapi.json"
+    },
+    {
+      "application": "Clinica",
+      "baseAddress": "https://playsis.com.br/apps/clinica/",
+      "exposures": [
+        {
+          "grant": "clinica.atendimentos",
+          "operationId": "Clinica.Clinica.Atendimentos.ConsultarAtendimentos",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        }
+      ],
+      "openApi": "Clinica.openapi.json"
+    },
+    {
+      "application": "Fiscal",
+      "baseAddress": "https://playsis.com.br/apps/fiscal/",
+      "exposures": [
+        {
+          "grant": "fiscal.mdfe.utilitarios.xml.obter",
+          "operationId": "Fiscal.Fiscal.MDFeUtilitarios.ObterXmlMDFe",
+          "publicMetadata": true,
+          "scope": "application:Fiscal"
+        }
+      ],
+      "openApi": "Fiscal.openapi.json"
+    },
+    {
+      "application": "Memorias",
+      "baseAddress": "https://playsis.com.br/apps/memorias/",
+      "exposures": [
+        {
+          "grant": "memorias.album.consultar",
+          "operationId": "Memorias.Memorias.Apresentacao.ConsultarModelosVideo",
+          "publicMetadata": true,
+          "scope": "application:Memorias"
+        }
+      ],
+      "openApi": "Memorias.openapi.json"
+    },
     {
       "application": "Presenca",
       "baseAddress": "https://playsis.com.br/apps/presenca/",
-      "openApi": "Presenca.openapi.json",
       "exposures": [
         {
-          "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
           "grant": "presenca.editorial",
-          "scope": "application:Presenca",
-          "publicMetadata": true
+          "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
+          "publicMetadata": true,
+          "scope": "application:Presenca"
         },
         {
-          "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
           "grant": "presenca.editorial",
-          "scope": "application:Presenca",
-          "publicMetadata": true
+          "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
+          "publicMetadata": true,
+          "scope": "application:Presenca"
         }
-      ]
+      ],
+      "openApi": "Presenca.openapi.json"
     }
   ]
 }

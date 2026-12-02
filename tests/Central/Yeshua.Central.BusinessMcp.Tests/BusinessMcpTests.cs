@@ -22,6 +22,19 @@ namespace Yeshua.Central.BusinessMcp.Tests;
 
 public sealed class BusinessMcpTests
 {
+    [Fact]
+    public void EmptyInputCommandAcceptsAnEmptyObjectAndRejectsUnexpectedParameters()
+    {
+        var document = JsonNode.Parse(Document)!;
+        document["components"]!["schemas"]!["Input"] = new JsonObject { ["type"] = "object" };
+        var source = new TrustedBusinessCatalog.Source("Sample", new Uri("https://sample.test/"), Json(document.ToJsonString()),
+            [new("Sample.Commands.Execute", "sample.execute", Scope, true)]);
+        var operation = Assert.Single(new TrustedBusinessCatalog([source]).PublicOperations());
+        var validator = global::Json.Schema.JsonSchema.FromText(operation.InputSchema.GetRawText());
+        Assert.True(validator.Evaluate(JsonNode.Parse("{}")).IsValid);
+        Assert.False(validator.Evaluate(JsonNode.Parse("{\"tenantId\":42}")).IsValid);
+    }
+
     internal const string Scope = "business:operation:sample";
     internal const string Resource = "https://central.test/business/mcp";
     internal const string Issuer = "https://identity.test/";

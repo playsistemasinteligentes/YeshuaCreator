@@ -1,0 +1,13 @@
+{
+  "application": "Fiscal",
+  "operations": [
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.ObterXmlMDFe",
+      "path": "/yapi/Fiscal/MDFeUtilitariosObterXmlMDFeUseCase",
+      "description": "Consulta o XML de um MDF-e j\u00E1 dispon\u00EDvel para o usu\u00E1rio e tenant autenticados. N\u00E3o emite, cancela ou encerra documentos fiscais.",
+      "grant": "fiscal.mdfe.utilitarios.xml.obter",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    }
+  ]
+}

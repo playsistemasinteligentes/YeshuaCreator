@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1.20.0
+ARG YESHUA_BUSINESS_CATALOG_IMAGE=yeshua-business-catalog:latest
+FROM ${YESHUA_BUSINESS_CATALOG_IMAGE} AS business-catalog
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
@@ -21,6 +23,7 @@ COPY src/CQRS/Domain/Yeshua.CQRS.Domain/ src/CQRS/Domain/Yeshua.CQRS.Domain/
 COPY src/CQRS/Domain/Yeshua.Central.CQRS.Domain/ src/CQRS/Domain/Yeshua.Central.CQRS.Domain/
 COPY src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/ src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/
 COPY src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/ src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/
+COPY --from=business-catalog /catalog/ src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/Catalog/
 # A cached restore layer does not guarantee the disposable NuGet mount survived GC.
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet publish src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj -p:RestoreForce=true -p:RestoreDisableParallel=true -c Release -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -o /app/publish

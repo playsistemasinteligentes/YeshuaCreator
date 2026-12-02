@@ -6,6 +6,8 @@ using Migration.Interfaces;
 using System.Data;
 using Yeshua.Studio.Central;
 
+if (BusinessCatalogManifest.TryExport(args, "Central")) return;
+
 Console.WriteLine("Begin Central");
 
 var mode = GetExecutionMode(args);

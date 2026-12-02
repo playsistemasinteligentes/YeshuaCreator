@@ -6,6 +6,8 @@ using Infra;
 using Migration.Interfaces;
 using System.Data;
 
+if (BusinessCatalogManifest.TryExport(args, "APS.ADM")) return;
+
 Console.WriteLine("Begin APS ADM");
 
 var mode = GetExecutionMode(args);

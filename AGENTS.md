@@ -3,6 +3,21 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Direcao aprovada em 2026-12-02: o catalogo de negocio do MCP nasce da DSL,
+  por `AddCommand(...).Description(...).ExposeToAgents()`. A Engine gera
+  `Migration/BusinessCatalog.json` e o filtro Swagger tipado no projeto API.
+  `--export-business-catalog` dos Studios reutiliza MigrationBuilder, sem SQL
+  nem regeneracao dos miolos. OpenAPI continua sendo a fonte unica dos schemas.
+  `project-business-catalog.py --build-all` descobre os aplicativos pelo catalogo
+  existente do Front, compila/exporta/valida contratos e monta o pacote estatico
+  compartilhado por Central e Operational. O deploy oficial prepara esse artefato
+  antes de substituir servicos. Nao ha fetch de Swagger, Git, SQL ou nova permissao
+  no caminho de execucao. Exposicao nao concede direitos: OAuth, consentimento e
+  permissoes do aplicativo continuam valendo. Novos contratos ainda usam Commands
+  autenticados POST/JSON; CRUD PUT/DELETE e multipart nao sao inferidos ou adaptados
+  silenciosamente. A migracao dos metodos administrativos do tunel para OAuth
+  permanece somente para discussao posterior, sem implementacao nesta entrega.
+
 - Continuidade do operador em 2026-12-01, homologacao publica e privada:
   o mesmo registry anuncia as tres tools de negocio nas duas entradas. O catalogo
   compartilhado pelos hosts Central/Operational agora le uma projecao OpenAPI

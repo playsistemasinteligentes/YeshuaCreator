@@ -1,0 +1,21 @@
+{
+  "application": "Presenca",
+  "operations": [
+    {
+      "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
+      "path": "/yapi/Presenca/EditorialConsultarIdentidadesUseCase",
+      "description": "Lista as identidades publicadoras acess\u00EDveis ao usu\u00E1rio autenticado no tenant atual. N\u00E3o altera dados. Use os campos vazios e Dados como {}. Resultado cont\u00E9m o JSON retornado pela consulta editorial.",
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
+      "path": "/yapi/Presenca/EditorialConsultarRedacaoUseCase",
+      "description": "Consulta a reda\u00E7\u00E3o da identidade publicadora indicada em IdentidadeId, respeitando os v\u00EDnculos editoriais do usu\u00E1rio e tenant autenticados. N\u00E3o altera dados. Resultado cont\u00E9m o JSON da reda\u00E7\u00E3o.",
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    }
+  ]
+}

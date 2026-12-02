@@ -12,6 +12,16 @@ public static class PublishedBusinessCatalog
         var assembly = typeof(PublishedBusinessCatalog).Assembly;
         Stream Open(string name) => assembly.GetManifestResourceStream(prefix + name)
             ?? throw new InvalidOperationException("Missing published business contract: " + name);
+        return Load(Open);
+    }
+
+    // Offline build validation uses the SAME adapter before embedding the files.
+    // Runtime still loads embedded resources once; no external catalog at runtime.
+    public static TrustedBusinessCatalog Load(string directory) =>
+        Load(name => File.OpenRead(Path.Combine(directory, name)));
+
+    private static TrustedBusinessCatalog Load(Func<string, Stream> Open)
+    {
         using var manifestStream = Open("manifest.json");
         using var manifest = JsonDocument.Parse(manifestStream);
         var sources = new List<TrustedBusinessCatalog.Source>();

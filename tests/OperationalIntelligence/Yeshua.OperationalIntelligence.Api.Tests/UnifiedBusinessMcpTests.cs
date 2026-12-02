@@ -28,6 +28,9 @@ public sealed partial class McpCompatibilityTests
         Assert.AreEqual(false, execute.Annotations!.ReadOnlyHint);
         Assert.AreEqual(false, execute.Annotations.IdempotentHint);
         Assert.IsTrue(execute.Meta!.ToJsonString().Contains("oauth2"));
+        var delegatedScopes = execute.Meta["securitySchemes"]![0]!["scopes"]!.AsArray();
+        Assert.AreEqual(1, delegatedScopes.Count);
+        Assert.AreEqual("business:discover", delegatedScopes[0]!.GetValue<string>());
         foreach (var anonymousTool in tools.Where(t => t.Name != "yeshua_business_execute"))
         {
             var schemes = anonymousTool.ProtocolTool.Meta!["securitySchemes"]!.AsArray();
@@ -68,8 +71,8 @@ public sealed partial class McpCompatibilityTests
         var apps = await client.CallToolAsync("yeshua_business_applications");
         Assert.AreEqual(false, apps.IsError ?? false, apps.Content.OfType<TextContentBlock>().First().Text);
         var applications = apps.StructuredContent!.Value.GetProperty("applications");
-        Assert.AreEqual(1, applications.GetArrayLength());
-        Assert.AreEqual("Presenca", applications[0].GetProperty("id").GetString());
+        CollectionAssert.AreEquivalent(new[] { "APS.ADM", "Central", "Clinica", "Fiscal", "Memorias", "Presenca" },
+            applications.EnumerateArray().Select(app => app.GetProperty("id").GetString()).ToArray());
         var contracts = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Presenca" });
         var operations = contracts.StructuredContent!.Value.GetProperty("operations");
         Assert.AreEqual(2, operations.GetArrayLength());

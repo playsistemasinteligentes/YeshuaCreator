@@ -24,6 +24,7 @@ fi
 deploy_step central configuration source "$APP_DIR/infra/docker/load-deploy-env.sh" central
 
 export YESHUA_COMMIT_SHA="${YESHUA_COMMIT_SHA:-$(git -C "$APP_DIR" rev-parse HEAD)}"
+yeshua_prepare_business_catalog
 
 if [[ "${YESHUA_SKIP_SHARED:-0}" != "1" ]]; then
   bash "$SHARED_DIR/deploy.sh"

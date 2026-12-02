@@ -149,8 +149,13 @@ public sealed class TrustedBusinessCatalog
         {
             var objectSchema = root["$ref"] is JsonValue rootRef
                 ? definitions[rootRef.GetValue<string>()["#/$defs/".Length..].Replace("~1", "/").Replace("~0", "~")]!.AsObject() : root;
-            if (objectSchema["type"]?.GetValue<string>() != "object" || objectSchema["properties"] is not JsonObject properties)
+            if (objectSchema["type"]?.GetValue<string>() != "object")
                 throw new ArgumentException("Only object command inputs are supported.");
+            // An empty input Command is a valid object in ordinary Swagger.
+            // It accepts {}, while additionalProperties=false still rejects data.
+            objectSchema["properties"] ??= new JsonObject();
+            if (objectSchema["properties"] is not JsonObject properties)
+                throw new ArgumentException("Invalid object command properties.");
             if (properties.Any(p => new[] { "tenantId", "userId", "clientId", "delegationId" }.Contains(p.Key, StringComparer.OrdinalIgnoreCase)))
                 throw new ArgumentException("Identity cannot be supplied in business parameters.");
             objectSchema["additionalProperties"] = false;

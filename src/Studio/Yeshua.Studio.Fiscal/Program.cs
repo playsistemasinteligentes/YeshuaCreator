@@ -6,6 +6,8 @@ using Infra;
 using Migration.Interfaces;
 using System.Data;
 
+if (BusinessCatalogManifest.TryExport(args, "Fiscal")) return;
+
 Console.WriteLine("Begin Fiscal");
 
 var mode = GetExecutionMode(args);

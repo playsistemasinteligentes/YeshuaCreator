@@ -1,0 +1,13 @@
+{
+  "application": "APS.ADM",
+  "operations": [
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.ListarLentesPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteListarLentesPlanejamentoTransporteUseCase",
+      "description": "Lista as lentes dispon\u00EDveis do planejamento de transporte para o usu\u00E1rio e tenant autenticados. N\u00E3o cria nem altera cargas ou pedidos.",
+      "grant": "apsadm.planejamento-transporte.lentes.listar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    }
+  ]
+}

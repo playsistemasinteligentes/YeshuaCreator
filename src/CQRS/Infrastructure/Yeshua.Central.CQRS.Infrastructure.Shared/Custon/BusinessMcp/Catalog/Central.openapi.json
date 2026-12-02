@@ -1,0 +1,251 @@
+{
+  "components": {
+    "schemas": {
+      "CobrancaFinanceiraInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "creditos": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "valor": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarFinanceiroInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "cobrancaId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "creditos": {
+            "format": "double",
+            "type": "number"
+          },
+          "oferta": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantidade": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "requestId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarFinanceiroOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "cobrancaId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cobrancas": {
+            "items": {
+              "$ref": "#/components/schemas/CobrancaFinanceiraInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "contratacoes": {
+            "items": {
+              "$ref": "#/components/schemas/DireitoFinanceiroInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "direitos": {
+            "nullable": true,
+            "type": "string"
+          },
+          "movimentos": {
+            "items": {
+              "$ref": "#/components/schemas/MovimentoFinanceiroInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "ofertas": {
+            "items": {
+              "$ref": "#/components/schemas/OfertaFinanceiraInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "saldo": {
+            "format": "double",
+            "type": "number"
+          },
+          "simulacao": {
+            "type": "boolean"
+          },
+          "token": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DireitoFinanceiroInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "recurso": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unidadesContratadas": {
+            "format": "double",
+            "type": "number"
+          },
+          "validoAteUtc": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MovimentoFinanceiroInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "criadoEmUtc": {
+            "nullable": true,
+            "type": "string"
+          },
+          "descricao": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantidade": {
+            "format": "double",
+            "type": "number"
+          },
+          "referencia": {
+            "nullable": true,
+            "type": "string"
+          },
+          "saldoAnterior": {
+            "format": "double",
+            "type": "number"
+          },
+          "saldoApos": {
+            "format": "double",
+            "type": "number"
+          },
+          "servico": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tipo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OfertaFinanceiraInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "aplicativo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "codigo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "meses": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "modelo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "precoCreditos": {
+            "format": "double",
+            "type": "number"
+          },
+          "recurso": {
+            "nullable": true,
+            "type": "string"
+          },
+          "titulo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unidades": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.Central.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/Central/FinanceiroConsultarFinanceiroUseCase": {
+      "post": {
+        "description": "Consulta o saldo, as cobranças e as contratações do próprio usuário e tenant autenticados. Não cria recargas, confirma pagamentos ou contrata serviços.",
+        "operationId": "Central.Central.Financeiro.ConsultarFinanceiro",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarFinanceiroInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarFinanceiroOutputCommand"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Central.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "application": "Central",
+  "operations": [
+    {
+      "operationId": "Central.Central.Financeiro.ConsultarFinanceiro",
+      "path": "/yapi/Central/FinanceiroConsultarFinanceiroUseCase",
+      "description": "Consulta o saldo, as cobran\u00E7as e as contrata\u00E7\u00F5es do pr\u00F3prio usu\u00E1rio e tenant autenticados. N\u00E3o cria recargas, confirma pagamentos ou contrata servi\u00E7os.",
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    }
+  ]
+}

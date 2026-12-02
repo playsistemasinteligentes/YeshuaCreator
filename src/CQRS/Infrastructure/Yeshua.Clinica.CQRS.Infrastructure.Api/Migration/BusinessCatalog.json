@@ -1,0 +1,13 @@
+{
+  "application": "Clinica",
+  "operations": [
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.ConsultarAtendimentos",
+      "path": "/yapi/Clinica/AtendimentosConsultarAtendimentosUseCase",
+      "description": "Consulta a agenda e os atendimentos do profissional vinculado ao usu\u00E1rio e tenant autenticados. Informe Data e, opcionalmente, SessaoId. N\u00E3o altera registros cl\u00EDnicos.",
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    }
+  ]
+}

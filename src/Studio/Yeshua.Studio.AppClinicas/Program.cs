@@ -5,6 +5,8 @@ using Infra;
 using Migration.Interfaces;
 using System.Data;
 
+if (BusinessCatalogManifest.TryExport(args, "Clinica")) return;
+
 Console.WriteLine("Begin");
 
 var mode = GetExecutionMode(args);

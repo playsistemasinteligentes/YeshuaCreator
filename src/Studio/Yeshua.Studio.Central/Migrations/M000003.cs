@@ -43,7 +43,10 @@ public sealed class M000003 : MigrationBase
             .AddColumn("Creditos", "Creditos contratados").Decimal(18, 4).NotNull()
             .AddColumn("CriadaEmUtc", "Criada em UTC").DateTime().NotNull();
         var commands = AddUsecaseGroup("Central").AddUseCaseSubGrup("Financeiro");
-        foreach (var command in new[] { "ConsultarFinanceiro", "CriarRecarga", "ConfirmarPagamentoTeste", "ContratarUso" })
+        commands.AddCommand("ConsultarFinanceiro", new FinanceiroInput(), new FinanceiroOutput())
+            .Description("Consulta o saldo, as cobranças e as contratações do próprio usuário e tenant autenticados. Não cria recargas, confirma pagamentos ou contrata serviços.")
+            .Authorization(Authorization.User).ExposeToAgents();
+        foreach (var command in new[] { "CriarRecarga", "ConfirmarPagamentoTeste", "ContratarUso" })
             commands.AddCommand(command, new FinanceiroInput(), new FinanceiroOutput()).Authorization(Authorization.User);
         commands.AddCommand("AtualizarAcesso", new FinanceiroInput(), new FinanceiroOutput()).Authorization(Authorization.ApplicationEntry);
         commands.AddCommand("ExecutarFinanceiro", new ExecucaoFinanceiroInput(), new FinanceiroOutput()).Internal();

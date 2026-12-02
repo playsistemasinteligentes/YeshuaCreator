@@ -57,7 +57,7 @@ class DeployObservationTests(unittest.TestCase):
         docker.mkdir(parents=True)
         shutil.copy(ROOT/'infra/docker/deploy-observability.py', docker)
         (docker/'configure-build-cache.py').write_text('pass\n')
-        (docker/'load-deploy-env.sh').write_text('yeshua_setup_sql_access() { :; }\n')
+        (docker/'load-deploy-env.sh').write_text('yeshua_setup_sql_access() { :; }\nyeshua_prepare_business_catalog() { :; }\n')
         shared = self.app/'infra/Shared/DockerCompose'
         for name in ('install-host-disk-diagnostics.sh', 'security/install-agent-security.sh'):
             path = shared/'operational-intelligence'/name
@@ -70,6 +70,7 @@ class DeployObservationTests(unittest.TestCase):
         bridge.parent.mkdir()
         bridge.write_text('exit 0\n')
         source = (ROOT/'infra/docker/deploy.sh').read_text().replace('/root/YeshuaCreator', str(self.app))
+        source = source.replace('/etc/letsencrypt/live/playsis.com.br', str(self.base/'certificates'))
         source = source.replace('/root/YeshuaStorage', str(self.base/'storage')).replace('/var/lock/yeshua-deploy.lock', str(self.base/'deploy.lock'))
         # The fixture has no daemon/socket: all docker calls below are a command stub.
         source = source.replace('if [[ ! -S /var/run/docker.sock ]]; then', 'if false; then')

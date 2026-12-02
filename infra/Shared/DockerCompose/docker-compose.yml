@@ -42,6 +42,8 @@ services:
     build:
       context: ../../..
       dockerfile: infra/Shared/DockerCompose/operational-intelligence/Dockerfile
+      args:
+        YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     container_name: yeshua-operational-intelligence
     init: true
     stop_grace_period: 45s
