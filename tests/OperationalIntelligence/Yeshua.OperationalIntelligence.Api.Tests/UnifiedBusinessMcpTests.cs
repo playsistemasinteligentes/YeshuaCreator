@@ -28,6 +28,12 @@ public sealed partial class McpCompatibilityTests
         Assert.AreEqual(false, execute.Annotations!.ReadOnlyHint);
         Assert.AreEqual(false, execute.Annotations.IdempotentHint);
         Assert.IsTrue(execute.Meta!.ToJsonString().Contains("oauth2"));
+        foreach (var anonymousTool in tools.Where(t => t.Name != "yeshua_business_execute"))
+        {
+            var schemes = anonymousTool.ProtocolTool.Meta!["securitySchemes"]!.AsArray();
+            Assert.AreEqual(1, schemes.Count, anonymousTool.Name);
+            Assert.AreEqual("noauth", schemes[0]!["type"]!.GetValue<string>(), anonymousTool.Name);
+        }
         var apps = await client.CallToolAsync("yeshua_business_applications");
         Assert.AreEqual("Sample", apps.StructuredContent!.Value.GetProperty("applications")[0].GetProperty("id").GetString());
         var methods = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Sample" });

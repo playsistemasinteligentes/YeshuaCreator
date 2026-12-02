@@ -1,5 +1,39 @@
 # OAuth de agentes externos — issue #76
 
+## Retorno ao ChatGPT e acesso misto — 2026-12-02
+
+O ensaio real abriu o consentimento da Central pelo plugin `Yeshua OAuth publico`,
+configurado com cliente definido pelo usuario `yeshua-chatgpt`, metodo de token
+`none`, sem segredo. O plugin privado anterior permaneceu instalado; seu cadastro
+ainda indicava autorizacao compativel/usada `Nenhuma`. Atualizar ferramentas nao
+alterou esse cadastro. A descoberta OAuth em memoria do tunnel-client tambem foi
+renovada porque guardava a metadata anterior aos ajustes de scopes/metodos.
+
+Apos consentimento humano, a Central registrou o aceite e devolveu HTTP 302, mas
+o Chrome bloqueou a navegacao com `form-action 'self'`. A correcao inclui na CSP
+somente o callback que coincide exatamente com um redirect registrado para o
+cliente validado pelo OpenIddict, tanto no GET do formulario quanto no POST de
+consentimento/recusa. Os demais endpoints mantem `form-action 'self'`. Scripts,
+frames, cache e referrer continuam bloqueados. `style-src 'self'` permite reutilizar
+`/spa/styles/yeshua-ui.css`; nao ha CSS inline, scripts ou dependencia externa.
+
+O MCP continua unico na implementacao, com duas entradas de exposicao. As seis
+consultas da entrada publica anunciam explicitamente `securitySchemes: noauth`;
+`yeshua_business_execute` anuncia OAuth e exige a identidade delegada da Central.
+O cadastro do plugin precisa comportar esse acesso misto. No tunel, as 17
+ferramentas administrativas adicionais continuam restritas ao transporte privado;
+um token OAuth de usuario nao concede acesso a elas na entrada publica. A escolha
+de plugin/entrada e diferente do login exigido por uma operacao.
+
+O aceite observado antes da correcao nao comprova troca de codigo nem execucao:
+o teste real precisa continuar apos a publicacao e com uma nova abertura do
+formulario, para receber a politica corrigida. Nao reenviar o formulario antigo.
+
+Validacao local deste ajuste: 117 testes Central/OAuth aprovados (dois de Nginx
+pulados) e 14 testes de compatibilidade MCP aprovados (um de Nginx pulado). A
+regressao cobre CSP no formulario e no retorno de aceite/recusa, rejeicao de
+callback nao cadastrado, CSS da mesma origem e metadata anonima das seis tools.
+
 ## Estado da preparacao em 2026-12-01
 
 Os PRs #75, #80, #81 e #84 estao integrados. O operador autorizou avancar com a
