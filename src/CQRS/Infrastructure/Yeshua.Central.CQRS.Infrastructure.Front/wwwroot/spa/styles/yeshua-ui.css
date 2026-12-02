@@ -661,6 +661,50 @@ textarea:focus-visible {
 }
 
 /* Authentication */
+body.yeshua-agent-consent {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.yeshua-agent-consent p {
+    margin: 0 0 18px;
+    color: var(--y-muted);
+}
+
+.yeshua-agent-consent form p {
+    margin: 0;
+}
+
+.yeshua-agent-details {
+    margin: 0 0 24px;
+    padding: 16px;
+    border-radius: var(--y-radius-small);
+    background: var(--y-surface-subtle);
+    overflow-wrap: anywhere;
+}
+
+.yeshua-agent-details dt,
+.yeshua-agent-heading {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.yeshua-agent-details dd {
+    margin: 0 0 12px;
+}
+
+.yeshua-agent-details dd:last-child {
+    margin-bottom: 0;
+}
+
+.yeshua-agent-permissions {
+    margin: 8px 0 18px;
+    padding-left: 20px;
+}
+
 body.yeshua-auth-active #alertContainer {
     top: 16px !important;
     width: min(384px, calc(100% - 32px));

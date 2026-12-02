@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 
 namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
@@ -28,7 +29,10 @@ public sealed class McpToolRegistry
                 Description = tool.Description,
                 InputSchema = JsonSerializer.SerializeToElement(tool.InputSchema, JsonOptions),
                 OutputSchema = McpOutputSchemas.For(tool.Name),
-                Meta = tool.Metadata,
+                Meta = tool.Metadata ?? (tool.IsPublic ? new JsonObject
+                {
+                    ["securitySchemes"] = new JsonArray(new JsonObject { ["type"] = "noauth" })
+                } : null),
                 Annotations = new ToolAnnotations
                 {
                     ReadOnlyHint = tool.IsReadOnly,

@@ -19,37 +19,52 @@ public static class AgentOAuthEndpoints
         app.MapMethods("/oauth/authorize", ["GET", "POST"], async (HttpContext http, IAntiforgery csrf,
             AgentOAuthReceiver receiver) =>
         {
-            Secure(http);
             var request = http.GetOpenIddictServerRequest()!;
+            var client = options.Clients.SingleOrDefault(c => c.ClientId == request.ClientId);
+            // Chrome also checks form-action on the redirect after consent. Only
+            // a callback registered for this client may join the form policy.
+            var callback = client?.RedirectUris.FirstOrDefault(uri => uri == request.RedirectUri);
+            Secure(http, callback);
             if (http.Request.Method == "GET")
             {
                 if (request.HasPromptValue("none")) return ProtocolError(Errors.LoginRequired);
-                var client = options.Clients.SingleOrDefault(c => c.ClientId == request.ClientId);
                 if (client is null) return ProtocolError(Errors.InvalidClient);
                 var tokens = csrf.GetAndStoreTokens(http);
                 string Encode(string? value) => HtmlEncoder.Default.Encode(value ?? "");
-                var body = new StringBuilder("<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Autorizar agente</title><main><h1>Autorizar agente externo</h1>");
-                body.Append("<p>Cliente: ").Append(Encode(client.DisplayName)).Append("</p><p>Retorno: ")
-                    .Append(Encode(request.RedirectUri)).Append("</p><p>Permissões solicitadas: ")
-                    .Append(Encode(string.Join("; ", request.GetScopes().Select(scope => scope switch
+                var body = new StringBuilder("""
+                    <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>Autorizar agente · Central Yeshua</title>
+                    <link rel="stylesheet" href="/spa/styles/yeshua-ui.css?view=agent-oauth">
+                    </head><body id="app" class="yeshua-agent-consent"><main class="yeshua-auth-page">
+                    <header class="yeshua-auth-brand"><div><strong>Play Sistemas Inteligentes</strong><span>Central Yeshua</span></div></header>
+                    <section id="login-screen" class="yeshua-auth-panel" aria-labelledby="consent-title">
+                    <h1 id="consent-title">Autorizar agente externo</h1>
+                    <dl class="yeshua-agent-details"><dt>Aplicativo</dt><dd>
+                    """);
+                body.Append(Encode(client.DisplayName)).Append("</dd><dt>Retorno após autorizar</dt><dd>")
+                    .Append(Encode(request.RedirectUri)).Append("</dd></dl><h2 class=\"yeshua-agent-heading\">Permissões solicitadas</h2><ul class=\"yeshua-agent-permissions\">");
+                foreach (var scope in request.GetScopes())
+                    body.Append("<li>").Append(Encode(scope switch
                     {
                         "business:discover" => "Descobrir aplicativos e operações permitidos",
                         "offline_access" => "Renovar o acesso do agente por até sete dias",
                         _ when scope.StartsWith("application:", StringComparison.Ordinal) => "Usar " + scope["application:".Length..] + " com seus acessos atuais",
                         _ => scope
-                    })))).Append("</p>")
+                    })).Append("</li>");
+                body.Append("</ul>")
                     .Append("<p>O agente executará como você no seu tenant, sujeito aos acessos atuais. A renovação pode ser revogada na Central.</p>")
-                    .Append("<form method=\"post\" action=\"/oauth/authorize\">");
+                    .Append("<form class=\"yeshua-auth-form\" method=\"post\" action=\"/oauth/authorize\">");
                 foreach (var key in new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource" })
                 {
                     var value = (string?)request.GetParameter(key);
                     if (value is not null) body.Append("<input type=\"hidden\" name=\"").Append(key).Append("\" value=\"").Append(Encode(value)).Append("\">");
                 }
                 body.Append("<input type=\"hidden\" name=\"").Append(Encode(tokens.FormFieldName)).Append("\" value=\"").Append(Encode(tokens.RequestToken)).Append("\">")
-                    .Append("<label>Login da Central <input name=\"username\" type=\"email\" autocomplete=\"username\" required></label>")
-                    .Append("<label>Senha <input name=\"password\" type=\"password\" autocomplete=\"current-password\" required></label>")
+                    .Append("<div class=\"yeshua-auth-field\"><label for=\"username\">Login da Central</label><input id=\"username\" name=\"username\" type=\"email\" autocomplete=\"username\" autocapitalize=\"none\" spellcheck=\"false\" required></div>")
+                    .Append("<div class=\"yeshua-auth-field\"><label for=\"password\">Senha</label><input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required></div>")
                     .Append("<p>Ao autorizar você confirma o cliente, os aplicativos e o acesso solicitado acima.</p>")
-                    .Append("<button name=\"decision\" value=\"allow\">Autorizar este agente</button> <button name=\"decision\" value=\"deny\" formnovalidate>Negar</button></form></main></html>");
+                    .Append("<button class=\"yeshua-button-primary yeshua-auth-submit\" type=\"submit\" name=\"decision\" value=\"allow\">Autorizar este agente</button><button class=\"yeshua-button-secondary yeshua-auth-submit\" type=\"submit\" name=\"decision\" value=\"deny\" formnovalidate>Negar</button></form></section></main></body></html>");
                 return Results.Content(body.ToString(), "text/html; charset=utf-8");
             }
             try { await csrf.ValidateRequestAsync(http); }
@@ -95,11 +110,14 @@ public static class AgentOAuthEndpoints
          int.TryParse(user.FindFirst("tenantId")?.Value, out var tenant) ? tenant : 0);
     private static IResult ProtocolError(string error) => Results.Forbid(new AuthenticationProperties(new Dictionary<string, string?>
         { [OpenIddictServerAspNetCoreConstants.Properties.Error] = error }), [ServerScheme]);
-    private static void Secure(HttpContext http)
+    private static void Secure(HttpContext http, string? registeredCallback = null)
     {
         http.Response.Headers.CacheControl = "no-store";
         http.Response.Headers.Pragma = "no-cache";
-        http.Response.Headers["Content-Security-Policy"] = "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+        var formDestinations = registeredCallback is null ? "'self'"
+            : "'self' " + new Uri(registeredCallback).GetLeftPart(UriPartial.Path);
+        http.Response.Headers["Content-Security-Policy"] =
+            $"default-src 'none'; style-src 'self'; form-action {formDestinations}; frame-ancestors 'none'; base-uri 'none'";
         http.Response.Headers["X-Frame-Options"] = "DENY";
         http.Response.Headers["Referrer-Policy"] = "no-referrer";
         http.Response.Headers["X-Content-Type-Options"] = "nosniff";
