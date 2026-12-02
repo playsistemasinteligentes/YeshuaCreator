@@ -5,7 +5,16 @@ para aplicativos Yeshua e sistemas legados.
 
 Tambem hospeda a ponte administrativa `AgentTasks`, autorizada em 2026-10-23,
 no mesmo processo/container dos agentes. Entradas MCP usam o SDK oficial e
-ficam em Modules/Mcp. O endpoint publico anuncia yeshua_health, yeshua_explorer
+ficam em Modules/Mcp. O MCP remoto unificado anuncia todas as 24 ferramentas.
+Seis consultas sao anonimas, o executor de negocio exige OAuth de aplicativo e
+as 17 administrativas exigem OAuth com `datacenter:admin` e a concessao global
+`datacenter.administrar` da Central. O listener local 5729 permanece confiavel
+para o agente interno, sem depender de tunel; cabecalhos nao promovem conexoes.
+O provider privado pode desligar o tunel com `McpTunnel.Enabled=false` e seu
+loader deixa de exportar Id/ApiKey quando desligado. Nao apagar os logins Codex,
+Git, workspaces ou tarefas ao fazer essa mudanca. Rotas HTTP de investigacao
+runtime e escrita de politica usam o mesmo `McpAccessPolicy` por filtro.
+O endpoint publico inclui yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
 somente de metadados explicitamente publicos; execucao exige scheme OAuth da
@@ -17,9 +26,9 @@ entram pela mesma declaracao na DSL, sem lista manual no MCP. Nao confundir
 catalogo de contratos com apps indexados ou confirmacao de saude. Execucao desabilitada
 sem o mesmo perfil privado/root da Central. Reutiliza receiver/sender do
 Infrastructure.Shared da Central, sem consulta de autorizacao por operacao;
-consultas runtime/banco e yeshua_task_send/yeshua_task_read exigem loopback na porta
-privada, acessada pelo Secure MCP Tunnel do workspace autorizado. Headers de
-proxy nao autorizam acesso. O protocolo registra pedidos/respostas pelo
+consultas runtime/banco e yeshua_task_send/yeshua_task_read exigem a concessao
+administrativa no acesso remoto. Headers de proxy nao autorizam acesso.
+O protocolo registra pedidos/respostas pelo
 repository no banco operacional; sessoes/tokens internos das CLIs nao vao para
 SQL. Nao adicionar SQL aos receivers nem criar outro banco de estado.
 Explorer ensina a IA a escolher consultas e formar entendimento por evidencias;
@@ -37,7 +46,8 @@ OperationalIntelligence:PublicBaseUrl, nunca com Host/headers do chamador.
 Limites sao de volume e pertinencia; nao ha leitura de Git/disco em fallback.
 Os contratos de saida MCP sao estaticos e ficam em McpOutputSchemas.
 `yeshua_deploy` segue o mesmo `McpToolRegistry`/`McpAccessPolicy` das demais
-ferramentas administrativas: a conexao privada/tunel existente e a autorizacao.
+ferramentas administrativas: OAuth administrativo no acesso remoto ou o listener
+local confiavel do agente. Descobrir a ferramenta nao autoriza sua execucao.
 Nao criar approvals por requestId, segunda autenticacao ou confirmacao adicional.
 Command/Receiver chama somente o deploy.sh por SSH com comando forcado, sem
 socket Docker ou orquestracao propria. `requestId` deduplica e consulta recibos;

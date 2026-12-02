@@ -27,7 +27,8 @@ namespace Command.Receivers.UseCase
         private readonly IyTenantApplicationReadRepository _repReadTenantApplication = default!;
         private readonly IyTenantReadRepository _repReadTenant = default!;
         private readonly RepositoryInterfaces.Commercial.Central.IFinanceiroRepository _financeiro;
-        public LoginHandler(IUnitOfWork unitOfWork,ILogger logger,IExecutionContext executionContext,IDomainTrackingPolicy domainTrackingPolicy,IyUserReadRepository repReadyUser, IyUserWriteRepository repWriteyUser,IyTenantApplicationReadRepository repReadTenantApplication,IyTenantReadRepository repReadTenant, RepositoryInterfaces.Commercial.Central.IFinanceiroRepository financeiro)
+        private readonly RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository _datacenter;
+        public LoginHandler(IUnitOfWork unitOfWork,ILogger logger,IExecutionContext executionContext,IDomainTrackingPolicy domainTrackingPolicy,IyUserReadRepository repReadyUser, IyUserWriteRepository repWriteyUser,IyTenantApplicationReadRepository repReadTenantApplication,IyTenantReadRepository repReadTenant, RepositoryInterfaces.Commercial.Central.IFinanceiroRepository financeiro, RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository datacenter)
             : base(logger, executionContext)
         {
            _unitOfWork = unitOfWork;
@@ -39,6 +40,7 @@ namespace Command.Receivers.UseCase
             _repReadTenantApplication = repReadTenantApplication;
             _repReadTenant = repReadTenant;
             _financeiro = financeiro;
+            _datacenter = datacenter;
         }
 protected partial Task<State<LoginOutputCommand>> CustomActionHookAsync(State<LoginOutputCommand> state, LoginInputCommand comand, CancellationToken cancellationToken)
 {
@@ -47,7 +49,7 @@ protected partial Task<State<LoginOutputCommand>> CustomActionHookAsync(State<Lo
         throw new ReceiverException<LoginOutputCommand>(Error("Login invalido.", default));
 
     var session = new Command.Authentication.CentralLoginSessionReader(
-        _repReadyUser, _repReadTenant, _repReadTenantApplication, _financeiro, _executionContext).Resolve(user);
+        _repReadyUser, _repReadTenant, _repReadTenantApplication, _financeiro, _executionContext, _datacenter).Resolve(user);
     if (session is null)
         throw new ReceiverException<LoginOutputCommand>(Error("Tenant do usuario nao encontrado.", default));
     state = Success("Login valido", session);

@@ -477,11 +477,12 @@ public sealed partial class AgentOAuthFlowTests
         public bool ForbidReads;
         public int Tenant = 7;
         public List<string> Catalogs = ["Central", "Clinica"];
+        public List<string> DatacenterPermissions = [];
         public Task<LoginOutputCommand?> LoginAsync(string username, string password, CancellationToken ct)
         { LoginCalls++; if (ForbidReads) throw new InvalidOperationException("Central login is unavailable."); return Task.FromResult(username == "owner@example.test" && password == "synthetic-password" ? Snapshot() : null); }
         public Task<LoginOutputCommand?> ResolveAsync(int owner, int tenant, CancellationToken ct)
         { ResolveCalls++; if (ForbidReads) throw new InvalidOperationException("Central permission reads are unavailable."); return Task.FromResult(owner == 17 && tenant == Tenant ? Snapshot() : null); }
-        private LoginOutputCommand Snapshot() => new() { UserId = 17, tenantId = 7, catalogos = Catalogs, modulos = [], email = "owner@example.test", userName = "Synthetic" };
+        private LoginOutputCommand Snapshot() => new() { UserId = 17, tenantId = 7, catalogos = Catalogs, modulos = [], email = "owner@example.test", userName = "Synthetic", DatacenterPermissions = DatacenterPermissions.ToList() };
     }
     private sealed class Host(WebApplication app, SqliteConnection connection, Identity identity, Destination destination, AuthorizationIoProbe probe) : IAsyncDisposable
     {
@@ -494,7 +495,7 @@ public sealed partial class AgentOAuthFlowTests
         }
         public IsolatedNginxGateway? Gateway;
         public HttpClient Client() { var client = Gateway?.Client() ?? App.GetTestClient(); client.BaseAddress = new Uri(Issuer); return client; }
-        public static async Task<Host> Start(bool mcp = false, string? databasePath = null, bool executableFixture = false, string fixtureApplication = "Central", string? trustedProxy = "127.0.0.1")
+        public static async Task<Host> Start(bool mcp = false, string? databasePath = null, bool executableFixture = false, string fixtureApplication = "Central", string? trustedProxy = "127.0.0.1", bool datacenterClient = false)
         {
             var connection = new SqliteConnection("Data Source=" + (databasePath ?? ":memory:")); await connection.OpenAsync();
             var builder = WebApplication.CreateBuilder();
@@ -503,7 +504,7 @@ public sealed partial class AgentOAuthFlowTests
             else builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
             builder.Logging.ClearProviders();
             var options = new AgentOAuthOptions { Enabled = true, Issuer = Issuer, Resource = Resource, SigningPrivateKeyPem = SigningPem, KnownProxies = trustedProxy is null ? [] : [trustedProxy],
-                Clients = [new() { ClientId = "test-agent", DisplayName = "Synthetic agent", RedirectUris = [Callback], Applications = ["Central", "Clinica"] }] };
+                Clients = [new() { ClientId = "test-agent", DisplayName = "Synthetic agent", RedirectUris = [Callback], Applications = ["Central", "Clinica"], AllowDatacenterAdministration = datacenterClient }] };
             var probe = new AuthorizationIoProbe();
             builder.Services.AddCentralAgentOAuth(options, Root, db => db.UseSqlite(connection)
                 .AddInterceptors(new AuthorizationCommandProbe(probe), new AuthorizationConnectionProbe(probe)));

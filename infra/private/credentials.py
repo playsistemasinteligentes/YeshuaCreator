@@ -295,6 +295,15 @@ def environment(document, root, target, include_shared=False):
             result["ANTHROPIC_API_KEY"] = get(config, "Anthropic", "ApiKey")
             result["YESHUA_MCP_TUNNEL_ID"] = get(config, "McpTunnel", "Id")
             result["YESHUA_MCP_TUNNEL_API_KEY"] = get(config, "McpTunnel", "ApiKey")
+            tunnel_enabled = config.get("McpTunnel", {}).get("Enabled", bool(result["YESHUA_MCP_TUNNEL_ID"] or result["YESHUA_MCP_TUNNEL_API_KEY"]))
+            if type(tunnel_enabled) is not bool:
+                raise ConfigurationError("McpTunnel.Enabled deve ser booleano em providers.json.")
+            result["YESHUA_MCP_TUNNEL_ENABLED"] = str(tunnel_enabled).lower()
+            if not tunnel_enabled:
+                # Keep the retired credentials in the private backup, not in
+                # the runtime environment of an application that no longer uses them.
+                result["YESHUA_MCP_TUNNEL_ID"] = ""
+                result["YESHUA_MCP_TUNNEL_API_KEY"] = ""
             tunnel_id, tunnel_key = result["YESHUA_MCP_TUNNEL_ID"], result["YESHUA_MCP_TUNNEL_API_KEY"]
             if bool(tunnel_id) != bool(tunnel_key) or (tunnel_id and not tunnel_id.startswith("tunnel_")):
                 raise ConfigurationError("McpTunnel exige Id valido e ApiKey juntos em providers.json.")
@@ -358,7 +367,8 @@ def environment(document, root, target, include_shared=False):
 
     central_keys = ("CENTRAL_UPLOAD_SIGNING_KEY", "CENTRAL_TRANSCRIPTION_PROVIDER", "CENTRAL_TRANSCRIPTION_API_KEY",
                     "CENTRAL_TRANSCRIPTION_MODEL", "CENTRAL_TRANSCRIPTION_BASE_URL",
-                    "CENTRAL_GROQ_API_KEY", "CENTRAL_GROQ_MODEL", "CENTRAL_GROQ_BASE_URL", "YESHUA_BILLING_SANDBOX_ENABLED", "YESHUA_CENTRAL_AGENT_OAUTH_JSON")
+                    "CENTRAL_GROQ_API_KEY", "CENTRAL_GROQ_MODEL", "CENTRAL_GROQ_BASE_URL", "YESHUA_BILLING_SANDBOX_ENABLED", "YESHUA_CENTRAL_AGENT_OAUTH_JSON",
+                    "YESHUA_CENTRAL_AGENT_OAUTH_ENABLED")
     result.update({key: "" for key in central_keys})
     if target in ("central", "shared", "all") or include_shared:
         # Upload tokens have a separate purpose/key; the private JWT root remains stable on rebuild.
@@ -380,6 +390,7 @@ def environment(document, root, target, include_shared=False):
             if not isinstance(agent.get("Clients"), list) or not agent["Clients"]:
                 raise ConfigurationError("Apps.Central.AgentOAuth.Clients explicito obrigatorio.")
         result["YESHUA_CENTRAL_AGENT_OAUTH_JSON"] = json.dumps(agent, ensure_ascii=True, separators=(",", ":"))
+        result["YESHUA_CENTRAL_AGENT_OAUTH_ENABLED"] = str(agent.get("Enabled", False)).lower()
         # Shared profile is optional. Preserve the installed provider profile without copying credentials.
         profile = document.get("Shared", {}).get("Transcription") or document.get("Apps", {}).get("Clinica", {}).get("Transcription", {})
         result.update({

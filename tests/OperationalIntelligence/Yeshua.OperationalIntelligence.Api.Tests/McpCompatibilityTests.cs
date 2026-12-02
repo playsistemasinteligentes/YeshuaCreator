@@ -15,6 +15,7 @@ using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 using Yeshua.OperationalIntelligence.Api.Application;
 using Yeshua.OperationalIntelligence.Api.Database;
 using Yeshua.OperationalIntelligence.Api.Repositories;
+using Yeshua.OperationalIntelligence.Api.Modules.OperationalControl;
 
 namespace Yeshua.OperationalIntelligence.Api.Tests;
 
@@ -56,8 +57,9 @@ public sealed partial class McpCompatibilityTests
         await using var host = await McpHost.StartAsync(productionCatalog: true);
         await using var client = await ConnectAsync(host.PublicUrl);
         var tools = await client.ListToolsAsync();
-        CollectionAssert.AreEquivalent(new[] { "yeshua_explorer", "yeshua_health", "yeshua_app_explore", "yeshua_source_search", "yeshua_business_applications", "yeshua_business_operations", "yeshua_business_execute" },
-            tools.Select(tool => tool.Name).ToArray());
+        Assert.AreEqual(24, tools.Count);
+        Assert.IsTrue(tools.Any(tool => tool.Name == "yeshua_deploy"));
+        Assert.IsTrue(tools.Any(tool => tool.Name == "yeshua_explorer"));
         var disk = await client.CallToolAsync("yeshua_storage_usage");
         Assert.AreEqual(true, disk.IsError);
         var deploy = await client.CallToolAsync("yeshua_deploy", new Dictionary<string, object?>
@@ -74,10 +76,9 @@ public sealed partial class McpCompatibilityTests
         await using var host = await McpHost.StartAsync();
         await using var client = await ConnectAsync(host.PublicUrl);
         var tools = await client.ListToolsAsync();
-        Assert.AreEqual(1, tools.Count);
-        Assert.AreEqual("yeshua_health", tools.Single().Name);
-        Assert.AreEqual(true, tools.Single().ProtocolTool.Annotations!.ReadOnlyHint);
-        Assert.AreEqual("object", tools.Single().ProtocolTool.InputSchema.GetProperty("type").GetString());
+        var health = tools.Single(tool => tool.Name == "yeshua_health");
+        Assert.AreEqual(true, health.ProtocolTool.Annotations!.ReadOnlyHint);
+        Assert.AreEqual("object", health.ProtocolTool.InputSchema.GetProperty("type").GetString());
         var result = await client.CallToolAsync("yeshua_health");
         Assert.AreEqual(false, result.IsError ?? false);
         Assert.AreEqual("healthy", result.StructuredContent!.Value.GetProperty("mcp").GetString());
@@ -321,6 +322,7 @@ public sealed partial class McpCompatibilityTests
         public string PrivateUrl => privateUrl;
         public AgentTaskTestRepository Repository => repository;
         public ControlledExecutor Executor => executor;
+        public OperationalPolicyState Policies => app.Services.GetRequiredService<OperationalPolicyState>();
         public CodexAccountTestFactory Accounts => accounts;
 
         public static async Task<McpHost> StartAsync(bool productionCatalog = false, bool authentication = false, bool workspaceWrite = false, Action<IServiceCollection>? businessSetup = null)
@@ -346,6 +348,8 @@ public sealed partial class McpCompatibilityTests
                 ["ConnectionStrings:OperationalIntelligence"] = "Server=127.0.0.1,1;Database=UnusedCompatibilityFixture;Integrated Security=true;Connect Timeout=1"
             });
             builder.Services.AddYeshuaMcp();
+            builder.Services.Configure<OperationalControlOptions>(_ => { });
+            builder.Services.AddSingleton<OperationalPolicyState>();
             if (productionCatalog)
             {
                 builder.Services.AddSingleton<OperationalIntelligenceDatabase>();
@@ -370,6 +374,7 @@ public sealed partial class McpCompatibilityTests
             businessSetup?.Invoke(builder.Services);
             var app = builder.Build();
             app.MapMcpEndpoints();
+            app.MapOperationalControlEndpoints();
             await app.StartAsync();
             var publicAddress = app.Urls.Single(url => new Uri(url).Port != privatePort);
             return new(app, publicAddress + "/mcp", $"http://127.0.0.1:{privatePort}/mcp", repository, executor, accounts, authHome);

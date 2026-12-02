@@ -89,7 +89,7 @@ public static class McpServiceCollectionExtensions
         services.AddUnifiedBusinessTools();
         services.AddScoped<McpAccessPolicy>();
         services.AddOptions<McpTunnelOptions>().BindConfiguration("McpTunnel")
-            .Validate(options => string.IsNullOrWhiteSpace(options.Id) ||
+            .Validate(options => !options.Enabled ||
                 (options.Id.StartsWith("tunnel_", StringComparison.Ordinal) && options.Id.Length <= 100 &&
                  !string.IsNullOrWhiteSpace(options.ApiKey)), "MCP tunnel requires its ID and a runtime API key.")
             .ValidateOnStart();

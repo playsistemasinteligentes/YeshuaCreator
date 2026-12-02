@@ -126,6 +126,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+if (await DatacenterAccessProvisioning.TryHandleAsync(app, args)) return;
 if (args.Contains("--agent-oauth-schema", StringComparer.Ordinal))
 {
     using var scope = app.Services.CreateScope();

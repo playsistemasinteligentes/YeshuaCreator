@@ -1,10 +1,11 @@
 # Ponte privada de deploy
 
-`yeshua_deploy` usa exatamente a exposição/autorização administrativa existente:
-`IMcpTool.IsPublic=false` e `McpToolRegistry`/`McpAccessPolicy` restringem catálogo
-e execução à conexão privada pelo túnel. As quatro funções públicas permanecem
-inalteradas. Não há `confirm`, aprovação externa, `approvals` ou outra autenticação
-do operador. `requestId` é somente chave de deduplicação e consulta.
+`yeshua_deploy` é anunciado no MCP unificado. `McpToolRegistry`/`McpAccessPolicy`
+exigem OAuth da Central com `datacenter:admin` e a concessão global
+`datacenter.administrar` para executar remotamente. O agente interno conserva o
+listener local confiável; não depende de túnel remoto. Descobrir o método não
+autoriza seu uso. Não há `confirm`, segunda aprovação por pedido ou `approvals`
+no protocolo de deploy. `requestId` é somente chave de deduplicação e consulta.
 
 ```json
 {"action":"execute","requestId":"deploy-001","target":"all"}

@@ -4,14 +4,16 @@ using Dominio.Commercial;
 using IRepository.Read;
 using Repositorio.Outputs;
 using RepositoryInterfaces.Commercial.Central;
+using RepositoryInterfaces.Security.Central;
 
 namespace Command.Authentication;
 
 // The same resolver is used by conventional login and OAuth issuance/renewal.
-// Profile tables do not currently participate in this login path. Do not invent
-// a profile/grant resolver here or turn OAuth scopes into business permissions.
+// Tenant profile tables do not participate in this login path. Datacenter
+// authority is resolved from its separate global, internal-only Central table.
 public sealed class CentralLoginSessionReader(IyUserReadRepository users, IyTenantReadRepository tenants,
-    IyTenantApplicationReadRepository applications, IFinanceiroRepository finance, IExecutionContext context)
+    IyTenantApplicationReadRepository applications, IFinanceiroRepository finance, IExecutionContext context,
+    IDatacenterAccessReadRepository datacenter)
 {
     public LoginOutputCommand? Resolve(int userId, int tenantId)
     {
@@ -33,7 +35,8 @@ public sealed class CentralLoginSessionReader(IyUserReadRepository users, IyTena
                 .Where(app => !string.IsNullOrWhiteSpace(app)).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             UserId = user.id, tenantId = user.tenantid, email = user.email, userName = user.nome,
             tenantDocument = tenant.cnpjcpf, tenantName = tenant.nome,
-            UsageRights = UsageRightClaims.Write(finance.ReadRights(user.tenantid))
+            UsageRights = UsageRightClaims.Write(finance.ReadRights(user.tenantid)),
+            DatacenterPermissions = datacenter.ReadPermissions(user.id).ToList()
         };
     }
 }

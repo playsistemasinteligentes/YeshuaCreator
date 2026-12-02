@@ -68,7 +68,7 @@ Para consultar dados ou executar uma intenção do usuário no aplicativo:
 3. Escolha a operação correspondente à intenção do usuário e reúna somente os
    parâmetros exigidos pelo contrato. Para executar, use `yeshua_business_execute`
    com `application`, o `operation` retornado e `parameters` conforme o schema.
-4. A execução exige OAuth da Central, inclusive no túnel privado. Se houver
+4. A execução exige OAuth da Central, inclusive no acesso local. Se houver
    desafio de autenticação, use a vinculação OAuth oferecida pelo cliente; não
    peça senhas/tokens na conversa ou nos argumentos. Tenant e usuário vêm da
    identidade autorizada. Descobrir o método não concede direito de executá-lo.
@@ -76,8 +76,11 @@ Para consultar dados ou executar uma intenção do usuário no aplicativo:
    conclusão. Não repita uma execução automaticamente após timeout; o resultado
    pode estar desconhecido. Não invente uma rota GET para executar comandos.
 
-As mesmas três ferramentas são anunciadas nas entradas pública e privada. As
-ferramentas administrativas continuam restritas à conexão privada. Se a sessão
+O mesmo MCP anuncia todas as ferramentas: seis consultas anônimas, o executor de
+negócio com OAuth e 17 ferramentas administrativas. As administrativas exigem
+OAuth com `datacenter:admin` e a concessão global `datacenter.administrar` na
+Central. Perfil de administrador de tenant não concede esse poder. O agente
+interno conserva o acesso local, sem túnel remoto. Se a sessão
 não anunciar uma ferramenta, informe essa diferença de catálogo; não alegue que
 a chamou nem use outro agente para contornar a ausência.
 
@@ -455,8 +458,8 @@ de aplicativos; significa que não há metadados públicos aprovados nessa insta
 
 `yeshua_business_execute` também é descobrível, mas exige OAuth da Central e
 autorização de aplicativo, operação e tenant. A autenticação ocorre no cliente MCP,
-nunca por ferramenta de login ou credenciais nos argumentos. O túnel administrativo
-não substitui essa autorização. A API de destino mantém suas policies e regras.
+nunca por ferramenta de login ou credenciais nos argumentos. A permissão de
+datacenter não substitui os acessos aos aplicativos. A API de destino mantém suas policies e regras.
 `accepted` indica aceite; timeout pode deixar resultado desconhecido. Não repetir
 mutações automaticamente. A execução pode estar desabilitada; o catálogo de
 ferramentas não comprova ativação nem homologação OAuth em produção.

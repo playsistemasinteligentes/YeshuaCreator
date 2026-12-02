@@ -27,6 +27,7 @@ public sealed class AgentOAuthOptions
     public const string ResourceScheme = "CentralAgentOAuth";
     public const string ResourcePolicy = "CentralAgentOAuth";
     public IEnumerable<string> SupportedScopes => new[] { "business:discover", "offline_access" }
+        .Concat(Clients.Any(client => client.AllowDatacenterAdministration) ? new[] { DatacenterDelegation.Scope } : [])
         .Concat(Clients.SelectMany(c => c.Applications).Distinct(StringComparer.Ordinal).Select(ApplicationScope));
     public static string ApplicationScope(string app) => "application:" + app;
     public void Validate()
@@ -48,7 +49,7 @@ public sealed class AgentOAuthOptions
         foreach (var client in Clients)
         {
             if (string.IsNullOrWhiteSpace(client.ClientId) || client.ClientId.Length > 100 || string.IsNullOrWhiteSpace(client.DisplayName)
-                || client.RedirectUris.Count == 0 || client.Applications.Count == 0)
+                || client.RedirectUris.Count == 0 || (client.Applications.Count == 0 && !client.AllowDatacenterAdministration))
                 throw new InvalidOperationException("Invalid agent client registration.");
             foreach (var callback in client.RedirectUris)
                 if (!Uri.TryCreate(callback, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.UserInfo != "" || uri.Fragment != "")
@@ -67,6 +68,7 @@ public sealed class AgentOAuthOptions
 }
 public sealed class AgentOAuthClient
 {
+    public bool AllowDatacenterAdministration { get; set; }
     public string ClientId { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public List<string> RedirectUris { get; set; } = [];

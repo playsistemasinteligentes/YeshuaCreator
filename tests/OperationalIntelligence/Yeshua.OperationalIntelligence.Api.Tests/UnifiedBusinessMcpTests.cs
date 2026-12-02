@@ -23,7 +23,7 @@ public sealed partial class McpCompatibilityTests
         await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
         await using var client = await ConnectAsync(host.PublicUrl);
         var tools = await client.ListToolsAsync();
-        Assert.AreEqual(7, tools.Count);
+        Assert.AreEqual(24, tools.Count);
         var execute = tools.Single(t => t.Name == "yeshua_business_execute").ProtocolTool;
         Assert.AreEqual(false, execute.Annotations!.ReadOnlyHint);
         Assert.AreEqual(false, execute.Annotations.IdempotentHint);
@@ -31,7 +31,8 @@ public sealed partial class McpCompatibilityTests
         var delegatedScopes = execute.Meta["securitySchemes"]![0]!["scopes"]!.AsArray();
         Assert.AreEqual(1, delegatedScopes.Count);
         Assert.AreEqual("business:discover", delegatedScopes[0]!.GetValue<string>());
-        foreach (var anonymousTool in tools.Where(t => t.Name != "yeshua_business_execute"))
+        var anonymousNames = new[] { "yeshua_health", "yeshua_explorer", "yeshua_app_explore", "yeshua_source_search", "yeshua_business_applications", "yeshua_business_operations" };
+        foreach (var anonymousTool in tools.Where(t => anonymousNames.Contains(t.Name)))
         {
             var schemes = anonymousTool.ProtocolTool.Meta!["securitySchemes"]!.AsArray();
             Assert.AreEqual(1, schemes.Count, anonymousTool.Name);
@@ -159,7 +160,7 @@ public sealed partial class McpCompatibilityTests
             using var rsa = RSA.Create(2048);
             options = new() { Enabled = true, Issuer = "https://central.test/", Resource = "https://central.test/operational/mcp",
                 SigningPrivateKeyPem = rsa.ExportRSAPrivateKeyPem(), Clients = [new() { ClientId = "fixture", DisplayName = "Fixture",
-                    Applications = ["Sample"], RedirectUris = ["https://client.test/callback"] }] };
+                    Applications = ["Sample"], RedirectUris = ["https://client.test/callback"], AllowDatacenterAdministration = true }] };
         }
         private static JsonElement Json(string value) => JsonDocument.Parse(value).RootElement.Clone();
         public void Configure(IServiceCollection services)
@@ -295,6 +296,28 @@ public sealed partial class McpCompatibilityTests
             });
         }
         public static Dictionary<string, object?> Arguments() => new() { ["application"] = "Sample", ["operation"] = "Sample.Execute", ["parameters"] = new { quantity = 1 } };
+
+        public string AdministrativeToken(string defect = "")
+        {
+            var claims = new List<Claim>
+            {
+                new("sub", "17"), new("owner_sub", defect == "owner" ? "18" : "17"), new("tenantId", "7"), new("client_id", "fixture"), new("delegation_id", "admin-grant"),
+                new("token_kind", defect == "kind" ? "legacy" : "delegated"), new("delegation_kind", "external_agent"),
+                new("scope", defect == "scope" ? "business:discover" : "business:discover " + DatacenterDelegation.Scope),
+                new("role", "Admin") // A tenant administrator alone never suffices.
+            };
+            if (defect != "permission") claims.Add(new(DatacenterDelegation.PermissionClaim, "datacenter.administrar"));
+            using var other = RSA.Create(2048);
+            return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
+            {
+                Issuer = defect == "issuer" ? "https://other.test/" : options.Issuer,
+                Audience = defect == "audience" ? "https://other.test/mcp" : options.Resource,
+                Subject = new ClaimsIdentity(claims), NotBefore = DateTime.UtcNow.AddMinutes(-10),
+                Expires = DateTime.UtcNow.AddMinutes(defect == "expired" ? -1 : 4),
+                SigningCredentials = new(defect == "signature" ? new RsaSecurityKey(other) : options.SigningKey(), SecurityAlgorithms.RsaSha256),
+                TokenType = defect == "type" ? "JWT" : "at+jwt"
+            });
+        }
     }
     private sealed class ForbiddenGrantRepository : IDelegationRepository
     {

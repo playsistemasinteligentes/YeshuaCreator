@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 from test_credentials import configured, credentials
 
 class AgentOAuthCredentialsTests(unittest.TestCase):
@@ -31,6 +32,17 @@ class AgentOAuthCredentialsTests(unittest.TestCase):
                 doc = configured(); doc['Apps']['Central']['AgentOAuth'] = profile
                 with self.assertRaises(credentials.ConfigurationError):
                     credentials.environment(doc, Path('/private'), 'central')
+
+    def test_disabled_tunnel_does_not_export_its_retained_credentials(self):
+        doc = configured()
+        stored = {'McpTunnel': {'Enabled': False, 'Id': 'tunnel_synthetic', 'ApiKey': 'synthetic-retired-key'}}
+        with patch.object(type(Path('/')), 'exists', lambda path: path.name == 'providers.json'), \
+             patch.object(credentials, 'read_json', return_value=stored):
+            result = credentials.environment(doc, Path('/private'), 'shared')
+        self.assertEqual('false', result['YESHUA_MCP_TUNNEL_ENABLED'])
+        self.assertEqual('', result['YESHUA_MCP_TUNNEL_ID'])
+        self.assertEqual('', result['YESHUA_MCP_TUNNEL_API_KEY'])
+        self.assertEqual('synthetic-retired-key', stored['McpTunnel']['ApiKey'])
 
 if __name__ == '__main__':
     unittest.main()

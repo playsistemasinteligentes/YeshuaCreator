@@ -15,6 +15,12 @@ public static class DependenceInjectionCuston
     public static void MapDependenceInjection(WebApplicationBuilder builder)
     {
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository, Central.Repository.Security.DatacenterAccessReadRepository>();
+        builder.Services.AddKeyedScoped<IUnitOfWork>("Central.Datacenter.Write", (sp, _) =>
+            new InstrumentedUnitOfWork(new UnitOfWork(new SqlFactory(EnumSqlConections.SqlServer,
+                builder.Configuration["MyConfig:WriteConectionString"] ?? "")), sp.GetRequiredService<RepositoryTelemetry>()));
+        builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessWriteRepository>(sp =>
+            new Central.Repository.Security.DatacenterAccessWriteRepository(sp.GetRequiredKeyedService<IUnitOfWork>("Central.Datacenter.Write")));
         builder.Services.AddScoped<RepositoryInterfaces.Commercial.Central.IFinanceiroRepository, Central.Repository.Commercial.FinanceiroRepository>();
         builder.Services.AddSingleton<RepositoryInterfaces.Commercial.ICommercialTokenIssuer, YourNamespace.Services.CommercialTokenIssuer>();
         builder.Services.AddSingleton(new Dominio.Commercial.Central.BillingPrototypeOptions

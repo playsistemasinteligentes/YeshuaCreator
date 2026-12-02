@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Globalization;
+using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
 namespace Yeshua.OperationalIntelligence.Api.Endpoints;
 
@@ -80,7 +81,7 @@ public static class OperationalIntelligenceEndpoints
                 var response = await orchestrator.InvestigateAsync(request, cancellationToken);
                 return Results.Ok(response);
             })
-            .WithName("InvestigateOperationalContext");
+            .WithName("InvestigateOperationalContext").AddEndpointFilter<DatacenterHttpAccessFilter>();
 
         app.MapPost("/api/investigations/context", async (
                 InvestigationRequest request,
@@ -94,7 +95,7 @@ public static class OperationalIntelligenceEndpoints
                 var investigation = await orchestrator.InvestigateAsync(request, cancellationToken);
                 return Results.Ok(contextBuilder.Build(request, investigation));
             })
-            .WithName("BuildQuestionContext");
+            .WithName("BuildQuestionContext").AddEndpointFilter<DatacenterHttpAccessFilter>();
 
         app.MapPost("/api/investigations/context/bundle", async (
                 InvestigationRequest request,
@@ -119,7 +120,7 @@ public static class OperationalIntelligenceEndpoints
                     "text/plain; charset=utf-8",
                     $"{safeApplication}-{context.Version}-source-context.txt");
             })
-            .WithName("BuildQuestionSourceBundle");
+            .WithName("BuildQuestionSourceBundle").AddEndpointFilter<DatacenterHttpAccessFilter>();
     }
 
     public static void MapSourceSearchEndpoints(this WebApplication app)

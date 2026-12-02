@@ -1,5 +1,68 @@
 # OAuth de agentes externos — issue #76
 
+## Administração global do datacenter no MCP unificado
+
+O endereço continua sendo `https://playsis.com.br/operational/mcp`, com um único
+plugin de autenticação mista. O catálogo anuncia 24 ferramentas: seis consultas
+anônimas, um executor de negócio com OAuth/aplicativo e 17 ferramentas de
+administração com OAuth global. Anunciar um método não permite executá-lo.
+
+A permissão **`datacenter.administrar`** significa **Administrador do datacenter**.
+É uma concessão global à identidade da Central, registrada em
+**`yDatacenterAccess`**, criada pela DSL da Central na migration `M000005`.
+Essa entidade é `Global()` e pertence ao Command interno
+`ConfigurarAcessoDatacenter`: não possui TenantID, CRUD HTTP, menu ou operação
+no catálogo de negócio. `yGrant`, perfis de tenant e o papel textual `Admin`
+não concedem essa autoridade. O consentimento OAuth também não promove usuários.
+
+O cliente deve estar previamente habilitado com
+`AllowDatacenterAdministration: true` em `Apps.Central.AgentOAuth.Clients[]`
+no arquivo privado já existente. O deploy normal da Central reconcilia esse
+cadastro no OpenIddict depois das migrations; não altera concessões de usuários.
+O consentimento administrativo solicita `business:discover datacenter:admin`
+e descreve explicitamente o alcance sobre a instalação e seus tenants.
+
+A Central lê a concessão na emissão/renovação e inclui `datacenter_permissions`
+no token somente quando a delegação administrativa foi solicitada e permitida.
+O MCP verifica a assinatura RSA, issuer, audience, tipo `at+jwt`, validade,
+identidade da delegação, scope e permissão global. Não consulta SQL por
+ferramenta. Access tokens duram no máximo cinco minutos: revogar impede novos
+tokens/renovações; um token já emitido mantém seu prazo residual de até cinco
+minutos. Revogar não desfaz uma tarefa ou deploy já aceito.
+
+A primeira concessão é uma ação explícita no host administrativo, para uma conta
+já cadastrada. Exemplos com o container API da Central em execução:
+
+```bash
+docker exec playsis-central-central-api-1 dotnet Yeshua.Central.CQRS.Infrastructure.Api.dll --datacenter-access grant email-da-central
+docker exec playsis-central-central-api-1 dotnet Yeshua.Central.CQRS.Infrastructure.Api.dll --datacenter-access inspect email-da-central
+docker exec playsis-central-central-api-1 dotnet Yeshua.Central.CQRS.Infrastructure.Api.dll --datacenter-access revoke email-da-central
+```
+
+Esses modos chamam o Command/Receiver e os repositories da Central, sem abrir
+HTTP ou executar SQL no receiver. A conexão de escrita é explícita e separada
+da leitura. Nenhum startup, deploy ou cadastro público de conta concede poder
+automaticamente por e-mail. Restaurar a base da Central preserva concessões e
+revogações; recriar somente os containers não as modifica. Sem restaurar a base,
+é necessário cadastrar a conta e conceder novamente por ação administrativa.
+
+As rotas HTTP de investigação runtime e alteração de política operacional usam
+a mesma verificação, evitando contornar o MCP. Fontes/DSL e descoberta continuam
+anônimas. O agente já instalado conserva o listener local confiável 5729,
+inclusive para HTTP interno, e não precisa do túnel remoto. Com
+`McpTunnel.Enabled: false` no `providers.json` existente, o worker do túnel não
+inicia e o loader não exporta suas chaves; o arquivo privado pode conservá-las
+para recuperação. Login do Codex, conta Git, tarefas e workspace permanecem
+independentes dessa autenticação. A permissão global não substitui as permissões
+e scopes de negócio de cada aplicativo.
+
+Recuperação fica fora dessa dependência: o operador/agente externo usa o SSH do
+host para acompanhar recibos e recuperar containers quando o MCP estiver parado.
+O deploy continua no helper do host mesmo durante a substituição do container
+operacional. O agente que está dentro dele não pode recuperar a própria execução
+enquanto estiver parado. Não distribuir a chave SSH administrativa por OAuth,
+token, resposta MCP ou workspace. VPS desligado/sem rede exige o console da VPS.
+
 ## Catálogo de negócio gerado pela Engine
 
 A exposição de um Command passa a ser declarada uma única vez na DSL:
