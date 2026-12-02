@@ -14,6 +14,10 @@ yeshua_prepare_business_catalog
 
 cd "$COMPOSE_DIR"
 mkdir -p /root/YeshuaStorage/volatile/infra/telemetry
+# The official entry uses umask 077. Versioned public dashboard JSON must also
+# be readable by the non-root API user through its read-only catalog mount.
+deploy_step shared preparation-dashboard-catalog find "$COMPOSE_DIR/observability/grafana/dashboards" \
+  -maxdepth 1 -type f -name '*.json' -exec chmod 0644 {} +
 deploy_step shared preparation-install-host-disk-diagnostics bash "$COMPOSE_DIR/operational-intelligence/install-host-disk-diagnostics.sh"
 deploy_step shared preparation-install-agent-security bash "$COMPOSE_DIR/operational-intelligence/security/install-agent-security.sh"
 if [[ ! -S /var/run/docker.sock ]]; then

@@ -22,6 +22,23 @@ cadastro no OpenIddict depois das migrations; não altera concessões de usuári
 O consentimento administrativo solicita `business:discover datacenter:admin`
 e descreve explicitamente o alcance sobre a instalação e seus tenants.
 
+Quando a mesma conexão do ChatGPT precisa administrar o datacenter **e** executar
+consultas do Presença, os escopos padrão desta instância de teste são:
+`offline_access business:discover datacenter:admin application:Presenca`.
+O campo fica em **Adicionar servidor MCP personalizado → Configurações avançadas
+de OAuth → Escopos padrão**. Uma conexão configurada somente com os escopos
+administrativos não delega operações do Presença; repetir o mesmo consentimento
+sem incluir `application:Presenca` não resolve. Isso não significa falta de um
+perfil específico na consulta: os endpoints `Authorization.User` continuam usando
+o usuário autenticado e as regras normais do aplicativo. O escopo OAuth delimita
+o que essa conexão recebeu autorização para executar.
+
+Esse exemplo é do operador e não deve virar escopo padrão de clientes comuns.
+Um cliente sem autoridade de datacenter não deve solicitar `datacenter:admin`.
+Para outros aplicativos, conferir a allowlist do cliente OAuth e os acessos da
+conta antes de solicitar o respectivo `application:<Aplicativo>`. A listagem de
+metadados continua anônima e não amplia essa allowlist.
+
 A Central lê a concessão na emissão/renovação e inclui `datacenter_permissions`
 no token somente quando a delegação administrativa foi solicitada e permitida.
 O MCP verifica a assinatura RSA, issuer, audience, tipo `at+jwt`, validade,
