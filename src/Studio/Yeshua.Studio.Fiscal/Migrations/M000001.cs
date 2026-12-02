@@ -620,8 +620,10 @@ public class M000001 : MigrationBase
                 "ObterXmlMDFe",
                 new ObterXmlMDFeInput(string.Empty),
                 new ObterXmlMDFeOutput(string.Empty, string.Empty, string.Empty, string.Empty))
+            .Description("Consulta o XML de um MDF-e já disponível para o usuário e tenant autenticados. Não emite, cancela ou encerra documentos fiscais.")
             .Authorization(Authorization.User)
             .AddScope("fiscal.mdfe.utilitarios.xml.obter")
+            .ExposeToAgents()
             .AddEntity("MDFeTentativaEmissao");
 
         AddUsecaseGroup("Fiscal")

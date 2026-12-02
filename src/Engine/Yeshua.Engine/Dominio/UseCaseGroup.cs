@@ -385,6 +385,11 @@ Command
             UseCaseSubGroup.Last().UseCaseCommand.Last().IsInternal = true;
             return this;
         }
+        public UseCaseGroup ExposeToAgents()
+        {
+            UseCaseSubGroup.Last().UseCaseCommand.Last().IsExposedToAgents = true;
+            return this;
+        }
         public UseCaseGroup AddScope(string scope)
         {
             this.UseCaseSubGroup.Last().UseCaseCommand.Last().AddScope(scope);

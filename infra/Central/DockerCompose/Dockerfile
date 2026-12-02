@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1.20.0
+ARG YESHUA_BUSINESS_CATALOG_IMAGE=yeshua-business-catalog:latest
+FROM ${YESHUA_BUSINESS_CATALOG_IMAGE} AS business-catalog
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS publish
 WORKDIR /src
 
@@ -13,6 +15,8 @@ RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=lock
 COPY --parents src/Engine/Yeshua.Engine/ src/Studio/Yeshua.Studio.Central/ src/CQRS/*/Yeshua.Central.CQRS.*/ \
     src/CQRS/Application/Yeshua.CQRS.Application.Command/ src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/ \
     src/CQRS/Domain/Yeshua.CQRS.Domain/ src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/ ./
+
+COPY --from=business-catalog /catalog/ src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Custon/BusinessMcp/Catalog/
 
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked dotnet publish src/Studio/Yeshua.Studio.Central/Yeshua.Studio.Central.csproj -p:RestoreForce=true -p:RestoreDisableParallel=true -c Release -m:1 -p:UseSharedCompilation=false -o /app/publish/migration
 ARG YESHUA_COMMIT_SHA=UNSET

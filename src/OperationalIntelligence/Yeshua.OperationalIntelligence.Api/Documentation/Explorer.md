@@ -54,6 +54,11 @@ Há três catálogos diferentes: `yeshua_app_explore` encontra interfaces públi
 encontra aplicativos com operações revisadas para execução. A ausência em um
 catálogo não prova ausência nos outros.
 
+A lista de operações é gerada a partir das declarações da DSL e dos contratos
+Swagger do build publicado. Consulte-a novamente para descobrir novos métodos;
+não mantenha uma lista fixa por aplicativo. Ela descreve contratos, não comprova
+que um serviço está saudável nem que uma operação foi executada com sucesso.
+
 Para consultar dados ou executar uma intenção do usuário no aplicativo:
 
 1. Consulte `yeshua_business_applications` com `{}`. Essa descoberta é anônima.

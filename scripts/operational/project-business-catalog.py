@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Project reviewed operations from the application's ordinary Swagger export.
+"""Build the business catalog from the Studio DSL and ordinary Swagger exports.
 
-No network, credentials or schema inference. The manifest is reviewed in Git;
-unlisted operations never become executable merely by appearing in Swagger.
+No running API, SQL, credentials or schema inference. The Engine supplies the
+explicit exposures; unmarked Swagger operations never become agent operations.
 """
 import argparse
 import copy
 import json
+import os
+import re
+import subprocess
+import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def project(document, operation_ids):
@@ -54,12 +59,153 @@ def project(document, operation_ids):
     return result
 
 
+def from_dsl(document, declaration):
+    """Require the Swagger produced by the generated filter to agree with DSL."""
+    identities = set()
+    exposures = []
+    for operation in declaration["operations"]:
+        identity, route = operation["operationId"], operation["path"]
+        if identity in identities or not identity.startswith(declaration["application"] + "."):
+            raise ValueError("Invalid or duplicate DSL operation: " + identity)
+        actual = document.get("paths", {}).get(route, {}).get("post", {})
+        if actual.get("operationId") != identity or actual.get("description") != operation["description"]:
+            raise ValueError("Swagger/DSL mismatch; regenerate the application: " + identity)
+        if (not route.startswith("/yapi/") or any(c in route for c in "%\\?#{}")
+                or "/operational/" in route.lower()
+                or not actual.get("security") or any(not item for item in actual["security"])
+                or actual.get("x-yeshua-internal") or actual.get("x-yeshua-administrative")
+                or actual.get("parameters") or actual.get("callbacks")
+                or document["paths"][route].get("parameters")):
+            raise ValueError("Unsupported delegated operation: " + identity)
+        actual["requestBody"]["content"]["application/json"]["schema"]
+        actual["responses"]["200"]["content"]["application/json"]["schema"]
+        identities.add(identity)
+        exposures.append({key: operation[key] for key in ("operationId", "grant", "scope", "publicMetadata")})
+    return project(document, identities), sorted(exposures, key=lambda item: item["operationId"])
+
+
+def studio_project(root, application):
+    conventional = root / "src/Studio" / ("Yeshua.Studio." + application)
+    if conventional.is_dir():
+        return conventional / (conventional.name + ".csproj")
+    matches = []
+    for settings in (root / "src/Studio").glob("*/appsettings.json"):
+        document = json.loads(settings.read_text(encoding="utf-8-sig"))
+        config = next((value for key, value in document.items() if key.lower() == "myconfig"), {})
+        name = next((value for key, value in config.items() if key.lower() == "project"), None)
+        if name == application:
+            matches.append(settings.parent / (settings.parent.name + ".csproj"))
+    if len(matches) != 1:
+        raise ValueError("Missing or ambiguous Studio for " + application)
+    return matches[0]
+
+
+def application_catalog(root):
+    applications = json.loads((root / "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/applications.json")
+                              .read_text(encoding="utf-8-sig"))
+    names = [app["application"] for app in applications]
+    if len(names) != len(set(names)) or any(not re.fullmatch(r"[A-Za-z0-9_.-]+", name) for name in names):
+        raise ValueError("Invalid application catalog")
+    return sorted(applications, key=lambda item: item["application"])
+
+
+def restore_all(root):
+    for app in application_catalog(root):
+        name = app["application"]
+        studio = studio_project(root, name)
+        api = root / "src/CQRS/Infrastructure" / ("Yeshua." + name + ".CQRS.Infrastructure.Api")
+        for project_path in (studio, api / (api.name + ".csproj")):
+            subprocess.run(["dotnet", "restore", str(project_path), "--disable-parallel"], cwd=root, check=True, timeout=900)
+
+
+def build_all(root, output, origin, configuration="Release", commit="UNSET", no_restore=False):
+    address = urlsplit(origin)
+    if address.scheme != "https" or not address.netloc or address.username or address.password \
+            or address.path not in ("", "/") or address.query or address.fragment:
+        raise ValueError("A fixed HTTPS gateway origin is required")
+    origin = origin.rstrip("/")
+    applications = application_catalog(root)
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.upper().startswith(("MYCONFIG__", "CONNECTIONSTRINGS__", "AGENTOAUTH__"))}
+    environment.update({"AgentOAuth__ProfileJson": '{"Enabled":false}',
+                        "YeshuaProcessing__Scope": "business-catalog-build",
+                        "UploadTokens__SigningKey": "synthetic-business-catalog-build-key-not-for-runtime",
+                        "JwtSettings__SecretKey": "synthetic-business-catalog-build-key-not-for-runtime",
+                        "MYCONFIG__READCONECTIONSTRING": "", "MYCONFIG__WRITECONECTIONSTRING": "",
+                        "MYCONFIG__CENTRALAUTHORIZATIONCONECTIONSTRING": ""})
+    restore_arguments = ["--no-restore"] if no_restore else []
+
+    def run(arguments, cwd):
+        subprocess.run(arguments, cwd=cwd, env=environment, check=True, timeout=900)
+
+    files, sources = {}, []
+    with tempfile.TemporaryDirectory(prefix="yeshua-business-catalog-") as temporary:
+        for app in applications:
+            name = app["application"]
+            api_path = app["apiBasePath"]
+            if not re.fullmatch(r"/apps/[A-Za-z0-9_.-]+/yapi", api_path):
+                raise ValueError("Unsupported canonical application route: " + name)
+            studio = studio_project(root, name)
+            api = root / "src/CQRS/Infrastructure" / ("Yeshua." + name + ".CQRS.Infrastructure.Api")
+            declaration_path = api / "Migration/BusinessCatalog.json"
+            run(["dotnet", "build", str(studio), "--configuration", configuration,
+                 "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false",
+                 "-p:WarningLevel=0", *restore_arguments], root)
+            run(["dotnet", str(studio.parent / "bin" / configuration / "net8.0" / (studio.stem + ".dll")),
+                 "--export-business-catalog", str(declaration_path)], root)
+            declaration = json.loads(declaration_path.read_text(encoding="utf-8-sig"))
+            if declaration["application"] != name:
+                raise ValueError("Studio application mismatch: " + name)
+            if not declaration["operations"]:
+                print(name + ": no agent operations declared", flush=True)
+                continue
+            openapi = Path(temporary) / (name + ".json")
+            run(["dotnet", "build", str(api / (api.name + ".csproj")), "--configuration", configuration,
+                 "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false", "-p:WarningLevel=0",
+                 "-p:YeshuaCommitSha=" + commit, *restore_arguments], root)
+            run(["dotnet", str(api / "bin" / configuration / "net8.0" / (api.name + ".dll")),
+                 "--export-openapi", str(openapi)], api)
+            document = json.loads(openapi.read_text(encoding="utf-8-sig"))
+            projected, exposures = from_dsl(document, declaration)
+            files[name + ".openapi.json"] = projected
+            sources.append({"application": name, "baseAddress": origin + api_path[:-len("yapi")],
+                            "openApi": name + ".openapi.json", "exposures": exposures})
+            print(f"{name}: {len(exposures)} DSL operations verified against Swagger", flush=True)
+    files["manifest.json"] = {"generatedBy": "Yeshua.Engine + Swagger", "sources": sources}
+    output.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        (output / name).write_text(json.dumps(content, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # Reuse the runtime adapter as the final validation, without starting an API.
+    central = root / "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api"
+    run(["dotnet", str(central / "bin" / configuration / "net8.0/Yeshua.Central.CQRS.Infrastructure.Api.dll"),
+         "--validate-business-catalog", str(output)], central)
+    print(f"Catalog complete: {len(sources)} applications", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--application", required=True)
-    parser.add_argument("--openapi", type=Path, required=True)
+    parser.add_argument("--build-all", action="store_true")
+    parser.add_argument("--restore-only", action="store_true", help="Restore dependencies before an offline build")
+    parser.add_argument("--repository-root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--origin", default="https://playsis.com.br")
+    parser.add_argument("--configuration", default="Release")
+    parser.add_argument("--commit-sha", default="UNSET")
+    parser.add_argument("--no-restore", action="store_true", help="Use previously restored packages for offline validation")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--application")
+    parser.add_argument("--openapi", type=Path)
     args = parser.parse_args()
+    if args.restore_only:
+        restore_all(args.repository_root.resolve())
+        raise SystemExit(0)
+    if args.build_all:
+        if args.output is None:
+            parser.error("--build-all requires --output")
+        build_all(args.repository_root.resolve(), args.output.resolve(), args.origin, args.configuration, args.commit_sha, args.no_restore)
+        raise SystemExit(0)
+    if args.manifest is None or args.application is None or args.openapi is None:
+        parser.error("Use --build-all --output, or the legacy --manifest --application --openapi projection")
     sources = json.loads(args.manifest.read_text(encoding="utf-8"))["sources"]
     source, = [s for s in sources if s["application"] == args.application]
     name = source["openApi"]

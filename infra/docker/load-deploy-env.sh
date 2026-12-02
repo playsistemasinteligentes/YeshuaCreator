@@ -42,6 +42,25 @@ done <<< "$_yeshua_config_values"
 unset _yeshua_config_values _yeshua_value _yeshua_encoded _yeshua_key
 unset _yeshua_config_target _yeshua_config_options _yeshua_config_file
 
+# Shared by the public entry and standalone module scripts. Build once for this
+# checkout; child scripts reuse the artifact without maintaining another list.
+yeshua_prepare_business_catalog() {
+  export YESHUA_BUILD_SHARED=1
+  local catalog_sha catalog_image catalog_shared_dir
+  catalog_sha="$(git -C "$APP_DIR" rev-parse HEAD)" || return $?
+  catalog_image="yeshua-business-catalog:$catalog_sha"
+  catalog_shared_dir="${SHARED_DIR:-$APP_DIR/infra/Shared/DockerCompose}"
+  if [[ "${YESHUA_BUSINESS_CATALOG_IMAGE:-}" == "$catalog_image" ]]; then
+    return
+  fi
+  deploy_step host business-catalog docker build \
+    --file "$catalog_shared_dir/business-catalog/Dockerfile" \
+    --tag "$catalog_image" --tag yeshua-business-catalog:latest \
+    --build-arg "YESHUA_PUBLIC_ORIGIN=${YESHUA_PUBLIC_ORIGIN:-https://playsis.com.br}" \
+    --build-arg "YESHUA_COMMIT_SHA=$catalog_sha" "$APP_DIR"
+  export YESHUA_BUSINESS_CATALOG_IMAGE="$catalog_image"
+}
+
 # Setup only: reuse the same provisioning after migrations and before consumers.
 yeshua_setup_sql_access() {
   if [[ "${YESHUA_SETUP_SQL_ACCESS:-0}" == "1" ]]; then

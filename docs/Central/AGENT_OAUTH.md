@@ -1,5 +1,89 @@
 # OAuth de agentes externos — issue #76
 
+## Catálogo de negócio gerado pela Engine
+
+A exposição de um Command passa a ser declarada uma única vez na DSL:
+
+```csharp
+commands.AddCommand("Consultar", new Entrada(), new Saida())
+    .Description("Consulta os registros permitidos ao usuário e tenant atuais.")
+    .Authorization(Authorization.User)
+    .AddScope("aplicativo.consultar")
+    .ExposeToAgents();
+```
+
+Depois da consolidação das migrations, a Engine gera na API
+`Migration/BusinessCatalog.json` e `Migration/BusinessCatalogSwaggerFilter.cs`.
+O JSON contém identidade, rota, descrição e exposição; não duplica os schemas.
+O filtro usa os tipos gerados e o produtor Swagger normal para os contratos,
+inclusive nas APIs que ainda não tinham descrição/resposta tipada no documento.
+Ele confere a autorização efetiva do endpoint antes de descrevê-lo como protegido.
+Saídas idênticas não são regravadas, preservando o reaproveitamento dos builds.
+
+O mesmo exportador pode rodar pelo Studio com
+`--export-business-catalog <output.json>`. Esse modo usa `MigrationBuilder`,
+mas não cria `SqlServerSchema`, não abre SQL e não regenera miolos ou outros fontes.
+O `--codegen-only` normal também materializa esses dois artefatos.
+
+`scripts/operational/project-business-catalog.py --build-all --output <pasta>`
+descobre aplicações e rotas pelo `applications.json` existente da Central.
+Localiza os Studios pela convenção de nome ou pelo `MyConfig.Project` existente,
+exporta a DSL, compila as APIs e usa `--export-openapi` sem iniciar servidor.
+Uma projeção divergente, sem descrição/autorização, com operação duplicada ou
+transporte não suportado encerra o build. O adapter real da Central faz a
+validação final pelo modo offline `--validate-business-catalog`.
+
+A entrada oficial `infra/docker/deploy.sh` prepara o pacote em uma imagem de
+**build**, antes de migrations ou substituição dos serviços. Não existe novo
+serviço/container em execução. Central e Operational embutem o mesmo pacote
+validado nos respectivos binários. A primeira publicação e a inclusão de um
+novo aplicativo devem incluir Central e Shared no deploy normal (`all`).
+Novos métodos de aplicativos já conhecidos não exigem um cadastro adicional na
+Central: a emissão usa a origem e o scope do aplicativo, não uma lista por método.
+Em runtime,
+o carregamento continua único na inicialização, sem fetch de Swagger, leitura
+de Git/SQL ou resolução de schemas em cada chamada. O caminho de deploy continua
+sendo a entrada oficial obtida da main.
+O gateway é o já adotado `https://playsis.com.br`; outra implantação pode informar
+`YESHUA_PUBLIC_ORIGIN` ao deploy. Somente uma origem HTTPS canônica é aceita.
+Chaves sintéticas usadas para satisfazer a configuração durante a exportação
+existem apenas no processo de build; não são credenciais de runtime nem são
+copiadas para o pacote de contratos.
+A restauração de dependências fica em camada própria. A geração, compilação e
+exportação do pacote no Docker usam `--no-restore` e `RUN --network=none`, sem
+acesso a APIs, SQL ou serviços externos durante a formação do catálogo.
+
+O contrato externo continua sendo `yeshua_business_applications`,
+`yeshua_business_operations` e `yeshua_business_execute`. O executor anuncia
+somente `business:discover` como requisito inicial e pede o scope do aplicativo
+selecionado no desafio OAuth; não solicita acesso a todos os aplicativos no
+primeiro login. Publicar metadados não autoriza a execução: o cadastro de cliente
+em `Apps.Central.AgentOAuth.Clients[].Applications`, o consentimento humano e
+os direitos convencionais continuam sendo aplicados. A preparação do catálogo
+nunca altera automaticamente o arquivo de credenciais ou os acessos dos usuários.
+
+Esta primeira projeção publica sete consultas existentes: as duas do Presença,
+`ConsultarFinanceiro` da Central, `ConsultarAtendimentos` da Clínica,
+`ListarLentesPlanejamentoTransporte` do APS.ADM, `ObterXmlMDFe` do Fiscal e
+`ConsultarModelosVideo` do Memórias. Novos métodos entram pela mesma marcação
+na DSL, sem editar a lista do MCP. Commands internos, workers, listeners e
+operações anônimas não são elegíveis. O executor atual continua aceitando
+POST/JSON; PUT/DELETE, uploads/multipart e métodos administrativos do túnel
+não são convertidos implicitamente nesta entrega.
+
+Validação desta implementação: 22 testes da Engine, 118 da Central, 14 do MCP,
+seis do projetor/preparação Linux e dez do acompanhamento do deploy passaram;
+três cenários opcionais de Nginx
+ficaram ignorados. Os seis Studios/APIs também foram compilados e seus Swagger
+exportados, conferindo sete operações pelo adapter real. Duas execuções completas
+geraram o mesmo pacote. Sintaxe Bash e os Compose de Central/Shared foram
+validados em Linux. O teste de falha usa o acompanhamento real do script e
+confirma a interrupção antes de migrations/substituição de serviços.
+O build completo das imagens Docker e a execução real das novas operações ainda
+dependem da publicação/homologação; não foram feitos no VPS com 95% do disco
+ocupado e pouca memória disponível. Nenhum deploy ou alteração de concessões
+foi executado nesta implementação.
+
 ## Retorno ao ChatGPT e acesso misto — 2026-12-02
 
 O ensaio real abriu o consentimento da Central pelo plugin `Yeshua OAuth publico`,

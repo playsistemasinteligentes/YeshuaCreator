@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -9,6 +9,13 @@ using Microsoft.EntityFrameworkCore;
 using Central.AgentOAuth;
 using Central.BusinessMcp;
 using Central.Repository.AgentOAuth;
+
+if (args.Length == 2 && args[0] == "--validate-business-catalog")
+{
+    var validatedCatalog = PublishedBusinessCatalog.Load(args[1]);
+    Console.WriteLine($"Validated {validatedCatalog.PublicOperations().Count} published business operations.");
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -29,6 +36,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<API.Migrations.BusinessCatalogSwaggerFilter>();
     options.SwaggerDoc("v1", new OpenApiInfo { Title = builder.Environment.ApplicationName, Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -147,4 +155,13 @@ if (agentOAuth?.Enabled == true)
     app.MapCentralBusinessMcp();
 }
 
+if (args.Length == 2 && args[0] == "--export-openapi")
+{
+    app.UseRouting();
+    app.UseEndpoints(_ => { });
+    var document = app.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>().GetSwagger("v1");
+    using var output = File.CreateText(args[1]);
+    document.SerializeAsV3(new Microsoft.OpenApi.Writers.OpenApiJsonWriter(output));
+    return;
+}
 app.Run();

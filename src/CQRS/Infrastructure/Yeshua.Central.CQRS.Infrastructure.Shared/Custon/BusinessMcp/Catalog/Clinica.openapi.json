@@ -1,0 +1,341 @@
+{
+  "components": {
+    "schemas": {
+      "AgendaAtendimentoInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "dataFim": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dataInicio": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "paciente": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pendente": {
+            "type": "boolean"
+          },
+          "statusAgendamento": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "statusProntuario": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AudioAtendimentoInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "nullable": true,
+            "type": "string"
+          },
+          "prontuario": {
+            "nullable": true,
+            "type": "string"
+          },
+          "queixaPrincipal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registroDocumental": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sagaId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "stepAguardandoCreditoId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "stepFalhouId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "transcricao": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarAtendimentosInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessaoId": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ConsultarAtendimentosOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "agenda": {
+            "items": {
+              "$ref": "#/components/schemas/AgendaAtendimentoInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "atual": {
+            "items": {
+              "$ref": "#/components/schemas/RegistroAtendimentoInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "audios": {
+            "items": {
+              "$ref": "#/components/schemas/AudioAtendimentoInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "configuracaoMotivo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "configuracaoNecessaria": {
+            "type": "boolean"
+          },
+          "historico": {
+            "items": {
+              "$ref": "#/components/schemas/RegistroAtendimentoInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "modeloConsultaHabitual": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pacientes": {
+            "items": {
+              "$ref": "#/components/schemas/PacienteAtendimentoInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "profissionalId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "profissionalNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "servicoHabitualId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "servicoHabitualNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "versaoModeloConsultaHabitual": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PacienteAtendimentoInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "nome": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RegistroAtendimentoInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "atendimentoEncerradoEm": {
+            "nullable": true,
+            "type": "string"
+          },
+          "atendimentoIniciadoEm": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dataFim": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dataInicio": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dataNascimento": {
+            "nullable": true,
+            "type": "string"
+          },
+          "encaminhamentoOutrosProfissionais": {
+            "nullable": true,
+            "type": "string"
+          },
+          "exerciciosTarefasSugeridas": {
+            "nullable": true,
+            "type": "string"
+          },
+          "frequenciaSugeridaSessooes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "informacoesRelevantesFuturasConsultas": {
+            "nullable": true,
+            "type": "string"
+          },
+          "modeloConsulta": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "objetivosCurtoPrazo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objetivosLongoPrazo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paciente": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pacienteId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "prontuario": {
+            "nullable": true,
+            "type": "string"
+          },
+          "queixaPrincipal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registroDocumental": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registroFinalizadoEm": {
+            "nullable": true,
+            "type": "string"
+          },
+          "servicoId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "servicoNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "statusAgendamento": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "statusProntuario": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sugestoesIncorporadas": {
+            "nullable": true,
+            "type": "string"
+          },
+          "versao": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "versaoModeloConsulta": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.Clinica.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/Clinica/AtendimentosConsultarAtendimentosUseCase": {
+      "post": {
+        "description": "Consulta a agenda e os atendimentos do profissional vinculado ao usuário e tenant autenticados. Informe Data e, opcionalmente, SessaoId. Não altera registros clínicos.",
+        "operationId": "Clinica.Clinica.Atendimentos.ConsultarAtendimentos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarAtendimentosInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarAtendimentosOutputCommand"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Clinica.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

@@ -111,7 +111,7 @@
                 }
               }
             },
-            "description": "Success"
+            "description": "OK"
           }
         },
         "security": [
@@ -147,7 +147,7 @@
                 }
               }
             },
-            "description": "Success"
+            "description": "OK"
           }
         },
         "security": [

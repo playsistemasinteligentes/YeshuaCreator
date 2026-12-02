@@ -982,6 +982,8 @@ namespace Dominio.Schemas.CQRS
             filePathCuston = Path.Combine(GetPathAppInfraestructureGenerateAPI(), "Custon", $"DependencInjection{migration.MigrationName}.cs");
             var sourceCodeMigrationIndependenceInjection = new SourceCodeInfraestructureDependencInjectionInjectionMigration(migration,InfraEstrutctureType.API);
             sourceCodeMigrationIndependenceInjection.WriteCode(null, filePath, filePathCuston);
+            BusinessCatalogManifest.Write(migration, GetApplicationName(),
+                Path.Combine(GetPathAppInfraestructureGenerateAPI(), "Migration", "BusinessCatalog.json"));
         }
         public void AppInfraestructureGenerateWorker(Migration.MigrationBase migration)
         {
@@ -2346,6 +2348,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.OperationFilter<API.Migrations.YeshuaAuthorizationOperationFilter>();
+    options.OperationFilter<API.Migrations.BusinessCatalogSwaggerFilter>();
     options.SwaggerDoc(""v1"", new OpenApiInfo { Title = builder.Environment.ApplicationName, Version = ""v1"" });
     options.AddSecurityDefinition(""Bearer"", new OpenApiSecurityScheme
     {

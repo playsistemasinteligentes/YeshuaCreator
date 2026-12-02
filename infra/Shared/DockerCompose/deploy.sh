@@ -10,6 +10,7 @@ APP_DIR="/root/YeshuaCreator"
 DEPLOY_ENV="/root/YeshuaCreator/infra/docker/deploy.env"
 
 deploy_step shared configuration source "$APP_DIR/infra/docker/load-deploy-env.sh" shared
+yeshua_prepare_business_catalog
 
 cd "$COMPOSE_DIR"
 mkdir -p /root/YeshuaStorage/volatile/infra/telemetry

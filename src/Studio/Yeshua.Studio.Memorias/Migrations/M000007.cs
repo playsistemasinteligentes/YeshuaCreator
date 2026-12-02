@@ -10,7 +10,8 @@ public sealed class M000007 : MigrationBase
     {
         AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Apresentacao")
             .AddCommand("ConsultarModelosVideo", new PresentationInput(), new PresentationOutput())
-            .Authorization(Authorization.User).AddScope("memorias.album.consultar");
+            .Description("Consulta os modelos de vídeo e o catálogo de músicas disponíveis para montar a apresentação de um álbum. Não altera dados nem publica vídeos.")
+            .Authorization(Authorization.User).AddScope("memorias.album.consultar").ExposeToAgents();
     }
 }
 

@@ -1,0 +1,147 @@
+{
+  "components": {
+    "schemas": {
+      "ConsultarModelosVideoInputCommand": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "ConsultarModelosVideoOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "modelos": {
+            "items": {
+              "$ref": "#/components/schemas/VideoModelInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "musicas": {
+            "items": {
+              "$ref": "#/components/schemas/MusicInfo"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "MusicInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "autor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categoria": {
+            "nullable": true,
+            "type": "string"
+          },
+          "creditos": {
+            "nullable": true,
+            "type": "string"
+          },
+          "disponivel": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "licenca": {
+            "nullable": true,
+            "type": "string"
+          },
+          "titulo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "urlFonte": {
+            "nullable": true,
+            "type": "string"
+          },
+          "urlLicenca": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "VideoModelInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "movimento": {
+            "nullable": true,
+            "type": "string"
+          },
+          "musicaSugeridaId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "nome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "transicao": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.Memorias.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/Memorias/ApresentacaoConsultarModelosVideoUseCase": {
+      "post": {
+        "description": "Consulta os modelos de vídeo e o catálogo de músicas disponíveis para montar a apresentação de um álbum. Não altera dados nem publica vídeos.",
+        "operationId": "Memorias.Memorias.Apresentacao.ConsultarModelosVideo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultarModelosVideoInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarModelosVideoOutputCommand"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Memorias.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

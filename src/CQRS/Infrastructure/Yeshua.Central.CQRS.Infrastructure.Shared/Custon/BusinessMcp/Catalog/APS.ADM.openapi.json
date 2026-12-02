@@ -1,0 +1,110 @@
+{
+  "components": {
+    "schemas": {
+      "ListarLentesPlanejamentoTransporteInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "contextoId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operationalEntity": {
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "operationalRecordId": {
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ListarLentesPlanejamentoTransporteOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "lentes": {
+            "items": {
+              "$ref": "#/components/schemas/PlanejamentoLenteResumo"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "PlanejamentoLenteResumo": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "nullable": true,
+            "type": "string"
+          },
+          "expansaoRemota": {
+            "type": "boolean"
+          },
+          "lenteId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "niveis": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.APS.ADM.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/APSADM/PlanejamentoTransporteListarLentesPlanejamentoTransporteUseCase": {
+      "post": {
+        "description": "Lista as lentes disponíveis do planejamento de transporte para o usuário e tenant autenticados. Não cria nem altera cargas ou pedidos.",
+        "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.ListarLentesPlanejamentoTransporte",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListarLentesPlanejamentoTransporteInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListarLentesPlanejamentoTransporteOutputCommand"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.APS.ADM.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

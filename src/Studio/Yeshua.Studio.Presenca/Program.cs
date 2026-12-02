@@ -3,6 +3,8 @@ using Dominio.Schemas.CQRS;
 using Dominio.Schemas;
 using Infra;
 
+if (BusinessCatalogManifest.TryExport(args, "Presenca")) return;
+
 if (args.Length == 2 && args[0] == "--codegen-only")
 {
     new MigrationBuilder()

@@ -161,8 +161,10 @@ public class M000004 : MigrationBase
             .AddCommand("ListarLentesPlanejamentoTransporte",
                 new ListarLentesPlanejamentoTransporteInput(string.Empty),
                 new ListarLentesPlanejamentoTransporteOutput(new List<PlanejamentoLenteResumo>()))
+            .Description("Lista as lentes disponíveis do planejamento de transporte para o usuário e tenant autenticados. Não cria nem altera cargas ou pedidos.")
             .Authorization(Authorization.User)
             .AddScope("apsadm.planejamento-transporte.lentes.listar")
+            .ExposeToAgents()
             .AddEntity("PedidoPlanejavel");
 
         planejamento

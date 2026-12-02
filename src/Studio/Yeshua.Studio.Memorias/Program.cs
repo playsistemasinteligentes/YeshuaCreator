@@ -6,6 +6,8 @@ using Migration.Interfaces;
 using System.Data;
 using Yeshua.Studio.Memorias;
 
+if (BusinessCatalogManifest.TryExport(args, "Memorias")) return;
+
 Console.WriteLine("Begin Memorias");
 
 var mode = GetExecutionMode(args);

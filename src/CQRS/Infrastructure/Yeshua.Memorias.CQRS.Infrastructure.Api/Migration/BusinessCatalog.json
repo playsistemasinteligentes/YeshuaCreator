@@ -1,0 +1,13 @@
+{
+  "application": "Memorias",
+  "operations": [
+    {
+      "operationId": "Memorias.Memorias.Apresentacao.ConsultarModelosVideo",
+      "path": "/yapi/Memorias/ApresentacaoConsultarModelosVideoUseCase",
+      "description": "Consulta os modelos de v\u00EDdeo e o cat\u00E1logo de m\u00FAsicas dispon\u00EDveis para montar a apresenta\u00E7\u00E3o de um \u00E1lbum. N\u00E3o altera dados nem publica v\u00EDdeos.",
+      "grant": "memorias.album.consultar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    }
+  ]
+}

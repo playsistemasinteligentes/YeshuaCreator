@@ -43,9 +43,9 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
     {
         ["securitySchemes"] = IsReadOnly
             ? JsonNode.Parse("""[{"type":"noauth"}]""")
-            : JsonSerializer.SerializeToNode(new[] { new { type = "oauth2", scopes = new[] { "business:discover" }
-                .Concat(services.GetRequiredService<TrustedBusinessCatalog>().PublicOperations()
-                    .Select(o => AgentOAuthOptions.ApplicationScope(o.Application)).Distinct(StringComparer.Ordinal).Order()).ToArray() } })
+            // The first login must not demand access to every published app.
+            // Challenge below asks for the selected application's scope only.
+            : JsonSerializer.SerializeToNode(new[] { new { type = "oauth2", scopes = new[] { "business:discover" } } })
     };
 
     public async Task<McpToolResult> CallAsync(JsonElement arguments, CancellationToken ct)

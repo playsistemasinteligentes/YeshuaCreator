@@ -1,0 +1,98 @@
+{
+  "components": {
+    "schemas": {
+      "ObterXmlMDFeInputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "chaveAcesso": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operationalEntity": {
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "operationalRecordId": {
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ObterXmlMDFeOutputCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "arquivoBase64": {
+            "nullable": true,
+            "type": "string"
+          },
+          "chaveAcesso": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contentType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nomeArquivo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Yeshua.Fiscal.CQRS.Infrastructure.Api",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/yapi/Fiscal/MDFeUtilitariosObterXmlMDFeUseCase": {
+      "post": {
+        "description": "Consulta o XML de um MDF-e já disponível para o usuário e tenant autenticados. Não emite, cancela ou encerra documentos fiscais.",
+        "operationId": "Fiscal.Fiscal.MDFeUtilitarios.ObterXmlMDFe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObterXmlMDFeInputCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObterXmlMDFeOutputCommand"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Yeshua.Fiscal.CQRS.Infrastructure.Api"
+        ]
+      }
+    }
+  }
+}

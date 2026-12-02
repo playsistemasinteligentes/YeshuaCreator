@@ -44,6 +44,7 @@ namespace Dominio
         public bool IsWorker { get; internal set; } = false;
         public bool IsListener { get; internal set; } = false;
         public bool IsInternal { get; internal set; }
+        public bool IsExposedToAgents { get; internal set; }
         public bool IsSagaStepStimulus { get; set; } = false;
         public string SagaName { get; set; }
         public string SagaStepName { get; set; }

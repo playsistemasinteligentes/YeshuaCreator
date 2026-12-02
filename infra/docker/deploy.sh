@@ -116,6 +116,10 @@ prepare_deploy() {
   export YESHUA_DOCKER_SOCKET_GID="${YESHUA_DOCKER_SOCKET_GID:-$(stat -c '%g' /var/run/docker.sock)}"
   deploy_step host build-cache python3 -B "$APP_DIR/infra/docker/configure-build-cache.py"
 
+  # Offline build artifact from the same checkout. A bad/missing contract stops
+  # here, before migrating or replacing any running application's container.
+  yeshua_prepare_business_catalog
+
   chmod +x \
     "$SHARED_DIR"/*.sh \
     "$CENTRAL_DIR"/*.sh \

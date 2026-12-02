@@ -8,6 +8,7 @@ services:
       target: front
       args:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
+        YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:8080"
       ASPNETCORE_ENVIRONMENT: "Production"
@@ -24,6 +25,7 @@ services:
       target: api
       args:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
+        YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7214"
       ASPNETCORE_ENVIRONMENT: "Production"
@@ -55,6 +57,7 @@ services:
       target: worker
       args:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
+        YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7215"
       ASPNETCORE_ENVIRONMENT: "Production"
@@ -98,6 +101,7 @@ services:
       target: migration
       args:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
+        YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       MYCONFIG__READCONECTIONSTRING: "${YESHUA_SQL_CENTRAL_READ:?Configure credentials.json}"
       MYCONFIG__WRITECONECTIONSTRING: "${YESHUA_SQL_CENTRAL_WRITE:?Configure credentials.json}"

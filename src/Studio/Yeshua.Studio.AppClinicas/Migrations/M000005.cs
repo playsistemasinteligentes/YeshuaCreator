@@ -31,7 +31,9 @@ public sealed class M000005 : MigrationBase
 
         AddCustomPage("PSI", "Atendimentos", "clinica-atendimentos", "clinica.atendimentos", "Atendimento");
         var commands = AddUsecaseGroup("Clinica").AddUseCaseSubGrup("Atendimentos");
-        commands.AddCommand("ConsultarAtendimentos", new ConsultaPainelInput(), new PainelOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
+        commands.AddCommand("ConsultarAtendimentos", new ConsultaPainelInput(), new PainelOutput())
+            .Description("Consulta a agenda e os atendimentos do profissional vinculado ao usuário e tenant autenticados. Informe Data e, opcionalmente, SessaoId. Não altera registros clínicos.")
+            .Authorization(Authorization.User).AddScope("clinica.atendimentos").ExposeToAgents();
         commands.AddCommand("AgendarAtendimento", new AgendaInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
         foreach (var name in new[] { "IniciarAtendimento", "EncerrarAtendimento", "CancelarAtendimento", "RegistrarFalta" })
             commands.AddCommand(name, new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
