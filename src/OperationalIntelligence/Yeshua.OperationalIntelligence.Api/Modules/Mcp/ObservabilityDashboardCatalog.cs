@@ -181,7 +181,7 @@ public sealed class ObservabilityDashboardCatalog(IOptions<McpOptions> options)
             {
                 warnings.Add($"Dashboard {file.Name} contains invalid JSON.");
             }
-            catch (IOException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 warnings.Add($"Dashboard {file.Name} could not be read.");
             }
