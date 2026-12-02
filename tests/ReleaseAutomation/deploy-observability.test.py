@@ -105,11 +105,14 @@ esac
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=35)
 
     def test_restrictive_checkout_keeps_public_dashboards_readable_without_exposing_other_files(self):
+        directory = self.app/'infra/Shared/DockerCompose/observability/grafana/dashboards'
+        directory.chmod(0o700)
         private = self.app/'infra/Shared/DockerCompose/observability/test'
         private.chmod(0o600)
         result = self.run_entry()
         self.assertEqual(0, result.returncode, result.stderr)
         dashboard = self.app/'infra/Shared/DockerCompose/observability/grafana/dashboards/fixture.json'
+        self.assertEqual(0o755, directory.stat().st_mode & 0o777)
         self.assertEqual(0o644, dashboard.stat().st_mode & 0o777)
         self.assertEqual(0o600, private.stat().st_mode & 0o777)
         stages = [e['stage'] for e in o.events(self.journal) if e['event']=='step_completed']
