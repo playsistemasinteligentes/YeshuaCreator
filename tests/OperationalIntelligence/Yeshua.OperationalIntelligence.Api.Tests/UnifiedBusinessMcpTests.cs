@@ -77,9 +77,16 @@ public sealed partial class McpCompatibilityTests
         var applications = apps.StructuredContent!.Value.GetProperty("applications");
         CollectionAssert.AreEquivalent(new[] { "APS.ADM", "Central", "Clinica", "Fiscal", "Memorias", "Presenca" },
             applications.EnumerateArray().Select(app => app.GetProperty("id").GetString()).ToArray());
-        var contracts = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Presenca" });
+        var page = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Presenca" });
+        Assert.IsTrue(page.StructuredContent!.Value.GetProperty("total").GetInt32() > 10);
+        Assert.AreEqual(10, page.StructuredContent.Value.GetProperty("operations").GetArrayLength());
+        Assert.AreEqual("yeshua_business_operations", page.StructuredContent.Value.GetProperty("next").GetProperty("tool").GetString());
+        var contracts = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> {
+            ["application"] = "Presenca", ["query"] = "Presenca.Presenca.Editorial.Consultar" });
         var operations = contracts.StructuredContent!.Value.GetProperty("operations");
-        Assert.AreEqual(2, operations.GetArrayLength());
+        Assert.IsTrue(operations.GetArrayLength() >= 2);
+        Assert.IsTrue(operations.EnumerateArray().Any(op => op.GetProperty("id").GetString() == "Presenca.Presenca.Editorial.ConsultarIdentidades"));
+        Assert.IsTrue(operations.EnumerateArray().Any(op => op.GetProperty("id").GetString() == "Presenca.Presenca.Editorial.ConsultarRedacao"));
         Assert.IsTrue(operations.EnumerateArray().All(op => op.GetProperty("id").GetString()!.StartsWith("Presenca.Presenca.Editorial.Consultar", StringComparison.Ordinal)));
         Assert.IsFalse(contracts.StructuredContent.Value.GetRawText().Contains("https://playsis.com.br/apps/"));
         Assert.IsFalse(contracts.StructuredContent.Value.GetRawText().Contains("presenca.editorial"));
@@ -233,6 +240,7 @@ public sealed partial class McpCompatibilityTests
                     "/yapi/Sample/Hidden": {
                       "post": {
                         "operationId": "Sample.Hidden",
+                        "x-yeshua-agent-excluded": true,
                         "description": "Private metadata",
                         "security": [
                           {

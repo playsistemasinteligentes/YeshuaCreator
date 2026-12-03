@@ -1,11 +1,166 @@
 {
   "application": "Memorias",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "Memorias.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "Memorias.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:Memorias",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "Memorias.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:Memorias",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum",
+      "path": "/yapi/Memorias/AlbunsSolicitarPublicacaoAlbumUseCase",
+      "description": "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum",
+      "excludedFromAgents": false,
+      "grant": "memorias.album.publicar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
     {
       "operationId": "Memorias.Memorias.Apresentacao.ConsultarModelosVideo",
       "path": "/yapi/Memorias/ApresentacaoConsultarModelosVideoUseCase",
       "description": "Consulta os modelos de v\u00EDdeo e o cat\u00E1logo de m\u00FAsicas dispon\u00EDveis para montar a apresenta\u00E7\u00E3o de um \u00E1lbum. N\u00E3o altera dados nem publica v\u00EDdeos.",
+      "excludedFromAgents": false,
       "grant": "memorias.album.consultar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.Fotos.GirarFoto",
+      "path": "/yapi/Memorias/FotosGirarFotoUseCase",
+      "description": "Memorias.Memorias.Fotos.GirarFoto",
+      "excludedFromAgents": false,
+      "grant": "memorias.foto.editar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.ConcluirConexaoYouTube",
+      "path": "/yapi/Memorias/YouTubeConcluirConexaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.ConcluirConexaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.conectar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.ConsultarConexaoYouTube",
+      "path": "/yapi/Memorias/YouTubeConsultarConexaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.ConsultarConexaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.consultar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.ConsultarConfiguracaoYouTube",
+      "path": "/yapi/Memorias/YouTubeConsultarConfiguracaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.ConsultarConfiguracaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.configurar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.DesconectarYouTube",
+      "path": "/yapi/Memorias/YouTubeDesconectarYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.DesconectarYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.conectar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.IniciarConexaoYouTube",
+      "path": "/yapi/Memorias/YouTubeIniciarConexaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.IniciarConexaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.conectar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.ListarConexoesYouTube",
+      "path": "/yapi/Memorias/YouTubeListarConexoesYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.ListarConexoesYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.consultar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.RetomarPublicacaoYouTube",
+      "path": "/yapi/Memorias/YouTubeRetomarPublicacaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.RetomarPublicacaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.album.publicar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.YouTube.SalvarConfiguracaoYouTube",
+      "path": "/yapi/Memorias/YouTubeSalvarConfiguracaoYouTubeUseCase",
+      "description": "Memorias.Memorias.YouTube.SalvarConfiguracaoYouTube",
+      "excludedFromAgents": false,
+      "grant": "memorias.youtube.configurar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "Memorias.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:Memorias",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "Memorias.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "Memorias.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:Memorias",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "Memorias.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "Memorias.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:Memorias",
       "publicMetadata": true
     }

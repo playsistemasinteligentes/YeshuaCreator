@@ -153,6 +153,12 @@ namespace Dominio.Migration
             return this;
         }
 
+        public MigrationBase ExcludeFromAgents()
+        {
+            _entity.ExcludeFromAgents();
+            return this;
+        }
+
         public MigrationBase Global()
         {
             _entity.Global();

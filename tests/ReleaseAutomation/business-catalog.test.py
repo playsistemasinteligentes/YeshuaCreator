@@ -35,27 +35,45 @@ def contracts(application="Sample"):
 
 
 class CatalogTests(unittest.TestCase):
-    def test_dsl_controls_exposure_and_swagger_remains_the_schema_source(self):
+    def test_all_swagger_operations_are_discovered_without_an_opt_in(self):
         declaration, document = contracts()
         projected, exposures = catalog.from_dsl(document, declaration)
-        self.assertEqual(1, len(projected["paths"]))
-        self.assertNotIn("/yapi/internal", projected["paths"])
+        self.assertEqual(2, len(projected["paths"]))
+        self.assertIn("/yapi/internal", projected["paths"])
         self.assertEqual({"Input", "Output"}, set(projected["components"]["schemas"]))
         self.assertEqual(document["components"]["schemas"]["Output"], projected["components"]["schemas"]["Output"])
-        self.assertEqual("application:Sample", exposures[0]["scope"])
+        self.assertEqual(2, len(exposures))
+        self.assertTrue(all(e["publicMetadata"] for e in exposures))
 
-    def test_stale_contracts_and_unsupported_transports_fail(self):
-        for defect in ("identity", "description", "security", "parameters", "internal", "multipart"):
+    def test_only_an_explicit_marker_excludes_an_operation(self):
+        declaration, document = contracts()
+        document["paths"]["/yapi/internal"]["post"]["x-yeshua-agent-excluded"] = True
+        projected, exposures = catalog.from_dsl(document, declaration)
+        self.assertEqual(1, len(exposures))
+        self.assertNotIn("/yapi/internal", projected["paths"])
+
+    def test_crud_query_anonymous_and_multipart_contracts_are_not_silently_filtered(self):
+        declaration, document = contracts()
+        for method in ("get", "put", "delete", "patch"):
+            document["paths"]["/yapi/records/{id}/" + method] = {method: {
+                "parameters": [{"in": "path", "name": "id", "required": True, "schema": {"type": "integer"}}],
+                "security": [], "responses": {"204": {"description": "OK"}}}}
+        document["paths"]["/yapi/upload"] = {"post": {"requestBody": {"content": {"multipart/form-data": {
+            "schema": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}}}},
+            "responses": {"201": {"description": "Created"}}}}
+        projected, exposures = catalog.from_dsl(document, declaration)
+        self.assertEqual(7, len(exposures))
+        self.assertIn("multipart/form-data", projected["paths"]["/yapi/upload"]["post"]["requestBody"]["content"])
+
+    def test_stale_dsl_metadata_and_exclusions_stop_the_build(self):
+        for defect in ("identity", "description", "exclusion"):
             with self.subTest(defect=defect):
                 declaration, document = contracts()
                 operation = next(iter(document["paths"].values()))["post"]
                 if defect == "identity": operation["operationId"] = "Stale"
                 if defect == "description": operation["description"] = "Stale"
-                if defect == "security": operation["security"] = []
-                if defect == "parameters": operation["parameters"] = [{"in": "header", "name": "secret"}]
-                if defect == "internal": operation["x-yeshua-internal"] = True
-                if defect == "multipart": operation["requestBody"]["content"] = {"multipart/form-data": {}}
-                with self.assertRaises((ValueError, KeyError)):
+                if defect == "exclusion": operation["x-yeshua-agent-excluded"] = True
+                with self.assertRaises(ValueError):
                     catalog.from_dsl(document, declaration)
 
     def test_new_app_is_discovered_from_existing_front_catalog_without_mcp_edits(self):

@@ -1,11 +1,373 @@
 {
   "application": "Fiscal",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "Fiscal.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "Fiscal.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:Fiscal",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "Fiscal.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:Fiscal",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTe.AutorizarCTe",
+      "path": "/yapi/Fiscal/CTeAutorizarCTeUseCase",
+      "description": "Fiscal.Fiscal.CTe.AutorizarCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.emissao.autorizar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTe.PublicarCTeAutorizadoParaMDFe",
+      "path": "/yapi/Fiscal/CTePublicarCTeAutorizadoParaMDFeUseCase",
+      "description": "Fiscal.Fiscal.CTe.PublicarCTeAutorizadoParaMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.mdfe.publicar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTe.ReceberRomaneioConsolidadoParaCTe",
+      "path": "/yapi/Fiscal/CTeReceberRomaneioConsolidadoParaCTeUseCase",
+      "description": "Fiscal.Fiscal.CTe.ReceberRomaneioConsolidadoParaCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.romaneio.receber",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTe.SolicitarEmissaoCTe",
+      "path": "/yapi/Fiscal/CTeSolicitarEmissaoCTeUseCase",
+      "description": "Fiscal.Fiscal.CTe.SolicitarEmissaoCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.emissao.solicitar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.CancelarCTe",
+      "path": "/yapi/Fiscal/CTeUtilitariosCancelarCTeUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.CancelarCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.cancelar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.CancelarCTeExterno",
+      "path": "/yapi/Fiscal/CTeUtilitariosCancelarCTeExternoUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.CancelarCTeExterno",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.cancelar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.ConsultarSituacaoCTe",
+      "path": "/yapi/Fiscal/CTeUtilitariosConsultarSituacaoCTeUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.ConsultarSituacaoCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.situacao.consultar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.CorrigirCTe",
+      "path": "/yapi/Fiscal/CTeUtilitariosCorrigirCTeUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.CorrigirCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.corrigir",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.GerarDacte",
+      "path": "/yapi/Fiscal/CTeUtilitariosGerarDacteUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.GerarDacte",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.dacte.gerar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.CTeUtilitarios.ObterXmlCTe",
+      "path": "/yapi/Fiscal/CTeUtilitariosObterXmlCTeUseCase",
+      "description": "Fiscal.Fiscal.CTeUtilitarios.ObterXmlCTe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.cte.utilitarios.xml.obter",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.BaixarPacoteContingenciaFiscal",
+      "path": "/yapi/Fiscal/ContingenciaBaixarPacoteContingenciaFiscalUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.BaixarPacoteContingenciaFiscal",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.documentos.baixar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.ConfirmarPlanoEmissaoFiscalContingencia",
+      "path": "/yapi/Fiscal/ContingenciaConfirmarPlanoEmissaoFiscalContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.ConfirmarPlanoEmissaoFiscalContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.plano.confirmar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.ConsultarProcessamentoContingenciaFiscal",
+      "path": "/yapi/Fiscal/ContingenciaConsultarProcessamentoContingenciaFiscalUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.ConsultarProcessamentoContingenciaFiscal",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.processamento.consultar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.EscolherModeloAgrupamentoCTeContingencia",
+      "path": "/yapi/Fiscal/ContingenciaEscolherModeloAgrupamentoCTeContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.EscolherModeloAgrupamentoCTeContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.agrupamento.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.InformarDadosTransporteContingencia",
+      "path": "/yapi/Fiscal/ContingenciaInformarDadosTransporteContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.InformarDadosTransporteContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.transporte.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.InformarFreteERateioContingencia",
+      "path": "/yapi/Fiscal/ContingenciaInformarFreteERateioContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.InformarFreteERateioContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.frete.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.InformarNotasFiscaisContingencia",
+      "path": "/yapi/Fiscal/ContingenciaInformarNotasFiscaisContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.InformarNotasFiscaisContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.notas.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.InformarResultadoEmissaoFiscalContingencia",
+      "path": "/yapi/Fiscal/ContingenciaInformarResultadoEmissaoFiscalContingenciaUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.InformarResultadoEmissaoFiscalContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.resultado-emissao.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Contingencia.IniciarContingenciaFiscal",
+      "path": "/yapi/Fiscal/ContingenciaIniciarContingenciaFiscalUseCase",
+      "description": "Fiscal.Fiscal.Contingencia.IniciarContingenciaFiscal",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.iniciar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Entrada.InformarDocumentosOriginariosDaCarga",
+      "path": "/yapi/Fiscal/EntradaInformarDocumentosOriginariosDaCargaUseCase",
+      "description": "Fiscal.Fiscal.Entrada.InformarDocumentosOriginariosDaCarga",
+      "excludedFromAgents": false,
+      "grant": "fiscal.documentos-originarios-carga.informar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Entrada.ReceberNotasFiscaisProduto",
+      "path": "/yapi/Fiscal/EntradaReceberNotasFiscaisProdutoUseCase",
+      "description": "Fiscal.Fiscal.Entrada.ReceberNotasFiscaisProduto",
+      "excludedFromAgents": false,
+      "grant": "fiscal.nfe-produto.receber",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFe.AutorizarMDFe",
+      "path": "/yapi/Fiscal/MDFeAutorizarMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFe.AutorizarMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.emissao.autorizar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFe.EncerrarMDFe",
+      "path": "/yapi/Fiscal/MDFeEncerrarMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFe.EncerrarMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.encerrar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFe.SolicitarEmissaoMDFe",
+      "path": "/yapi/Fiscal/MDFeSolicitarEmissaoMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFe.SolicitarEmissaoMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.emissao.solicitar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.CancelarMDFe",
+      "path": "/yapi/Fiscal/MDFeUtilitariosCancelarMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFeUtilitarios.CancelarMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.utilitarios.cancelar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.ConsultarSituacaoMDFe",
+      "path": "/yapi/Fiscal/MDFeUtilitariosConsultarSituacaoMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFeUtilitarios.ConsultarSituacaoMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.utilitarios.situacao.consultar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.EncerrarMDFePorChave",
+      "path": "/yapi/Fiscal/MDFeUtilitariosEncerrarMDFePorChaveUseCase",
+      "description": "Fiscal.Fiscal.MDFeUtilitarios.EncerrarMDFePorChave",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.utilitarios.encerrar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.GerarDamdfe",
+      "path": "/yapi/Fiscal/MDFeUtilitariosGerarDamdfeUseCase",
+      "description": "Fiscal.Fiscal.MDFeUtilitarios.GerarDamdfe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.utilitarios.damdfe.gerar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.MDFeUtilitarios.IncluirCondutorMDFe",
+      "path": "/yapi/Fiscal/MDFeUtilitariosIncluirCondutorMDFeUseCase",
+      "description": "Fiscal.Fiscal.MDFeUtilitarios.IncluirCondutorMDFe",
+      "excludedFromAgents": false,
+      "grant": "fiscal.mdfe.utilitarios.condutor.incluir",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
     {
       "operationId": "Fiscal.Fiscal.MDFeUtilitarios.ObterXmlMDFe",
       "path": "/yapi/Fiscal/MDFeUtilitariosObterXmlMDFeUseCase",
       "description": "Consulta o XML de um MDF-e j\u00E1 dispon\u00EDvel para o usu\u00E1rio e tenant autenticados. N\u00E3o emite, cancela ou encerra documentos fiscais.",
+      "excludedFromAgents": false,
       "grant": "fiscal.mdfe.utilitarios.xml.obter",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.SEFAZ.RegistrarCertificadoDigitalContingencia",
+      "path": "/yapi/Fiscal/SEFAZRegistrarCertificadoDigitalContingenciaUseCase",
+      "description": "Fiscal.Fiscal.SEFAZ.RegistrarCertificadoDigitalContingencia",
+      "excludedFromAgents": false,
+      "grant": "fiscal.contingencia.certificado.registrar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.SEFAZ.ValidarCertificadoDigital",
+      "path": "/yapi/Fiscal/SEFAZValidarCertificadoDigitalUseCase",
+      "description": "Fiscal.Fiscal.SEFAZ.ValidarCertificadoDigital",
+      "excludedFromAgents": false,
+      "grant": "fiscal.certificado.validar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Teste.AcordarSagaTesteSyncPasso3",
+      "path": "/yapi/Fiscal/TesteAcordarSagaTesteSyncPasso3UseCase",
+      "description": "Fiscal.Fiscal.Teste.AcordarSagaTesteSyncPasso3",
+      "excludedFromAgents": false,
+      "grant": "fiscal.teste.saga-sync.acordar-passo3",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Fiscal.Teste.IniciarSagaTesteSync",
+      "path": "/yapi/Fiscal/TesteIniciarSagaTesteSyncUseCase",
+      "description": "Fiscal.Fiscal.Teste.IniciarSagaTesteSync",
+      "excludedFromAgents": false,
+      "grant": "fiscal.teste.saga-sync.iniciar",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "Fiscal.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:Fiscal",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "Fiscal.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "Fiscal.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:Fiscal",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "Fiscal.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:Fiscal",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Fiscal.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "Fiscal.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:Fiscal",
       "publicMetadata": true
     }

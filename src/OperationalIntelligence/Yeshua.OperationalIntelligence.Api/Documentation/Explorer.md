@@ -51,12 +51,15 @@ Os métodos de investigação de dados runtime descritos adiante conservam sua c
 
 Há três catálogos diferentes: `yeshua_app_explore` encontra interfaces públicas;
 `yeshua_source_search` encontra snapshots indexados; `yeshua_business_applications`
-encontra aplicativos com operações revisadas para execução. A ausência em um
+encontra aplicativos com operações HTTP publicadas para descoberta. A ausência em um
 catálogo não prova ausência nos outros.
 
 A lista de operações é gerada a partir das declarações da DSL e dos contratos
 Swagger do build publicado. Consulte-a novamente para descobrir novos métodos;
-não mantenha uma lista fixa por aplicativo. Ela descreve contratos, não comprova
+não mantenha uma lista fixa por aplicativo. Todas as operações publicadas entram,
+exceto uma exclusão explícita da DSL. Uma página não é o catálogo inteiro: leia
+`total` e siga `next.arguments`; use `query` para pesquisar ou `operation` para
+abrir um contrato exato. Ela descreve contratos, não comprova
 que um serviço está saudável nem que uma operação foi executada com sucesso.
 
 Para consultar dados ou executar uma intenção do usuário no aplicativo:
@@ -64,7 +67,10 @@ Para consultar dados ou executar uma intenção do usuário no aplicativo:
 1. Consulte `yeshua_business_applications` com `{}`. Essa descoberta é anônima.
 2. Escolha um `id` retornado e chame `yeshua_business_operations` com
    `{"application":"ID_RETORNADO"}`. Leia a descrição, `inputSchema` e
-   `outputSchema` de cada operação; não deduza parâmetros pelo nome.
+   `outputSchema` de cada operação; não deduza parâmetros pelo nome. A paginação
+   usa `offset`/`limit` (padrão 10, máximo 50). Siga `next.arguments` quando existir.
+   Respeite `method`, tipos de conteúdo e `structuredParameters`: o schema pode
+   agrupar `path`, `query`, `headers` e `body`, além dos Commands JSON planos.
 3. Escolha a operação correspondente à intenção do usuário e reúna somente os
    parâmetros exigidos pelo contrato. Para executar, use `yeshua_business_execute`
    com `application`, o `operation` retornado e `parameters` conforme o schema.

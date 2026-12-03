@@ -198,13 +198,8 @@ public sealed class BusinessMcpTests
         Assert.Equal(0, f.Sender.Calls);
     }
     [Theory]
-    [InlineData("internal")]
-    [InlineData("administrative")]
-    [InlineData("anonymous")]
     [InlineData("external-ref")]
     [InlineData("missing-id")]
-    [InlineData("identity-input")]
-    [InlineData("query")]
     public void IneligibleCatalogEntriesFailClosed(string scenario)
     {
         var doc = JsonNode.Parse(Document)!;
@@ -222,10 +217,10 @@ public sealed class BusinessMcpTests
         Assert.ThrowsAny<ArgumentException>(() => Catalog(doc.ToJsonString()));
     }
     [Fact]
-    public void EmptyExposureDoesNotPublishEverySwaggerEndpoint()
+    public void EmptyExposureIncludesPublishedSwaggerOperationsByDefault()
     {
         var catalog = new TrustedBusinessCatalog([new("Sample", new Uri("https://sample.test/"), Json(Document), [])]);
-        Assert.NotNull(catalog);
+        Assert.Single(catalog.PublicOperations());
     }
 
     internal sealed class Store : IDelegationRepository

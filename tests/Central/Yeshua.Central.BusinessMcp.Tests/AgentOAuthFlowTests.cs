@@ -617,7 +617,7 @@ public sealed partial class AgentOAuthFlowTests
             }
             return host;
         }
-        public async Task<HttpResponseMessage> Consent(HttpClient client, Dictionary<string, string> fields, string decision = "allow", string username = "owner@example.test", string password = "synthetic-password")
+        public async Task<HttpResponseMessage> Consent(HttpClient client, Dictionary<string, string> fields, string decision = "allow", string username = "owner@example.test", string password = "synthetic-password", bool remember = false)
         {
             using var page = await client.GetAsync("/oauth/authorize?" + Query(fields));
             var html = await page.Content.ReadAsStringAsync();
@@ -626,11 +626,19 @@ public sealed partial class AgentOAuthFlowTests
             Assert.False(string.IsNullOrEmpty(csrf), html);
             if (page.Headers.TryGetValues("Set-Cookie", out var cookies))
             {
+                var existing = client.DefaultRequestHeaders.TryGetValues("Cookie", out var saved) ? string.Join("; ", saved) : "";
+                var pairs = existing.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).ToList();
+                foreach (var cookie in cookies)
+                {
+                    var pair = cookie.Split(';')[0]; var name = pair.Split('=')[0];
+                    pairs.RemoveAll(p => p.StartsWith(name + "=", StringComparison.Ordinal)); pairs.Add(pair);
+                }
                 client.DefaultRequestHeaders.Remove("Cookie");
-                client.DefaultRequestHeaders.Add("Cookie", cookies.First().Split(';')[0]);
+                client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", pairs));
             }
             var form = new Dictionary<string, string>(fields) { ["__RequestVerificationToken"] = WebUtility.HtmlDecode(csrf),
                 ["username"] = username, ["password"] = password, ["decision"] = decision };
+            if (remember) form["remember"] = "yes";
             return await client.PostAsync("/oauth/authorize", new FormUrlEncodedContent(form));
         }
         public Dictionary<string, string> ExchangeFields(string code) => new() { ["grant_type"] = "authorization_code", ["client_id"] = "test-agent",

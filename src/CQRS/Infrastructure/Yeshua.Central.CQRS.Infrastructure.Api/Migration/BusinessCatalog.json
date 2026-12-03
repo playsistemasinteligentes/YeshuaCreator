@@ -1,11 +1,166 @@
 {
   "application": "Central",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "Central.Central.Catalogo.AdicionarAplicativoAoTenant",
+      "path": "/yapi/Central/CatalogoAdicionarAplicativoAoTenantUseCase",
+      "description": "Central.Central.Catalogo.AdicionarAplicativoAoTenant",
+      "excludedFromAgents": false,
+      "grant": "central.catalogo.adicionar",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.AdicionarCreditosCarteira",
+      "path": "/yapi/Central/FinanceiroAdicionarCreditosCarteiraUseCase",
+      "description": "Central.Central.Financeiro.AdicionarCreditosCarteira",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.AlocarCreditosCarteira",
+      "path": "/yapi/Central/FinanceiroAlocarCreditosCarteiraUseCase",
+      "description": "Central.Central.Financeiro.AlocarCreditosCarteira",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.AtualizarAcesso",
+      "path": "/yapi/Central/FinanceiroAtualizarAcessoUseCase",
+      "description": "Central.Central.Financeiro.AtualizarAcesso",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.ConfirmarPagamentoTeste",
+      "path": "/yapi/Central/FinanceiroConfirmarPagamentoTesteUseCase",
+      "description": "Central.Central.Financeiro.ConfirmarPagamentoTeste",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
     {
       "operationId": "Central.Central.Financeiro.ConsultarFinanceiro",
       "path": "/yapi/Central/FinanceiroConsultarFinanceiroUseCase",
       "description": "Consulta o saldo, as cobran\u00E7as e as contrata\u00E7\u00F5es do pr\u00F3prio usu\u00E1rio e tenant autenticados. N\u00E3o cria recargas, confirma pagamentos ou contrata servi\u00E7os.",
+      "excludedFromAgents": false,
       "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.ContratarUso",
+      "path": "/yapi/Central/FinanceiroContratarUsoUseCase",
+      "description": "Central.Central.Financeiro.ContratarUso",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Financeiro.CriarRecarga",
+      "path": "/yapi/Central/FinanceiroCriarRecargaUseCase",
+      "description": "Central.Central.Financeiro.CriarRecarga",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.AbrirChamadoSuporte",
+      "path": "/yapi/Central/SuporteAbrirChamadoSuporteUseCase",
+      "description": "Central.Central.Suporte.AbrirChamadoSuporte",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.ConsultarChamadoSuporte",
+      "path": "/yapi/Central/SuporteConsultarChamadoSuporteUseCase",
+      "description": "Central.Central.Suporte.ConsultarChamadoSuporte",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.PrepararChamadoSuporte",
+      "path": "/yapi/Central/SuportePrepararChamadoSuporteUseCase",
+      "description": "Central.Central.Suporte.PrepararChamadoSuporte",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "Central.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "Central.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "Central.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "Central.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "Central.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "Central.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "Central.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:Central",
       "publicMetadata": true
     }

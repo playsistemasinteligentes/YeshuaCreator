@@ -22,7 +22,19 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         string username, string password, CancellationToken ct)
     {
         var owner = await identities.LoginAsync(username, password, ct);
-        if (owner is null) return null;
+        return owner is null ? null : await AuthorizeOwnerAsync(owner, clientId, requestedScopes, ct);
+    }
+    public async Task<ClaimsPrincipal?> AuthorizeBrowserAsync(ClaimsPrincipal browser, string clientId,
+        IEnumerable<string> requestedScopes, CancellationToken ct)
+    {
+        if (!int.TryParse(browser.FindFirst("sub")?.Value, out var ownerId)
+            || !int.TryParse(browser.FindFirst("tenantId")?.Value, out var tenantId)) return null;
+        var owner = await identities.ResolveAsync(ownerId, tenantId, ct);
+        return owner is null ? null : await AuthorizeOwnerAsync(owner, clientId, requestedScopes, ct);
+    }
+    private async Task<ClaimsPrincipal?> AuthorizeOwnerAsync(LoginOutputCommand owner, string clientId,
+        IEnumerable<string> requestedScopes, CancellationToken ct)
+    {
         var scopes = requestedScopes.ToImmutableArray();
         if (!Allowed(owner, clientId, scopes)) return null;
         var client = await clients.FindByClientIdAsync(clientId, ct) ?? throw new InvalidOperationException("Unknown registered client.");

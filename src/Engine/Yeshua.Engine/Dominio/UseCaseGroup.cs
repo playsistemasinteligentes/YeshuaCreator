@@ -385,6 +385,12 @@ Command
             UseCaseSubGroup.Last().UseCaseCommand.Last().IsInternal = true;
             return this;
         }
+        public UseCaseGroup ExcludeFromAgents()
+        {
+            UseCaseSubGroup.Last().UseCaseCommand.Last().IsExcludedFromAgents = true;
+            return this;
+        }
+        // Compatibility with existing DSL: API operations are now included by default.
         public UseCaseGroup ExposeToAgents()
         {
             UseCaseSubGroup.Last().UseCaseCommand.Last().IsExposedToAgents = true;

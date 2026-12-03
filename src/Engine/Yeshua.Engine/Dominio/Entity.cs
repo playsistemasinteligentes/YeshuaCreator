@@ -25,6 +25,8 @@ namespace Dominio
         public bool IsGlobal { get; private set; }
         public EntityUseCaseOwner? InternalOwner { get; private set; }
         public bool IsInternal => InternalOwner is not null;
+        public bool IsExcludedFromAgents { get; private set; }
+        public Entity ExcludeFromAgents() { IsExcludedFromAgents = true; return this; }
         public bool CanCreate => true;
         public bool CanUpdate => true;
         public bool CanDelete => true;
@@ -92,6 +94,8 @@ namespace Dominio
                     Queries.Add(query);
                 }
             }
+            if (entity.IsExcludedFromAgents)
+                ExcludeFromAgents();
             if (entity.IsGlobal)
                 Global();
             if (entity.InternalOwner is { } owner)

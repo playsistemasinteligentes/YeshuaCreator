@@ -58,30 +58,41 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
-        switch ("/" + context.ApiDescription.RelativePath?.Split('?')[0])
+        var path = "/" + context.ApiDescription.RelativePath?.Split('?')[0];
+        operation.OperationId ??= __YESHUA_CATALOG_APPLICATION__ + ".HTTP." + context.ApiDescription.HttpMethod + "." + path;
+        if (string.IsNullOrWhiteSpace(operation.Description)) operation.Description = operation.Summary ?? context.ApiDescription.HttpMethod + " " + path;
+        var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+        operation.Security = metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any()
+            && !metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()
+            ? new List<OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } }
+            : new List<OpenApiSecurityRequirement>();
+        switch (path)
         {
 
 """);
+        code.Replace("__YESHUA_CATALOG_APPLICATION__", JsonSerializer.Serialize(application));
         foreach (var group in migration.UseCaseGroup)
         foreach (var subgroup in group.UseCaseSubGroup)
-        foreach (var command in subgroup.UseCaseCommand.Where(c => c.IsExposedToAgents))
+        foreach (var command in subgroup.UseCaseCommand.Where(c => !c.IsInternal))
         {
             var id = $"{application}.{group.Name.SourceType()}.{subgroup.Name.SourceType()}.{command.Name.SourceType()}";
             var path = $"{prefix}/{group.Name}/{subgroup.Name}{command.Name}UseCase";
             code.AppendLine($"            case {JsonSerializer.Serialize(path)}:");
             code.AppendLine("            {");
-            code.AppendLine("                var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;");
-            code.AppendLine("                if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any())");
-            code.AppendLine("                    throw new InvalidOperationException(\"Agent operation lost its endpoint authorization.\");");
             code.AppendLine($"                operation.OperationId = {JsonSerializer.Serialize(id)};");
-            code.AppendLine($"                operation.Description = {JsonSerializer.Serialize(command.Description)};");
-            code.AppendLine("                operation.Security = new List<OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = ReferenceType.SecurityScheme, Id = \"Bearer\" } }] = Array.Empty<string>() } };");
+            code.AppendLine($"                operation.Description = {JsonSerializer.Serialize(string.IsNullOrWhiteSpace(command.Description) ? id : command.Description)};");
+
             code.AppendLine("                operation.Responses[\"200\"] = new OpenApiResponse { Description = \"OK\", Content = new Dictionary<string, OpenApiMediaType> { [\"application/json\"] = new() {");
             code.AppendLine($"                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::{CQRSParam.I.NameSpaceCommandCommandsUseCases}.{command.Name.SourceType()}OutputCommand), context.SchemaRepository) }} }} }};");
+            if (command.IsExcludedFromAgents)
+                code.AppendLine("                operation.Extensions[\"x-yeshua-agent-excluded\"] = new Microsoft.OpenApi.Any.OpenApiBoolean(true);");
             code.AppendLine("                break;");
             code.AppendLine("            }");
         }
-        code.AppendLine("        }\n    }\n}");
+        code.AppendLine("        }");
+        foreach (var entity in migration.Entitys.Where(e => e.IsExcludedFromAgents))
+            code.AppendLine($"        if (path.StartsWith({JsonSerializer.Serialize(prefix + "/" + entity.EntityName + "/")}, StringComparison.Ordinal) || path == {JsonSerializer.Serialize(prefix + "/getMetaData" + entity.EntityName)}) operation.Extensions[\"x-yeshua-agent-excluded\"] = new Microsoft.OpenApi.Any.OpenApiBoolean(true);");
+        code.AppendLine("    }\n}");
         return code.ToString();
     }
 
@@ -91,29 +102,22 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
         var identities = new HashSet<string>(StringComparer.Ordinal);
         foreach (var group in migration.UseCaseGroup)
         foreach (var subgroup in group.UseCaseSubGroup)
-        foreach (var command in subgroup.UseCaseCommand.Where(c => c.IsExposedToAgents))
+        foreach (var command in subgroup.UseCaseCommand.Where(c => !c.IsInternal))
         {
             var id = $"{application}.{group.Name.SourceType()}.{subgroup.Name.SourceType()}.{command.Name.SourceType()}";
             if (!identities.Add(id)) throw new InvalidOperationException($"Duplicate agent operation: {id}.");
-            if (command.IsInternal || command.IsWorker || command.IsListener
-                || command.Authorization != Authorization.User)
-                throw new InvalidOperationException($"Agent operation must be an authenticated user Command: {id}.");
-            if (string.IsNullOrWhiteSpace(command.Description))
-                throw new InvalidOperationException($"Agent operation needs a description in the DSL: {id}.");
-            if (command.Inputs.Where(input => input is not null).Any(input => input.GetType().GetProperties()
-                .Any(property => typeof(Microsoft.AspNetCore.Http.IFormFile).IsAssignableFrom(property.PropertyType))))
-                throw new InvalidOperationException($"Agent operation requires an unsupported multipart transport: {id}.");
             operations.Add((id, new
             {
                 operationId = id,
                 path = $"{prefix}/{group.Name}/{subgroup.Name}{command.Name}UseCase",
-                description = command.Description,
+                description = string.IsNullOrWhiteSpace(command.Description) ? id : command.Description,
+                excludedFromAgents = command.IsExcludedFromAgents,
                 grant = command.Scopes.FirstOrDefault() ?? $"application:{application}",
                 scope = $"application:{application}",
                 publicMetadata = true
             }));
         }
-        return JsonSerializer.Serialize(new { application, operations = operations.OrderBy(o => o.Id, StringComparer.Ordinal).Select(o => o.Value) },
+        return JsonSerializer.Serialize(new { application, includeApiOperationsByDefault = true, operations = operations.OrderBy(o => o.Id, StringComparer.Ordinal).Select(o => o.Value) },
             new JsonSerializerOptions { WriteIndented = true }) + "\n";
     }
 }

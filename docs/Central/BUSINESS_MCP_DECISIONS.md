@@ -75,3 +75,23 @@ Para negócio, a sessão oficial e a decisão das APIs dos aplicativos permanece
 getMenu continua podendo emitir token de aplicativo, utilizado integralmente.
 A permissão global é emitida pela Central no login normal e no OAuth consentido.
 Essa decisão substitui a intermediação da revisão anterior.
+
+
+## Catálogo por inclusão padrão e login lembrado — 03/12/2026
+
+A revisão vigente em AGENT_OAUTH.md substitui o opt-in histórico: todas as
+operações HTTP exportadas pelo Swagger entram no catálogo único, salvo
+ExcludeFromAgents() explícito. Não há exclusões nos aplicativos atuais.
+A Engine mantém os IDs anteriores e descreve os demais contratos sem criar
+endpoints novos. CRUD/consultas/anônimos permanecem visíveis e a API de destino
+continua decidindo acessos. O preparador oficial validou 2.693 contratos de
+seis aplicativos, com descoberta paginada e busca; isso não equivale a executar
+2.693 operações reais de negócio.
+
+A autorização OAuth pode lembrar a identidade no navegador por 90 dias,
+mediante opção explícita. O cookie é criptografado, Secure/HttpOnly e não contém
+senha, bearer de API nem snapshot de permissões. A cada novo consentimento a
+Central resolve a conta e seus acessos atuais; a aprovação continua obrigatória.
+Trocar de conta, prompt=login, expiração e conta indisponível não reaproveitam o
+login. Chaves vêm do mesmo provider privado e suportam recriação do container.
+Não houve alteração de SSH, banco ou credenciais, merge ou deploy nesta revisão.

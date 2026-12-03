@@ -17,7 +17,7 @@ public static class AgentOAuthEndpoints
     {
         var options = app.Services.GetRequiredService<AgentOAuthOptions>();
         app.MapMethods("/oauth/authorize", ["GET", "POST"], async (HttpContext http, IAntiforgery csrf,
-            AgentOAuthReceiver receiver) =>
+            AgentOAuthReceiver receiver, AgentBrowserSession sessions) =>
         {
             var request = http.GetOpenIddictServerRequest()!;
             var client = options.Clients.SingleOrDefault(c => c.ClientId == request.ClientId);
@@ -25,6 +25,7 @@ public static class AgentOAuthEndpoints
             // a callback registered for this client may join the form policy.
             var callback = client?.RedirectUris.FirstOrDefault(uri => uri == request.RedirectUri);
             Secure(http, callback);
+            var remembered = request.HasPromptValue("login") ? null : sessions.Read(http);
             if (http.Request.Method == "GET")
             {
                 if (request.HasPromptValue("none")) return ProtocolError(Errors.LoginRequired);
@@ -57,25 +58,44 @@ public static class AgentOAuthEndpoints
                     .Append(request.GetScopes().Contains(DatacenterDelegation.Scope)
                         ? "<p>Este acesso administrativo abrange a instalação e seus tenants. Consentir não concede essa permissão: sua conta já deve estar autorizada na Central. A renovação pode ser revogada na Central.</p>"
                         : "<p>O agente executará como você no seu tenant, sujeito aos acessos atuais. A renovação pode ser revogada na Central.</p>")
-                    .Append("<form class=\"yeshua-auth-form\" method=\"post\" action=\"/oauth/authorize\">");
-                foreach (var key in new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource" })
+                    .Append("<form class=\"yeshua-auth-form\" autocomplete=\"on\" method=\"post\" action=\"/oauth/authorize\">");
+                foreach (var key in new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource", "prompt" })
                 {
                     var value = (string?)request.GetParameter(key);
                     if (value is not null) body.Append("<input type=\"hidden\" name=\"").Append(key).Append("\" value=\"").Append(Encode(value)).Append("\">");
                 }
-                body.Append("<input type=\"hidden\" name=\"").Append(Encode(tokens.FormFieldName)).Append("\" value=\"").Append(Encode(tokens.RequestToken)).Append("\">")
-                    .Append("<div class=\"yeshua-auth-field\"><label for=\"username\">Login da Central</label><input id=\"username\" name=\"username\" type=\"email\" autocomplete=\"username\" autocapitalize=\"none\" spellcheck=\"false\" required></div>")
-                    .Append("<div class=\"yeshua-auth-field\"><label for=\"password\">Senha</label><input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required></div>")
-                    .Append("<p>Ao autorizar você confirma o cliente, os aplicativos e o acesso solicitado acima.</p>")
+                body.Append("<input type=\"hidden\" name=\"").Append(Encode(tokens.FormFieldName)).Append("\" value=\"").Append(Encode(tokens.RequestToken)).Append("\">");
+                if (remembered is null)
+                    body.Append("<div class=\"yeshua-auth-field\"><label for=\"username\">Login da Central</label><input id=\"username\" name=\"username\" type=\"email\" autocomplete=\"username\" autocapitalize=\"none\" spellcheck=\"false\" required></div>")
+                        .Append("<div class=\"yeshua-auth-field\"><label for=\"password\">Senha</label><input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required></div>")
+                        .Append("<label><input type=\"checkbox\" name=\"remember\" value=\"yes\"> Manter conectado neste navegador por 90 dias</label>");
+                else
+                    body.Append("<p>Continuar como <strong>").Append(Encode(remembered.FindFirst("login")?.Value))
+                        .Append("</strong></p><button class=\"yeshua-button-secondary\" type=\"submit\" name=\"decision\" value=\"switch\" formnovalidate>Trocar de conta</button>");
+                body.Append("<p>Ao autorizar você confirma o cliente, os aplicativos e o acesso solicitado acima.</p>")
                     .Append("<button class=\"yeshua-button-primary yeshua-auth-submit\" type=\"submit\" name=\"decision\" value=\"allow\">Autorizar este agente</button><button class=\"yeshua-button-secondary yeshua-auth-submit\" type=\"submit\" name=\"decision\" value=\"deny\" formnovalidate>Negar</button></form></section></main></body></html>");
                 return Results.Content(body.ToString(), "text/html; charset=utf-8");
             }
             try { await csrf.ValidateRequestAsync(http); }
             catch (AntiforgeryValidationException) { return Results.BadRequest(new { error = "invalid_request" }); }
             var form = await http.Request.ReadFormAsync(http.RequestAborted);
+            if (form["decision"] == "switch")
+            {
+                sessions.Forget(http);
+                var fields = new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource" };
+                return Results.Redirect("/oauth/authorize" + QueryString.Create(fields.Select(key => new KeyValuePair<string, string?>(key, (string?)request.GetParameter(key)))));
+            }
             if (form["decision"] != "allow") return ProtocolError(Errors.AccessDenied);
-            var principal = await receiver.AuthorizeAsync(request.ClientId!, request.GetScopes(), form["username"]!, form["password"]!, http.RequestAborted);
-            return principal is null ? ProtocolError(Errors.AccessDenied) : Results.SignIn(principal, authenticationScheme: ServerScheme);
+            var principal = remembered is null
+                ? await receiver.AuthorizeAsync(request.ClientId!, request.GetScopes(), form["username"]!, form["password"]!, http.RequestAborted)
+                : await receiver.AuthorizeBrowserAsync(remembered, request.ClientId!, request.GetScopes(), http.RequestAborted);
+            if (principal is null)
+            {
+                if (remembered is not null) sessions.Forget(http);
+                return ProtocolError(Errors.AccessDenied);
+            }
+            if (remembered is null && form["remember"] == "yes") sessions.Remember(http, principal);
+            return Results.SignIn(principal, authenticationScheme: ServerScheme);
         }).AllowAnonymous();
         app.MapPost("/oauth/token", async (HttpContext http, AgentOAuthReceiver receiver) =>
         {
