@@ -2,16 +2,15 @@ using System.Net;
 using Microsoft.Extensions.Options;
 using Central.AgentOAuth;
 using Microsoft.AspNetCore.Authentication;
-using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
-namespace Yeshua.OperationalIntelligence.Api.Endpoints;
+namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
-public sealed class DatacenterAccessPolicy(
+public sealed class McpAccessPolicy(
     IHttpContextAccessor httpContextAccessor,
     IOptions<McpOptions> options, IServiceProvider services)
 {
     // Local process access remains internal for the existing in-container agent.
-    // Remote administrative access is exclusively delegated Central OAuth.
+    // Remote calls require an unmodified token issued by Central: conventional or OAuth.
     public bool HasPrivateAccess
     {
         get
@@ -26,7 +25,7 @@ public sealed class DatacenterAccessPolicy(
         }
     }
 
-    public async ValueTask<ApiAccessDenied?> AuthorizeAdministrationAsync()
+    public async ValueTask<McpAccessDenial?> AuthorizeAdministrationAsync()
     {
         if (HasPrivateAccess) return null;
         var settings = services.GetService<AgentOAuthOptions>();
@@ -35,8 +34,14 @@ public sealed class DatacenterAccessPolicy(
         var authentication = await http.AuthenticateAsync(AgentOAuthOptions.ResourceScheme);
         if (authentication.Succeeded && authentication.Principal is { } principal
             && DatacenterDelegation.IsAuthorized(principal)) return null;
-        var error = authentication.Succeeded ? "insufficient_scope" : "invalid_token";
+        // Conventional Central tokens use their existing HMAC scheme and origin
+        // claims. Never promote an application's token or an Admin role.
+        var conventional = authentication.Succeeded ? null
+            : await http.AuthenticateAsync(AgentResourceAuthentication.CentralSessionScheme);
+        if (conventional?.Succeeded == true && conventional.Principal is { } session
+            && DatacenterDelegation.IsAuthorized(session)) return null;
+        var error = authentication.Succeeded || conventional?.Succeeded == true ? "insufficient_scope" : "invalid_token";
         return new(401, $"Bearer resource_metadata=\"{AgentResourceAuthentication.MetadataUri(settings)}\", error=\"{error}\", scope=\"business:discover {DatacenterDelegation.Scope}\"");
     }
 }
-public sealed record ApiAccessDenied(int Status, string? Challenge);
+public sealed record McpAccessDenial(int Status, string? Challenge);

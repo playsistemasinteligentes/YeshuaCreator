@@ -77,12 +77,80 @@ public sealed partial class McpCompatibilityTests
             { ["requestId"] = "authorized-admin-order", ["message"] = "Synthetic test" });
         Assert.AreEqual(false, sent.IsError ?? false, ((TextContentBlock)sent.Content[0]).Text);
         Assert.AreEqual(1, host.Repository.AcceptedCount);
-        Assert.IsTrue(fixture.AuthenticatedPaths.Any(path => path.StartsWith("/api/operations/", StringComparison.Ordinal)));
-        Assert.IsFalse(fixture.AuthenticatedPaths.Any(path => path == "/mcp"));
+        Assert.IsTrue(fixture.AuthenticatedPaths.Any(path => path == "/mcp"));
+        Assert.IsFalse(fixture.AuthenticatedPaths.Any(path => path.StartsWith("/api/operations/", StringComparison.Ordinal)));
         var task = sent.StructuredContent!.Value.GetProperty("taskId").GetString();
         var read = await client.CallToolAsync("yeshua_task_read", new Dictionary<string, object?> { ["taskId"] = task });
         Assert.AreEqual(false, read.IsError ?? false);
         Assert.AreEqual(true, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError);
         Assert.AreEqual(0, fixture.Destination.Calls);
     }
+    [TestMethod]
+    public async Task GenericSelfHttpDispatcherIsGoneOnBothListeners()
+    {
+        await using var host = await McpHost.StartAsync();
+        using var http = new HttpClient();
+        foreach (var endpoint in new[] { host.PublicUrl, host.PrivateUrl })
+        {
+            using var response = await http.PostAsJsonAsync(endpoint[..^4] + "/api/operations/yeshua_task_send",
+                new { requestId = "must-not-queue", message = "Synthetic" });
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
+        Assert.AreEqual(0, host.Repository.AcceptedCount);
+    }
+
+    [TestMethod]
+    public async Task ConventionalCentralPermissionAuthorizesLocallyWithoutOAuthAppScopes()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        foreach (var defect in new[] { "permission", "application", "origin", "signature", "expired", "tenant", "subject" })
+        {
+            await using var client = await BusinessConnect(host.PublicUrl, fixture.ConventionalToken(defect));
+            var result = await client.CallToolAsync("yeshua_task_send", new Dictionary<string, object?>
+                { ["requestId"] = "normal-denied-" + defect, ["message"] = "Synthetic" });
+            Assert.AreEqual(true, result.IsError, defect);
+            Assert.AreEqual(0, host.Repository.AcceptedCount, defect);
+        }
+        await using var authorized = await BusinessConnect(host.PublicUrl, fixture.ConventionalToken());
+        var allowed = await authorized.CallToolAsync("yeshua_task_send", new Dictionary<string, object?>
+            { ["requestId"] = "normal-central-allowed", ["message"] = "Synthetic" });
+        Assert.AreEqual(false, allowed.IsError ?? false, ((TextContentBlock)allowed.Content[0]).Text);
+        Assert.AreEqual(1, host.Repository.AcceptedCount);
+    }
+
+    [TestMethod]
+    public async Task SameMcpSessionExecutesAppAndLocalToolsWithoutRewritingItsBearer()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        var token = fixture.Token("admin");
+        await using var client = await BusinessConnect(host.PublicUrl, token);
+        Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
+        var sent = await client.CallToolAsync("yeshua_task_send", new Dictionary<string, object?>
+            { ["requestId"] = "same-session-admin", ["message"] = "Synthetic" });
+        Assert.AreEqual(false, sent.IsError ?? false);
+        Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
+        Assert.AreEqual(1, host.Repository.AcceptedCount);
+        Assert.AreEqual(2, fixture.Destination.Calls);
+        Assert.IsTrue(fixture.ForwardedBearers.All(bearer => bearer == token));
+    }
+
+    [TestMethod]
+    public async Task AppDispatchOnlyForwardsAndDestinationDenialDoesNotBecomeAnAdminChallenge()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        var token = fixture.Token("scope"); // Only the normal discovery scope, no datacenter permission.
+        await using var client = await BusinessConnect(host.PublicUrl, token);
+        Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
+        Assert.AreEqual(0, fixture.AuthenticatedPaths.Count);
+        Assert.AreEqual(token, fixture.ForwardedBearers.Single());
+        fixture.Destination.Status = HttpStatusCode.Forbidden;
+        var denied = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+        Assert.AreEqual(true, denied.IsError);
+        StringAssert.Contains(denied.StructuredContent!.Value.GetRawText(), "destination_denied");
+        Assert.IsNull(denied.Meta?["mcp/www_authenticate"]);
+    }
+
 }

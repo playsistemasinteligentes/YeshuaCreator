@@ -3,28 +3,32 @@
 Este projeto expoe o indice de engenharia reversa e os bundles de codigo-fonte
 para aplicativos Yeshua e sistemas legados.
 
-- Revisao de sessao aprovada em 2026-12-02: MCP e somente transporte.
-  Nao autentica o bearer nem decide papeis, modulos, funcoes ou escopos de app.
-  O registry encaminha argumentos e Authorization intacto a API operacional.
-  A API aplica a concessao global para administracao; negocio segue para
-  POST /yapi/agents/execute na Central, que usa o mesmo emissor do login normal.
-  Entrada no app ocorre sob demanda por getMenu, como no front; o bearer
-  X-Yeshua-Application-Token e preservado literalmente, sem retirar claims
-  nem reassinar. Resposta bem-sucedida sem header novo conserva o token corrente.
-  API de destino decide os acessos. application:* e Clients.Applications ficam
-  somente como compatibilidade antiga; nao filtram operacoes. Consentimentos
-  antigos precisam ser refeitos antes de usar a sessao convencional completa.
-  Tokens ficam cifrados no ticket da Central; cache de app pertence a API e e
-  isolado por usuario/tenant/cliente/concessao/app, ate o prazo OAuth de 5 min.
-  Falha/timeout de Command nunca e repetido automaticamente.
-  Esta decisao substitui filtros MCP e snapshot antecipado por aplicativo
-  descritos nos registros historicos abaixo. SSH nao foi alterado.
+- Organizacao aprovada em 2026-12-02: existe um unico MCP, endpoint e catalogo.
+  Quem executa autoriza. Ferramentas locais protegidas executam diretamente no
+  modulo MCP e usam um unico McpAccessPolicy para validar token da Central e
+  a concessao datacenter.administrar. Publicas nao exigem login. A rota generica
+  /api/operations/{nome} e o cliente HTTP de retorno ao mesmo processo foram
+  removidos. Rotas HTTP anteriores conservam seu papel e reutilizam o mesmo
+  verificador quando protegidas, sem passar pelo MCP por HTTP.
+  A Central emite a permissao no token convencional e, quando consentida, no
+  OAuth. Perfil Admin de tenant nao concede esse direito. O JWT convencional
+  usa o formato e a validade do login existente; OAuth conserva sua janela de
+  5 minutos. Revogacao impede novas emissoes; tokens ja emitidos seguem validos
+  ate sua propria expiracao. O listener local confiavel 5729 permanece para o
+  agente interno; headers externos nunca simulam esse acesso.
+  Operacoes de aplicativos passam sem filtro administrativo no MCP. A Central
+  conserva o fluxo de sessao existente e o getMenu dos apps pode emitir seu
+  proprio token, que e utilizado literalmente. Ninguem no MCP reconstrui,
+  concatena ou reassina tokens, nem decide permissoes de negocio. A base da
+  API Central vem do catalogo revisado, preservando /apps/central/.
+  Nenhum novo MCP, container, banco ou mecanismo de autenticacao foi criado.
+  Esta decisao substitui a ponte HTTP interna e os filtros descritos abaixo.
 
 Tambem hospeda a ponte administrativa `AgentTasks`, autorizada em 2026-10-23,
 no mesmo processo/container dos agentes. Entradas MCP usam o SDK oficial e
 ficam em Modules/Mcp. O MCP remoto unificado anuncia todas as 24 ferramentas.
-Seis consultas sao anonimas, o executor de negocio exige OAuth de aplicativo e
-as 17 administrativas exigem OAuth com `datacenter:admin` e a concessao global
+Seis consultas sao anonimas; negocio conserva a sessao oficial dos aplicativos.
+As 17 administrativas exigem token da Central com permissao global; OAuth usa `datacenter:admin` e a concessao global
 `datacenter.administrar` da Central. O listener local 5729 permanece confiavel
 para o agente interno, sem depender de tunel; cabecalhos nao promovem conexoes.
 O provider privado pode desligar o tunel com `McpTunnel.Enabled=false` e seu
@@ -34,8 +38,7 @@ runtime e escrita de politica usam o mesmo `McpAccessPolicy` por filtro.
 O endpoint publico inclui yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
-somente de metadados explicitamente publicos; execucao exige scheme OAuth da
-Central mesmo no listener privado. Catalogo em
+somente de metadados explicitamente publicos; a API da Central autentica a sessao de negocio mesmo no listener privado. Catalogo em
 Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pela Engine a partir de
 `ExposeToAgents()` na DSL e projetado do Swagger no build oficial. A primeira
 projecao automatica contem sete consultas de seis aplicativos; novos contratos

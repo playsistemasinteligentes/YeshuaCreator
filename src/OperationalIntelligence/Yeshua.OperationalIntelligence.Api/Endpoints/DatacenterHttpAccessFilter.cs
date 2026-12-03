@@ -1,8 +1,10 @@
+using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
+
 namespace Yeshua.OperationalIntelligence.Api.Endpoints;
 
 // The existing HTTP evidence/control adapters use the SAME decision as MCP.
 // Public source discovery remains anonymous; operational evidence and writes do not.
-public sealed class DatacenterHttpAccessFilter(DatacenterAccessPolicy access) : IEndpointFilter
+public sealed class DatacenterHttpAccessFilter(McpAccessPolicy access) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {

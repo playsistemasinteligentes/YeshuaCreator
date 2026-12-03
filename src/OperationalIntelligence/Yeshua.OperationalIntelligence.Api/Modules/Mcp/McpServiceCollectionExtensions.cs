@@ -1,4 +1,3 @@
-using Yeshua.OperationalIntelligence.Api.Endpoints;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
 using ModelContextProtocol.AspNetCore;
@@ -88,10 +87,7 @@ public static class McpServiceCollectionExtensions
         services.AddScoped<McpToolRegistry>();
         services.AddHttpContextAccessor();
         services.AddUnifiedBusinessTools();
-        services.AddScoped<DatacenterAccessPolicy>();
-        services.AddScoped<OperationalCommandReceiver>();
-        services.AddHttpClient<OperationalApiClient>(client => client.Timeout = TimeSpan.FromMinutes(2))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddScoped<McpAccessPolicy>();
         services.AddAuthentication();
         services.AddAuthorization();
         services.AddOptions<McpTunnelOptions>().BindConfiguration("McpTunnel")

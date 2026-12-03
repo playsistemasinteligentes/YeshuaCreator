@@ -19,6 +19,8 @@ public static class CentralSessionTokenIssuer
             new("tenantName", authenticatedUser.tenantName),
             new("userName", authenticatedUser.userName)
         };
+        if (authenticatedUser.DatacenterPermissions.Contains(Dominio.Security.Central.DatacenterPermissions.Administer, StringComparer.Ordinal))
+            claims.Add(new(DatacenterDelegation.PermissionClaim, Dominio.Security.Central.DatacenterPermissions.Administer));
         var rights = Dominio.Commercial.UsageRightClaims.Read(authenticatedUser.UsageRights);
         Dominio.Commercial.UsageRightClaims.AddTo(claims, rights);
         var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor

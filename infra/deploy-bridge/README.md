@@ -1,8 +1,9 @@
 # Ponte privada de deploy
 
 `yeshua_deploy` é anunciado no MCP unificado. `McpToolRegistry`/`McpAccessPolicy`
-exigem OAuth da Central com `datacenter:admin` e a concessão global
-`datacenter.administrar` para executar remotamente. O agente interno conserva o
+validam o token da Central e a concessão global
+`datacenter.administrar` para executar remotamente. OAuth conserva o scope datacenter:admin; o login
+convencional conserva seu próprio formato e validade. O agente interno conserva o
 listener local confiável; não depende de túnel remoto. Descobrir o método não
 autoriza seu uso. Não há `confirm`, segunda aprovação por pedido ou `approvals`
 no protocolo de deploy. `requestId` é somente chave de deduplicação e consulta.

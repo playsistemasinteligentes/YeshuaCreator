@@ -158,6 +158,7 @@ public sealed partial class McpCompatibilityTests
         internal const string Root = "synthetic-unified-business-root-at-least-32-bytes";
         private readonly AgentOAuthOptions options;
         public readonly BusinessDestination Destination = new();
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> ForwardedBearers = new();
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> AuthenticatedPaths = new();
         public BusinessFixture()
         {
@@ -282,7 +283,7 @@ public sealed partial class McpCompatibilityTests
                 """), [new("Sample.Execute", "existing-policy", "application:Sample", PublicMetadata: true),
                     new("Sample.Hidden", "existing-policy", "application:Sample")]) ]));
             services.AddHttpClient<CentralBusinessApiClient>()
-                .ConfigurePrimaryHttpMessageHandler(sp => new BusinessApiBackend(options, sp.GetRequiredService<TrustedBusinessCatalog>(), Destination));
+                .ConfigurePrimaryHttpMessageHandler(sp => new BusinessApiBackend(options, sp.GetRequiredService<TrustedBusinessCatalog>(), Destination, token => ForwardedBearers.Enqueue(token)));
         }
         public string Token(string scenario = "valid")
         {
@@ -290,12 +291,17 @@ public sealed partial class McpCompatibilityTests
             var credentials = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = Root }, TimeProvider.System);
             var envelope = credentials.Protect("17", 7, "fixture", "grant-1",
                 "synthetic-central-session", expiration);
-            var claims = new Claim[] { new("sub", scenario == "owner" ? "18" : "17"), new("tenantId", scenario == "tenant" ? "8" : "7"),
+            var claims = new List<Claim> { new("sub", scenario == "owner" ? "18" : "17"), new("tenantId", scenario == "tenant" ? "8" : "7"),
                 new("client_id", scenario == "client" ? "other" : "fixture"), new("delegation_id", scenario == "grant" ? "other" : "grant-1"),
                 new("token_kind", scenario == "legacy" ? "legacy" : "delegated"), new("delegation_kind", "external_agent"),
-                new("scope", scenario == "scope" ? "business:discover" : "business:discover application:Sample"),
+                new("scope", scenario == "scope" ? "business:discover" : scenario == "admin" ? "business:discover datacenter:admin" : "business:discover application:Sample"),
                 new("userCatalogs", scenario == "catalog" ? "Other" : "Sample"),
                 new(AgentApplicationCredentials.ClaimType, scenario == "corrupt-jwe" ? "invalid" : envelope.ProtectedValue) };
+            if (scenario == "admin")
+            {
+                claims.Add(new("owner_sub", "17"));
+                claims.Add(new(DatacenterDelegation.PermissionClaim, "datacenter.administrar"));
+            }
             using var other = RSA.Create(2048);
             return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
             {
@@ -307,6 +313,24 @@ public sealed partial class McpCompatibilityTests
             });
         }
         public static Dictionary<string, object?> Arguments() => new() { ["application"] = "Sample", ["operation"] = "Sample.Execute", ["parameters"] = new { quantity = 1 } };
+
+        public string ConventionalToken(string defect = "")
+        {
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, defect == "subject" ? "0" : "17"),
+                new("tenantId", defect == "tenant" ? "0" : "7"), new(ClaimTypes.Role, "Admin"),
+                new("tokenOrigin", defect == "origin" ? "Application" : "Central"),
+                new("application", defect == "application" ? "Sample" : "Central")
+            };
+            if (defect != "permission") claims.Add(new(DatacenterDelegation.PermissionClaim, "datacenter.administrar"));
+            return new JwtSecurityTokenHandler().CreateEncodedJwt(new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims), NotBefore = DateTime.UtcNow.AddMinutes(-10),
+                Expires = DateTime.UtcNow.AddMinutes(defect == "expired" ? -1 : 5),
+                SigningCredentials = new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(defect == "signature" ? Root + "wrong" : Root)), SecurityAlgorithms.HmacSha256)
+            });
+        }
 
         public string AdministrativeToken(string defect = "")
         {
@@ -339,11 +363,12 @@ public sealed partial class McpCompatibilityTests
     private sealed class BusinessApiBackend : HttpMessageHandler
     {
         private readonly AgentOAuthOptions options;
+        private readonly Action<string> onBearer;
         private readonly BusinessMcpReceiver receiver;
         private readonly MemoryCache cache = new(new MemoryCacheOptions());
-        public BusinessApiBackend(AgentOAuthOptions options, TrustedBusinessCatalog catalog, BusinessDestination destination)
+        public BusinessApiBackend(AgentOAuthOptions options, TrustedBusinessCatalog catalog, BusinessDestination destination, Action<string> onBearer)
         {
-            this.options = options;
+            this.options = options; this.onBearer = onBearer;
             var codec = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = BusinessFixture.Root }, TimeProvider.System);
             var sender = new AgentApplicationSender(new HttpClient(destination), codec, catalog, cache);
             receiver = new(catalog, new DelegatedAccess(null, TimeProvider.System, new(true)), sender,
@@ -352,6 +377,7 @@ public sealed partial class McpCompatibilityTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Assert.AreEqual("https://central.test/apps/central/yapi/agents/execute", request.RequestUri!.AbsoluteUri);
+            onBearer(request.Headers.Authorization?.Parameter ?? "");
             try
             {
                 var principal = new JwtSecurityTokenHandler { MapInboundClaims = false }.ValidateToken(request.Headers.Authorization?.Parameter,
@@ -376,6 +402,7 @@ public sealed partial class McpCompatibilityTests
     private sealed class BusinessDestination : HttpMessageHandler
     {
         public int Calls;
+        public HttpStatusCode Status = HttpStatusCode.OK;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             if (request.Method == HttpMethod.Get)
@@ -389,7 +416,7 @@ public sealed partial class McpCompatibilityTests
             Assert.AreEqual("https://sample.test/apps/sample/yapi/Sample/Execute", request.RequestUri!.AbsoluteUri);
             Assert.AreEqual("prepared-only-for-tenant-7", request.Headers.Authorization!.Parameter);
             Calls++;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") });
+            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") });
         }
         protected override void Dispose(bool disposing) { }
     }

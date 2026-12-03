@@ -65,3 +65,13 @@ A equivalência é com o login atual: CentralLoginSessionReader ainda retorna
 modulos=[] e o emissor convencional usa o papel Admin. Esses comportamentos
 anteriores não são ampliados nem corrigidos nesta alteração. Sua evolução deve
 ocorrer no login/API compartilhados, com o mesmo efeito em navegador e agente.
+
+## Organização local do MCP aprovada em 02/12/2026
+
+O MCP permanece único. Ferramentas públicas e protegidas compartilham catálogo.
+A implementação local chama o verificador de token/permissão compartilhado e
+executa diretamente. A ponte HTTP genérica para o próprio processo foi removida.
+Para negócio, a sessão oficial e a decisão das APIs dos aplicativos permanecem.
+getMenu continua podendo emitir token de aplicativo, utilizado integralmente.
+A permissão global é emitida pela Central no login normal e no OAuth consentido.
+Essa decisão substitui a intermediação da revisão anterior.

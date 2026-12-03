@@ -53,4 +53,28 @@ public sealed partial class AgentOAuthFlowTests
         Assert.DoesNotContain(jwt.Claims, c => c.Type == DatacenterDelegation.PermissionClaim);
         Assert.DoesNotContain(jwt.Claims, c => c.Type == "scope" && c.Value.Contains(DatacenterDelegation.Scope));
     }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ConventionalCentralTokenCarriesOnlyTheExplicitDatacenterGrant(bool granted)
+    {
+        var owner = new Command.UseCase.LoginOutputCommand
+        {
+            UserId = 17, tenantId = 7, email = "owner@example.test", catalogos = ["Central"], modulos = [],
+            DatacenterPermissions = granted ? [DatacenterPermissions.Administer] : []
+        };
+        var settings = new JwtSettings { SecretKey = Root };
+        var issued = CentralSessionTokenIssuer.Issue(owner, settings, TimeProvider.System);
+        var parser = new JwtSecurityTokenHandler();
+        var principal = parser.ValidateToken(issued.Token, new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+        {
+            ValidateIssuer = false, ValidateAudience = false,
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Root)),
+            ValidateLifetime = true
+        }, out _);
+        Assert.Equal(granted, principal.HasClaim(DatacenterDelegation.PermissionClaim, DatacenterPermissions.Administer));
+        Assert.Equal(granted, DatacenterDelegation.IsAuthorized(principal));
+        Assert.True(principal.IsInRole("Admin")); // This role alone must never grant datacenter authority.
+    }
+
 }

@@ -44,7 +44,8 @@ internal sealed class IsolatedNginxGateway(string directory, Process process, in
     internal static async Task<IsolatedNginxGateway> Start(string binary, string upstream, string? operationalUpstream = null)
     {
         if (!Path.IsPathFullyQualified(binary) || !File.Exists(binary)) throw new InvalidOperationException("YESHUA_TEST_NGINX must name an existing absolute binary path.");
-        var directory = Directory.CreateTempSubdirectory("yeshua-agent-gateway-").FullName;
+        var directory = Directory.CreateTempSubdirectory("yeshua-agent-gateway-").FullName.Replace('\\', '/');
+        Directory.CreateDirectory(Path.Combine(directory, "logs"));
         using var rsa = RSA.Create(2048);
         var request = new CertificateRequest("CN=central.test", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var names = new SubjectAlternativeNameBuilder(); names.AddDnsName("central.test"); names.AddDnsName("destination.test");
@@ -61,6 +62,8 @@ internal sealed class IsolatedNginxGateway(string directory, Process process, in
         var routes = await File.ReadAllTextAsync(Path.Combine(root, "routes/15-agent-oauth.conf.disabled"));
         routes += await File.ReadAllTextAsync(Path.Combine(root, "routes/10-applications.conf"));
         routes += await File.ReadAllTextAsync(Path.Combine(root, "routes/30-operational-intelligence.conf"));
+        if (OperatingSystem.IsWindows())
+            routes = routes.Replace("error_log /dev/null crit;", "error_log stderr crit;");
         // Preserve actual upstream names and routing; all sockets are loopback fixtures.
         var pools = Regex.Matches(routes, @"proxy_pass http://([a-z_]+)").Select(m => m.Groups[1].Value).Distinct();
         var upstreams = string.Join('\n', pools.Select(pool => $"upstream {pool} {{ server {new Uri(pool == "operational_intelligence_api_pool" ? operationalUpstream ?? upstream : upstream).Authority}; }}"));
@@ -79,7 +82,7 @@ internal sealed class IsolatedNginxGateway(string directory, Process process, in
         var path = Path.Combine(directory, "nginx.conf"); await File.WriteAllTextAsync(path, config);
         ProcessStartInfo Command(bool validate)
         {
-            var info = new ProcessStartInfo(binary) { RedirectStandardError = true, RedirectStandardOutput = true };
+            var info = new ProcessStartInfo(binary) { RedirectStandardError = true, RedirectStandardOutput = true, CreateNoWindow = true };
             info.ArgumentList.Add("-p"); info.ArgumentList.Add(directory); info.ArgumentList.Add("-c"); info.ArgumentList.Add(path);
             if (validate) info.ArgumentList.Add("-t");
             return info;
