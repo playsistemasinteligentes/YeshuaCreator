@@ -82,7 +82,8 @@ public sealed class AgentTaskRecoveryTests
         await processing.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.IsTrue(executor.Stopped);
         var state = await repository.ReadAsync(new(receipt.TaskId), default);
-        Assert.AreEqual("Interrupted", state.Messages.Single().Status);
+        Assert.AreEqual("Cancelled", state.Messages.Single().Status);
+        Assert.AreEqual("ManualCancellation", state.Messages.Single().StopReason);
         Assert.IsNull(control.Read());
         Assert.IsNull(await repository.ClaimAsync(default));
         await repository.AcceptAsync(new("continue", "Continue after checking workspace", receipt.TaskId), 10, default);

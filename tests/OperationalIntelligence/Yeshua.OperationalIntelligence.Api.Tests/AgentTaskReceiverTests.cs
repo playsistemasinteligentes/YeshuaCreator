@@ -96,7 +96,8 @@ public sealed class AgentTaskReceiverTests
         var receiver = new ProcessAgentTaskReceiver(repository, executor, Options.Create(new AgentTaskOptions()), new AgentTaskExecutionControl());
         await receiver.ExecuteAsync(item!, default);
         var state = await repository.ReadAsync(new(receipt.TaskId), default);
-        Assert.AreEqual("Failed", state.Messages.Single().Status);
+        Assert.AreEqual("Interrupted", state.Messages.Single().Status);
+        Assert.AreEqual("TechnicalInterruption", state.Messages.Single().StopReason);
         Assert.IsFalse(state.Messages.Single().Response!.Contains("private-token"));
         Assert.AreEqual(1, executor.Calls);
         Assert.IsNull(await repository.ClaimAsync(default));
@@ -176,7 +177,7 @@ public sealed class AgentTaskReceiverTests
         public Task<AgentTaskReadResult> ReadAsync(ReadAgentTaskQuery query, CancellationToken token) => memory.ReadAsync(query, token);
         public Task<AgentTaskWorkItem?> ClaimAsync(CancellationToken token) => memory.ClaimAsync(token);
         public Task ProgressAsync(AgentTaskWorkItem item, AgentTaskProgress progress, CancellationToken token) => memory.ProgressAsync(item, progress, token);
-        public Task CompleteAsync(AgentTaskWorkItem item, string status, string response, CancellationToken token) => throw new InvalidOperationException("Database unavailable.");
+        public Task CompleteAsync(AgentTaskWorkItem item, string status, string response, CancellationToken token, string? stopReason = null) => throw new InvalidOperationException("Database unavailable.");
         public async Task RecoverInterruptedAsync(CancellationToken token)
         {
             await memory.RecoverInterruptedAsync(token);

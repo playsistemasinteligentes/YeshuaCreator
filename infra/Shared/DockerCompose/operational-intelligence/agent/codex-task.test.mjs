@@ -35,7 +35,7 @@ test('creates read-only conversation and emits bounded answer without command pa
   assert.ok(codex.calls[1].message.includes('yeshua_storage_usage'));
   assert.ok(codex.calls[1].message.includes('nao some seus totais'));
   assert.equal(result.response.length, 100);
-  assert.equal(emitted[0].threadId, 'thread-1');
+  assert.equal(emitted.find(event => event.type === 'progress').threadId, 'thread-1');
   assert.equal(JSON.stringify(emitted).includes('sensitive-command'), false);
 });
 
@@ -119,7 +119,7 @@ test('a resumed task cannot silently switch to another conversation', async () =
   const codex = runtime([{ type: 'thread.started', thread_id: 'unexpected-new-thread' }]);
   const emitted = [];
   await assert.rejects(executeTask({ ...input, threadId: 'expected-thread' }, codex, event => emitted.push(event)), /context is unavailable/);
-  assert.deepEqual(emitted, []);
+  assert.deepEqual(emitted, [{ type: 'heartbeat' }]);
 });
 
 test('even a new task cannot replace its first confirmed conversation', async () => {
@@ -136,4 +136,56 @@ test('extra-high reasoning is supplied in both authentication modes without chan
     assert.equal(config.model_reasoning_effort, 'xhigh');
     assert.equal('model' in config, false);
   }
+});
+
+test('only a valid structured per-order limit is conveyed to Codex; no implicit deadline', async () => {
+  for (const executionLimitSeconds of [undefined, null, 60]) {
+    const codex = runtime([{ type: 'thread.started', thread_id: 'limited' }, { type: 'turn.completed' }]);
+    await executeTask({ ...input, executionLimitSeconds }, codex, () => {});
+    const prompt = codex.calls[1].message;
+    assert.ok(prompt.includes(executionLimitSeconds == null
+      ? 'nao tem limite de duracao total' : 'Limite estruturado desta ordem: 60 segundos'));
+  }
+  for (const executionLimitSeconds of [0, -1, 1.5, '60', true, 4294968]) {
+    const codex = runtime([]);
+    await assert.rejects(executeTask({ ...input, executionLimitSeconds }, codex, () => {}), /Invalid executionLimit/);
+    assert.deepEqual(codex.calls, []);
+  }
+});
+
+test('heartbeat continues during long silent work without cancelling or replaying and stops after completion', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  let calls = 0;
+  const thread = { async runStreamed() {
+    calls++;
+    return { events: (async function* () {
+      yield { type: 'thread.started', thread_id: 'silent-work' };
+      await waiting;
+      yield { type: 'turn.completed' };
+    })() };
+  } };
+  const emitted = [];
+  const working = executeTask(input, { startThread: () => thread }, event => emitted.push(event));
+  t.mock.timers.tick(2 * 60 * 60 * 1000);
+  assert.ok(emitted.filter(event => event.type === 'heartbeat').length > 1);
+  assert.equal(emitted.some(event => event.type === 'result'), false);
+  assert.equal(calls, 1);
+  release();
+  await working;
+  const count = emitted.length;
+  t.mock.timers.tick(60000);
+  assert.equal(emitted.length, count);
+});
+
+test('heartbeat timer is disposed after a technical interruption without a retry', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const emitted = [];
+  const codex = runtime([{ type: 'thread.started', thread_id: 'same-thread' }, { type: 'turn.failed' }]);
+  await assert.rejects(executeTask(input, codex, event => emitted.push(event)), /did not complete/);
+  const count = emitted.length;
+  t.mock.timers.tick(60000);
+  assert.equal(emitted.length, count);
+  assert.equal(codex.calls.length, 2);
 });

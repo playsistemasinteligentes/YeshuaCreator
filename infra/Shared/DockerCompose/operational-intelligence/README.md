@@ -275,11 +275,59 @@ real das frases por voz ainda precisa ser homologada no cliente.
 { "taskId": "UUID recebido no recibo", "limit": 10 }
 ```
 
-Estados: `Queued`, `Running`, `Completed`, `Failed`, `Interrupted`. Uma mensagem
-nova na mesma tarefa entra na ordem de execucao. Ha uma execucao por vez;
-esta primeira versao exige uma unica instancia operacional. Limites iniciais:
-100 mensagens pendentes, 16 mil caracteres por pedido, 64 mil por resposta e
-30 minutos por execucao. Falhas nao repetem automaticamente as ordens.
+Nao ha duracao maxima por padrao. Ordens antigas sem limite estruturado tambem
+executam sem limite total. `MaxTurnSeconds` foi removido; eventual valor legado
+em configuracao externa e ignorado. Mencionar um prazo em `message` nao configura
+o executor: o cliente deve enviar `executionLimitSeconds` somente quando o usuario
+solicitar um limite. Confira que o schema em execucao anuncia esse campo antes
+de enviar uma ordem limitada; nao remova o campo para contornar servidor antigo.
+
+```json
+{
+  "requestId": "ordem-com-limite-explicito",
+  "message": "Revise esta mudanca; pause apos dez minutos se ainda faltar trabalho.",
+  "mode": "observe",
+  "executionLimitSeconds": 600
+}
+```
+
+O campo opcional e inteiro positivo em segundos, de 1 a 4294967 (alcance tecnico
+do temporizador .NET). Ausente ou null no contrato .NET significa sem limite;
+clientes MCP omitem campos opcionais. Nao existe zero como sentinela. O prazo
+comeca ao iniciar a execucao, incluindo preparacao e publicacao, nao na fila.
+E persistido por ordem e participa da idempotencia: alterar o limite com o mesmo
+`requestId` e erro. Uma nova ordem na mesma task nao herda o limite anterior.
+
+| Status | StopReason | Comportamento |
+| --- | --- | --- |
+| Queued | null | Aguarda a vez. |
+| Running | null | Uma unica execucao ativa. |
+| Completed | null | Turno concluido e publicacao configurada retornou. |
+| Paused | ExecutionLimitReached | Limite solicitado expirou; aguarda retomada. |
+| Interrupted | TechnicalInterruption / RuntimeInterruption / PublicationInterruption / HostShutdown / HostInterruption | Interrupcao tecnica; conferir estado antes da retomada. |
+| Cancelled | ManualCancellation | Operador interrompeu a ordem exata. |
+| Failed | InvalidExecution ou null legado | Rejeicao de configuracao/precondicao ou falha definitiva declarada. |
+
+Pausa/interrupcao/cancelamento nao apagam arquivos, thread ou checkpoint, nao
+revertem efeitos e nao publicam automaticamente trabalho parcial. Consulte a
+mesma task, confira o checkpoint e envie uma nova ordem explicita com o mesmo
+`taskId` e outro `requestId` para retomar. Sem novo limite, a retomada nao tem
+limite temporal. Perda real de sessao/workspace continua bloqueando a retomada,
+sem criar outra conversa silenciosamente. Repetir o requestId antigo apenas
+devolve seu recibo; nunca reexecuta. Ordens ja enfileiradas continuam na fila.
+
+`startedAtUtc`, `lastHeartbeatAtUtc` e `lastProgressAtUtc` sao evidencias
+separadas. O adaptador Node emite heartbeat a cada 15 s; ele observa o processo
+adaptador, nao comprova progresso do modelo/ferramentas. `heartbeatStale` avisa
+apos `AgentTasks:HeartbeatStaleSeconds` (45 s por padrao), somente em Running.
+Ausencia de heartbeat ou progresso exige investigacao; nao cancela nem prova
+travamento. Nao ha watchdog de duracao total. O ultimo progresso e preservado
+quando a execucao para.
+
+Ha uma execucao por vez; esta versao exige uma unica instancia operacional.
+Permanecem 100 mensagens pendentes, 16 mil caracteres por pedido e 64 mil por
+resposta. Esses limites de volume e os prazos de autenticacao/rede nao sao
+limites de duracao da tarefa. Falhas nao repetem automaticamente as ordens.
 
 O ChatGPT pode responder por voz "pedido recebido" e consultar o resultado
 quando voce perguntar "como ficou?". O MCP nao inicia notificacao, conversa ou
@@ -445,7 +493,7 @@ mensagem antiga ou apenas o numero da lista:
 ```
 
 O retorno `RestartRequested` confirma o pedido de interrupcao, nao sua conclusao.
-Consulte ate a ordem aparecer como `Interrupted`. `AlreadyRequested` nao envia
+Consulte ate a ordem aparecer como `Cancelled` com `ManualCancellation`. `AlreadyRequested` nao envia
 outra interrupcao. `NotRunning` significa que aquela ordem ja nao esta ativa;
 nenhuma outra e interrompida, mesmo se uma nova ordem da mesma task comecou.
 Uma resposta ou log sugerindo restart nao substitui o pedido do operador.

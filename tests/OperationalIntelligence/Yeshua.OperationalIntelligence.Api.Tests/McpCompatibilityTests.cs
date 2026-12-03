@@ -164,6 +164,39 @@ public sealed partial class McpCompatibilityTests
     }
 
     [TestMethod]
+    public async Task PrivateMcpLimitPausesOnceAndNewOrderResumesExactConversationWithoutInheritedLimit()
+    {
+        await using var host = await McpHost.StartAsync();
+        await using var client = await ConnectAsync(host.PrivateUrl);
+        var tools = await client.ListToolsAsync();
+        var schema = tools.Single(tool => tool.Name == "yeshua_task_send").ProtocolTool.InputSchema;
+        Assert.AreEqual("integer", schema.GetProperty("properties").GetProperty("executionLimitSeconds").GetProperty("type").GetString());
+        StringAssert.Contains(client.ServerInstructions!, "Paused");
+        var arguments = new Dictionary<string, object?>
+        { ["requestId"] = "limited-order", ["message"] = "Work", ["executionLimitSeconds"] = 1 };
+        var sent = await client.CallToolAsync("yeshua_task_send", arguments);
+        Assert.AreEqual(false, sent.IsError ?? false);
+        var taskId = sent.StructuredContent!.Value.GetProperty("taskId").GetGuid();
+        await WaitForStatusAsync(client, taskId, "Paused");
+        var read = await client.CallToolAsync("yeshua_task_read", new Dictionary<string, object?> { ["taskId"] = taskId.ToString() });
+        var message = read.StructuredContent!.Value.GetProperty("messages")[0];
+        Assert.AreEqual(1, message.GetProperty("executionLimitSeconds").GetInt32());
+        Assert.AreEqual("ExecutionLimitReached", message.GetProperty("stopReason").GetString());
+        Assert.AreEqual("Analisando.", message.GetProperty("progress").GetString());
+        Assert.IsTrue((await client.CallToolAsync("yeshua_task_send", arguments)).StructuredContent!.Value.GetProperty("duplicate").GetBoolean());
+        Assert.AreEqual(1, host.Executor.Calls.Count);
+        arguments["executionLimitSeconds"] = 2;
+        Assert.AreEqual(true, (await client.CallToolAsync("yeshua_task_send", arguments)).IsError);
+        host.Executor.Release.TrySetResult();
+        await client.CallToolAsync("yeshua_task_send", new Dictionary<string, object?>
+        { ["requestId"] = "explicit-resume", ["taskId"] = taskId.ToString(), ["message"] = "Continue from checkpoint" });
+        await WaitForCompletedAsync(client, taskId);
+        Assert.AreEqual(2, host.Executor.Calls.Count);
+        Assert.AreEqual("codex-conversation-1", host.Executor.Calls[1].ThreadId);
+        Assert.IsNull(host.Executor.Calls[1].ExecutionLimitSeconds);
+    }
+
+    [TestMethod]
     public async Task LegacyInitializeIsHandledByStandardTransport()
     {
         await using var host = await McpHost.StartAsync();
@@ -230,7 +263,7 @@ public sealed partial class McpCompatibilityTests
         arguments["requestId"] = "recover-order";
         Assert.AreEqual("RestartRequested", (await client.CallToolAsync("yeshua_agent_restart", arguments))
             .StructuredContent!.Value.GetProperty("status").GetString());
-        await WaitForStatusAsync(client, id, "Interrupted");
+        await WaitForStatusAsync(client, id, "Cancelled");
         Assert.AreEqual("NotRunning", (await client.CallToolAsync("yeshua_agent_restart", arguments))
             .StructuredContent!.Value.GetProperty("status").GetString());
         Assert.AreEqual(1, host.Executor.Calls.Count);
