@@ -1,11 +1,229 @@
 {
   "application": "Clinica",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.AgendarAtendimento",
+      "path": "/yapi/Clinica/AtendimentosAgendarAtendimentoUseCase",
+      "description": "Clinica.Clinica.Atendimentos.AgendarAtendimento",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.CancelarAtendimento",
+      "path": "/yapi/Clinica/AtendimentosCancelarAtendimentoUseCase",
+      "description": "Clinica.Clinica.Atendimentos.CancelarAtendimento",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas",
+      "path": "/yapi/Clinica/AtendimentosConfirmarRecorrenciaConsultasUseCase",
+      "description": "Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
     {
       "operationId": "Clinica.Clinica.Atendimentos.ConsultarAtendimentos",
       "path": "/yapi/Clinica/AtendimentosConsultarAtendimentosUseCase",
       "description": "Consulta a agenda e os atendimentos do profissional vinculado ao usu\u00E1rio e tenant autenticados. Informe Data e, opcionalmente, SessaoId. N\u00E3o altera registros cl\u00EDnicos.",
+      "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
+      "path": "/yapi/Clinica/AtendimentosConsultarServicosAgendamentoUseCase",
+      "description": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.CorrigirRegistro",
+      "path": "/yapi/Clinica/AtendimentosCorrigirRegistroUseCase",
+      "description": "Clinica.Clinica.Atendimentos.CorrigirRegistro",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.DefinirServicoHabitual",
+      "path": "/yapi/Clinica/AtendimentosDefinirServicoHabitualUseCase",
+      "description": "Clinica.Clinica.Atendimentos.DefinirServicoHabitual",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.EncerrarAtendimento",
+      "path": "/yapi/Clinica/AtendimentosEncerrarAtendimentoUseCase",
+      "description": "Clinica.Clinica.Atendimentos.EncerrarAtendimento",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.FinalizarRegistro",
+      "path": "/yapi/Clinica/AtendimentosFinalizarRegistroUseCase",
+      "description": "Clinica.Clinica.Atendimentos.FinalizarRegistro",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.IniciarAtendimento",
+      "path": "/yapi/Clinica/AtendimentosIniciarAtendimentoUseCase",
+      "description": "Clinica.Clinica.Atendimentos.IniciarAtendimento",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas",
+      "path": "/yapi/Clinica/AtendimentosPreverRecorrenciaConsultasUseCase",
+      "description": "Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.RegistrarFalta",
+      "path": "/yapi/Clinica/AtendimentosRegistrarFaltaUseCase",
+      "description": "Clinica.Clinica.Atendimentos.RegistrarFalta",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.SalvarRegistro",
+      "path": "/yapi/Clinica/AtendimentosSalvarRegistroUseCase",
+      "description": "Clinica.Clinica.Atendimentos.SalvarRegistro",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.VincularProfissional",
+      "path": "/yapi/Clinica/AtendimentosVincularProfissionalUseCase",
+      "description": "Clinica.Clinica.Atendimentos.VincularProfissional",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos.configurar",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Configuracao.AbrirConfiguracaoClinica",
+      "path": "/yapi/Clinica/ConfiguracaoAbrirConfiguracaoClinicaUseCase",
+      "description": "Clinica.Clinica.Configuracao.AbrirConfiguracaoClinica",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos.configurar",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Configuracao.ConfirmarEstabelecimentoClinica",
+      "path": "/yapi/Clinica/ConfiguracaoConfirmarEstabelecimentoClinicaUseCase",
+      "description": "Clinica.Clinica.Configuracao.ConfirmarEstabelecimentoClinica",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos.configurar",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Configuracao.ConfirmarProfissionalClinica",
+      "path": "/yapi/Clinica/ConfiguracaoConfirmarProfissionalClinicaUseCase",
+      "description": "Clinica.Clinica.Configuracao.ConfirmarProfissionalClinica",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos.configurar",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Configuracao.ConfirmarServicoClinica",
+      "path": "/yapi/Clinica/ConfiguracaoConfirmarServicoClinicaUseCase",
+      "description": "Clinica.Clinica.Configuracao.ConfirmarServicoClinica",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos.configurar",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "Clinica.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:Clinica",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "Clinica.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:Clinica",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "Clinica.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:Clinica",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "Clinica.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "Clinica.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:Clinica",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "Clinica.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "Clinica.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:Clinica",
       "publicMetadata": true
     }

@@ -38,11 +38,13 @@ runtime e escrita de politica usam o mesmo `McpAccessPolicy` por filtro.
 O endpoint publico inclui yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
-somente de metadados explicitamente publicos; a API da Central autentica a sessao de negocio mesmo no listener privado. Catalogo em
-Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pela Engine a partir de
-`ExposeToAgents()` na DSL e projetado do Swagger no build oficial. A primeira
-projecao automatica contem sete consultas de seis aplicativos; novos contratos
-entram pela mesma declaracao na DSL, sem lista manual no MCP. Nao confundir
+dos contratos HTTP publicados, exceto exclusoes explicitas; a API da Central autentica a sessao de negocio mesmo no listener privado. Catalogo em
+Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pela Engine/Swagger no
+build oficial. Todas as operacoes HTTP publicadas entram por padrao, exceto
+ExcludeFromAgents() explicito na DSL; nao ha exclusoes iniciais. CRUD, consultas,
+operacoes anonimas e multipart aparecem no mesmo catalogo. Descoberta e paginada,
+com query/operation/offset/limit e next.arguments. Novos contratos
+entram pelo Swagger existente, sem lista manual no MCP. Nao confundir
 catalogo de contratos com apps indexados ou confirmacao de saude. Execucao desabilitada
 sem o mesmo perfil privado/root da Central. Reutiliza receiver/sender do
 Infrastructure.Shared da Central, sem consulta de autorizacao por operacao;

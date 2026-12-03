@@ -36,45 +36,56 @@ public class BusinessCatalogGenerationTests
     }
 
     [TestMethod]
-    public void ProjectionUsesOnlyExplicitDslExposureAndContainsNoDuplicateSchemas()
+    public void ApiCommandsAreIncludedByDefaultAndOnlyExplicitExclusionsAreHidden()
     {
         var fixture = new Fixture(); fixture.Up();
         var text = BusinessCatalogManifest.Create(fixture, "Sample", "/yapi");
         using var document = JsonDocument.Parse(text);
-        var operations = document.RootElement.GetProperty("operations");
-        Assert.AreEqual(1, operations.GetArrayLength());
-        var operation = operations[0];
-        Assert.AreEqual("Sample.Commands.Actions.Read", operation.GetProperty("operationId").GetString());
-        Assert.AreEqual("/yapi/Commands/ActionsReadUseCase", operation.GetProperty("path").GetString());
-        Assert.AreEqual("sample.read", operation.GetProperty("grant").GetString());
-        Assert.AreEqual("application:Sample", operation.GetProperty("scope").GetString());
+        Assert.IsTrue(document.RootElement.GetProperty("includeApiOperationsByDefault").GetBoolean());
+        var operations = document.RootElement.GetProperty("operations").EnumerateArray().ToArray();
+        Assert.AreEqual(3, operations.Length);
+        Assert.IsFalse(operations.Single(o => o.GetProperty("operationId").GetString()!.EndsWith(".Unmarked")).GetProperty("excludedFromAgents").GetBoolean());
+        Assert.IsTrue(operations.Single(o => o.GetProperty("operationId").GetString()!.EndsWith(".Hidden")).GetProperty("excludedFromAgents").GetBoolean());
+        var filter = BusinessCatalogManifest.CreateSwaggerFilter(fixture, "Sample", "/yapi");
+        StringAssert.Contains(filter, "x-yeshua-agent-excluded");
+        StringAssert.Contains(filter, "Sample.Commands.Actions.Read");
+        Assert.IsFalse(filter.Contains("lost its endpoint authorization"));
         Assert.IsFalse(text.Contains("inputSchema"));
-        Assert.IsFalse(text.Contains("Hidden"));
         Assert.AreEqual(text, BusinessCatalogManifest.Create(fixture, "Sample", "/yapi"));
     }
 
     [TestMethod]
-    public void ExposureDoesNotTurnInternalOrAnonymousCommandsIntoPublicBusinessOperations()
+    public void InternalCommandsNeverBecomeEndpointsButAnonymousAndUndescribedApisRemainDiscoverable()
     {
-        foreach (var mode in new[] { "internal", "anonymous", "description" })
-        {
-            var fixture = new Fixture(mode); fixture.Up();
-            var command = fixture.UseCaseGroup[0].UseCaseSubGroup[0].UseCaseCommand[0];
-            if (mode == "anonymous") command.Authorization = Authorization.Free;
-            if (mode == "description") command.Description = "";
-            Assert.ThrowsException<InvalidOperationException>(() => BusinessCatalogManifest.Create(fixture, "Sample", "/yapi"));
-        }
+        var fixture = new Fixture(); fixture.Up();
+        var first = fixture.UseCaseGroup[0].UseCaseSubGroup[0].UseCaseCommand[0];
+        first.Authorization = Authorization.Free; first.Description = "";
+        using var publicApi = JsonDocument.Parse(BusinessCatalogManifest.Create(fixture, "Sample", "/yapi"));
+        Assert.AreEqual(3, publicApi.RootElement.GetProperty("operations").GetArrayLength());
+        fixture.UseCaseGroup[0].AddCommand("InternalOnly", new { }, new { }).Internal();
+        var text = BusinessCatalogManifest.Create(fixture, "Sample", "/yapi");
+        Assert.IsFalse(text.Contains("InternalOnly"));
     }
 
-    private sealed class Fixture(string mode = "") : MigrationBase
+    [TestMethod]
+    public void EntityExclusionMarksCrudAndMetadataWithoutRemovingTheirHttpEndpoints()
+    {
+        var fixture = new Fixture(); fixture.Up();
+        fixture.AddEntity("PrivateSample").ExcludeFromAgents();
+        var filter = BusinessCatalogManifest.CreateSwaggerFilter(fixture, "Sample", "/yapi");
+        StringAssert.Contains(filter, "/yapi/PrivateSample/");
+        StringAssert.Contains(filter, "/yapi/getMetaDataPrivateSample");
+    }
+
+    private sealed class Fixture : MigrationBase
     {
         public override void Up()
         {
             var group = AddUsecaseGroup("Commands").AddUseCaseSubGrup("Actions");
             group.AddCommand("Read", new { }, new { })
                 .Description("Reads the current user's records.").AddScope("sample.read").ExposeToAgents();
-            if (mode == "internal") group.Internal();
-            group.AddCommand("Hidden", new { }, new { });
+            group.AddCommand("Unmarked", new { }, new { });
+            group.AddCommand("Hidden", new { }, new { }).ExcludeFromAgents();
         }
     }
 }

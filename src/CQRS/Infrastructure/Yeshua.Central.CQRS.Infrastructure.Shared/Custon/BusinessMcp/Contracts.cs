@@ -3,8 +3,8 @@ using System.Text.Json;
 
 namespace Central.BusinessMcp;
 
-// This module is intentionally opt-in. Production adapters must use the existing
-// Central identity/catalogue repositories; a token claim is never a permission store.
+// The configured Central owns identity and conventional application sessions.
+// Discovery of an API contract never grants execution rights.
 public sealed record DelegatedIdentity(string Subject, int TenantId, string ClientId,
     string DelegationId, IReadOnlySet<string> Scopes)
 {
@@ -17,11 +17,13 @@ public interface IDelegationRepository
 {
     Task<Delegation?> FindAsync(string id, CancellationToken cancellationToken);
 }
-// Exposure is a trusted, reviewed projection of DSL authorization definitions, never
-// client input or inference from Swagger visibility, menu presence, or the Admin role.
+// Compatibility metadata for packaged contracts, never an authorization rule.
+// Current discovery includes APIs by default and honors only explicit exclusions.
 public sealed record BusinessExposure(string OperationId, string Grant, string Scope, bool PublicMetadata = false);
 public sealed record BusinessOperation(string Application, string Id, string Description,
-    JsonElement InputSchema, JsonElement OutputSchema);
+    JsonElement InputSchema, JsonElement OutputSchema, string Method = "POST", string Path = "",
+    bool RequiresAuthentication = true, IReadOnlyList<string>? RequestContentTypes = null,
+    IReadOnlyList<string>? ResponseContentTypes = null, bool StructuredParameters = false);
 public sealed record BusinessApplication(string Id);
 public sealed record ExecuteBusinessOperation(string Application, string Operation, JsonElement Parameters);
 public sealed record BusinessResult(string Outcome, string CorrelationId, int? HttpStatus = null,

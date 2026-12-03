@@ -34,6 +34,7 @@ public static class AgentOAuthRegistration
         services.AddScoped<CentralLoginSessionReader>();
         services.AddScoped<ICentralAgentIdentity, CentralAgentIdentity>();
         services.AddScoped<AgentOAuthReceiver>();
+        services.AddSingleton(sp => new AgentBrowserSession(options, jwtRoot, sp.GetRequiredService<TimeProvider>()));
         services.TryAddScoped<BusinessMcpReceiver>();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(new TrustedBusinessCatalog([]));

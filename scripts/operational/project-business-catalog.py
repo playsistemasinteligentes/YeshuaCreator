@@ -2,7 +2,7 @@
 """Build the business catalog from the Studio DSL and ordinary Swagger exports.
 
 No running API, SQL, credentials or schema inference. The Engine supplies the
-explicit exposures; unmarked Swagger operations never become agent operations.
+explicit exclusions; all published Swagger operations are included by default.
 """
 import argparse
 import copy
@@ -44,7 +44,7 @@ def project(document, operation_ids):
                 refs(child)
 
     refs(result)
-    result["components"] = {"schemas": {}, "securitySchemes": copy.deepcopy(document["components"]["securitySchemes"])}
+    result["components"] = {"schemas": {}, "securitySchemes": copy.deepcopy(document.get("components", {}).get("securitySchemes", {}))}
     while pending:
         reference = pending.pop()
         prefix = "#/components/schemas/"
@@ -60,27 +60,34 @@ def project(document, operation_ids):
 
 
 def from_dsl(document, declaration):
-    """Require the Swagger produced by the generated filter to agree with DSL."""
-    identities = set()
-    exposures = []
-    for operation in declaration["operations"]:
-        identity, route = operation["operationId"], operation["path"]
-        if identity in identities or not identity.startswith(declaration["application"] + "."):
+    """Export actual API operations; the DSL can only explicitly exclude them."""
+    document = copy.deepcopy(document)
+    declared = {}
+    for item in declaration["operations"]:
+        identity, route = item["operationId"], item["path"]
+        if identity in declared or not identity.startswith(declaration["application"] + "."):
             raise ValueError("Invalid or duplicate DSL operation: " + identity)
         actual = document.get("paths", {}).get(route, {}).get("post", {})
-        if actual.get("operationId") != identity or actual.get("description") != operation["description"]:
+        if actual.get("operationId") != identity or actual.get("description") != item["description"]:
             raise ValueError("Swagger/DSL mismatch; regenerate the application: " + identity)
-        if (not route.startswith("/yapi/") or any(c in route for c in "%\\?#{}")
-                or "/operational/" in route.lower()
-                or not actual.get("security") or any(not item for item in actual["security"])
-                or actual.get("x-yeshua-internal") or actual.get("x-yeshua-administrative")
-                or actual.get("parameters") or actual.get("callbacks")
-                or document["paths"][route].get("parameters")):
-            raise ValueError("Unsupported delegated operation: " + identity)
-        actual["requestBody"]["content"]["application/json"]["schema"]
-        actual["responses"]["200"]["content"]["application/json"]["schema"]
-        identities.add(identity)
-        exposures.append({key: operation[key] for key in ("operationId", "grant", "scope", "publicMetadata")})
+        if bool(actual.get("x-yeshua-agent-excluded")) != bool(item.get("excludedFromAgents")):
+            raise ValueError("Swagger/DSL exclusion mismatch: " + identity)
+        declared[identity] = item
+    identities, exposures = set(), []
+    for route, methods in document.get("paths", {}).items():
+        for method, actual in methods.items():
+            if method.lower() not in {"get", "post", "put", "delete", "patch", "head", "options", "trace"}:
+                continue
+            if actual.get("x-yeshua-agent-excluded") is True:
+                continue
+            identity = actual.setdefault("operationId", declaration["application"] + ".HTTP." + method.upper() + "." + route)
+            if identity in identities:
+                raise ValueError("Ambiguous operation: " + identity)
+            actual["description"] = actual.get("description") or actual.get("summary") or method.upper() + " " + route
+            item = declared.get(identity, {})
+            identities.add(identity)
+            exposures.append({"operationId": identity, "grant": item.get("grant", "application:" + declaration["application"]),
+                "scope": "application:" + declaration["application"], "publicMetadata": True})
     return project(document, identities), sorted(exposures, key=lambda item: item["operationId"])
 
 
@@ -156,9 +163,6 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
             declaration = json.loads(declaration_path.read_text(encoding="utf-8-sig"))
             if declaration["application"] != name:
                 raise ValueError("Studio application mismatch: " + name)
-            if not declaration["operations"]:
-                print(name + ": no agent operations declared", flush=True)
-                continue
             openapi = Path(temporary) / (name + ".json")
             run(["dotnet", "build", str(api / (api.name + ".csproj")), "--configuration", configuration,
                  "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false", "-p:WarningLevel=0",
@@ -170,7 +174,7 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
             files[name + ".openapi.json"] = projected
             sources.append({"application": name, "baseAddress": origin + api_path[:-len("yapi")],
                             "openApi": name + ".openapi.json", "exposures": exposures})
-            print(f"{name}: {len(exposures)} DSL operations verified against Swagger", flush=True)
+            print(f"{name}: {len(exposures)} published API operations (explicit exclusions applied)", flush=True)
     files["manifest.json"] = {"generatedBy": "Yeshua.Engine + Swagger", "sources": sources}
     output.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():

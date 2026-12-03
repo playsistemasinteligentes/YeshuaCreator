@@ -1,10 +1,66 @@
 {
   "application": "Presenca",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "Presenca.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "Presenca.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:Presenca",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "Presenca.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:Presenca",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.AprovarVersao",
+      "path": "/yapi/Presenca/EditorialAprovarVersaoUseCase",
+      "description": "Presenca.Presenca.Editorial.AprovarVersao",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ConfigurarCanal",
+      "path": "/yapi/Presenca/EditorialConfigurarCanalUseCase",
+      "description": "Presenca.Presenca.Editorial.ConfigurarCanal",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ConsultarAuditoria",
+      "path": "/yapi/Presenca/EditorialConsultarAuditoriaUseCase",
+      "description": "Presenca.Presenca.Editorial.ConsultarAuditoria",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
     {
       "operationId": "Presenca.Presenca.Editorial.ConsultarIdentidades",
       "path": "/yapi/Presenca/EditorialConsultarIdentidadesUseCase",
       "description": "Lista as identidades publicadoras acess\u00EDveis ao usu\u00E1rio autenticado no tenant atual. N\u00E3o altera dados. Use os campos vazios e Dados como {}. Resultado cont\u00E9m o JSON retornado pela consulta editorial.",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ConsultarOperacao",
+      "path": "/yapi/Presenca/EditorialConsultarOperacaoUseCase",
+      "description": "Presenca.Presenca.Editorial.ConsultarOperacao",
+      "excludedFromAgents": false,
       "grant": "presenca.editorial",
       "scope": "application:Presenca",
       "publicMetadata": true
@@ -13,7 +69,143 @@
       "operationId": "Presenca.Presenca.Editorial.ConsultarRedacao",
       "path": "/yapi/Presenca/EditorialConsultarRedacaoUseCase",
       "description": "Consulta a reda\u00E7\u00E3o da identidade publicadora indicada em IdentidadeId, respeitando os v\u00EDnculos editoriais do usu\u00E1rio e tenant autenticados. N\u00E3o altera dados. Resultado cont\u00E9m o JSON da reda\u00E7\u00E3o.",
+      "excludedFromAgents": false,
       "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.CriarIdentidade",
+      "path": "/yapi/Presenca/EditorialCriarIdentidadeUseCase",
+      "description": "Presenca.Presenca.Editorial.CriarIdentidade",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.CriarPautaManual",
+      "path": "/yapi/Presenca/EditorialCriarPautaManualUseCase",
+      "description": "Presenca.Presenca.Editorial.CriarPautaManual",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.DefinirVinculo",
+      "path": "/yapi/Presenca/EditorialDefinirVinculoUseCase",
+      "description": "Presenca.Presenca.Editorial.DefinirVinculo",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ReconciliarEntrega",
+      "path": "/yapi/Presenca/EditorialReconciliarEntregaUseCase",
+      "description": "Presenca.Presenca.Editorial.ReconciliarEntrega",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.RejeitarVersao",
+      "path": "/yapi/Presenca/EditorialRejeitarVersaoUseCase",
+      "description": "Presenca.Presenca.Editorial.RejeitarVersao",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ReprocessarEntrega",
+      "path": "/yapi/Presenca/EditorialReprocessarEntregaUseCase",
+      "description": "Presenca.Presenca.Editorial.ReprocessarEntrega",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.ReprocessarStatusEducacional",
+      "path": "/yapi/Presenca/EditorialReprocessarStatusEducacionalUseCase",
+      "description": "Presenca.Presenca.Editorial.ReprocessarStatusEducacional",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.SalvarRascunho",
+      "path": "/yapi/Presenca/EditorialSalvarRascunhoUseCase",
+      "description": "Presenca.Presenca.Editorial.SalvarRascunho",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.SolicitarPublicacao",
+      "path": "/yapi/Presenca/EditorialSolicitarPublicacaoUseCase",
+      "description": "Presenca.Presenca.Editorial.SolicitarPublicacao",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Presenca.Editorial.SubmeterRevisao",
+      "path": "/yapi/Presenca/EditorialSubmeterRevisaoUseCase",
+      "description": "Presenca.Presenca.Editorial.SubmeterRevisao",
+      "excludedFromAgents": false,
+      "grant": "presenca.editorial",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "Presenca.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:Presenca",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "Presenca.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "Presenca.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:Presenca",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "Presenca.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:Presenca",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Presenca.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "Presenca.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:Presenca",
       "publicMetadata": true
     }

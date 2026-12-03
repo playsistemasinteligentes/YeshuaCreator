@@ -1,11 +1,220 @@
 {
   "application": "APS.ADM",
+  "includeApiOperationsByDefault": true,
   "operations": [
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.AbrirNoLentePlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteAbrirNoLentePlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.AbrirNoLentePlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.lente.abrir-no",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.AceitarOpcaoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteAceitarOpcaoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.AceitarOpcaoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.opcao.aceitar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.AplicarCenarioPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteAplicarCenarioPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.AplicarCenarioPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.cenario.aplicar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.BuscarContextoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteBuscarContextoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.BuscarContextoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.contexto.buscar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.CatalogarExperienciaPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteCatalogarExperienciaPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.CatalogarExperienciaPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.experiencia.catalogar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.CriarCargaDaSelecaoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteCriarCargaDaSelecaoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.CriarCargaDaSelecaoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.carga.criar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.DescartarOpcaoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteDescartarOpcaoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.DescartarOpcaoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.opcao.descartar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.DividirCargaPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteDividirCargaPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.DividirCargaPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.carga.dividir",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.GerarCenariosPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteGerarCenariosPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.GerarCenariosPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.cenarios.gerar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.GerarGruposDecisaoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteGerarGruposDecisaoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.GerarGruposDecisaoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.grupos-decisao.gerar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.InformarDadosTransporteCarga",
+      "path": "/yapi/APSADM/PlanejamentoTransporteInformarDadosTransporteCargaUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.InformarDadosTransporteCarga",
+      "excludedFromAgents": false,
+      "grant": "apsadm.carga.dados-transporte.informar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.ListarCargasAbertasPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteListarCargasAbertasPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.ListarCargasAbertasPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.cargas-abertas.listar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
     {
       "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.ListarLentesPlanejamentoTransporte",
       "path": "/yapi/APSADM/PlanejamentoTransporteListarLentesPlanejamentoTransporteUseCase",
       "description": "Lista as lentes dispon\u00EDveis do planejamento de transporte para o usu\u00E1rio e tenant autenticados. N\u00E3o cria nem altera cargas ou pedidos.",
+      "excludedFromAgents": false,
       "grant": "apsadm.planejamento-transporte.lentes.listar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.RemoverPedidoDaCargaPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteRemoverPedidoDaCargaPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.RemoverPedidoDaCargaPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.carga.remover-pedido",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.RevalidarSelecaoPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteRevalidarSelecaoPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.RevalidarSelecaoPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.selecao.revalidar",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.TrocarPedidoEntreCargasPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteTrocarPedidoEntreCargasPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.TrocarPedidoEntreCargasPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.carga.trocar-pedido",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.APSADM.PlanejamentoTransporte.UnirCargasPlanejamentoTransporte",
+      "path": "/yapi/APSADM/PlanejamentoTransporteUnirCargasPlanejamentoTransporteUseCase",
+      "description": "APS.ADM.APSADM.PlanejamentoTransporte.UnirCargasPlanejamentoTransporte",
+      "excludedFromAgents": false,
+      "grant": "apsadm.planejamento-transporte.carga.unir",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.FileUpload.Infra.SendFile",
+      "path": "/yapi/FileUpload/InfraSendFileUseCase",
+      "description": "APS.ADM.FileUpload.Infra.SendFile",
+      "excludedFromAgents": false,
+      "grant": "application:APS.ADM",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.FileUpload.Infra.StarSessionUpload",
+      "path": "/yapi/FileUpload/InfraStarSessionUploadUseCase",
+      "description": "APS.ADM.FileUpload.Infra.StarSessionUpload",
+      "excludedFromAgents": false,
+      "grant": "application:APS.ADM",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.Saga.Operacao.RetrySagaStep",
+      "path": "/yapi/Saga/OperacaoRetrySagaStepUseCase",
+      "description": "APS.ADM.Saga.Operacao.RetrySagaStep",
+      "excludedFromAgents": false,
+      "grant": "application:APS.ADM",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.Y.Contas.CreateConta",
+      "path": "/yapi/Y/ContascreateContaUseCase",
+      "description": "APS.ADM.Y.Contas.CreateConta",
+      "excludedFromAgents": false,
+      "grant": "Criar um tenant, e um user baseado command(string idcompany, string email, string phone, string password, string confirmpassword), controlar transa\u00E7\u00E3o.",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.Y.Contas.Login",
+      "path": "/yapi/Y/ContasLoginUseCase",
+      "description": "APS.ADM.Y.Contas.Login",
+      "excludedFromAgents": false,
+      "grant": "application:APS.ADM",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.Y.Contas.OpenApplicationSession",
+      "path": "/yapi/Y/ContasOpenApplicationSessionUseCase",
+      "description": "APS.ADM.Y.Contas.OpenApplicationSession",
+      "excludedFromAgents": false,
+      "grant": "Abre a sessao local do aplicativo usando TenantId e UserId globais atribuidos pela Central.",
+      "scope": "application:APS.ADM",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "APS.ADM.Y.Contas.RecoveryAccount",
+      "path": "/yapi/Y/ContasRecoveryAccountUseCase",
+      "description": "APS.ADM.Y.Contas.RecoveryAccount",
+      "excludedFromAgents": false,
+      "grant": "Implemente use case para recupera\u00E7\u00E3o de contas, use strategy para implementar os diferentes tipos de mensagens de recupera\u00E7\u00E3o, use CustomActionHook",
       "scope": "application:APS.ADM",
       "publicMetadata": true
     }

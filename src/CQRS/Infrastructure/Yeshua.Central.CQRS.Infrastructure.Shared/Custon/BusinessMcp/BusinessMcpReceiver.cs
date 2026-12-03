@@ -50,11 +50,14 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
                 outcome = "invalid_parameters";
                 return new(outcome, correlation);
             }
-            using var request = new HttpRequestMessage(HttpMethod.Post, entry.Target)
-            {
-                Content = new StringContent(command.Parameters.GetRawText(), Encoding.UTF8, "application/json")
-            };
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            HttpRequestMessage request;
+            try { request = entry.Http.CreateRequest(command.Parameters); }
+            catch (NotSupportedException) { outcome = "unsupported_transport"; return new(outcome, correlation); }
+            catch (Exception error) when (error is ArgumentException or FormatException or InvalidOperationException)
+            { outcome = "invalid_parameters"; return new(outcome, correlation); }
+            using var delivery = request;
+            foreach (var format in entry.Http.ResponseTypes.DefaultIfEmpty("application/json"))
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(format));
             request.Headers.TryAddWithoutValidation("traceparent", $"00-{correlation}-{ActivitySpanId.CreateRandom()}-01");
             var executionState = new OperationalExecutionIdentityState(rootOperationId: correlation);
             using var executionScope = executionState.Begin(entry.Contract.Id);
@@ -74,7 +77,7 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
                 outcome = "accepted";
                 return new(outcome, correlation, status);
             }
-            if (status != 200)
+            if (status is < 200 or >= 300)
             {
                 outcome = status switch
                 {
@@ -86,10 +89,9 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
                 };
                 return new(outcome, correlation, status);
             }
-            if (response.Content.Headers.ContentType?.MediaType != "application/json")
+            if (status is 204 or 205 || request.Method == HttpMethod.Head)
             {
-                outcome = "invalid_destination_response";
-                return new(outcome, correlation, status);
+                outcome = "completed"; return new(outcome, correlation, status);
             }
             await using var body = await response.Content.ReadAsStreamAsync(deadline.Token);
             using var buffer = new MemoryStream();
@@ -100,15 +102,24 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
                 if (buffer.Length + count > 1048576) throw new JsonException();
                 buffer.Write(chunk, 0, count);
             }
-            using var data = JsonDocument.Parse(buffer.ToArray());
-            if (!JsonSchema.FromText(entry.Contract.OutputSchema.GetRawText()).Evaluate(
-                    JsonNode.Parse(data.RootElement.GetRawText()), new EvaluationOptions { RequireFormatValidation = true }).IsValid)
+            if (buffer.Length == 0) { outcome = "completed"; return new(outcome, correlation, status); }
+            var mediaType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
+            JsonElement data;
+            if (mediaType == "application/json" || mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase))
             {
-                outcome = "invalid_destination_response";
-                return new(outcome, correlation, status);
+                using var json = JsonDocument.Parse(buffer.ToArray()); data = json.RootElement.Clone();
+                if (entry.Http.Responses.TryGetValue(status.Value.ToString(), out var output)
+                    && !JsonSchema.FromText(output.GetRawText()).Evaluate(JsonNode.Parse(data.GetRawText()),
+                        new EvaluationOptions { RequireFormatValidation = true }).IsValid)
+                {
+                    outcome = "invalid_destination_response"; return new(outcome, correlation, status);
+                }
             }
+            else if (mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase) || mediaType.Contains("xml", StringComparison.OrdinalIgnoreCase))
+                data = JsonSerializer.SerializeToElement(new { contentType = mediaType, text = Encoding.UTF8.GetString(buffer.ToArray()) });
+            else data = JsonSerializer.SerializeToElement(new { contentType = mediaType, base64 = Convert.ToBase64String(buffer.ToArray()) });
             outcome = "completed";
-            return new(outcome, correlation, status, data.RootElement.Clone());
+            return new(outcome, correlation, status, data);
         }
         catch (BusinessAccessException) { outcome = "session_unavailable"; throw; }
         catch (Central.AgentOAuth.BusinessDestinationException error)

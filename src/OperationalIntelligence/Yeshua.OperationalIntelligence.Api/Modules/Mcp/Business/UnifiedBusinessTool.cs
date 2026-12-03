@@ -16,14 +16,14 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
     public bool IsIdempotent => IsReadOnly;
     public string Description => action switch
     {
-        "applications" => "Descobre aplicativos com metadados explicitamente publicos, sem dados de contas.",
-        "operations" => "Descobre metodos e contratos OpenAPI explicitamente publicos de um aplicativo.",
-        _ => "Executa Command de negocio com OAuth da Central. Nunca envie credenciais nos argumentos. accepted indica somente aceite; nao repita automaticamente apos timeout."
+        "applications" => "Descobre aplicativos com operacoes publicadas nas APIs, sem dados de contas.",
+        "operations" => "Descobre todas as operacoes da API, exceto exclusoes explicitas. Use query para buscar, operation para um contrato exato e next.arguments para continuar a paginacao.",
+        _ => "Executa uma operacao da API com a sessao da Central, respeitando o metodo e o schema retornados pelo catalogo. Nunca envie credenciais nos argumentos. accepted indica somente aceite; nao repita automaticamente apos timeout."
     };
     private static readonly IReadOnlyDictionary<string, JsonElement> Schemas = new Dictionary<string, JsonElement>
     {
         ["applications"] = Schema("""{"type":"object","properties":{},"additionalProperties":false}"""),
-        ["operations"] = Schema("""{"type":"object","properties":{"application":{"type":"string","minLength":1,"maxLength":100}},"required":["application"],"additionalProperties":false}"""),
+        ["operations"] = Schema("""{"type":"object","properties":{"application":{"type":"string","minLength":1,"maxLength":100},"query":{"type":["string","null"],"maxLength":200},"operation":{"type":["string","null"],"maxLength":300},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":50}},"required":["application"],"additionalProperties":false}"""),
         ["execute"] = Schema("""{"type":"object","properties":{"application":{"type":"string","minLength":1,"maxLength":100},"operation":{"type":"string","minLength":1,"maxLength":300},"parameters":{"type":"object"}},"required":["application","operation","parameters"],"additionalProperties":false}""")
     };
     private static readonly IReadOnlyDictionary<string, JsonSchema> Validators = Schemas.ToDictionary(p => p.Key, p => JsonSchema.FromText(p.Value.GetRawText()));
@@ -50,7 +50,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
         if (action == "applications") return Result(new { applications = catalog.PublicOperations()
             .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id)).ToArray() });
         var application = arguments.GetProperty("application").GetString()!;
-        if (action == "operations") return Result(new { operations = catalog.PublicOperations(application) });
+        if (action == "operations") return Result(catalog.OperationsPage(arguments));
         var client = services.GetService<CentralBusinessApiClient>();
         return client is null ? McpToolResult.Error("business_execution_unavailable")
             : await client.ExecuteAsync(arguments, ct);
