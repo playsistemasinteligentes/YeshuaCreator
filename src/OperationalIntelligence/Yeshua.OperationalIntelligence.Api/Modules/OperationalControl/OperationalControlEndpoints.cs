@@ -1,3 +1,4 @@
+using Yeshua.OperationalIntelligence.Api.Endpoints;
 using Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 
 namespace Yeshua.OperationalIntelligence.Api.Modules.OperationalControl;

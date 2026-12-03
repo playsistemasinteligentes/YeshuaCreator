@@ -49,7 +49,7 @@ public sealed class AgentOAuthOptions
         foreach (var client in Clients)
         {
             if (string.IsNullOrWhiteSpace(client.ClientId) || client.ClientId.Length > 100 || string.IsNullOrWhiteSpace(client.DisplayName)
-                || client.RedirectUris.Count == 0 || (client.Applications.Count == 0 && !client.AllowDatacenterAdministration))
+                || client.RedirectUris.Count == 0)
                 throw new InvalidOperationException("Invalid agent client registration.");
             foreach (var callback in client.RedirectUris)
                 if (!Uri.TryCreate(callback, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.UserInfo != "" || uri.Fragment != "")

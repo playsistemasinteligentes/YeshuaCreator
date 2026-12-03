@@ -17,11 +17,6 @@ public interface IDelegationRepository
 {
     Task<Delegation?> FindAsync(string id, CancellationToken cancellationToken);
 }
-public interface IBusinessPermissionReader
-{
-    Task<bool> AllowsAsync(DelegatedIdentity identity, string application, string grant,
-        CancellationToken cancellationToken);
-}
 // Exposure is a trusted, reviewed projection of DSL authorization definitions, never
 // client input or inference from Swagger visibility, menu presence, or the Admin role.
 public sealed record BusinessExposure(string OperationId, string Grant, string Scope, bool PublicMetadata = false);
@@ -37,8 +32,8 @@ public interface IBusinessAuditWriter
 {
     Task WriteAsync(BusinessAudit audit, CancellationToken cancellationToken);
 }
-// Must obtain a *different*, audience-restricted credential through the approved
-// delegation mechanism. The MCP bearer token must never cross this boundary.
+// Uses the normal Central/application session. The OAuth bearer is never sent
+// as if it were the destination application token.
 public interface IApplicationDelegationSender
 {
     Task<HttpResponseMessage> SendAsync(DelegatedIdentity identity, string application,

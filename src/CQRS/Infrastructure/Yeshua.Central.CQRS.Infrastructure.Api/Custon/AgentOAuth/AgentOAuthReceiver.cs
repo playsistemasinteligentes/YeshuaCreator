@@ -34,6 +34,7 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         };
         descriptor.Scopes.UnionWith(scopes);
         descriptor.Properties["tenantId"] = JsonSerializer.SerializeToElement(owner.tenantId);
+        descriptor.Properties["session_model"] = JsonSerializer.SerializeToElement("normal_front");
         descriptor.Properties["kind"] = JsonSerializer.SerializeToElement("external_agent");
         var grant = await grants.CreateAsync(descriptor, ct);
         principal.SetAuthorizationId(await grants.GetIdAsync(grant, ct));
@@ -50,6 +51,9 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         var grant = await grants.FindByIdAsync(id, ct);
         if (grant is null || await grants.GetStatusAsync(grant, ct) != Statuses.Valid
             || !await Owned(grant, ownerId, tenantId, ct)) return null;
+        // Do not silently broaden an old app-scoped consent during refresh.
+        var properties = await grants.GetPropertiesAsync(grant, ct);
+        if (!properties.TryGetValue("session_model", out var model) || model.GetString() != "normal_front") return null;
         var owner = await identities.ResolveAsync(ownerId, tenantId, ct);
         if (owner is null || !Allowed(owner, clientId, ticket.GetScopes())) return null;
         // Rebuild from CURRENT conventional login data, not stale token grants.
@@ -116,8 +120,7 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
             && requested.All(scope => scope is "business:discover" or "offline_access" ||
                 (scope == DatacenterDelegation.Scope && client.AllowDatacenterAdministration
                     && owner.DatacenterPermissions.Contains(DatacenterPermissions.Administer, StringComparer.Ordinal)) ||
-                client.Applications.Any(app => AgentOAuthOptions.ApplicationScope(app) == scope
-                    && owner.catalogos.Contains(app, StringComparer.OrdinalIgnoreCase)));
+                scope.StartsWith("application:", StringComparison.Ordinal) && options.SupportedScopes.Contains(scope, StringComparer.Ordinal));
     }
     private ClaimsPrincipal Principal(LoginOutputCommand owner, string clientId, IEnumerable<string> scopes)
     {
@@ -132,8 +135,8 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         if (scopes.Contains(DatacenterDelegation.Scope, StringComparer.Ordinal)
             && owner.DatacenterPermissions.Contains(DatacenterPermissions.Administer, StringComparer.Ordinal))
             identity.SetClaim(DatacenterDelegation.PermissionClaim, DatacenterPermissions.Administer);
-        // OAuth protocol constraints only narrow the existing application catalogue.
-        var catalogs = owner.catalogos.Where(app => scopes.Contains(AgentOAuthOptions.ApplicationScope(app), StringComparer.Ordinal)).ToArray();
+        // Same complete catalogue as the conventional Central session.
+        var catalogs = owner.catalogos.ToArray();
         identity.SetClaim("userCatalogs", string.Join(',', catalogs));
         identity.SetClaim("userModules", string.Join(',', owner.modulos));
         // Internal exchange data stays in encrypted code/refresh tickets, never in the access token.

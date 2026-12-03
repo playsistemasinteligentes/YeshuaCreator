@@ -10,7 +10,7 @@ using Aplication.Interfaces.Services;
 namespace Central.BusinessMcp;
 
 public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, DelegatedAccess access,
-    IBusinessPermissionReader permissions, IApplicationDelegationSender sender, IBusinessAuditWriter audit)
+    IApplicationDelegationSender sender, IBusinessAuditWriter audit)
 {
     public async Task<IReadOnlyList<BusinessApplication>> ApplicationsAsync(ClaimsPrincipal user, CancellationToken ct)
     {
@@ -20,17 +20,10 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
     }
     public async Task<IReadOnlyList<BusinessOperation>> OperationsAsync(ClaimsPrincipal user, string? application, CancellationToken ct)
     {
-        var identity = await access.RequireAsync(user, ct);
-        if (!identity.Scopes.Contains("business:discover")) throw new BusinessAccessException("insufficient_scope");
-        var result = new List<BusinessOperation>();
-        foreach (var entry in catalog.Entries.Where(e => application is null || e.Contract.Application == application))
-            if (await Allowed(identity, entry, ct)) result.Add(entry.Contract);
-        return result.OrderBy(c => c.Application).ThenBy(c => c.Id).ToArray();
+        await access.RequireAsync(user, ct);
+        return catalog.Entries.Where(e => application is null || e.Contract.Application == application)
+            .Select(e => e.Contract).OrderBy(c => c.Application).ThenBy(c => c.Id).ToArray();
     }
-    private Task<bool> Allowed(DelegatedIdentity identity, TrustedBusinessCatalog.Entry entry, CancellationToken ct) =>
-        identity.Scopes.Contains(entry.Scope)
-            ? permissions.AllowsAsync(identity, entry.Contract.Application, entry.Grant, ct)
-            : Task.FromResult(false);
 
     public async Task<BusinessResult> ExecuteAsync(ClaimsPrincipal user, ExecuteBusinessOperation command, CancellationToken ct)
     {
@@ -44,7 +37,7 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
         await Audit("requested", ct);
         try
         {
-            if (entry is null || !await Allowed(identity, entry, ct))
+            if (entry is null)
             {
                 outcome = "operation_not_allowed";
                 return new(outcome, correlation);
@@ -116,6 +109,12 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
             }
             outcome = "completed";
             return new(outcome, correlation, status, data.RootElement.Clone());
+        }
+        catch (BusinessAccessException) { outcome = "session_unavailable"; throw; }
+        catch (Central.AgentOAuth.BusinessDestinationException error)
+        {
+            outcome = error.Status is 401 or 403 ? "destination_denied" : "destination_failed";
+            return new(outcome, correlation, error.Status);
         }
         catch (JsonException) { outcome = "invalid_destination_response"; return new(outcome, correlation, status); }
         catch (HttpRequestException) { outcome = "destination_unavailable"; return new(outcome, correlation); }

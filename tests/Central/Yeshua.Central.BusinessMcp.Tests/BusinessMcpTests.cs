@@ -97,17 +97,17 @@ public sealed class BusinessMcpTests
         Assert.Equal(0, f.Sender.Calls);
     }
     [Fact]
-    public async Task RevocationAndPermissionRemovalApplyToAlreadyAuthenticatedCalls()
+    public async Task DestinationDenialAndConsentRevocationRemainAuthoritative()
     {
         var f = new Fixture();
         await f.Execute();
-        f.Permissions.Allowed = false;
-        Assert.Empty(await f.Receiver.ApplicationsAsync(Principal(), default));
-        Assert.Equal("operation_not_allowed", (await f.Execute()).Outcome);
+        Assert.Single(await f.Receiver.ApplicationsAsync(Principal(), default));
+        f.Sender.Status = 403;
+        Assert.Equal("destination_denied", (await f.Execute()).Outcome);
         f.Store.Value = f.Store.Value! with { Revoked = true };
         await Assert.ThrowsAsync<BusinessAccessException>(() => f.Execute());
         await Assert.ThrowsAsync<BusinessAccessException>(() => f.Receiver.OperationsAsync(Principal(), "Sample", default));
-        Assert.Equal(1, f.Sender.Calls);
+        Assert.Equal(2, f.Sender.Calls);
     }
     [Fact]
     public async Task ExpiredConsentAndScopeEscalationAreRejected()
@@ -119,14 +119,15 @@ public sealed class BusinessMcpTests
         Assert.Equal(0, f.Sender.Calls);
     }
     [Fact]
-    public async Task InsufficientScopeHidesOperationsAndBlocksExecution()
+    public async Task ApplicationScopesDoNotReplaceDestinationAuthorization()
     {
         var f = new Fixture();
         var principal = Principal(scope: "business:discover");
-        Assert.Empty(await f.Receiver.ApplicationsAsync(principal, default));
-        Assert.Equal("operation_not_allowed", (await f.Receiver.ExecuteAsync(principal, Fixture.Command(), default)).Outcome);
-        await Assert.ThrowsAsync<BusinessAccessException>(() => f.Receiver.ApplicationsAsync(Principal(scope: Scope), default));
-        Assert.Equal(0, f.Sender.Calls);
+        Assert.Single(await f.Receiver.ApplicationsAsync(principal, default));
+        Assert.Equal("completed", (await f.Receiver.ExecuteAsync(principal, Fixture.Command(), default)).Outcome);
+        f.Sender.Status = 403;
+        Assert.Equal("destination_denied", (await f.Receiver.ExecuteAsync(principal, Fixture.Command(), default)).Outcome);
+        Assert.Equal(2, f.Sender.Calls);
     }
     [Theory]
     [InlineData("{\"quantity\":0,\"items\":[{\"kind\":\"A\"}]}")]
@@ -233,12 +234,6 @@ public sealed class BusinessMcpTests
             new HashSet<string>(["business:discover", Scope]));
         public Task<Delegation?> FindAsync(string id, CancellationToken ct) => Task.FromResult(Value?.Id == id ? Value : null);
     }
-    internal sealed class Permissions : IBusinessPermissionReader
-    {
-        public bool Allowed = true;
-        public Task<bool> AllowsAsync(DelegatedIdentity identity, string application, string grant, CancellationToken ct) =>
-            Task.FromResult(Allowed && application == "Sample" && grant == "sample.execute" && identity.TenantId == 7 && identity.Subject == "17");
-    }
     internal sealed class Audit : IBusinessAuditWriter
     {
         public bool Fail;
@@ -265,9 +260,9 @@ public sealed class BusinessMcpTests
     }
     internal sealed class Fixture
     {
-        internal Store Store = new(); internal Permissions Permissions = new(); internal Sender Sender = new(); internal Audit Audit = new();
+        internal Store Store = new(); internal Sender Sender = new(); internal Audit Audit = new();
         internal BusinessMcpReceiver Receiver;
-        public Fixture() => Receiver = new(Catalog(), new DelegatedAccess(Store, TimeProvider.System), Permissions, Sender, Audit);
+        public Fixture() => Receiver = new(Catalog(), new DelegatedAccess(Store, TimeProvider.System), Sender, Audit);
         internal static ExecuteBusinessOperation Command(string parameters = "{\"quantity\":2,\"items\":[{\"kind\":\"A\"}],\"note\":null}") => new("Sample", "Sample.Commands.Execute", Json(parameters));
         internal Task<BusinessResult> Execute() => Receiver.ExecuteAsync(Principal(), Command(), default);
     }

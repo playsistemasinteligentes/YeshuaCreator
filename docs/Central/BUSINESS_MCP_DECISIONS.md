@@ -53,3 +53,15 @@ Os descritores separados contêm critérios e impedimentos:
 [MCP central](tarefas/MCP_CENTRAL_NEGOCIO.md) e
 [OAuth externo](tarefas/OAUTH_AGENTES_EXTERNOS.md). A entrega global permanece
 incompleta enquanto esses critérios de integração estiverem pendentes.
+
+## Sessão convencional — decisão de 02/12/2026
+
+O fluxo vigente está em AGENT_OAUTH.md: MCP transporta, Central abre a sessão
+normal e a API de cada app decide acessos. Isso substitui os filtros por scopes
+de app e a emissão antecipada de tokens documentados no histórico. Não há novo
+provedor, banco de sessões nem mudança em SSH.
+
+A equivalência é com o login atual: CentralLoginSessionReader ainda retorna
+modulos=[] e o emissor convencional usa o papel Admin. Esses comportamentos
+anteriores não são ampliados nem corrigidos nesta alteração. Sua evolução deve
+ocorrer no login/API compartilhados, com o mesmo efeito em navegador e agente.

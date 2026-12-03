@@ -20,7 +20,7 @@ public sealed class AgentAuthorizationCostCollection;
 public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
 {
     [Fact]
-    public void MeasureLocalAuthorizationComparedWithConventionalJwtValidation()
+    public void MeasureApiSessionCryptographyComparedWithConventionalJwtValidation()
     {
         const string root = "synthetic-authorization-cost-root-at-least-32-bytes";
         var clock = TimeProvider.System;
@@ -32,7 +32,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
             new("owner_sub", "17"), new("client_id", "agent"), new("delegation_id", "grant") };
         var conventionalJwt = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(claims: conventionalClaims,
             expires: expiration.UtcDateTime, signingCredentials: new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(root)), SecurityAlgorithms.HmacSha256)));
-        var prepared = codec.Protect("17", 7, "agent", "grant", [new("Central", "https://central.test", conventionalJwt, expiration)], expiration);
+        var prepared = codec.Protect("17", 7, "agent", "grant", conventionalJwt, expiration);
         using var rsa = RSA.Create(2048);
         var signed = new JwtSecurityToken(options.Issuer, options.Resource,
             [new("sub", "17"), new("tenantId", "7"), new("client_id", "agent"), new("delegation_id", "grant"),
@@ -64,7 +64,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
         var legacyHandler = new JsonWebTokenHandler { MapInboundClaims = true };
         var mcpHandler = new JsonWebTokenHandler { MapInboundClaims = false };
         var access = new DelegatedAccess(null, clock, new(UseShortLivedTokenSnapshot: true));
-        var permissions = new AgentBusinessPermissionReader();
+
         int conventionalChecks = 0, previousChecks = 0, delegatedChecks = 0;
         void Conventional()
         {
@@ -81,8 +81,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
             var validation = mcpHandler.ValidateTokenAsync(oldMcpJwt, delegatedValidation).GetAwaiter().GetResult();
             if (!validation.IsValid) throw validation.Exception;
             var identity = access.RequireAsync(new ClaimsPrincipal(validation.ClaimsIdentity), default).GetAwaiter().GetResult();
-            if (!permissions.AllowsAsync(identity, "Central", "existing-domain-policy", default).GetAwaiter().GetResult()
-                || !previousCache.TryGetValue<string>("previous-preloaded-application-session", out var token) || token != conventionalJwt)
+            if (!previousCache.TryGetValue<string>("previous-preloaded-application-session", out var token) || token != conventionalJwt)
                 throw new InvalidOperationException();
             previousChecks++;
         }
@@ -91,8 +90,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
             var validation = mcpHandler.ValidateTokenAsync(mcpJwt, delegatedValidation).GetAwaiter().GetResult();
             if (!validation.IsValid) throw validation.Exception;
             var identity = access.RequireAsync(new ClaimsPrincipal(validation.ClaimsIdentity), default).GetAwaiter().GetResult();
-            if (!permissions.AllowsAsync(identity, "Central", "existing-domain-policy", default).GetAwaiter().GetResult()) throw new InvalidOperationException();
-            if (codec.Select(identity, "Central", "https://central.test") != conventionalJwt) throw new InvalidOperationException();
+            if (codec.ReadCentralSession(identity) != conventionalJwt) throw new InvalidOperationException();
             delegatedChecks++;
         }
         for (var i = 0; i < 100; i++) { Conventional(); PreviousWarmMcp(); Delegated(); }
@@ -117,7 +115,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
         {
             runtime = Environment.Version.ToString(), configuration, processors = Environment.ProcessorCount,
             iterationsPerBatch = iterations, batches = 5, warmups = 100,
-            measurement = "Local CPU only, warm crypto: conventional Central JWT/policy; previous MCP RSA JWT/claims with preloaded local cache; new self-contained MCP JWT/claims and protected credential. Excludes business execution, transport, issuance and destination JWT validation common to delivery.",
+            measurement = "Local CPU only, warm crypto: conventional Central JWT/policy; previous MCP RSA JWT/claims with preloaded local cache; API OAuth JWT/claims and encrypted Central session. Excludes business execution, transport, issuance and destination JWT validation common to delivery.",
             conventionalMicrosecondsPerOperation = baselineMedian,
             previousWarmMcpMicrosecondsPerOperation = previousMedian,
             delegatedMicrosecondsPerOperation = delegatedMedian,
@@ -127,7 +125,7 @@ public sealed class LocalAuthorizationCostTests(ITestOutputHelper output)
             conventionalSamples = baseline, previousWarmMcpSamples = previous, delegatedSamples = delegated,
             conventionalJwtBytes = Encoding.UTF8.GetByteCount(conventionalJwt), previousMcpJwtBytes = Encoding.UTF8.GetByteCount(oldMcpJwt), mcpJwtBytes = Encoding.UTF8.GetByteCount(mcpJwt),
             authorizationDatabaseCalls = 0, authorizationHttpCalls = 0, remoteCacheCalls = 0, introspectionCalls = 0,
-            note = "The new path has no repository, identity service, cache or HTTP client. The previous warm control includes an explicitly preloaded in-process cache only; old cold session resolution is excluded and is not compliant. Not a production latency/SLO benchmark."
+            note = "This measurement covers only API token validation and decryption; it excludes the sender and its getMenu/cache path. The previous warm control includes an explicitly preloaded in-process cache only; entry HTTP is excluded from this CPU-only benchmark. Not a production latency/SLO benchmark."
         };
         var json = JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true });
         output.WriteLine(json);

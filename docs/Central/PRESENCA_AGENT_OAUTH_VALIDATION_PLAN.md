@@ -71,7 +71,7 @@ O OpenAPI versionado desse ambiente também precisa conter identificador estáve
 descrição, schemas de entrada/saída completos e autenticação explícita. Não
 inventar metadata nem regenerar Presença para contornar um documento incompleto.
 A exposição exige revisão explícita de elegibilidade, grant de negócio existente
-e scope restritivo `application:Presenca`; visibilidade HTTP não é consentimento.
+e a sessão normal da Central; a API do app decide o acesso. Visibilidade HTTP não é consentimento.
 
 ## Sequência de validação após aprovação
 

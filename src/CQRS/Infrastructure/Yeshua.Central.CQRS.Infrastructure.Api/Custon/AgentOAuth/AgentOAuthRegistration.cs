@@ -34,15 +34,15 @@ public static class AgentOAuthRegistration
         services.AddScoped<CentralLoginSessionReader>();
         services.AddScoped<ICentralAgentIdentity, CentralAgentIdentity>();
         services.AddScoped<AgentOAuthReceiver>();
+        services.TryAddScoped<BusinessMcpReceiver>();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(new TrustedBusinessCatalog([]));
         services.AddSingleton<AgentApplicationCredentials>();
         // No manager/repository is resolved by authorization on MCP requests.
         services.AddScoped<DelegatedAccess>(sp => new DelegatedAccess(null, sp.GetRequiredService<TimeProvider>(),
             new DelegationValidationOptions(UseShortLivedTokenSnapshot: true)));
-        services.AddHttpClient<AgentApplicationPreparation>(http => http.Timeout = TimeSpan.FromSeconds(30))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-        services.AddScoped<IBusinessPermissionReader, AgentBusinessPermissionReader>();
+        services.AddScoped<AgentApplicationPreparation>();
+        services.AddMemoryCache();
         services.AddScoped<IBusinessAuditWriter, AgentBusinessAudit>();
         services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>(http => http.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });

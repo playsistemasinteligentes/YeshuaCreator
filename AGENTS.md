@@ -3,6 +3,23 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Revisao de sessao aprovada em 2026-12-02: MCP e somente transporte.
+  Nao autentica o bearer nem decide papeis, modulos, funcoes ou escopos de app.
+  O registry encaminha argumentos e Authorization intacto a API operacional.
+  A API aplica a concessao global para administracao; negocio segue para
+  POST /yapi/agents/execute na Central, que usa o mesmo emissor do login normal.
+  Entrada no app ocorre sob demanda por getMenu, como no front; o bearer
+  X-Yeshua-Application-Token e preservado literalmente, sem retirar claims
+  nem reassinar. Resposta bem-sucedida sem header novo conserva o token corrente.
+  API de destino decide os acessos. application:* e Clients.Applications ficam
+  somente como compatibilidade antiga; nao filtram operacoes. Consentimentos
+  antigos precisam ser refeitos antes de usar a sessao convencional completa.
+  Tokens ficam cifrados no ticket da Central; cache de app pertence a API e e
+  isolado por usuario/tenant/cliente/concessao/app, ate o prazo OAuth de 5 min.
+  Falha/timeout de Command nunca e repetido automaticamente.
+  Esta decisao substitui filtros MCP e snapshot antecipado por aplicativo
+  descritos nos registros historicos abaixo. SSH nao foi alterado.
+
 - Decisao de 2026-12-02: o MCP remoto unificado anuncia todas as ferramentas.
   As 17 administrativas exigem OAuth da Central, scope `datacenter:admin` e a
   permissao global `datacenter.administrar`. Ela pertence a conta da Central,

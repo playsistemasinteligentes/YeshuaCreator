@@ -172,7 +172,6 @@ public sealed class BusinessMcpTransportTests
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton<IDelegationRepository>(store);
-            builder.Services.AddSingleton<IBusinessPermissionReader>(new Permissions());
             builder.Services.AddSingleton<IBusinessAuditWriter>(new Audit());
             builder.Services.AddSingleton<IApplicationDelegationSender>(sender);
             builder.Services.AddCentralBusinessMcp(new(new Uri(BusinessMcpTests.Resource), new Uri(Issuer)), Catalog());

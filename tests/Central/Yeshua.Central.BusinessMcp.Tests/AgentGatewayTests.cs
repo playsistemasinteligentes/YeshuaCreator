@@ -124,16 +124,23 @@ public sealed partial class AgentOAuthFlowTests
     [InlineData("signature")]
     [InlineData("expired")]
     [InlineData("multiple")]
-    public async Task InvalidDestinationPreparationReturnsProtocolErrorWithoutEmittingToken(string failure)
+    public async Task ApplicationEntryFailuresAreReportedAtFirstUseInsteadOfBlockingOAuth(string failure)
     {
         await using var host = await Host.Start(mcp: true, executableFixture: true, fixtureApplication: "Clinica");
+        using var browser = host.Client(); var fields = Authorization();
+        fields["scope"] = "business:discover offline_access";
+        using var consent = await host.Consent(browser, fields);
         host.Destination.SessionFailure = failure;
-        var fields = Authorization(); fields["scope"] = "business:discover application:Clinica offline_access";
-        using var browser = host.Client(); using var consent = await host.Consent(browser, fields);
-        var result = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
-        Assert.Equal("invalid_grant", result.GetProperty("error").GetString());
-        Assert.False(result.TryGetProperty("access_token", out _));
-        Assert.Equal(0, host.Destination.Calls);
+        var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
+        Assert.True(tokens.TryGetProperty("access_token", out var access), tokens.GetRawText());
+        Assert.Equal(0, host.Destination.SessionExchanges);
+        using var http = host.Client(); http.DefaultRequestHeaders.Authorization = new("Bearer", access.GetString());
+        using var result = await System.Net.Http.Json.HttpClientJsonExtensions.PostAsJsonAsync(http, "/yapi/agents/execute",
+            new { application = "Clinica", operation = "Sample.Commands.Execute",
+                parameters = new { quantity = 2, items = new[] { new { kind = "A" } } } });
+        Assert.Contains(failure switch { "timeout" => "outcome_unknown", "multiple" => "destination_failed", _ => "destination_denied" },
+            await result.Content.ReadAsStringAsync());
+        Assert.Equal(1, host.Destination.SessionExchanges);
     }
 
     [Theory]

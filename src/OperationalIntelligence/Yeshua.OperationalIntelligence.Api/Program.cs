@@ -61,9 +61,9 @@ await app.Services.GetRequiredService<OperationalIntelligenceDatabase>()
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MapGet("/", () => Results.Redirect("/swagger"));
+app.MapMcpEndpoints();
 app.MapOperationalIntelligenceEndpoints();
 app.MapOperationalControlEndpoints();
-app.MapMcpEndpoints();
 
 app.Run();
 

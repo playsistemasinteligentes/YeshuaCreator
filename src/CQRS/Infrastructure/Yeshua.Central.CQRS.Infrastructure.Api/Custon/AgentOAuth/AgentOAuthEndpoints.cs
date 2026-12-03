@@ -47,7 +47,7 @@ public static class AgentOAuthEndpoints
                 foreach (var scope in request.GetScopes())
                     body.Append("<li>").Append(Encode(scope switch
                     {
-                        "business:discover" => "Descobrir aplicativos e operações permitidos",
+                        "business:discover" => "Usar os aplicativos com a mesma sessão e os mesmos acessos da Central",
                         "offline_access" => "Renovar o acesso do agente por até sete dias",
                         DatacenterDelegation.Scope => "Administrar todo o datacenter: consultar evidências e bancos, controlar agentes, tarefas e deploys. Exige concessão global explícita na Central",
                         _ when scope.StartsWith("application:", StringComparison.Ordinal) => "Usar " + scope["application:".Length..] + " com seus acessos atuais",
@@ -93,6 +93,13 @@ public static class AgentOAuthEndpoints
             http.Response.Headers.CacheControl = "no-store";
             return Results.Json(AgentResourceAuthentication.Metadata(options));
         }).AllowAnonymous();
+        app.MapPost("/yapi/agents/execute", async (HttpContext http, Central.BusinessMcp.ExecuteBusinessOperation command,
+            Central.BusinessMcp.BusinessMcpReceiver receiver) =>
+        {
+            Secure(http);
+            try { return Results.Json(await receiver.ExecuteAsync(http.User, command, http.RequestAborted)); }
+            catch (Central.BusinessMcp.BusinessAccessException) { return Results.Unauthorized(); }
+        }).RequireAuthorization(AgentOAuthOptions.ResourcePolicy);
         // A regular Central session owns grant management. No OAuth delegate, Admin
         // inference, tenant/user form field, or guessed grant ID can revoke another owner.
         var management = app.MapGroup("/yapi/agents").RequireAuthorization(policy => policy.RequireAuthenticatedUser()

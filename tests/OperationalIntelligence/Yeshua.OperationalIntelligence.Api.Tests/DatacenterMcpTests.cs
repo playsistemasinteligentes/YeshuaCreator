@@ -77,6 +77,8 @@ public sealed partial class McpCompatibilityTests
             { ["requestId"] = "authorized-admin-order", ["message"] = "Synthetic test" });
         Assert.AreEqual(false, sent.IsError ?? false, ((TextContentBlock)sent.Content[0]).Text);
         Assert.AreEqual(1, host.Repository.AcceptedCount);
+        Assert.IsTrue(fixture.AuthenticatedPaths.Any(path => path.StartsWith("/api/operations/", StringComparison.Ordinal)));
+        Assert.IsFalse(fixture.AuthenticatedPaths.Any(path => path == "/mcp"));
         var task = sent.StructuredContent!.Value.GetProperty("taskId").GetString();
         var read = await client.CallToolAsync("yeshua_task_read", new Dictionary<string, object?> { ["taskId"] = task });
         Assert.AreEqual(false, read.IsError ?? false);
