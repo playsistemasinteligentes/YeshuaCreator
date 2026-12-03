@@ -9,159 +9,19 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
         var path = "/" + context.ApiDescription.RelativePath?.Split('?')[0];
-        operation.OperationId ??= "Memorias" + ".HTTP." + context.ApiDescription.HttpMethod + "." + path;
-        if (string.IsNullOrWhiteSpace(operation.Description)) operation.Description = operation.Summary ?? context.ApiDescription.HttpMethod + " " + path;
+        BusinessApiContract.Operations.TryGetValue((path, context.ApiDescription.HttpMethod!), out var declared);
+        operation.OperationId = declared?.Id ?? operation.OperationId ?? "Memorias" + ".HTTP." + context.ApiDescription.HttpMethod + "." + path;
+        operation.Description = declared?.Description ?? operation.Description ?? operation.Summary ?? context.ApiDescription.HttpMethod + " " + path;
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
         operation.Security = metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any()
             && !metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()
             ? new List<OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } }
             : new List<OpenApiSecurityRequirement>();
-        switch (path)
+        if (declared?.OutputType is not null)
         {
-            case "/yapi/Memorias/AlbunsSolicitarPublicacaoAlbumUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum";
-                operation.Description = "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.SolicitarPublicacaoAlbumOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeIniciarConexaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.IniciarConexaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.IniciarConexaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.IniciarConexaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeConcluirConexaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.ConcluirConexaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.ConcluirConexaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConcluirConexaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeConsultarConexaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.ConsultarConexaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.ConsultarConexaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConsultarConexaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeListarConexoesYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.ListarConexoesYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.ListarConexoesYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ListarConexoesYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeDesconectarYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.DesconectarYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.DesconectarYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.DesconectarYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeRetomarPublicacaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.RetomarPublicacaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.RetomarPublicacaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.RetomarPublicacaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeConsultarConfiguracaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.ConsultarConfiguracaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.ConsultarConfiguracaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConsultarConfiguracaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/YouTubeSalvarConfiguracaoYouTubeUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.YouTube.SalvarConfiguracaoYouTube";
-                operation.Description = "Memorias.Memorias.YouTube.SalvarConfiguracaoYouTube";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.SalvarConfiguracaoYouTubeOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/FotosGirarFotoUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.Fotos.GirarFoto";
-                operation.Description = "Memorias.Memorias.Fotos.GirarFoto";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.GirarFotoOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Memorias/ApresentacaoConsultarModelosVideoUseCase":
-            {
-                operation.OperationId = "Memorias.Memorias.Apresentacao.ConsultarModelosVideo";
-                operation.Description = "Consulta os modelos de v\u00EDdeo e o cat\u00E1logo de m\u00FAsicas dispon\u00EDveis para montar a apresenta\u00E7\u00E3o de um \u00E1lbum. N\u00E3o altera dados nem publica v\u00EDdeos.";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConsultarModelosVideoOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/FileUpload/InfraStarSessionUploadUseCase":
-            {
-                operation.OperationId = "Memorias.FileUpload.Infra.StarSessionUpload";
-                operation.Description = "Memorias.FileUpload.Infra.StarSessionUpload";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.StarSessionUploadOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/FileUpload/InfraSendFileUseCase":
-            {
-                operation.OperationId = "Memorias.FileUpload.Infra.SendFile";
-                operation.Description = "Memorias.FileUpload.Infra.SendFile";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.SendFileOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Saga/OperacaoRetrySagaStepUseCase":
-            {
-                operation.OperationId = "Memorias.Saga.Operacao.RetrySagaStep";
-                operation.Description = "Memorias.Saga.Operacao.RetrySagaStep";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.RetrySagaStepOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContascreateContaUseCase":
-            {
-                operation.OperationId = "Memorias.Y.Contas.CreateConta";
-                operation.Description = "Memorias.Y.Contas.CreateConta";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.CreateContaOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasLoginUseCase":
-            {
-                operation.OperationId = "Memorias.Y.Contas.Login";
-                operation.Description = "Memorias.Y.Contas.Login";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.LoginOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasRecoveryAccountUseCase":
-            {
-                operation.OperationId = "Memorias.Y.Contas.RecoveryAccount";
-                operation.Description = "Memorias.Y.Contas.RecoveryAccount";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.RecoveryAccountOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasOpenApplicationSessionUseCase":
-            {
-                operation.OperationId = "Memorias.Y.Contas.OpenApplicationSession";
-                operation.Description = "Memorias.Y.Contas.OpenApplicationSession";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.OpenApplicationSessionOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
+            operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> {
+                ["application/json"] = new() { Schema = context.SchemaGenerator.GenerateSchema(declared.OutputType, context.SchemaRepository) } } };
         }
+        if (BusinessApiContract.IsExcluded(path, declared)) operation.Extensions["x-yeshua-agent-excluded"] = new Microsoft.OpenApi.Any.OpenApiBoolean(true);
     }
 }

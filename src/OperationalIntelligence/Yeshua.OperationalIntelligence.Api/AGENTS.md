@@ -39,12 +39,13 @@ O endpoint publico inclui yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
 dos contratos HTTP publicados, exceto exclusoes explicitas; a API da Central autentica a sessao de negocio mesmo no listener privado. Catalogo em
-Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pela Engine/Swagger no
-build oficial. Todas as operacoes HTTP publicadas entram por padrao, exceto
+Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pelos contratos nativos
+da Engine no build oficial, sem consumir Swagger. OpenAPI e apenas o formato do
+artefato estatico existente. Todas as operacoes HTTP publicadas entram por padrao, exceto
 ExcludeFromAgents() explicito na DSL; nao ha exclusoes iniciais. CRUD, consultas,
 operacoes anonimas e multipart aparecem no mesmo catalogo. Descoberta e paginada,
 com query/operation/offset/limit e next.arguments. Novos contratos
-entram pelo Swagger existente, sem lista manual no MCP. Nao confundir
+entram pelo exportador nativo da Engine, sem lista manual no MCP. Nao confundir
 catalogo de contratos com apps indexados ou confirmacao de saude. Execucao desabilitada
 sem o mesmo perfil privado/root da Central. Reutiliza receiver/sender do
 Infrastructure.Shared da Central, sem consulta de autorizacao por operacao;

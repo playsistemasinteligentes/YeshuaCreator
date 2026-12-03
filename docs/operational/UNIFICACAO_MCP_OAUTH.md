@@ -1,5 +1,12 @@
 # Unificacao MCP e OAuth — issue #79
 
+Atualizacao de 03/12/2026: o produtor atual do catalogo e o contrato nativo gerado
+pela Engine, exportado com `--export-api-contract`. O preparador nao usa mais
+`--export-openapi` nem ISwaggerProvider. A definicao tipada e compartilhada com
+a documentacao opcional Swagger; OpenAPI permanece somente formato de arquivo.
+Read/ReadQuery declaram a pagina de DTOs que ja retornavam. Os trechos abaixo
+sobre a antiga exportacao Swagger sao historicos e foram substituidos.
+
 Atualizacao de homologacao em 2026-12-01. A implementacao unificada ja esta na
 main (PR #81); esta continuidade completa a alimentacao do catalogo e a preparacao
 das duas entradas. Nao equivale a login/consentimento real nem ativa OAuth por si.
