@@ -1719,6 +1719,21 @@ O objetivo e reduzir custo e risco de mudanca, mantendo:
 - Preferir customizacao local quando o comportamento for especifico de um caso de uso.
 - Nunca sobrescrever customizacoes sem confirmar a intencao.
 
+### Issues E Pull Requests
+
+- Toda PR deve identificar as issues relacionadas, quando existirem, e declarar
+  se a entrega e completa ou parcial. Nao inventar issue nem criar uma sem necessidade.
+- Para entrega completa, incluir `Closes #numero` na descricao da PR, de modo
+  que o GitHub encerre a issue somente apos o merge na branch padrao.
+- Para entrega parcial, usar `Refs #numero`, registrar o que falta e manter a
+  issue aberta. Nao usar palavras-chave de fechamento para entregas parciais.
+- PR aberta para revisao indica Em revisao; review aprovada indica Aprovada,
+  aguardando merge. Somente o merge de uma entrega completa indica Concluida.
+  Atualizar o status correspondente quando houver campo de acompanhamento configurado.
+- Nao fechar issue por conclusao local, commit, push ou aprovacao de review.
+  O agente deve fornecer as referencias e o resumo de validacao ao mecanismo
+  de publicacao existente, sem contornar as protecoes de Git ou da main.
+
 ### Versao Global
 
 - A diretriz final substitui integralmente releases por aplicativo/componente.
