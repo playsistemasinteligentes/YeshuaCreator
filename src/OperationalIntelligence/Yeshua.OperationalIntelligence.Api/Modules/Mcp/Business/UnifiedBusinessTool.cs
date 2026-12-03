@@ -23,7 +23,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
     private static readonly IReadOnlyDictionary<string, JsonElement> Schemas = new Dictionary<string, JsonElement>
     {
         ["applications"] = Schema("""{"type":"object","properties":{},"additionalProperties":false}"""),
-        ["operations"] = Schema("""{"type":"object","properties":{"application":{"type":"string","minLength":1,"maxLength":100},"query":{"type":["string","null"],"maxLength":200},"operation":{"type":["string","null"],"maxLength":300},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":50}},"required":["application"],"additionalProperties":false}"""),
+        ["operations"] = Schema(BusinessDiscoveryContract.OperationsInput),
         ["execute"] = Schema("""{"type":"object","properties":{"application":{"type":"string","minLength":1,"maxLength":100},"operation":{"type":"string","minLength":1,"maxLength":300},"parameters":{"type":"object"}},"required":["application","operation","parameters"],"additionalProperties":false}""")
     };
     private static readonly IReadOnlyDictionary<string, JsonSchema> Validators = Schemas.ToDictionary(p => p.Key, p => JsonSchema.FromText(p.Value.GetRawText()));

@@ -31,12 +31,23 @@ public sealed class BusinessMcpTransportTests
         var tools = await client.ListToolsAsync();
         Assert.Equal(3, tools.Count);
         Assert.DoesNotContain(tools, t => t.Name.Contains("deploy") || t.Name.Contains("sql") || t.Name.Contains("task_send"));
+        var discovery = tools.Single(t => t.Name == "yeshua_business_operations").ProtocolTool;
+        foreach (var filter in new[] { "application", "query", "operation", "offset", "limit" })
+            Assert.True(discovery.InputSchema.GetProperty("properties").TryGetProperty(filter, out _));
         var apps = await client.CallToolAsync("yeshua_business_applications", new Dictionary<string, object?>());
         Assert.Contains("Sample", Text(apps));
         var ops = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> { ["application"] = "Sample" });
         Assert.Contains("Sample.Commands.Execute", Text(ops));
         Assert.Contains("inputSchema", Text(ops));
         Assert.Contains("outputSchema", Text(ops));
+        var page = JsonDocument.Parse(Text(ops)).RootElement;
+        Assert.Equal(1, page.GetProperty("total").GetInt32());
+        Assert.True(global::Json.Schema.JsonSchema.FromText(discovery.OutputSchema!.Value.GetRawText()).Evaluate(
+            System.Text.Json.Nodes.JsonNode.Parse(page.GetRawText())).IsValid);
+        var exact = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> {
+            ["application"] = "Sample", ["query"] = "Synthetic", ["operation"] = "Sample.Commands.Execute", ["offset"] = 0, ["limit"] = 1 });
+        Assert.False(exact.IsError ?? false);
+        Assert.Equal(1, JsonDocument.Parse(Text(exact)).RootElement.GetProperty("total").GetInt32());
         var result = await client.CallToolAsync("yeshua_business_execute", Arguments());
         Assert.False(result.IsError ?? false);
         Assert.Contains("completed", Text(result));

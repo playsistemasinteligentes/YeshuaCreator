@@ -1,0 +1,223 @@
+{
+  "checkedAtUtc": "2026-12-03T12:41:48.578Z",
+  "discoveryCheckedAtUtc": "2026-12-03T12:25:43.425Z",
+  "endpoint": "https://playsis.com.br/operational/mcp",
+  "inventorySource": "Swagger HTTP of each running API container, not the MCP catalog",
+  "apiInventorySha256": "0865fcda3f1c2084a9d56d77d2b0a3e7942a0603becfe540c3e741ede86d68a2",
+  "mcpCatalogSha256": "976983b79ceb88a35d4f3cc7383710cb098d2372ee9b5df88202289de94d999f",
+  "applications": [
+    {
+      "application": "Central",
+      "api": 170,
+      "discovered": 163,
+      "protocol": 7,
+      "realExecutions": 2
+    },
+    {
+      "application": "Clinica",
+      "api": 283,
+      "discovered": 283,
+      "protocol": 0,
+      "realExecutions": 2
+    },
+    {
+      "application": "APS.ADM",
+      "api": 1503,
+      "discovered": 1503,
+      "protocol": 0,
+      "realExecutions": 2
+    },
+    {
+      "application": "Fiscal",
+      "api": 385,
+      "discovered": 385,
+      "protocol": 0,
+      "realExecutions": 1
+    },
+    {
+      "application": "Memorias",
+      "api": 193,
+      "discovered": 193,
+      "protocol": 0,
+      "realExecutions": 2
+    },
+    {
+      "application": "Presenca",
+      "api": 166,
+      "discovered": 166,
+      "protocol": 0,
+      "realExecutions": 2
+    }
+  ],
+  "checks": [
+    {
+      "application": "APS.ADM",
+      "total": 1503,
+      "discovered": 1503,
+      "search": 220,
+      "exact": 1
+    },
+    {
+      "application": "Central",
+      "total": 163,
+      "discovered": 163,
+      "search": 27,
+      "exact": 1
+    },
+    {
+      "application": "Clinica",
+      "total": 283,
+      "discovered": 283,
+      "search": 38,
+      "exact": 1
+    },
+    {
+      "application": "Fiscal",
+      "total": 385,
+      "discovered": 385,
+      "search": 51,
+      "exact": 1
+    },
+    {
+      "application": "Memorias",
+      "total": 193,
+      "discovered": 193,
+      "search": 32,
+      "exact": 1
+    },
+    {
+      "application": "Presenca",
+      "total": 166,
+      "discovered": 166,
+      "search": 26,
+      "exact": 1
+    }
+  ],
+  "totalApi": 2700,
+  "discovered": 2693,
+  "protocolSurface": [
+    "GET /oauth/authorize",
+    "POST /oauth/authorize",
+    "POST /oauth/token",
+    "GET /.well-known/oauth-protected-resource/operational/mcp",
+    "POST /yapi/agents/execute",
+    "GET /yapi/agents/grants",
+    "POST /yapi/agents/revoke"
+  ],
+  "divergences": [],
+  "baselineOutputSchemaViolationCount": 69,
+  "baselineOutputSchemaViolationSample": {
+    "application": "APS.ADM",
+    "error": "$.operations[0].method: unknown"
+  },
+  "executions": [
+    {
+      "application": "Central",
+      "operation": "Central.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "correlationId": "6b116078000000005eeb6649542f3c40",
+      "httpStatus": 200
+    },
+    {
+      "application": "APS.ADM",
+      "operation": "APS.ADM.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "httpStatus": 200,
+      "correlationId": "6b1160a700000000fc5d3684883f5237"
+    },
+    {
+      "application": "Clinica",
+      "operation": "Clinica.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "httpStatus": 200,
+      "correlationId": "6b1160af00000000bf1244879258fbd2"
+    },
+    {
+      "application": "Fiscal",
+      "operation": "Fiscal.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "httpStatus": 200,
+      "correlationId": "6b1160be000000008ce6b8d4d4690c4d"
+    },
+    {
+      "application": "Memorias",
+      "operation": "Memorias.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "httpStatus": 200,
+      "correlationId": "6b1160a000000000679f02db76478955"
+    },
+    {
+      "application": "Presenca",
+      "operation": "Presenca.HTTP.GET./yapi/health/live",
+      "outcome": "completed",
+      "httpStatus": 200,
+      "correlationId": "6b1160b80000000062ff8d6df31d5ade"
+    },
+    {
+      "application": "APS.ADM",
+      "operation": "APS.ADM.APSADM.PlanejamentoTransporte.ListarLentesPlanejamentoTransporte",
+      "httpStatus": 200,
+      "outcome": "completed",
+      "correlationId": "6b11629f000000002a8ee6353c9039ff"
+    },
+    {
+      "application": "Central",
+      "operation": "Central.Central.Financeiro.ConsultarFinanceiro",
+      "httpStatus": 200,
+      "outcome": "completed",
+      "correlationId": "6b1163180000000040e81672728f9e58"
+    },
+    {
+      "application": "Clinica",
+      "operation": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
+      "httpStatus": 200,
+      "outcome": "completed",
+      "correlationId": "6b116290000000006aa9fc6bb0d28a5d"
+    },
+    {
+      "application": "Memorias",
+      "operation": "Memorias.Memorias.Apresentacao.ConsultarModelosVideo",
+      "httpStatus": 200,
+      "outcome": "completed",
+      "correlationId": "6b11628a0000000074c6bfeae7e90537"
+    },
+    {
+      "application": "Presenca",
+      "operation": "Presenca.Presenca.Editorial.ConsultarIdentidades",
+      "httpStatus": 200,
+      "outcome": "completed",
+      "correlationId": "6b11629600000000cfda36b79629f7fe"
+    }
+  ],
+  "productionMutations": 0,
+  "validation": {
+    "central": {
+      "passed": 21,
+      "failed": 0
+    },
+    "operational": {
+      "passed": 23,
+      "skipped": 2,
+      "failed": 0
+    },
+    "node": {
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "externalConnector": {
+    "inputSchemaInThisConversation": [
+      "application"
+    ],
+    "rawPublicMcpInputSchema": [
+      "application",
+      "query",
+      "operation",
+      "offset",
+      "limit"
+    ],
+    "refreshPerformed": false,
+    "limitation": "App-owned MCP connection still carries the old schema; no refresh API is available and browser UI automation was unavailable. Updating this connection remains unverified."
+  },
+  "publication": "Candidate code tested locally; not deployed by this audit."
+}

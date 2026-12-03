@@ -88,8 +88,12 @@ public sealed class TrustedBusinessCatalog
             && (string.IsNullOrWhiteSpace(query) || o.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || o.Description.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
         var operations = matches.Skip(offset).Take(limit).ToArray();
+        var continuation = new Dictionary<string, object?> { ["application"] = application,
+            ["offset"] = offset + operations.Length, ["limit"] = limit };
+        if (query is not null) continuation["query"] = query;
+        if (operation is not null) continuation["operation"] = operation;
         object? next = offset + operations.Length < matches.Length ? new {
-            tool = "yeshua_business_operations", arguments = new { application, query, operation, offset = offset + operations.Length, limit } } : null;
+            tool = "yeshua_business_operations", arguments = continuation } : null;
         return new { operations, total = matches.Length, offset, limit, next };
     }
 

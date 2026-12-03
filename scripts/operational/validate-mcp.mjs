@@ -11,7 +11,8 @@ export function validate(schema, value, path = '$') {
   const types = { object: value !== null && typeof value === 'object' && !Array.isArray(value), array: Array.isArray(value),
     string: typeof value === 'string', integer: Number.isInteger(value), number: typeof value === 'number',
     boolean: typeof value === 'boolean', null: value === null };
-  if (schema.type && !types[schema.type]) throw new Error(`${path}: expected ${schema.type}`);
+  if (schema.type && !(Array.isArray(schema.type) ? schema.type.some(type => types[type]) : types[schema.type]))
+    throw new Error(`${path}: expected ${schema.type}`);
   if (schema.enum && !schema.enum.includes(value)) throw new Error(`${path}: invalid enum`);
   if (typeof value === 'number' && ((schema.minimum !== undefined && value < schema.minimum) ||
       (schema.maximum !== undefined && value > schema.maximum))) throw new Error(`${path}: out of range`);
