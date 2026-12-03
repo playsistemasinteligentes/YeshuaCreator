@@ -35,7 +35,7 @@ public sealed partial class AgentOAuthFlowTests
         Assert.Equal(DatacenterPermissions.Administer, jwt.Claims.Single(c => c.Type == DatacenterDelegation.PermissionClaim).Value);
         Assert.Contains(jwt.Claims, c => c.Type == "scope" && c.Value.Contains(DatacenterDelegation.Scope));
         Assert.InRange(tokens.GetProperty("expires_in").GetInt32(), 295, 300);
-        Assert.DoesNotContain(jwt.Claims, c => c.Type == "userCatalogs" && !string.IsNullOrEmpty(c.Value));
+        Assert.Equal("Central,Clinica", jwt.Claims.Single(c => c.Type == "userCatalogs").Value);
         host.Identity.DatacenterPermissions = [];
         var denied = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
         Assert.Equal("invalid_grant", denied.GetProperty("error").GetString());

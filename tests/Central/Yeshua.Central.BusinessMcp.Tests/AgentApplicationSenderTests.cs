@@ -1,189 +1,127 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
 using Central.AgentOAuth;
 using Central.BusinessMcp;
 using Command.UseCase;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Yeshua.Central.BusinessMcp.Tests;
 
 public sealed class AgentApplicationSenderTests
 {
     private const string Root = "synthetic-destination-test-root-at-least-32-bytes";
-    private static AgentOAuthOptions Options() => new() { Issuer = "https://central.test/", Resource = "https://central.test/business/mcp" };
+    private static AgentOAuthOptions Options() => new() { Issuer = "https://central.test/", Resource = "https://central.test/operational/mcp" };
     private static TrustedBusinessCatalog Catalog(string address = "https://clinica.test/") => new([new("Clinica", new Uri(address),
         JsonDocument.Parse(BusinessMcpTests.Document).RootElement.Clone(), [new("Sample.Commands.Execute", "existing", "application:Clinica")])]);
-    private static LoginOutputCommand Owner() => new() { UserId = 17, tenantId = 7, catalogos = ["Clinica"], modulos = [], email = "owner@example.test" };
-    private static AgentApplicationCredentials Codec(TimeProvider? clock = null) => new(Options(), new JwtSettings { SecretKey = Root }, clock ?? TimeProvider.System);
-    private static DelegatedIdentity Identity(string? snapshot, IReadOnlySet<string>? scopes = null)
+    private static LoginOutputCommand Owner() => new() { UserId = 17, tenantId = 7, catalogos = ["Central", "Clinica"], modulos = ["care"], email = "owner@example.test" };
+    private static AgentApplicationCredentials Codec() => new(Options(), new JwtSettings { SecretKey = Root }, TimeProvider.System);
+    private static DelegatedIdentity Identity(string snapshot, string owner = "17", int tenant = 7, string grant = "grant") => new(owner, tenant, "agent", grant, new HashSet<string>(["business:discover"]))
     {
-        var claims = new List<Claim> { new("sub", "17"), new("tenantId", "7"), new("client_id", "agent"), new("delegation_id", "grant"),
-            new("exp", DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds().ToString()) };
-        if (snapshot is not null) claims.Add(new(AgentApplicationCredentials.ClaimType, snapshot));
-        return new("17", 7, "agent", "grant", scopes ?? new HashSet<string>(["application:Clinica"]))
-            { Principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "verified")) };
-    }
+        Principal = new ClaimsPrincipal(new ClaimsIdentity([new(AgentApplicationCredentials.ClaimType, snapshot),
+            new("exp", DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds().ToString())], "verified-api"))
+    };
+    private static Task<PreparedApplicationCredentials> Prepare(AgentApplicationCredentials codec) =>
+        new AgentApplicationPreparation(codec, new JwtSettings { SecretKey = Root }, TimeProvider.System)
+            .PrepareAsync(Owner(), "agent", "grant", new HashSet<string>(["business:discover"]), default);
+
     [Fact]
-    public async Task SessionExchangeHappensOnlyDuringIssuanceAndWorksWithoutCacheAfterRestart()
+    public async Task FirstUseOpensNormalSessionAndForwardsLiteralTokenWithoutApplicationScope()
     {
-        using var handler = new Destination(); using var http = new HttpClient(handler);
-        var codec = Codec();
-        var preparer = new AgentApplicationPreparation(http, Catalog(), codec, new JwtSettings { SecretKey = Root }, TimeProvider.System);
-        var prepared = await preparer.PrepareAsync(Owner(), "agent", "grant", new HashSet<string>(["application:Clinica"]), default);
-        Assert.Equal(1, handler.Exchanges);
-        handler.AllowExchange = false;
+        using var destination = new Destination(); using var http = new HttpClient(destination);
+        using var cache = new MemoryCache(new MemoryCacheOptions()); var codec = Codec();
+        var prepared = await Prepare(codec);
+        Assert.Equal(0, destination.Exchanges);
+        var sender = new AgentApplicationSender(http, codec, Catalog(), cache);
         var identity = Identity(prepared.ProtectedValue);
-        var sender = new AgentApplicationSender(http, codec);
-        using var first = await sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/synthetic"), default);
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        handler.AllowOperation = false;
-        using var denied = await sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/synthetic"), default);
-        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
-        // A new instance has no session cache or identity/permission repository.
-        var restarted = new AgentApplicationSender(http, Codec());
-        using var again = await restarted.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/synthetic"), default);
-        Assert.Equal(HttpStatusCode.Forbidden, again.StatusCode);
-        Assert.Equal(1, handler.Exchanges); Assert.Equal(3, handler.Commands);
+        using var first = await sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        using var second = await sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        Assert.Equal(1, destination.Exchanges); Assert.Equal(2, destination.Commands);
+        Assert.Equal(destination.ApplicationToken, destination.LastBearer);
+        var normal = CentralSessionTokenIssuer.Issue(Owner(), new JwtSettings { SecretKey = Root }, TimeProvider.System).Token;
+        var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+        var expected = handler.ReadJwtToken(normal).Claims.Where(c => c.Type is not ("iat" or "nbf" or "exp")).Select(c => (c.Type, c.Value));
+        var actual = handler.ReadJwtToken(destination.CentralToken).Claims.Where(c => c.Type is not ("iat" or "nbf" or "exp")).Select(c => (c.Type, c.Value));
+        Assert.Equal(expected, actual);
         Assert.DoesNotContain("owner@example.test", prepared.ProtectedValue);
     }
+    [Fact]
+    public async Task ParallelFirstUseSharesEntryAndRestartReopensThroughApi()
+    {
+        using var destination = new Destination(); using var http = new HttpClient(destination);
+        using var cache = new MemoryCache(new MemoryCacheOptions()); var codec = Codec();
+        var identity = Identity((await Prepare(codec)).ProtectedValue);
+        var sender = new AgentApplicationSender(http, codec, Catalog(), cache);
+        var calls = Enumerable.Range(0, 8).Select(_ => sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default));
+        foreach (var response in await Task.WhenAll(calls)) response.Dispose();
+        Assert.Equal(1, destination.Exchanges);
+        using var fresh = new MemoryCache(new MemoryCacheOptions());
+        using var after = await new AgentApplicationSender(http, Codec(), Catalog(), fresh).SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        Assert.Equal(2, destination.Exchanges);
+    }
     [Theory]
-    [InlineData("missing-scope")]
-    [InlineData("missing-snapshot")]
-    [InlineData("tenant")]
+    [InlineData(401)]
+    [InlineData(403)]
+    [InlineData(500)]
+    public async Task DestinationDenialsAreReturnedWithoutAutomaticRetry(int status)
+    {
+        using var destination = new Destination { Status = status }; using var http = new HttpClient(destination);
+        using var cache = new MemoryCache(new MemoryCacheOptions()); var codec = Codec();
+        var identity = Identity((await Prepare(codec)).ProtectedValue);
+        using var response = await new AgentApplicationSender(http, codec, Catalog(), cache).SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        Assert.Equal(status, (int)response.StatusCode); Assert.Equal(1, destination.Commands);
+    }
+    [Theory]
     [InlineData("owner")]
-    [InlineData("client")]
+    [InlineData("tenant")]
     [InlineData("grant")]
-    [InlineData("origin")]
-    [InlineData("application")]
-    [InlineData("tampered")]
-    public async Task InvalidSnapshotsNeverFetchIdentityOpenSessionOrDeliverCommand(string scenario)
+    [InlineData("tamper")]
+    public async Task ApiSessionCannotBeTransferredBetweenIdentities(string defect)
     {
-        using var handler = new Destination { AllowExchange = false }; using var http = new HttpClient(handler);
-        var codec = Codec();
-        var prepared = codec.Protect("17", 7, "agent", "grant",
-            [new("Clinica", "https://clinica.test", "synthetic-not-a-live-bearer", DateTimeOffset.UtcNow.AddMinutes(5))], DateTimeOffset.UtcNow.AddMinutes(5));
-        var identity = Identity(prepared.ProtectedValue);
-        var application = "Clinica"; var origin = "https://clinica.test";
-        identity = scenario switch
-        {
-            "missing-scope" => Identity(prepared.ProtectedValue, new HashSet<string>()),
-            "missing-snapshot" => Identity(null),
-            "tenant" => identity with { TenantId = 8 },
-            "owner" => identity with { Subject = "18" },
-            "client" => identity with { ClientId = "another-agent" },
-            "grant" => identity with { DelegationId = "another-grant" },
-            "tampered" => Identity(prepared.ProtectedValue[..^8] + "tampered"),
-            _ => identity
-        };
-        if (scenario == "origin") origin = "https://other.test";
-        if (scenario == "application") { application = "Fiscal"; identity = identity with { Scopes = new HashSet<string>(["application:Fiscal"]) }; }
-        var sender = new AgentApplicationSender(http, codec);
-        await Assert.ThrowsAsync<BusinessAccessException>(() => sender.SendAsync(identity, application, "existing", new(HttpMethod.Post, origin + "/yapi/synthetic"), default));
-        Assert.Equal(0, handler.Exchanges); Assert.Equal(0, handler.Commands);
+        var codec = Codec(); var value = (await Prepare(codec)).ProtectedValue;
+        if (defect == "tamper") value = value[..^8] + "tampered";
+        var identity = Identity(value, defect == "owner" ? "18" : "17", defect == "tenant" ? 8 : 7, defect == "grant" ? "other" : "grant");
+        Assert.Throws<BusinessAccessException>(() => codec.ReadCentralSession(identity));
     }
     [Fact]
-    public async Task ExpiredCredentialDeniesLocallyWithoutRefreshingOrSending()
+    public async Task NewSessionDoesNotReuseAnotherGrantsApplicationToken()
     {
-        using var handler = new Destination { AllowExchange = false }; using var http = new HttpClient(handler);
-        var codec = Codec();
-        var prepared = codec.Protect("17", 7, "agent", "grant",
-            [new("Clinica", "https://clinica.test", "synthetic-expired-bearer", DateTimeOffset.UtcNow.AddSeconds(-1))], DateTimeOffset.UtcNow.AddMinutes(5));
-        var sender = new AgentApplicationSender(http, codec);
-        await Assert.ThrowsAsync<BusinessAccessException>(() => sender.SendAsync(Identity(prepared.ProtectedValue), "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/synthetic"), default));
-        Assert.Equal(0, handler.Commands); Assert.Equal(0, handler.Exchanges);
+        using var destination = new Destination(); using var http = new HttpClient(destination);
+        using var cache = new MemoryCache(new MemoryCacheOptions()); var codec = Codec();
+        var first = await Prepare(codec);
+        var next = await new AgentApplicationPreparation(codec, new JwtSettings { SecretKey = Root }, TimeProvider.System)
+            .PrepareAsync(Owner(), "agent", "another-grant", new HashSet<string>(), default);
+        var sender = new AgentApplicationSender(http, codec, Catalog(), cache);
+        using var a = await sender.SendAsync(Identity(first.ProtectedValue), "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        using var b = await sender.SendAsync(Identity(next.ProtectedValue, grant: "another-grant"), "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/yapi/test"), default);
+        Assert.Equal(2, destination.Exchanges);
     }
     [Fact]
-    public async Task IssuanceRejectsWrongTenantFromExistingSessionExchange()
+    public async Task GatewayPrefixIsPreserved()
     {
-        using var handler = new Destination { ReturnedTenant = 8 }; using var http = new HttpClient(handler);
-        var preparer = new AgentApplicationPreparation(http, Catalog(), Codec(), new JwtSettings { SecretKey = Root }, TimeProvider.System);
-        await Assert.ThrowsAsync<BusinessAccessException>(() => preparer.PrepareAsync(Owner(), "agent", "grant", new HashSet<string>(["application:Clinica"]), default));
-        Assert.Equal(1, handler.Exchanges); Assert.Equal(0, handler.Commands);
+        using var destination = new Destination { SessionPath = "/apps/clinica/yapi/getMenu" }; using var http = new HttpClient(destination);
+        using var cache = new MemoryCache(new MemoryCacheOptions()); var codec = Codec();
+        using var response = await new AgentApplicationSender(http, codec, Catalog("https://clinica.test/apps/clinica/"), cache)
+            .SendAsync(Identity((await Prepare(codec)).ProtectedValue), "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/apps/clinica/yapi/test"), default);
+        Assert.Equal(1, destination.Exchanges);
     }
-    [Fact]
-    public void OversizedSelfContainedSnapshotIsRejectedInsteadOfCreatingLookupFallback()
-    {
-        var codec = Codec();
-        Assert.Throws<BusinessAccessException>(() => codec.Protect("17", 7, "agent", "grant",
-            [new("Clinica", "https://clinica.test", new string('x', 20000), DateTimeOffset.UtcNow.AddMinutes(5))], DateTimeOffset.UtcNow.AddMinutes(5)));
-    }
-    [Fact]
-    public async Task PrefixIsPreparedAndBoundWithoutOriginOrSiblingFallback()
-    {
-        using var handler = new Destination { ExpectedSessionPath = "/apps/clinica/yapi/getMenu" };
-        using var http = new HttpClient(handler); var codec = Codec();
-        var preparer = new AgentApplicationPreparation(http, Catalog("https://clinica.test/apps/clinica/"), codec,
-            new JwtSettings { SecretKey = Root }, TimeProvider.System);
-        var prepared = await preparer.PrepareAsync(Owner(), "agent", "grant", new HashSet<string>(["application:Clinica"]), default);
-        handler.AllowExchange = false;
-        var sender = new AgentApplicationSender(http, codec); var identity = Identity(prepared.ProtectedValue);
-        foreach (var path in new[] { "/yapi/synthetic", "/apps/central/yapi/synthetic", "/apps/clinica-other/yapi/synthetic", "/apps/clinica/yapi-other/synthetic" })
-            await Assert.ThrowsAsync<BusinessAccessException>(() => sender.SendAsync(identity, "Clinica", "existing",
-                new(HttpMethod.Post, "https://clinica.test" + path), default));
-        Assert.Equal(0, handler.Commands);
-        using var accepted = await sender.SendAsync(identity, "Clinica", "existing", new(HttpMethod.Post, "https://clinica.test/apps/clinica/yapi/synthetic"), default);
-        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
-        Assert.Equal(1, handler.Exchanges); Assert.Equal(1, handler.Commands);
-    }
-    [Theory]
-    [InlineData("https://clinica.test/apps/clinica")]
-    [InlineData("https://clinica.test/apps/clinica/yapi/")]
-    [InlineData("https://clinica.test/apps//clinica/")]
-    [InlineData("https://clinica.test/apps/other/../clinica/")]
-    [InlineData("https://clinica.test/apps/%63linica/")]
-    [InlineData("https://clinica.test/apps/clinica/?query=1")]
-    [InlineData("https://clinica.test/apps/clinica/#fragment")]
-    [InlineData("https://user@clinica.test/apps/clinica/")]
-    [InlineData("http://clinica.test/apps/clinica/")]
-    [InlineData("https://clinica.test/operational/")]
-    public void PrefixConfigurationFailsClosedForNonCanonicalBases(string address) =>
-        Assert.Throws<ArgumentException>(() => Catalog(address));
-
     private sealed class Destination : HttpMessageHandler
     {
-        internal int Exchanges, Commands;
-        internal bool AllowOperation = true;
-        internal bool AllowExchange = true;
-        internal int ReturnedTenant = 7;
-        internal string ExpectedSessionPath = "/yapi/getMenu";
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        public int Exchanges, Commands, Status = 200;
+        public string ApplicationToken = "opaque-api-token-with-original-roles-and-permissions", LastBearer = "", CentralToken = "", SessionPath = "/yapi/getMenu";
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            var parser = new JwtSecurityTokenHandler { MapInboundClaims = false };
-            var principal = parser.ValidateToken(request.Headers.Authorization!.Parameter!, new TokenValidationParameters
-            { ValidateIssuer = false, ValidateAudience = false, ValidateLifetime = true, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Root)) }, out var token);
-            if (request.RequestUri!.AbsolutePath.EndsWith("/yapi/getMenu", StringComparison.Ordinal))
+            if (request.Method == HttpMethod.Get)
             {
-                if (!AllowExchange) throw new InvalidOperationException("Authorization HTTP is forbidden after issuance.");
-                Assert.Equal(ExpectedSessionPath, request.RequestUri.AbsolutePath);
-                Assert.Equal("https://clinica.test" + ExpectedSessionPath, ((JwtSecurityToken)token).Audiences.Single());
-                Exchanges++;
-                Assert.Equal("17", principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-                Assert.Equal("Central", principal.FindFirst("tokenOrigin")?.Value);
-                Assert.Equal("17", principal.FindFirst("owner_sub")?.Value);
-                Assert.Equal("agent", principal.FindFirst("client_id")?.Value);
-                Assert.Equal("grant", principal.FindFirst("delegation_id")?.Value);
-                Assert.Equal("Clinica", principal.FindFirst("userCatalogs")?.Value);
-                var claims = new Claim[] { new(ClaimTypes.NameIdentifier, "99"), new("tenantId", ReturnedTenant.ToString()), new("application", "Clinica"),
-                    new("tokenOrigin", "Application"), new(ClaimTypes.Role, "Admin") };
-                var result = new HttpResponseMessage(HttpStatusCode.OK);
-                result.Headers.Add("X-Yeshua-Application-Token", new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
-                    claims: claims, expires: DateTime.UtcNow.AddMinutes(10), signingCredentials: new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Root)), SecurityAlgorithms.HmacSha256))));
-                return Task.FromResult(result);
+                Assert.Equal(SessionPath, request.RequestUri!.AbsolutePath);
+                CentralToken = request.Headers.Authorization!.Parameter!;
+                Interlocked.Increment(ref Exchanges); await Task.Delay(10, ct);
+                var response = new HttpResponseMessage(HttpStatusCode.OK);
+                response.Headers.Add("X-Yeshua-Application-Token", ApplicationToken); return response;
             }
-            Commands++;
-            Assert.Equal("99", principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            Assert.Equal("17", principal.FindFirst("owner_sub")?.Value);
-            Assert.Equal("7", principal.FindFirst("tenantId")?.Value);
-            Assert.Equal("agent", principal.FindFirst("client_id")?.Value);
-            Assert.Equal("grant", principal.FindFirst("delegation_id")?.Value);
-            Assert.Equal("Clinica", principal.FindFirst("application")?.Value);
-            Assert.Equal("https://clinica.test", ((JwtSecurityToken)token).Audiences.Single());
-            Assert.DoesNotContain(principal.Claims, c => c.Type == ClaimTypes.Role || c.Value == "Admin");
-            Assert.InRange(token.ValidTo - DateTime.UtcNow, TimeSpan.Zero, TimeSpan.FromMinutes(5));
-            return Task.FromResult(new HttpResponseMessage(AllowOperation ? HttpStatusCode.OK : HttpStatusCode.Forbidden));
+            LastBearer = request.Headers.Authorization!.Parameter!;
+            Assert.Equal(ApplicationToken, LastBearer);
+            Interlocked.Increment(ref Commands); return new HttpResponseMessage((HttpStatusCode)Status);
         }
     }
 }

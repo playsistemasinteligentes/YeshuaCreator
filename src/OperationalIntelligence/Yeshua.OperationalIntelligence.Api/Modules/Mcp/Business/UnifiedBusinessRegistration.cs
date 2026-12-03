@@ -21,19 +21,10 @@ public static class UnifiedBusinessRegistration
         AgentOAuthOptions options, string jwtRoot)
     {
         options.Validate();
-        _ = AgentOAuthOptions.Key(jwtRoot, "ApplicationCredentials.Signing");
         services.AddSingleton(options);
-        services.AddSingleton(new JwtSettings { SecretKey = jwtRoot });
-        services.TryAddSingleton(TimeProvider.System);
         services.AddCentralAgentResourceAuthentication(options);
-        services.AddScoped<DelegatedAccess>(sp => new(null, sp.GetRequiredService<TimeProvider>(),
-            new(UseShortLivedTokenSnapshot: true)));
-        services.AddSingleton<AgentApplicationCredentials>();
-        services.AddScoped<IBusinessPermissionReader, AgentBusinessPermissionReader>();
-        services.AddScoped<IBusinessAuditWriter, AgentBusinessAudit>();
-        services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>(client => client.Timeout = TimeSpan.FromSeconds(30))
+        services.AddHttpClient<CentralBusinessApiClient>(client => client.Timeout = TimeSpan.FromSeconds(35))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-        services.AddScoped<BusinessMcpReceiver>();
         return services;
     }
 }

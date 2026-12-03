@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -124,7 +125,7 @@ public sealed partial class AgentOAuthFlowTests
         Assert.Equal(1, host.Identity.ResolveCalls); // Issuance only, including the very first operation.
     }
     [Fact]
-    public async Task FirstAndRepeatedMcpRequestsHaveZeroAuthorizationIoEvenWithBackendsOffline()
+    public async Task ApiRequestsAvoidGrantLookupsAndOpenApplicationOnlyOnFirstUse()
     {
         await using var host = await Host.Start(mcp: true, executableFixture: true, fixtureApplication: "Clinica");
         var databaseCommandsBeforeIssuance = host.Probe.DatabaseCommands;
@@ -133,7 +134,7 @@ public sealed partial class AgentOAuthFlowTests
         using var consent = await host.Consent(browser, authorization);
         var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
         Assert.True(tokens.TryGetProperty("access_token", out var access), tokens.GetRawText());
-        Assert.Equal(1, host.Identity.ResolveCalls); Assert.Equal(1, host.Destination.SessionExchanges);
+        Assert.Equal(1, host.Identity.ResolveCalls); Assert.Equal(0, host.Destination.SessionExchanges);
         var commandsAfterIssuance = host.Probe.DatabaseCommands;
         Assert.True(host.Probe.DatabaseCommands > databaseCommandsBeforeIssuance); // Prove the DB interceptor is active during issuance.
         var issued = new JwtSecurityTokenHandler().ReadJwtToken(access.GetString());
@@ -173,7 +174,7 @@ public sealed partial class AgentOAuthFlowTests
             databaseConnectionsOpenedOnBusinessRequests = host.Probe.ConnectionOpens - opens,
             priorCentralIdentityReads = 1, centralIdentityReadsOnBusinessRequests = host.Identity.ResolveCalls - 1,
             preparedBasePath = host.Destination.BasePath,
-            priorSessionExchanges = 1, sessionExchangesOnBusinessRequests = host.Destination.SessionExchanges - 1,
+            priorSessionExchanges = 0, sessionExchangesOnBusinessRequests = host.Destination.SessionExchanges,
             actualBusinessDeliveries = host.Destination.Calls, localApplicationIdentity = 99,
             forbiddenIoWouldThrow = true, revocationBlocksRenewal = true, issuedJwtRemainsValidWithinFiveMinutes = true
         };
@@ -181,11 +182,11 @@ public sealed partial class AgentOAuthFlowTests
         if (!string.IsNullOrWhiteSpace(directory))
         {
             Directory.CreateDirectory(directory);
-            File.WriteAllText(Path.Combine(directory, "zero-authorization-io.json"), JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+            File.WriteAllText(Path.Combine(directory, "normal-session-flow.json"), JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
         }
     }
     [Fact]
-    public async Task RefreshPreparesFreshApplicationIdentityBeforeAnyBusinessRequest()
+    public async Task RefreshOpensApplicationWithFreshNormalSessionAtNextUse()
     {
         await using var host = await Host.Start(mcp: true, executableFixture: true, fixtureApplication: "Clinica");
         using var browser = host.Client(); var authorization = Authorization();
@@ -196,7 +197,7 @@ public sealed partial class AgentOAuthFlowTests
         host.Destination.LocalUserId = 101; // Changed mapping returned by the existing app session boundary.
         var renewed = await host.Refresh(refresh.GetString()!);
         Assert.True(renewed.TryGetProperty("access_token", out var access), renewed.GetRawText());
-        Assert.Equal(2, host.Identity.ResolveCalls); Assert.Equal(2, host.Destination.SessionExchanges);
+        Assert.Equal(2, host.Identity.ResolveCalls); Assert.Equal(0, host.Destination.SessionExchanges);
         var commands = host.Probe.DatabaseCommands; var opens = host.Probe.ConnectionOpens;
         await host.ForbidAuthorizationIo();
         using var http = host.Client(); http.DefaultRequestHeaders.Authorization = new("Bearer", access.GetString());
@@ -207,21 +208,28 @@ public sealed partial class AgentOAuthFlowTests
         Assert.False(result.IsError ?? false);
         Assert.Equal(1, host.Destination.Calls);
         Assert.Equal(commands, host.Probe.DatabaseCommands); Assert.Equal(opens, host.Probe.ConnectionOpens);
-        Assert.Equal(2, host.Identity.ResolveCalls); Assert.Equal(2, host.Destination.SessionExchanges);
+        Assert.Equal(2, host.Identity.ResolveCalls); Assert.Equal(1, host.Destination.SessionExchanges);
     }
     [Fact]
-    public async Task DestinationSessionDeniedDuringEmissionCannotBeDeferredUntilBusinessExecution()
+    public async Task DestinationDenialIsReportedByNormalApiWithoutBlockingOAuthLogin()
     {
         await using var host = await Host.Start(mcp: true, executableFixture: true, fixtureApplication: "Clinica");
         using var browser = host.Client(); var authorization = Authorization();
-        authorization["scope"] = "business:discover application:Clinica offline_access";
+        authorization["scope"] = "business:discover offline_access";
         using var consent = await host.Consent(browser, authorization);
         host.Destination.DenySession = true;
         var result = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
-        Assert.Equal("invalid_grant", result.GetProperty("error").GetString());
-        Assert.False(result.TryGetProperty("access_token", out _));
-        Assert.Equal(1, host.Identity.ResolveCalls); Assert.Equal(1, host.Destination.SessionExchanges);
-        Assert.Equal(0, host.Destination.Calls);
+        Assert.True(result.TryGetProperty("access_token", out var access), result.GetRawText());
+        Assert.Equal(0, host.Destination.SessionExchanges);
+        using var http = host.Client(); http.DefaultRequestHeaders.Authorization = new("Bearer", access.GetString());
+        using var response = await http.PostAsJsonAsync("/yapi/agents/execute", new {
+            application = "Clinica", operation = "Sample.Commands.Execute",
+            parameters = new { quantity = 2, items = new[] { new { kind = "A" } } }
+        });
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("destination_denied", body);
+        Assert.Equal(1, host.Destination.SessionExchanges); Assert.Equal(0, host.Destination.Calls);
     }
     [Theory]
     [InlineData("wrong-verifier")]
@@ -263,13 +271,15 @@ public sealed partial class AgentOAuthFlowTests
         Assert.Equal("invalid_grant", (await host.Refresh(refresh)).GetProperty("error").GetString());
     }
     [Fact]
-    public async Task CurrentAccessRemovalPreventsRefreshAndDoesNotCreateAnotherUser()
+    public async Task RefreshRebuildsNormalCatalogWithoutCreatingAnotherUser()
     {
         await using var host = await Host.Start(); using var browser = host.Client();
         using var consent = await host.Consent(browser, Authorization());
         var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
         host.Identity.Catalogs = [];
-        Assert.Equal("invalid_grant", (await host.Refresh(tokens.GetProperty("refresh_token").GetString()!)).GetProperty("error").GetString());
+        var renewed = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
+        Assert.True(renewed.TryGetProperty("access_token", out var access), renewed.GetRawText());
+        Assert.DoesNotContain(new JwtSecurityTokenHandler().ReadJwtToken(access.GetString()).Claims, c => c.Type == "userCatalogs" && !string.IsNullOrEmpty(c.Value));
         Assert.Equal(1, host.Identity.LoginCalls);
     }
     [Theory]
@@ -320,13 +330,15 @@ public sealed partial class AgentOAuthFlowTests
         Assert.True((await host.Refresh(tokens.GetProperty("refresh_token").GetString()!)).TryGetProperty("access_token", out _));
     }
     [Fact]
-    public async Task ConsentCannotGrantAnApplicationTheOwnerDoesNotHave()
+    public async Task ConsentDoesNotInventApplicationAccessMissingFromNormalSession()
     {
         await using var host = await Host.Start(); using var browser = host.Client();
         host.Identity.Catalogs = ["Central"];
         var fields = Authorization(); fields["scope"] += " application:Clinica";
-        using var denied = await host.Consent(browser, fields);
-        Assert.Equal("access_denied", DecodeQuery(denied.Headers.Location!)["error"]);
+        using var consent = await host.Consent(browser, fields);
+        var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(tokens.GetProperty("access_token").GetString());
+        Assert.Equal("Central", jwt.Claims.Single(c => c.Type == "userCatalogs").Value);
     }
     [Fact]
     public async Task CodeCannotBeRedeemedAfterItsOwnerChangesTenant()
@@ -427,6 +439,38 @@ public sealed partial class AgentOAuthFlowTests
     private static string OwnerToken(int owner = 17, int tenant = 7) => new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
         claims: [new(ClaimTypes.NameIdentifier, owner.ToString()), new("tenantId", tenant.ToString()), new("tokenOrigin", "Central"), new("application", "Central")],
         expires: DateTime.UtcNow.AddMinutes(5), signingCredentials: new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Root)), SecurityAlgorithms.HmacSha256)));
+    [Fact]
+    public async Task ConventionalSessionNeedsNoClientApplicationAllowlist()
+    {
+        await using var host = await Host.Start(mcp: true, executableFixture: true, fixtureApplication: "Clinica", emptyClientApplications: true);
+        using var browser = host.Client(); var request = Authorization();
+        request["scope"] = "business:discover offline_access";
+        using var consent = await host.Consent(browser, request);
+        var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
+        using var http = host.Client(); http.DefaultRequestHeaders.Authorization = new("Bearer", tokens.GetProperty("access_token").GetString());
+        using var response = await http.PostAsJsonAsync("/yapi/agents/execute", new { application = "Clinica",
+            operation = "Sample.Commands.Execute", parameters = new { quantity = 2, items = new[] { new { kind = "A" } } } });
+        Assert.Contains("completed", await response.Content.ReadAsStringAsync());
+        Assert.Equal(1, host.Destination.Calls); Assert.Equal(1, host.Destination.SessionExchanges);
+    }
+    [Fact]
+    public async Task OldScopedConsentRequiresNewConsentInsteadOfSilentExpansion()
+    {
+        await using var host = await Host.Start(); using var browser = host.Client();
+        using var consent = await host.Consent(browser, Authorization());
+        var tokens = await host.Exchange(DecodeQuery(consent.Headers.Location!)["code"]);
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(tokens.GetProperty("access_token").GetString());
+        using var scope = host.App.Services.CreateScope();
+        var manager = scope.ServiceProvider.GetRequiredService<OpenIddict.Abstractions.IOpenIddictAuthorizationManager>();
+        var grant = await manager.FindByIdAsync(jwt.Claims.Single(c => c.Type == "delegation_id").Value);
+        var descriptor = new OpenIddict.Abstractions.OpenIddictAuthorizationDescriptor();
+        await manager.PopulateAsync(descriptor, grant!);
+        descriptor.Properties.Remove("session_model");
+        await manager.UpdateAsync(grant!, descriptor);
+        var renewed = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
+        Assert.Equal("invalid_grant", renewed.GetProperty("error").GetString());
+    }
+
     private sealed class Destination : HttpMessageHandler
     {
         public int Calls, SessionExchanges;
@@ -438,10 +482,14 @@ public sealed partial class AgentOAuthFlowTests
         public Task<HttpResponseMessage> ReceiveAsync(HttpRequestMessage request, CancellationToken ct) => SendAsync(request, ct);
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            try { return Handle(request, ct); }
+            catch (SecurityTokenException) { return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)); }
+        }
+        private Task<HttpResponseMessage> Handle(HttpRequestMessage request, CancellationToken ct)
+        {
             var handler = new JwtSecurityTokenHandler();
             var principal = handler.ValidateToken(request.Headers.Authorization!.Parameter!, new TokenValidationParameters
-            { ValidateIssuer = false, ValidateAudience = true,
-                ValidAudience = request.RequestUri!.AbsolutePath.EndsWith("/yapi/getMenu", StringComparison.Ordinal) ? "https://destination.test" + BasePath + "yapi/getMenu" : "https://destination.test",
+            { ValidateIssuer = false, ValidateAudience = false,
                 ValidateLifetime = true, ClockSkew = TimeSpan.Zero, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Root)) }, out _);
             if (request.RequestUri.AbsolutePath.EndsWith("/yapi/getMenu", StringComparison.Ordinal))
             {
@@ -451,6 +499,7 @@ public sealed partial class AgentOAuthFlowTests
                 Assert.Equal("7", principal.FindFirst("tenantId")?.Value);
                 if (SessionFailure == "timeout") throw new TaskCanceledException("Synthetic destination preparation timeout.");
                 if (DenySession) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+                if (Application == "Central") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
                 var appClaims = new Claim[] { new(ClaimTypes.NameIdentifier, LocalUserId.ToString()), new("tenantId", "7"), new("application", Application),
                     new("tokenOrigin", "Application"), new(ClaimTypes.Role, "Admin") };
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
@@ -462,11 +511,9 @@ public sealed partial class AgentOAuthFlowTests
             Calls++;
             Assert.True(request.Headers.Contains("traceparent"));
             Assert.Equal(Application == "Central" ? "17" : LocalUserId.ToString(), principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            Assert.Equal("17", principal.FindFirst("owner_sub")?.Value);
             Assert.Equal("7", principal.FindFirst("tenantId")?.Value);
             Assert.Equal(Application, principal.FindFirst("application")?.Value);
-            Assert.Equal("test-agent", principal.FindFirst("client_id")?.Value);
-            Assert.DoesNotContain(principal.Claims, c => c.Type == ClaimTypes.Role);
+            Assert.True(principal.IsInRole("Admin"));
             return Task.FromResult(new HttpResponseMessage(Allowed ? HttpStatusCode.OK : HttpStatusCode.Forbidden)
                 { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") });
         }
@@ -490,12 +537,12 @@ public sealed partial class AgentOAuthFlowTests
         public AuthorizationIoProbe Probe = probe;
         public async Task ForbidAuthorizationIo()
         {
-            Probe.Forbidden = true; Identity.ForbidReads = true; Destination.ForbidSessions = true;
+            Probe.Forbidden = true; Identity.ForbidReads = true;
             await connection.CloseAsync();
         }
         public IsolatedNginxGateway? Gateway;
         public HttpClient Client() { var client = Gateway?.Client() ?? App.GetTestClient(); client.BaseAddress = new Uri(Issuer); return client; }
-        public static async Task<Host> Start(bool mcp = false, string? databasePath = null, bool executableFixture = false, string fixtureApplication = "Central", string? trustedProxy = "127.0.0.1", bool datacenterClient = false)
+        public static async Task<Host> Start(bool mcp = false, string? databasePath = null, bool executableFixture = false, string fixtureApplication = "Central", string? trustedProxy = "127.0.0.1", bool datacenterClient = false, bool emptyClientApplications = false)
         {
             var connection = new SqliteConnection("Data Source=" + (databasePath ?? ":memory:")); await connection.OpenAsync();
             var builder = WebApplication.CreateBuilder();
@@ -504,7 +551,7 @@ public sealed partial class AgentOAuthFlowTests
             else builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
             builder.Logging.ClearProviders();
             var options = new AgentOAuthOptions { Enabled = true, Issuer = Issuer, Resource = Resource, SigningPrivateKeyPem = SigningPem, KnownProxies = trustedProxy is null ? [] : [trustedProxy],
-                Clients = [new() { ClientId = "test-agent", DisplayName = "Synthetic agent", RedirectUris = [Callback], Applications = ["Central", "Clinica"], AllowDatacenterAdministration = datacenterClient }] };
+                Clients = [new() { ClientId = "test-agent", DisplayName = "Synthetic agent", RedirectUris = [Callback], Applications = emptyClientApplications ? [] : ["Central", "Clinica"], AllowDatacenterAdministration = datacenterClient }] };
             var probe = new AuthorizationIoProbe();
             builder.Services.AddCentralAgentOAuth(options, Root, db => db.UseSqlite(connection)
                 .AddInterceptors(new AuthorizationCommandProbe(probe), new AuthorizationConnectionProbe(probe)));
@@ -518,10 +565,9 @@ public sealed partial class AgentOAuthFlowTests
             var destination = new Destination { Application = fixtureApplication, BasePath = fixtureApplication == "Clinica" ? "/apps/clinica/" : "/apps/central/" };
             IsolatedNginxGateway? gateway = null;
             HttpClient DestinationClient() => gateway?.Client() ?? new HttpClient(destination);
-            if (executableFixture) builder.Services.AddTransient<AgentApplicationPreparation>(sp => new AgentApplicationPreparation(DestinationClient(),
-                sp.GetRequiredService<TrustedBusinessCatalog>(), sp.GetRequiredService<AgentApplicationCredentials>(), sp.GetRequiredService<JwtSettings>(), TimeProvider.System));
             if (executableFixture) builder.Services.AddScoped<IApplicationDelegationSender>(sp => new AgentApplicationSender(DestinationClient(),
-                sp.GetRequiredService<AgentApplicationCredentials>()));
+                sp.GetRequiredService<AgentApplicationCredentials>(), sp.GetRequiredService<TrustedBusinessCatalog>(),
+                sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()));
             var identity = new Identity(); builder.Services.AddSingleton<ICentralAgentIdentity>(identity);
             builder.Services.AddAuthentication("conventional").AddJwtBearer("conventional", bearer => bearer.TokenValidationParameters = new()
             { ValidateIssuer = false, ValidateAudience = false, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Root)) });

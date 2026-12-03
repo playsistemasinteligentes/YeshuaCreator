@@ -8,12 +8,12 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 public sealed class McpToolRegistry
 {
     private readonly Dictionary<string, IMcpTool> _tools;
-    private readonly McpAccessPolicy _access;
+    private readonly OperationalApiClient _api;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public McpToolRegistry(IEnumerable<IMcpTool> tools, McpAccessPolicy access)
+    public McpToolRegistry(IEnumerable<IMcpTool> tools, OperationalApiClient api)
     {
-        _access = access;
+        _api = api;
         _tools = tools.ToDictionary(
             tool => NormalizeName(tool.Name),
             StringComparer.OrdinalIgnoreCase);
@@ -52,15 +52,9 @@ public sealed class McpToolRegistry
     public async Task<CallToolResult> CallAsync(
         string name, JsonElement arguments, CancellationToken cancellationToken)
     {
-        if (!_tools.TryGetValue(NormalizeName(name), out var tool))
-            return Error("Ferramenta desconhecida.");
-
-        if (!tool.IsPublic && await _access.AuthorizeAdministrationAsync() is { } denied)
-            return denied;
-
         try
         {
-            var result = await tool.CallAsync(arguments, cancellationToken);
+            var result = await _api.CallAsync(name, arguments, cancellationToken);
             var structured = result.StructuredContent is null
                 ? JsonSerializer.SerializeToElement(new Dictionary<string, string>())
                 : JsonSerializer.SerializeToElement(result.StructuredContent, JsonOptions);

@@ -11,7 +11,15 @@ public static class McpEndpoints
         if (app.Configuration.GetValue<bool?>("Mcp:Enabled") == false)
             return;
 
-        app.MapMcp("/mcp");
+        // Branch before the API authentication middleware: MCP never parses tokens.
+        app.MapWhen(context => context.Request.Path == "/mcp", transport =>
+        {
+            transport.UseRouting();
+            transport.UseEndpoints(endpoints => endpoints.MapMcp("/mcp"));
+        });
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapOperationalCommands();
         // The tunnel probes the local /mcp binding. Publish the same fixed
         // resource metadata as Central, never an identity derived from Host.
         var agentOAuth = app.Services.GetService<Central.AgentOAuth.AgentOAuthOptions>();
@@ -48,7 +56,7 @@ public static class McpEndpoints
                 : Results.BadRequest(new { error = "Explorer aceita somente refresh (até 64 caracteres) e parâmetros utm de navegação. Consulte o guia para escolher a pesquisa seguinte." });
         }).AllowAnonymous().WithName("GetYeshuaExplorer");
         app.MapGet("/health", async (
-            HttpContext context, McpToolRegistry tools, CancellationToken cancellationToken) =>
+            HttpContext context, OperationalCommandReceiver tools, CancellationToken cancellationToken) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             var messages = context.Request.Query["mensagem"];
@@ -56,7 +64,7 @@ public static class McpEndpoints
                 return Results.BadRequest(new { error = "Informe uma unica mensagem com ate 200 caracteres." });
 
             // Keep GET limited to connectivity, even when invoked through the private listener.
-            var result = await tools.CallAsync("yeshua_health",
+            var result = await tools.ExecuteAsync(tools.Find("yeshua_health")!,
                 JsonSerializer.SerializeToElement(new { }), cancellationToken);
             return Results.Json(new
             {

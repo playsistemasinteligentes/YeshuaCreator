@@ -3,6 +3,23 @@
 Este projeto expoe o indice de engenharia reversa e os bundles de codigo-fonte
 para aplicativos Yeshua e sistemas legados.
 
+- Revisao de sessao aprovada em 2026-12-02: MCP e somente transporte.
+  Nao autentica o bearer nem decide papeis, modulos, funcoes ou escopos de app.
+  O registry encaminha argumentos e Authorization intacto a API operacional.
+  A API aplica a concessao global para administracao; negocio segue para
+  POST /yapi/agents/execute na Central, que usa o mesmo emissor do login normal.
+  Entrada no app ocorre sob demanda por getMenu, como no front; o bearer
+  X-Yeshua-Application-Token e preservado literalmente, sem retirar claims
+  nem reassinar. Resposta bem-sucedida sem header novo conserva o token corrente.
+  API de destino decide os acessos. application:* e Clients.Applications ficam
+  somente como compatibilidade antiga; nao filtram operacoes. Consentimentos
+  antigos precisam ser refeitos antes de usar a sessao convencional completa.
+  Tokens ficam cifrados no ticket da Central; cache de app pertence a API e e
+  isolado por usuario/tenant/cliente/concessao/app, ate o prazo OAuth de 5 min.
+  Falha/timeout de Command nunca e repetido automaticamente.
+  Esta decisao substitui filtros MCP e snapshot antecipado por aplicativo
+  descritos nos registros historicos abaixo. SSH nao foi alterado.
+
 Tambem hospeda a ponte administrativa `AgentTasks`, autorizada em 2026-10-23,
 no mesmo processo/container dos agentes. Entradas MCP usam o SDK oficial e
 ficam em Modules/Mcp. O MCP remoto unificado anuncia todas as 24 ferramentas.

@@ -1,10 +1,34 @@
 # OAuth de agentes externos — issue #76
 
+## Sessão normal e transporte MCP
+
+O MCP encaminha o bearer sem interpretá-lo. Ele não decide permissões de
+aplicativo, módulo ou função. A API operacional recebe a chamada em
+POST /api/operations/{nome} e, para negócio, encaminha à API da Central em
+POST /yapi/agents/execute. O contrato das 24 ferramentas permanece igual.
+
+OAuth usa o mesmo LoginHandler e CentralSessionTokenIssuer do login normal.
+A Central guarda o token normal cifrado no ticket OAuth. No primeiro uso de
+um app, a API chama seu getMenu com esse token. O bearer retornado no header
+X-Yeshua-Application-Token segue literalmente nas chamadas seguintes: não há
+remoção de roles, reconstrução de claims ou nova assinatura. Se getMenu não
+emite token novo na resposta bem-sucedida, conserva-se o corrente como no front.
+
+O cache pertence à API, separado por usuário/tenant/cliente/concessão/app e
+token da Central, até o vencimento OAuth de cinco minutos. Depois de reiniciar
+a API, a próxima chamada abre a entrada novamente. Falha não dispara retry de
+Command. 401/403 do app retornam destination_denied, sem exigir novo escopo.
+
+As APIs decidem os acessos. O usuário informa senha somente no formulário da
+Central, nunca em argumentos MCP. OAuth conserva PKCE, CSRF, cliente/retorno
+cadastrados e revogação. Consentimentos antigos precisam ser refeitos uma vez:
+o refresh não amplia silenciosamente o alcance antes limitado por aplicativo.
+
 ## Administração global do datacenter no MCP unificado
 
 O endereço continua sendo `https://playsis.com.br/operational/mcp`, com um único
 plugin de autenticação mista. O catálogo anuncia 24 ferramentas: seis consultas
-anônimas, um executor de negócio com OAuth/aplicativo e 17 ferramentas de
+anônimas, um executor de negócio com sessão da Central e 17 ferramentas de
 administração com OAuth global. Anunciar um método não permite executá-lo.
 
 A permissão **`datacenter.administrar`** significa **Administrador do datacenter**.
@@ -22,26 +46,15 @@ cadastro no OpenIddict depois das migrations; não altera concessões de usuári
 O consentimento administrativo solicita `business:discover datacenter:admin`
 e descreve explicitamente o alcance sobre a instalação e seus tenants.
 
-Quando a mesma conexão do ChatGPT precisa administrar o datacenter **e** executar
-consultas do Presença, os escopos padrão desta instância de teste são:
-`offline_access business:discover datacenter:admin application:Presenca`.
-O campo fica em **Adicionar servidor MCP personalizado → Configurações avançadas
-de OAuth → Escopos padrão**. Uma conexão configurada somente com os escopos
-administrativos não delega operações do Presença; repetir o mesmo consentimento
-sem incluir `application:Presenca` não resolve. Isso não significa falta de um
-perfil específico na consulta: os endpoints `Authorization.User` continuam usando
-o usuário autenticado e as regras normais do aplicativo. O escopo OAuth delimita
-o que essa conexão recebeu autorização para executar.
-
-Esse exemplo é do operador e não deve virar escopo padrão de clientes comuns.
-Um cliente sem autoridade de datacenter não deve solicitar `datacenter:admin`.
-Para outros aplicativos, conferir a allowlist do cliente OAuth e os acessos da
-conta antes de solicitar o respectivo `application:<Aplicativo>`. A listagem de
-metadados continua anônima e não amplia essa allowlist.
+Para um cliente comum, os escopos são offline_access business:discover.
+Para o operador do datacenter: offline_access business:discover datacenter:admin.
+Não é necessário adicionar application:Presenca nem configurar cada app.
+application:* e Clients.Applications ficam somente para compatibilidade do
+cadastro antigo. Não concedem nem removem acessos das operações.
 
 A Central lê a concessão na emissão/renovação e inclui `datacenter_permissions`
 no token somente quando a delegação administrativa foi solicitada e permitida.
-O MCP verifica a assinatura RSA, issuer, audience, tipo `at+jwt`, validade,
+A API operacional verifica a assinatura RSA, issuer, audience, tipo `at+jwt`, validade,
 identidade da delegação, scope e permissão global. Não consulta SQL por
 ferramenta. Access tokens duram no máximo cinco minutos: revogar impede novos
 tokens/renovações; um token já emitido mantém seu prazo residual de até cinco
@@ -231,7 +244,13 @@ O usuario optou por fazer o login no ChatGPT depois. Consentimento, troca de
 codigo feita pelo produto e execucao real como usuario seguem pendentes. Nao
 confundir a prontidao do servidor ou os ensaios com SDK com essa homologacao.
 
-## Registro dos ensaios anteriores
+## Registro histórico dos ensaios anteriores
+
+As seções restantes registram decisões e validações anteriores à revisão de
+sessão de 02/12/2026. Referências ao preparo antecipado, escopos por app e
+verificações no MCP foram substituídas pelo fluxo vigente descrito no início.
+Não usar esse histórico como instrução de configuração atual.
+
 
 Continuidade da [issue #76](https://github.com/playsistemasinteligentes/YeshuaCreator/issues/76)
 na branch `codex/task-85374af22c2449068d7c25b90bb3122e` e na

@@ -1,3 +1,6 @@
+using System.Net.Http.Json;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
@@ -49,7 +52,7 @@ public sealed partial class McpCompatibilityTests
         Assert.AreEqual(true, denied.IsError);
         Assert.IsTrue(denied.Meta!.ToJsonString().Contains("mcp/www_authenticate"));
         Assert.IsTrue(denied.Meta.ToJsonString().Contains("resource_metadata"));
-        Assert.IsTrue(denied.Meta.ToJsonString().Contains("business:discover application:Sample"));
+        Assert.IsTrue(denied.Meta.ToJsonString().Contains("business:discover"));
         var unknown = BusinessFixture.Arguments(); unknown["application"] = "Unknown\" scope=injected";
         var unknownDenied = await client.CallToolAsync("yeshua_business_execute", unknown);
         Assert.IsFalse(unknownDenied.Meta!.ToJsonString().Contains("injected"));
@@ -120,7 +123,7 @@ public sealed partial class McpCompatibilityTests
         for (var restart = 0; restart < 2; restart++)
         {
             await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
-            foreach (var scenario in new[] { "expired", "audience", "issuer", "signature", "type", "legacy", "tenant", "client", "owner", "grant", "scope", "catalog", "corrupt-jwe" })
+            foreach (var scenario in new[] { "expired", "audience", "issuer", "signature", "type", "legacy", "tenant", "client", "owner", "grant", "corrupt-jwe" })
             {
                 await using var invalid = await BusinessConnect(host.PublicUrl, fixture.Token(scenario));
                 var denied = await invalid.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
@@ -152,9 +155,10 @@ public sealed partial class McpCompatibilityTests
 
     private sealed class BusinessFixture
     {
-        private const string Root = "synthetic-unified-business-root-at-least-32-bytes";
+        internal const string Root = "synthetic-unified-business-root-at-least-32-bytes";
         private readonly AgentOAuthOptions options;
         public readonly BusinessDestination Destination = new();
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> AuthenticatedPaths = new();
         public BusinessFixture()
         {
             using var rsa = RSA.Create(2048);
@@ -166,6 +170,12 @@ public sealed partial class McpCompatibilityTests
         public void Configure(IServiceCollection services)
         {
             services.AddUnifiedBusinessExecution(options, Root);
+            services.PostConfigure<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>(AgentOAuthOptions.ResourceScheme,
+                bearer => bearer.Events.OnMessageReceived = context =>
+                {
+                    AuthenticatedPaths.Enqueue(context.Request.Path.Value!);
+                    return Task.CompletedTask;
+                });
             services.AddSingleton<IDelegationRepository, ForbiddenGrantRepository>();
             services.AddSingleton(new TrustedBusinessCatalog([new("Sample", new Uri("https://sample.test/apps/sample/"), Json("""
                 {
@@ -271,14 +281,15 @@ public sealed partial class McpCompatibilityTests
                 }
                 """), [new("Sample.Execute", "existing-policy", "application:Sample", PublicMetadata: true),
                     new("Sample.Hidden", "existing-policy", "application:Sample")]) ]));
-            services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>().ConfigurePrimaryHttpMessageHandler(() => Destination);
+            services.AddHttpClient<CentralBusinessApiClient>()
+                .ConfigurePrimaryHttpMessageHandler(sp => new BusinessApiBackend(options, sp.GetRequiredService<TrustedBusinessCatalog>(), Destination));
         }
         public string Token(string scenario = "valid")
         {
             var expiration = DateTimeOffset.UtcNow.AddMinutes(4);
             var credentials = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = Root }, TimeProvider.System);
             var envelope = credentials.Protect("17", 7, "fixture", "grant-1",
-                [new("Sample", "https://sample.test", "prepared-only-for-tenant-7", expiration, "/apps/sample/")], expiration);
+                "synthetic-central-session", expiration);
             var claims = new Claim[] { new("sub", scenario == "owner" ? "18" : "17"), new("tenantId", scenario == "tenant" ? "8" : "7"),
                 new("client_id", scenario == "client" ? "other" : "fixture"), new("delegation_id", scenario == "grant" ? "other" : "grant-1"),
                 new("token_kind", scenario == "legacy" ? "legacy" : "delegated"), new("delegation_kind", "external_agent"),
@@ -324,11 +335,57 @@ public sealed partial class McpCompatibilityTests
         public Task<Delegation?> FindAsync(string id, CancellationToken cancellationToken) =>
             throw new AssertFailedException("Authorization repository I/O is forbidden after issuance.");
     }
+    // Normal API boundary fixture: authentication is performed here, never by MCP.
+    private sealed class BusinessApiBackend : HttpMessageHandler
+    {
+        private readonly AgentOAuthOptions options;
+        private readonly BusinessMcpReceiver receiver;
+        private readonly MemoryCache cache = new(new MemoryCacheOptions());
+        public BusinessApiBackend(AgentOAuthOptions options, TrustedBusinessCatalog catalog, BusinessDestination destination)
+        {
+            this.options = options;
+            var codec = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = BusinessFixture.Root }, TimeProvider.System);
+            var sender = new AgentApplicationSender(new HttpClient(destination), codec, catalog, cache);
+            receiver = new(catalog, new DelegatedAccess(null, TimeProvider.System, new(true)), sender,
+                new AgentBusinessAudit(NullLogger<AgentBusinessAudit>.Instance));
+        }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.AreEqual("https://central.test/yapi/agents/execute", request.RequestUri!.AbsoluteUri);
+            try
+            {
+                var principal = new JwtSecurityTokenHandler { MapInboundClaims = false }.ValidateToken(request.Headers.Authorization?.Parameter,
+                    new TokenValidationParameters
+                    {
+                        ValidateIssuer = true, ValidIssuer = options.Issuer, ValidateAudience = true, ValidAudience = options.Resource,
+                        ValidateLifetime = true, ClockSkew = TimeSpan.Zero, IssuerSigningKey = options.SigningKey(), ValidTypes = ["at+jwt"]
+                    }, out _);
+                var command = await request.Content!.ReadFromJsonAsync<ExecuteBusinessOperation>(cancellationToken: ct);
+                var result = await receiver.ExecuteAsync(principal, command!, ct);
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(result) };
+            }
+            catch (Exception error) when (error is BusinessAccessException or SecurityTokenException or ArgumentException)
+            {
+                var response = new HttpResponseMessage(HttpStatusCode.Unauthorized);
+                response.Headers.TryAddWithoutValidation("WWW-Authenticate", "Bearer resource_metadata=\"" + AgentResourceAuthentication.MetadataUri(options) + "\", scope=\"business:discover\"");
+                return response;
+            }
+        }
+        protected override void Dispose(bool disposing) { if (disposing) cache.Dispose(); base.Dispose(disposing); }
+    }
     private sealed class BusinessDestination : HttpMessageHandler
     {
         public int Calls;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            if (request.Method == HttpMethod.Get)
+            {
+                Assert.AreEqual("https://sample.test/apps/sample/yapi/getMenu", request.RequestUri!.AbsoluteUri);
+                Assert.AreEqual("synthetic-central-session", request.Headers.Authorization!.Parameter);
+                var session = new HttpResponseMessage(HttpStatusCode.OK);
+                session.Headers.Add("X-Yeshua-Application-Token", "prepared-only-for-tenant-7");
+                return Task.FromResult(session);
+            }
             Assert.AreEqual("https://sample.test/apps/sample/yapi/Sample/Execute", request.RequestUri!.AbsoluteUri);
             Assert.AreEqual("prepared-only-for-tenant-7", request.Headers.Authorization!.Parameter);
             Calls++;
