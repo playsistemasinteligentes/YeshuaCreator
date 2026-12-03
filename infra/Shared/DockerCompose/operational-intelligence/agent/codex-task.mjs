@@ -67,8 +67,11 @@ export async function executeTask(input, codex, emit) {
 }
 
 export function codexConfiguration(input, environment = process.env) {
-  const config = input.chatGptAuthentication
-    ? { forced_login_method: 'chatgpt', cli_auth_credentials_store: 'file' } : {};
+  const config = {
+    model_reasoning_effort: 'xhigh',
+    ...(input.chatGptAuthentication
+      ? { forced_login_method: 'chatgpt', cli_auth_credentials_store: 'file' } : {}),
+  };
   if (environment.OPERATIONAL_INTELLIGENCE_MCP_URL) {
     config.mcp_servers = {
       yeshua_operational: {
