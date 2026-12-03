@@ -11,14 +11,17 @@ public sealed class TrustedBusinessCatalog
 {
     internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, Uri Target, string Grant, string Scope, JsonSchema Validator, bool PublicMetadata);
     private readonly FrozenDictionary<(string, string), Entry> entries;
+    private readonly FrozenDictionary<string, Uri> applicationAddresses;
 
     public sealed record Source(string Application, Uri BaseAddress, JsonElement OpenApi,
         IReadOnlyList<BusinessExposure> Exposures);
 
     public TrustedBusinessCatalog(IEnumerable<Source> sources)
     {
+        var registered = sources.ToArray();
+        applicationAddresses = registered.ToFrozenDictionary(source => source.Application, source => source.BaseAddress, StringComparer.Ordinal);
         var result = new Dictionary<(string, string), Entry>();
-        foreach (var source in sources)
+        foreach (var source in registered)
         {
             if (string.IsNullOrWhiteSpace(source.Application) || !source.BaseAddress.IsAbsoluteUri
                 || source.BaseAddress.Scheme != "https" || !ValidBasePath(source.BaseAddress)
@@ -82,6 +85,8 @@ public sealed class TrustedBusinessCatalog
     public IReadOnlyList<BusinessOperation> PublicOperations(string? application = null) => entries.Values
         .Where(e => e.PublicMetadata && (application is null || e.Contract.Application == application))
         .Select(e => e.Contract).OrderBy(c => c.Application).ThenBy(c => c.Id).ToArray();
+    // Fixed transport address from the same reviewed catalog, including apps without exposures.
+    public Uri ApplicationBaseAddress(string application) => applicationAddresses[application];
     internal IEnumerable<Entry> Entries => entries.Values;
     internal Entry? Find(string app, string operation) => entries.GetValueOrDefault((app, operation));
     private static bool Flag(JsonElement element, string key) => element.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.True;

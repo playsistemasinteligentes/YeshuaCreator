@@ -5,7 +5,8 @@
 O MCP encaminha o bearer sem interpretá-lo. Ele não decide permissões de
 aplicativo, módulo ou função. A API operacional recebe a chamada em
 POST /api/operations/{nome} e, para negócio, encaminha à API da Central em
-POST /yapi/agents/execute. O contrato das 24 ferramentas permanece igual.
+POST /yapi/agents/execute, relativo a base da Central no catalogo revisado
+(em producao /apps/central/). O issuer OAuth nao e a base da API de negocio. O contrato das 24 ferramentas permanece igual.
 
 OAuth usa o mesmo LoginHandler e CentralSessionTokenIssuer do login normal.
 A Central guarda o token normal cifrado no ticket OAuth. No primeiro uso de
