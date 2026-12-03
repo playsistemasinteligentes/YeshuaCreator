@@ -8,7 +8,7 @@ public static class AgentTaskServiceCollectionExtensions
     public static IServiceCollection AddAgentTasks(this IServiceCollection services)
     {
         services.AddOptions<AgentTaskOptions>().BindConfiguration(AgentTaskOptions.SectionName)
-            .Validate(options => options.PollSeconds > 0 && options.MaxTurnSeconds > 0, "Agent time limits must be positive.")
+            .Validate(options => options.PollSeconds > 0 && options.HeartbeatStaleSeconds >= 45, "Agent observation intervals must be valid.")
             .Validate(options => options.MaxMessageChars is > 0 and <= 64000 && options.MaxResponseChars is > 0 and <= 256000,
                 "Agent message bounds must be valid.")
             .Validate(options => options.MaxPendingMessages > 0, "Agent pending limit must be positive.")

@@ -85,7 +85,7 @@ public sealed class AgentTaskExecutionControl
         }
         await cancel;
         return new(command.TaskId, command.RequestId, "RestartRequested",
-            "Interrupcao solicitada somente para esta execucao. Aguarde Interrupted em yeshua_task_read. Confira o workspace antes de enviar uma nova ordem. Nenhum trabalho foi repetido e nenhum container foi reiniciado.");
+            "Interrupcao solicitada somente para esta execucao. Aguarde Cancelled/ManualCancellation em yeshua_task_read. Confira o workspace antes de enviar uma nova ordem. Nenhum trabalho foi repetido e nenhum container foi reiniciado.");
     }
 
     private bool Finish(Execution execution)

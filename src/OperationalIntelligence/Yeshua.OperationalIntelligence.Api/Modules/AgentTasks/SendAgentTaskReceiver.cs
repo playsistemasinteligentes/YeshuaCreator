@@ -22,6 +22,7 @@ public sealed class SendAgentTaskReceiver(IAgentTaskRepository repository, IOpti
             throw new ArgumentException("O servidor permite somente diagnostico. Escrita no workspace nao esta habilitada.");
         if (command.Title?.Length > 160)
             throw new ArgumentException("title deve ter ate 160 caracteres.");
+        AgentTaskExecutionLimit.Validate(command.ExecutionLimitSeconds);
         if (command.BaseRef is not null)
         {
             if (command.Mode != "workspace-write")

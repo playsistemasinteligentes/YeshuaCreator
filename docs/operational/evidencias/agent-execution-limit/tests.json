@@ -1,0 +1,1211 @@
+{
+  "recordedAtUtc": "2026-12-03T19:55:58.713638+00:00",
+  "baseHead": "786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e",
+  "branch": "codex/task-e8121000bc8e4be8ae6053b3505ab6ee",
+  "publicationVerified": false,
+  "sqlServerExercised": false,
+  "runsOverlap": true,
+  "runs": [
+    {
+      "source": "operational-final.trx",
+      "command": "dotnet test tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/Yeshua.OperationalIntelligence.Api.Tests.csproj --no-restore --logger \"trx;LogFileName=operational-final.trx\" --results-directory /tmp/agent-limit-results --blame-hang-timeout 60s --nologo",
+      "exitCode": 0,
+      "outcome": "Completed",
+      "counters": {
+        "total": "143",
+        "executed": "139",
+        "passed": "139",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T19:45:59.8799737+00:00",
+        "queuing": "2026-12-03T19:45:59.8799738+00:00",
+        "start": "2026-12-03T19:45:56.9761496+00:00",
+        "finish": "2026-12-03T19:49:31.6777972+00:00"
+      },
+      "tests": [
+        {
+          "testName": "CanCollectRequiresRuntimeSourceOrSelector",
+          "outcome": "Passed",
+          "duration": "00:00:00.0072928"
+        },
+        {
+          "testName": "ActualPublicInterfaceAndTelemetryResultsMatchAdvertisedContracts",
+          "outcome": "Passed",
+          "duration": "00:00:00.5261257"
+        },
+        {
+          "testName": "LoginCompletionBeforeReceiptIsNotLost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0074632"
+        },
+        {
+          "testName": "PrivateMcpAdvertisesBaseRefAndWorkerReceivesExactM00CommitOnce",
+          "outcome": "Passed",
+          "duration": "00:00:08.4006883"
+        },
+        {
+          "testName": "ExplicitCancellationClosesOnlyThePendingLogin",
+          "outcome": "Passed",
+          "duration": "00:00:00.0035187"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (../main)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000992"
+        },
+        {
+          "testName": "OptionalNativeCodexProbeUsesEmptyHomeAndDoesNotStartLoginOrModel",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0281680"
+        },
+        {
+          "testName": "LegacyGlobalTimeoutConfigurationCannotLimitAnyOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0676417"
+        },
+        {
+          "testName": "ExplicitBaseFlowsThroughToolQueueAndReadAndParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.0193987"
+        },
+        {
+          "testName": "MissingCredentialsFailBeforeAnyRequestAndApiErrorsDoNotExposeBodies",
+          "outcome": "Passed",
+          "duration": "00:00:00.0022388"
+        },
+        {
+          "testName": "ExplicitBaseFetchesCommitOutsideMain (sha)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2783187"
+        },
+        {
+          "testName": "NewTaskDefaultsToFetchedMainInAnIsolatedCheckout",
+          "outcome": "Passed",
+          "duration": "00:00:00.1520906"
+        },
+        {
+          "testName": "AuthenticatedFetchKeepsCredentialOutOfRemoteConfigAndErrors",
+          "outcome": "Passed",
+          "duration": "00:00:00.1981333"
+        },
+        {
+          "testName": "HeartbeatStalenessNeverCancelsAndHeartbeatDoesNotReplaceProgress",
+          "outcome": "Passed",
+          "duration": "00:00:00.0041728"
+        },
+        {
+          "testName": "ShutdownCancelsPendingLoginWithoutMakingOldAccountRunnable",
+          "outcome": "Passed",
+          "duration": "00:00:00.0116209"
+        },
+        {
+          "testName": "MissingRefOrAccessFailsBeforeCheckoutAndLeavesNoPartialTask (True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0652163"
+        },
+        {
+          "testName": "ExcerptAndContinuationPreserveBlankLinesAndOriginalLineNumbers",
+          "outcome": "Passed",
+          "duration": "00:00:00.0017393"
+        },
+        {
+          "testName": "ProductionPublicCatalogIncludesReadOnlyIndexedSources",
+          "outcome": "Passed",
+          "duration": "00:00:23.1578879"
+        },
+        {
+          "testName": "LostContinuationCannotStartANewConversation",
+          "outcome": "Passed",
+          "duration": "00:00:00.0256193"
+        },
+        {
+          "testName": "CursorCannotMutateExecutionOrContainFreeformInput",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010439"
+        },
+        {
+          "testName": "DisabledChatGptModeDoesNotStartAnAccountProcess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0052592"
+        },
+        {
+          "testName": "GetWorksWithoutAQueryAndDoesNotTreatOtherParametersAsToolNames",
+          "outcome": "Passed",
+          "duration": "00:00:02.5804768"
+        },
+        {
+          "testName": "UnsafeAuthorizationAddressIsNeverReturned",
+          "outcome": "Passed",
+          "duration": "00:00:00.0067874"
+        },
+        {
+          "testName": "MissingExplicitRefNeverFallsBackToPreviouslyFetchedBase",
+          "outcome": "Passed",
+          "duration": "00:00:00.2005537"
+        },
+        {
+          "testName": "DevelopmentKeepsItsOriginalTaskBranchAndDoesNotPublishWhenDisabled",
+          "outcome": "Passed",
+          "duration": "00:00:00.4272865"
+        },
+        {
+          "testName": "SqlDiscoveryPinsBuildsReadsStoredCodeAndBoundsCyclicRelations",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0423599"
+        },
+        {
+          "testName": "BuildRuntimeUsesLabelsAndEscapedIdentityFilters",
+          "outcome": "Passed",
+          "duration": "00:00:00.0047105"
+        },
+        {
+          "testName": "GitMetadataSymlinkIsRejectedBeforeFetching",
+          "outcome": "Passed",
+          "duration": "00:00:00.1729021"
+        },
+        {
+          "testName": "ReadWithoutContentDoesNotLoadSourceBodies",
+          "outcome": "Passed",
+          "duration": "00:00:00.0062793"
+        },
+        {
+          "testName": "FailedSwitchPersistsTechnicalPauseAcrossApiRestartWithoutLeakingErrors",
+          "outcome": "Passed",
+          "duration": "00:00:00.0087446"
+        },
+        {
+          "testName": "MissingRefOrAccessFailsBeforeCheckoutAndLeavesNoPartialTask (False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1022914"
+        },
+        {
+          "testName": "StatusUsesSameLokiEventsAndKeepsReceiptWhenObservabilityUnavailable",
+          "outcome": "Passed",
+          "duration": "00:00:00.0133775"
+        },
+        {
+          "testName": "RejectsUnsafeAndInvalidOrdersBeforePersistence",
+          "outcome": "Passed",
+          "duration": "00:00:00.0048773"
+        },
+        {
+          "testName": "CreatesOnlyADraftPullRequestToTheConfiguredBase",
+          "outcome": "Passed",
+          "duration": "00:00:00.0939941"
+        },
+        {
+          "testName": "LegacyInitializeIsHandledByStandardTransport",
+          "outcome": "Passed",
+          "duration": "00:00:07.6581913"
+        },
+        {
+          "testName": "DiscoveryContractIncludesEveryFilterAndValidatesEveryReturnedPage",
+          "outcome": "Passed",
+          "duration": "00:00:21.1311851"
+        },
+        {
+          "testName": "StaleSnapshotDoesNotPretendQueueIsHealthy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0003205"
+        },
+        {
+          "testName": "UnifiedExecutionValidatesTokensAndTenantsLocallyAcrossFreshHosts",
+          "outcome": "Passed",
+          "duration": "00:00:05.0704024"
+        },
+        {
+          "testName": "DirectHttpControlCannotBypassTheSameDatacenterPermission",
+          "outcome": "Passed",
+          "duration": "00:00:03.6129132"
+        },
+        {
+          "testName": "NewDefaultMainFetchesRemoteChangesMissingFromTheSeed",
+          "outcome": "Passed",
+          "duration": "00:00:00.3384884"
+        },
+        {
+          "testName": "StaleMutationCannotDisconnectNewlyAuthorizedAccount",
+          "outcome": "Passed",
+          "duration": "00:00:00.0138771"
+        },
+        {
+          "testName": "RestartIsScopedToExactOrderAndCannotInterruptItsSuccessor",
+          "outcome": "Passed",
+          "duration": "00:00:00.0030082"
+        },
+        {
+          "testName": "ValidCommandsNeedOnlyPrivateConnectionAndInvalidCommandsNeverReachBridge",
+          "outcome": "Passed",
+          "duration": "00:00:00.0193914"
+        },
+        {
+          "testName": "CompletedExecutionIsNoLongerRestartable",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009027"
+        },
+        {
+          "testName": "ExplicitBaseFetchesCommitOutsideMain (feature/m00)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7767334"
+        },
+        {
+          "testName": "CatalogDiscoversNewPanelsAndNormalizesSemanticAndTechnicalMetadata",
+          "outcome": "Passed",
+          "duration": "00:00:00.0665906"
+        },
+        {
+          "testName": "DeniedGitHubAccessBlocksPreparationWithoutPublishingResponseBody",
+          "outcome": "Passed",
+          "duration": "00:00:00.1025027"
+        },
+        {
+          "testName": "ResumeFetchesMissingRemoteBranchButRejectsUnrelatedHeadWithoutReset",
+          "outcome": "Passed",
+          "duration": "00:00:00.3467189"
+        },
+        {
+          "testName": "OldOrderRunsBeyondThirtyMinutesWithoutTimerOrReplayAndCompletes",
+          "outcome": "Passed",
+          "duration": "00:00:00.0833758"
+        },
+        {
+          "testName": "ParserFindsNestedSanitizedItemEvidence",
+          "outcome": "Passed",
+          "duration": "00:00:00.0573407"
+        },
+        {
+          "testName": "FunctionReadStartsAtTheDeclarationAndContinuesWithoutChangingSnapshot",
+          "outcome": "Passed",
+          "duration": "00:00:00.0023468"
+        },
+        {
+          "testName": "RawAuthenticationErrorsAreNotPublished",
+          "outcome": "Passed",
+          "duration": "00:00:00.0936241"
+        },
+        {
+          "testName": "CancellationStopsAdapterAndItsChildWithoutCallingAnyModel",
+          "outcome": "Passed",
+          "duration": "00:00:00.1328721"
+        },
+        {
+          "testName": "InvalidBaseNeverQueuesWork",
+          "outcome": "Passed",
+          "duration": "00:00:00.0013820"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (refs/heads/../main)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000981"
+        },
+        {
+          "testName": "UnavailableOrInvalidReportProducesExplicitErrorWithoutDisclosingContents (missing)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0139799"
+        },
+        {
+          "testName": "PrivateMcpMediatesAccountSwitchAndPreservesTaskAndThreadWithoutReplayingOrders",
+          "outcome": "Passed",
+          "duration": "00:00:06.0541445"
+        },
+        {
+          "testName": "ParserListsOneLatestEvidencePerSickItem",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019043"
+        },
+        {
+          "testName": "ConfirmationAndValidArgumentsAreRequiredBeforeAnyMutation",
+          "outcome": "Passed",
+          "duration": "00:00:00.0068707"
+        },
+        {
+          "testName": "RecentProgressKeepsQueueHealthy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0002238"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (HEAD~1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0001228"
+        },
+        {
+          "testName": "SqlAndAgentTypedResultsMatchSchemasAndMissingEvidenceIsRejected",
+          "outcome": "Passed",
+          "duration": "00:00:00.0079378"
+        },
+        {
+          "testName": "PublicConnectionCannotSubmitTasksEvenWhenForwardedHeadersClaimLoopback",
+          "outcome": "Passed",
+          "duration": "00:00:03.1435644"
+        },
+        {
+          "testName": "ItemDiagnosisCorrelatesRetriesByStableRootOperationIdAndTenant",
+          "outcome": "Passed",
+          "duration": "00:00:00.0164260"
+        },
+        {
+          "testName": "GenericSelfHttpDispatcherIsGoneOnBothListeners",
+          "outcome": "Passed",
+          "duration": "00:00:02.1139488"
+        },
+        {
+          "testName": "VersionedDeployDashboardIsDiscoveredWithoutPerPanelAdapter",
+          "outcome": "Passed",
+          "duration": "00:00:00.0112238"
+        },
+        {
+          "testName": "ReusesExistingPullRequestAndDoesNotReopenAClosedOne",
+          "outcome": "Passed",
+          "duration": "00:00:00.0057264"
+        },
+        {
+          "testName": "FailureIsSavedWithoutLeakingInternalExceptionOrRetrying",
+          "outcome": "Passed",
+          "duration": "00:00:00.0017527"
+        },
+        {
+          "testName": "NumberedSelectionReadsTheDisplayedTaskWithoutSendingOrdersOrSharingSelection",
+          "outcome": "Passed",
+          "duration": "00:00:00.0139114"
+        },
+        {
+          "testName": "UnifiedPublishedCatalogDiscoversRealContractsAndRejectsCredentials",
+          "outcome": "Passed",
+          "duration": "00:00:03.7127396"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (main:refs/heads/main)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004446"
+        },
+        {
+          "testName": "ExplicitLimitPausesAndExplicitContinuationPreservesThreadCheckpointAndHasNoInheritedLimit",
+          "outcome": "Passed",
+          "duration": "00:00:00.0140956"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (--upload-pack=bad)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0014480"
+        },
+        {
+          "testName": "AnotherAccountsTokenCannotBeUsedAsTheAgent",
+          "outcome": "Passed",
+          "duration": "00:00:00.0063505"
+        },
+        {
+          "testName": "SharedContentBudgetAppliesAcrossFilesAndTextCandidatesAreNotFacts",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016812"
+        },
+        {
+          "testName": "CollectLimitsTimeRangeAndVolume",
+          "outcome": "Passed",
+          "duration": "00:00:00.0613206"
+        },
+        {
+          "testName": "QueryResolvesVersionCommitAndRecordCountFromLokiLabels",
+          "outcome": "Passed",
+          "duration": "00:00:00.0177171"
+        },
+        {
+          "testName": "PublicLinkBaseRejectsCredentialsQueriesAndFragments",
+          "outcome": "Passed",
+          "duration": "00:00:00.0066110"
+        },
+        {
+          "testName": "ReadOnlyRepositoryAccessIsInsufficientForPublishing",
+          "outcome": "Passed",
+          "duration": "00:00:00.0014880"
+        },
+        {
+          "testName": "ConfirmedLogoutPausesQueuedWorkAndNeverDeletesNativeSessions",
+          "outcome": "Passed",
+          "duration": "00:00:00.0073011"
+        },
+        {
+          "testName": "HealthyQueueCanContainCriticalSickItemsWithoutBecomingBlocked",
+          "outcome": "Passed",
+          "duration": "00:00:00.0065683"
+        },
+        {
+          "testName": "SshTransportRejectsRootFreeformDestinationsAndRelativeKeysBeforeStartingProcess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019159"
+        },
+        {
+          "testName": "DatacenterAccessRequiresGlobalPermissionScopeAndValidCentralOAuthSignature",
+          "outcome": "Passed",
+          "duration": "00:00:02.8877435"
+        },
+        {
+          "testName": "ChatGptProcessesUseSharedHomeAndDoNotInheritApiOrServiceSecrets",
+          "outcome": "Passed",
+          "duration": "00:00:00.0021254"
+        },
+        {
+          "testName": "NeitherAdapterAcceptsAnApplicationQueryOrArbitraryToolDispatch",
+          "outcome": "Passed",
+          "duration": "00:00:02.8144151"
+        },
+        {
+          "testName": "DiscoversAccessAndReadsCurrentInterfaceInsteadOfPreparedInstructions",
+          "outcome": "Passed",
+          "duration": "00:00:00.0068427"
+        },
+        {
+          "testName": "DisablingMcpAlsoDisablesTheExplorerGetAdapter",
+          "outcome": "Passed",
+          "duration": "00:00:05.7327451"
+        },
+        {
+          "testName": "InvalidMessagesAreRejectedBeforeCallingTheTool",
+          "outcome": "Passed",
+          "duration": "00:00:04.1899149"
+        },
+        {
+          "testName": "UnifiedPrivateExecutionUsesTheSameOAuthWithoutTurningItIntoAdministrativeAccess",
+          "outcome": "Passed",
+          "duration": "00:00:02.3538675"
+        },
+        {
+          "testName": "StatusProjectsOnlySafeAccountAndLimitFields",
+          "outcome": "Passed",
+          "duration": "00:00:00.0608095"
+        },
+        {
+          "testName": "OversizedPublicSourceIsNotSilentlyTruncated",
+          "outcome": "Passed",
+          "duration": "00:00:00.0036837"
+        },
+        {
+          "testName": "RestartPersistsInterruptionAndNextOrderCanResumeSameThreadWithoutReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0078592"
+        },
+        {
+          "testName": "GetEchoesOnlyTheTestMessageAndCallsTheExistingHealthToolWithoutLogin",
+          "outcome": "Passed",
+          "duration": "00:00:03.1001680"
+        },
+        {
+          "testName": "ReadOnlyPrivateToolReturnsPartialAndStaleEvidenceWithoutChangingReport",
+          "outcome": "Passed",
+          "duration": "00:00:00.1076532"
+        },
+        {
+          "testName": "GetAndMcpExposeEquivalentPublicEvidenceAndRejectExtraArguments",
+          "outcome": "Passed",
+          "duration": "00:00:03.2304235"
+        },
+        {
+          "testName": "MainAndOtherRemotesCannotBePublished",
+          "outcome": "Passed",
+          "duration": "00:00:00.2286105"
+        },
+        {
+          "testName": "BrowserAttributionAndRefreshReturnCurrentGuideWithoutChangingToolArguments",
+          "outcome": "Passed",
+          "duration": "00:00:02.8685741"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (https://other/repo)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004399"
+        },
+        {
+          "testName": "StdioHandshakeAndEarlyLoginNotificationWorkWithoutNetworkOrCredentials",
+          "outcome": "Passed",
+          "duration": "00:00:00.2047648"
+        },
+        {
+          "testName": "DisabledMcpDoesNotExposeTheGetAdapter",
+          "outcome": "Passed",
+          "duration": "00:00:02.1433904"
+        },
+        {
+          "testName": "RestartMarksInFlightWorkInterruptedWithoutReplayingIt",
+          "outcome": "Passed",
+          "duration": "00:00:00.0024635"
+        },
+        {
+          "testName": "ExplicitLoginPausesDispatchAndKeepsOneIdempotentAuthorization",
+          "outcome": "Passed",
+          "duration": "00:00:00.0446791"
+        },
+        {
+          "testName": "HealthFailureReturnsUnavailableWithoutRawDiagnostics",
+          "outcome": "Passed",
+          "duration": "00:00:07.2527928"
+        },
+        {
+          "testName": "FailedCompletionWriteDoesNotLeaveQueuePermanentlyBlockedOrReplayWork",
+          "outcome": "Passed",
+          "duration": "00:00:01.0146372"
+        },
+        {
+          "testName": "PrivateRecoveryInterruptsExactOrderWithoutReplayAndPublicRecoveryIsDenied",
+          "outcome": "Passed",
+          "duration": "00:00:06.3069382"
+        },
+        {
+          "testName": "UnknownArgumentsAndInvalidTypesAreRejected",
+          "outcome": "Passed",
+          "duration": "00:00:00.0011172"
+        },
+        {
+          "testName": "OfficialClientDiscoversTheCompleteProductionCatalogWithoutQueryingData",
+          "outcome": "Passed",
+          "duration": "00:00:15.0110217"
+        },
+        {
+          "testName": "ReadingNeverQueuesWorkAndRejectsUnboundedQueries",
+          "outcome": "Passed",
+          "duration": "00:00:00.0013446"
+        },
+        {
+          "testName": "AppDispatchOnlyForwardsAndDestinationDenialDoesNotBecomeAnAdminChallenge",
+          "outcome": "Passed",
+          "duration": "00:00:02.6968311"
+        },
+        {
+          "testName": "BrowserAndOfficialMcpClientReceiveTheSameCompleteDocumentWithoutLogin",
+          "outcome": "Passed",
+          "duration": "00:00:02.3215401"
+        },
+        {
+          "testName": "PublicAndSpoofedConnectionsCannotDiscoverOrCallDeploy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0070008"
+        },
+        {
+          "testName": "UnavailableOrInvalidReportProducesExplicitErrorWithoutDisclosingContents (invalid-json)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0101223"
+        },
+        {
+          "testName": "ResumePreservesLocalCommitsAndDoesNotCloneOrRepeatWork",
+          "outcome": "Passed",
+          "duration": "00:00:00.8359108"
+        },
+        {
+          "testName": "InvalidTaskArgumentsReturnToolErrorsWithoutExecution",
+          "outcome": "Passed",
+          "duration": "00:00:03.9270142"
+        },
+        {
+          "testName": "MissingContinuationWorkspaceIsNotReplacedAndObserveDoesNotClone",
+          "outcome": "Passed",
+          "duration": "00:00:00.0029105"
+        },
+        {
+          "testName": "CollectCorrelatesRuntimeLogWithConfirmedSourceVersion",
+          "outcome": "Passed",
+          "duration": "00:00:00.0619228"
+        },
+        {
+          "testName": "RestartRequiresConfirmationValidTargetAndEnabledAgent",
+          "outcome": "Passed",
+          "duration": "00:00:00.0067048"
+        },
+        {
+          "testName": "AbsoluteNextUrlPreservesEncodedFiltersAndPinnedSnapshot",
+          "outcome": "Passed",
+          "duration": "00:00:00.0095035"
+        },
+        {
+          "testName": "UnavailableOrInvalidReportProducesExplicitErrorWithoutDisclosingContents (invalid-report)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0040607"
+        },
+        {
+          "testName": "ActualNginxRoutesBusinessExecutionToCentralPrefixAndKeepsBearerIntact",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0095578"
+        },
+        {
+          "testName": "ExplicitBaseFetchesCommitOutsideMain (refs/pull/63/head)",
+          "outcome": "Passed",
+          "duration": "00:00:00.4275370"
+        },
+        {
+          "testName": "AuthorizedDatacenterOperatorUsesThePublicMcpWithoutBypassingBusinessPermissions",
+          "outcome": "Passed",
+          "duration": "00:00:03.3776619"
+        },
+        {
+          "testName": "DiscoveryPreservesTheExactBuildAndPagesWithoutReadingWholeRepository",
+          "outcome": "Passed",
+          "duration": "00:00:00.0053440"
+        },
+        {
+          "testName": "HostShutdownAndManualCancellationHaveDifferentReasonsAndNeverReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0035466"
+        },
+        {
+          "testName": "BundleSeparatesRuntimeFactsInferencesAndGaps",
+          "outcome": "Passed",
+          "duration": "00:00:00.0640949"
+        },
+        {
+          "testName": "ExplicitBaseFetchesCommitOutsideMain (refs/heads/feature/m00)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5483010"
+        },
+        {
+          "testName": "UnsafeRefIsRejected (refs/yeshua/base)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0001382"
+        },
+        {
+          "testName": "AuthenticatesTheDedicatedUserAndChecksRepositoryAccess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0489656"
+        },
+        {
+          "testName": "PrivateConnectionQueuesOnceReadsProgressAndContinuesExactConversation",
+          "outcome": "Passed",
+          "duration": "00:00:05.9000608"
+        },
+        {
+          "testName": "BacklogWithoutProgressIsAQueueDisease",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004502"
+        },
+        {
+          "testName": "GetPostAndOfficialMcpClientReturnTheSameEvidenceAndRejectMalformedFilters",
+          "outcome": "Passed",
+          "duration": "00:00:02.7691370"
+        },
+        {
+          "testName": "NginxPublicRouteCannotPromoteBearerOrForwardedHeadersToAdministrativeMcp",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0190915"
+        },
+        {
+          "testName": "ExplicitBaseFetchesCommitOutsideMain (refs/tags/m00)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7107600"
+        },
+        {
+          "testName": "OfficialClientDiscoversPublicHealthWithSchemasAndSafetyAnnotations",
+          "outcome": "Passed",
+          "duration": "00:00:05.8568516"
+        },
+        {
+          "testName": "ConventionalCentralPermissionAuthorizesLocallyWithoutOAuthAppScopes",
+          "outcome": "Passed",
+          "duration": "00:00:02.2947153"
+        },
+        {
+          "testName": "ActiveOrClaimingTaskPreventsAnyAuthenticationMutation",
+          "outcome": "Passed",
+          "duration": "00:00:00.0023982"
+        },
+        {
+          "testName": "AllAdministrativeToolsAreDiscoverableButAnonymousCallsNeverReachTheirBackends",
+          "outcome": "Passed",
+          "duration": "00:00:02.6265962"
+        },
+        {
+          "testName": "InvalidStructuredLimitsNeverQueueAndLimitParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.1130610"
+        },
+        {
+          "testName": "UnavailableOrInvalidReportProducesExplicitErrorWithoutDisclosingContents (too-large)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0044137"
+        },
+        {
+          "testName": "UnifiedCatalogIsAnonymousExplicitAndDoesNotGrantAdministrativeAccess",
+          "outcome": "Passed",
+          "duration": "00:00:20.9755105"
+        },
+        {
+          "testName": "DisabledExecutionDoesNotQueueOrders",
+          "outcome": "Passed",
+          "duration": "00:00:00.0008748"
+        },
+        {
+          "testName": "SameMcpSessionExecutesAppAndLocalToolsWithoutRewritingItsBearer",
+          "outcome": "Passed",
+          "duration": "00:00:02.8597917"
+        },
+        {
+          "testName": "CancelAndTimeoutLeaveQueuePausedWithoutReusingOldAccount",
+          "outcome": "Passed",
+          "duration": "00:00:01.0060417"
+        }
+      ]
+    },
+    {
+      "source": "agent-mcp-final.trx",
+      "command": "dotnet test tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/Yeshua.OperationalIntelligence.Api.Tests.csproj --no-restore --filter \"FullyQualifiedName~AgentTask|FullyQualifiedName~CodexTaskExecutor|FullyQualifiedName~McpCompatibility\" --logger \"trx;LogFileName=agent-mcp-final.trx\" --results-directory /tmp/agent-limit-results --nologo",
+      "exitCode": 0,
+      "outcome": "Completed",
+      "counters": {
+        "total": "49",
+        "executed": "47",
+        "passed": "47",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T19:50:24.0067301+00:00",
+        "queuing": "2026-12-03T19:50:24.0067302+00:00",
+        "start": "2026-12-03T19:50:22.4525477+00:00",
+        "finish": "2026-12-03T19:53:12.4306464+00:00"
+      },
+      "tests": [
+        {
+          "testName": "RuntimeInterruptionPreservesWorkspaceAndThreadAndReportsHeartbeatSeparately",
+          "outcome": "Passed",
+          "duration": "00:00:00.0456437"
+        },
+        {
+          "testName": "FailureIsSavedWithoutLeakingInternalExceptionOrRetrying",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016784"
+        },
+        {
+          "testName": "UnifiedPrivateExecutionUsesTheSameOAuthWithoutTurningItIntoAdministrativeAccess",
+          "outcome": "Passed",
+          "duration": "00:00:08.2462985"
+        },
+        {
+          "testName": "CancellationStopsAdapterAndItsChildWithoutCallingAnyModel",
+          "outcome": "Passed",
+          "duration": "00:00:00.1580881"
+        },
+        {
+          "testName": "AppDispatchOnlyForwardsAndDestinationDenialDoesNotBecomeAnAdminChallenge",
+          "outcome": "Passed",
+          "duration": "00:00:02.7526209"
+        },
+        {
+          "testName": "NginxPublicRouteCannotPromoteBearerOrForwardedHeadersToAdministrativeMcp",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0628096"
+        },
+        {
+          "testName": "FailedCompletionWriteDoesNotLeaveQueuePermanentlyBlockedOrReplayWork",
+          "outcome": "Passed",
+          "duration": "00:00:01.0123035"
+        },
+        {
+          "testName": "ProductionPublicCatalogIncludesReadOnlyIndexedSources",
+          "outcome": "Passed",
+          "duration": "00:00:02.7786400"
+        },
+        {
+          "testName": "LegacyInitializeIsHandledByStandardTransport",
+          "outcome": "Passed",
+          "duration": "00:00:12.1187355"
+        },
+        {
+          "testName": "RestartPersistsInterruptionAndNextOrderCanResumeSameThreadWithoutReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039444"
+        },
+        {
+          "testName": "AllAdministrativeToolsAreDiscoverableButAnonymousCallsNeverReachTheirBackends",
+          "outcome": "Passed",
+          "duration": "00:00:02.5773186"
+        },
+        {
+          "testName": "InvalidTaskArgumentsReturnToolErrorsWithoutExecution",
+          "outcome": "Passed",
+          "duration": "00:00:04.7678376"
+        },
+        {
+          "testName": "DiscoveryContractIncludesEveryFilterAndValidatesEveryReturnedPage",
+          "outcome": "Passed",
+          "duration": "00:00:19.5607838"
+        },
+        {
+          "testName": "CompletedExecutionIsNoLongerRestartable",
+          "outcome": "Passed",
+          "duration": "00:00:00.0021347"
+        },
+        {
+          "testName": "GenericSelfHttpDispatcherIsGoneOnBothListeners",
+          "outcome": "Passed",
+          "duration": "00:00:03.0081002"
+        },
+        {
+          "testName": "DatacenterAccessRequiresGlobalPermissionScopeAndValidCentralOAuthSignature",
+          "outcome": "Passed",
+          "duration": "00:00:02.7502844"
+        },
+        {
+          "testName": "PrivateMcpAdvertisesBaseRefAndWorkerReceivesExactM00CommitOnce",
+          "outcome": "Passed",
+          "duration": "00:00:05.0796002"
+        },
+        {
+          "testName": "OfficialClientDiscoversPublicHealthWithSchemasAndSafetyAnnotations",
+          "outcome": "Passed",
+          "duration": "00:00:14.5101676"
+        },
+        {
+          "testName": "RestartMarksInFlightWorkInterruptedWithoutReplayingIt",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015287"
+        },
+        {
+          "testName": "HostShutdownAndManualCancellationHaveDifferentReasonsAndNeverReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0040653"
+        },
+        {
+          "testName": "PrivateMcpMediatesAccountSwitchAndPreservesTaskAndThreadWithoutReplayingOrders",
+          "outcome": "Passed",
+          "duration": "00:00:06.2582030"
+        },
+        {
+          "testName": "HeartbeatStalenessNeverCancelsAndHeartbeatDoesNotReplaceProgress",
+          "outcome": "Passed",
+          "duration": "00:00:00.0040993"
+        },
+        {
+          "testName": "InvalidBaseNeverQueuesWork",
+          "outcome": "Passed",
+          "duration": "00:00:00.0027388"
+        },
+        {
+          "testName": "RestartIsScopedToExactOrderAndCannotInterruptItsSuccessor",
+          "outcome": "Passed",
+          "duration": "00:00:00.0011209"
+        },
+        {
+          "testName": "DisabledExecutionDoesNotQueueOrders",
+          "outcome": "Passed",
+          "duration": "00:00:00.0007946"
+        },
+        {
+          "testName": "RestartRequiresConfirmationValidTargetAndEnabledAgent",
+          "outcome": "Passed",
+          "duration": "00:00:00.0018946"
+        },
+        {
+          "testName": "PrivateConnectionQueuesOnceReadsProgressAndContinuesExactConversation",
+          "outcome": "Passed",
+          "duration": "00:00:07.9513669"
+        },
+        {
+          "testName": "OldOrderRunsBeyondThirtyMinutesWithoutTimerOrReplayAndCompletes",
+          "outcome": "Passed",
+          "duration": "00:00:00.0667105"
+        },
+        {
+          "testName": "ConventionalCentralPermissionAuthorizesLocallyWithoutOAuthAppScopes",
+          "outcome": "Passed",
+          "duration": "00:00:03.7290524"
+        },
+        {
+          "testName": "UnifiedExecutionValidatesTokensAndTenantsLocallyAcrossFreshHosts",
+          "outcome": "Passed",
+          "duration": "00:00:05.7532943"
+        },
+        {
+          "testName": "OfficialClientDiscoversTheCompleteProductionCatalogWithoutQueryingData",
+          "outcome": "Passed",
+          "duration": "00:00:02.5940181"
+        },
+        {
+          "testName": "ReadingNeverQueuesWorkAndRejectsUnboundedQueries",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015027"
+        },
+        {
+          "testName": "RejectsUnsafeAndInvalidOrdersBeforePersistence",
+          "outcome": "Passed",
+          "duration": "00:00:00.0014488"
+        },
+        {
+          "testName": "UnifiedPublishedCatalogDiscoversRealContractsAndRejectsCredentials",
+          "outcome": "Passed",
+          "duration": "00:00:07.2580814"
+        },
+        {
+          "testName": "PrivateRecoveryInterruptsExactOrderWithoutReplayAndPublicRecoveryIsDenied",
+          "outcome": "Passed",
+          "duration": "00:00:04.5937458"
+        },
+        {
+          "testName": "NumberedSelectionReadsTheDisplayedTaskWithoutSendingOrdersOrSharingSelection",
+          "outcome": "Passed",
+          "duration": "00:00:00.0096063"
+        },
+        {
+          "testName": "LostContinuationCannotStartANewConversation",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019075"
+        },
+        {
+          "testName": "PublicConnectionCannotSubmitTasksEvenWhenForwardedHeadersClaimLoopback",
+          "outcome": "Passed",
+          "duration": "00:00:13.9908452"
+        },
+        {
+          "testName": "ExplicitLimitPausesAndExplicitContinuationPreservesThreadCheckpointAndHasNoInheritedLimit",
+          "outcome": "Passed",
+          "duration": "00:00:00.0092554"
+        },
+        {
+          "testName": "InvalidStructuredLimitsNeverQueueAndLimitParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.1677578"
+        },
+        {
+          "testName": "PublicationFaultRetainsCompletedTurnAndWorkspaceWithoutClaimingPublicationOrReplaying",
+          "outcome": "Passed",
+          "duration": "00:00:00.1741428"
+        },
+        {
+          "testName": "ExplicitBaseFlowsThroughToolQueueAndReadAndParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.0055114"
+        },
+        {
+          "testName": "DirectHttpControlCannotBypassTheSameDatacenterPermission",
+          "outcome": "Passed",
+          "duration": "00:00:04.4453393"
+        },
+        {
+          "testName": "SameMcpSessionExecutesAppAndLocalToolsWithoutRewritingItsBearer",
+          "outcome": "Passed",
+          "duration": "00:00:02.3380105"
+        },
+        {
+          "testName": "AuthorizedDatacenterOperatorUsesThePublicMcpWithoutBypassingBusinessPermissions",
+          "outcome": "Passed",
+          "duration": "00:00:02.8961009"
+        },
+        {
+          "testName": "UnifiedCatalogIsAnonymousExplicitAndDoesNotGrantAdministrativeAccess",
+          "outcome": "Passed",
+          "duration": "00:00:15.1923420"
+        },
+        {
+          "testName": "ActualNginxRoutesBusinessExecutionToCentralPrefixAndKeepsBearerIntact",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0044858"
+        },
+        {
+          "testName": "PrivateMcpLimitPausesOnceAndNewOrderResumesExactConversationWithoutInheritedLimit",
+          "outcome": "Passed",
+          "duration": "00:00:11.0481479"
+        },
+        {
+          "testName": "LegacyGlobalTimeoutConfigurationCannotLimitAnyOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0370655"
+        }
+      ]
+    },
+    {
+      "source": "agent-final.trx",
+      "command": "dotnet test tests/OperationalIntelligence/Yeshua.OperationalIntelligence.Api.Tests/Yeshua.OperationalIntelligence.Api.Tests.csproj --no-restore --filter \"FullyQualifiedName~AgentTask|FullyQualifiedName~CodexTaskExecutor\" --logger \"trx;LogFileName=agent-final.trx\" --results-directory /tmp/agent-limit-results --nologo",
+      "exitCode": 0,
+      "outcome": "Completed",
+      "counters": {
+        "total": "24",
+        "executed": "24",
+        "passed": "24",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T19:53:53.9433016+00:00",
+        "queuing": "2026-12-03T19:53:53.9433017+00:00",
+        "start": "2026-12-03T19:53:52.2357085+00:00",
+        "finish": "2026-12-03T19:53:55.2955930+00:00"
+      },
+      "tests": [
+        {
+          "testName": "DisabledExecutionDoesNotQueueOrders",
+          "outcome": "Passed",
+          "duration": "00:00:00.0028187"
+        },
+        {
+          "testName": "ExplicitLimitPausesAndExplicitContinuationPreservesThreadCheckpointAndHasNoInheritedLimit",
+          "outcome": "Passed",
+          "duration": "00:00:00.0048510"
+        },
+        {
+          "testName": "RestartPersistsInterruptionAndNextOrderCanResumeSameThreadWithoutReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0055685"
+        },
+        {
+          "testName": "HeartbeatStalenessNeverCancelsAndHeartbeatDoesNotReplaceProgress",
+          "outcome": "Passed",
+          "duration": "00:00:00.0034951"
+        },
+        {
+          "testName": "CancellationStopsAdapterAndItsChildWithoutCallingAnyModel",
+          "outcome": "Passed",
+          "duration": "00:00:00.0975151"
+        },
+        {
+          "testName": "FailedCompletionWriteDoesNotLeaveQueuePermanentlyBlockedOrReplayWork",
+          "outcome": "Passed",
+          "duration": "00:00:01.0236499"
+        },
+        {
+          "testName": "FailureIsSavedWithoutLeakingInternalExceptionOrRetrying",
+          "outcome": "Passed",
+          "duration": "00:00:00.0034299"
+        },
+        {
+          "testName": "InvalidBaseNeverQueuesWork",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010927"
+        },
+        {
+          "testName": "ExplicitBaseFlowsThroughToolQueueAndReadAndParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.0032637"
+        },
+        {
+          "testName": "HostShutdownAndManualCancellationHaveDifferentReasonsAndNeverReplay",
+          "outcome": "Passed",
+          "duration": "00:00:00.0030594"
+        },
+        {
+          "testName": "RestartRequiresConfirmationValidTargetAndEnabledAgent",
+          "outcome": "Passed",
+          "duration": "00:00:00.0022858"
+        },
+        {
+          "testName": "NumberedSelectionReadsTheDisplayedTaskWithoutSendingOrdersOrSharingSelection",
+          "outcome": "Passed",
+          "duration": "00:00:00.0095634"
+        },
+        {
+          "testName": "LostContinuationCannotStartANewConversation",
+          "outcome": "Passed",
+          "duration": "00:00:00.0008933"
+        },
+        {
+          "testName": "RestartMarksInFlightWorkInterruptedWithoutReplayingIt",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039814"
+        },
+        {
+          "testName": "RestartIsScopedToExactOrderAndCannotInterruptItsSuccessor",
+          "outcome": "Passed",
+          "duration": "00:00:00.0011444"
+        },
+        {
+          "testName": "OldOrderRunsBeyondThirtyMinutesWithoutTimerOrReplayAndCompletes",
+          "outcome": "Passed",
+          "duration": "00:00:00.0400602"
+        },
+        {
+          "testName": "InvalidStructuredLimitsNeverQueueAndLimitParticipatesInIdempotency",
+          "outcome": "Passed",
+          "duration": "00:00:00.2026891"
+        },
+        {
+          "testName": "LegacyGlobalTimeoutConfigurationCannotLimitAnyOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0610621"
+        },
+        {
+          "testName": "CompletedExecutionIsNoLongerRestartable",
+          "outcome": "Passed",
+          "duration": "00:00:00.0008320"
+        },
+        {
+          "testName": "ExpiredLimitRemainsPausedEvenWhenTerminatedRuntimeThrowsIoError",
+          "outcome": "Passed",
+          "duration": "00:00:00.0026370"
+        },
+        {
+          "testName": "RejectsUnsafeAndInvalidOrdersBeforePersistence",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015407"
+        },
+        {
+          "testName": "RuntimeInterruptionPreservesWorkspaceAndThreadAndReportsHeartbeatSeparately",
+          "outcome": "Passed",
+          "duration": "00:00:00.0583651"
+        },
+        {
+          "testName": "ReadingNeverQueuesWorkAndRejectsUnboundedQueries",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010284"
+        },
+        {
+          "testName": "PublicationFaultRetainsCompletedTurnAndWorkspaceWithoutClaimingPublicationOrReplaying",
+          "outcome": "Passed",
+          "duration": "00:00:00.0972552"
+        }
+      ]
+    },
+    {
+      "command": "node --test",
+      "workingDirectory": "infra/Shared/DockerCompose/operational-intelligence/agent",
+      "exitCode": 0,
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "evidence": "node-tests.tap"
+    }
+  ],
+  "checks": [
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check infra/Shared/DockerCompose/operational-intelligence/agent/codex-task.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node node_modules/@openai/codex/bin/codex.js exec --help",
+      "workingDirectory": "infra/Shared/DockerCompose/operational-intelligence/agent",
+      "exitCode": 0,
+      "note": "Help only; no login/model. No total timeout option advertised. Read-only PATH-alias warning; no permissions changed."
+    }
+  ]
+}

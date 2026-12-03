@@ -100,7 +100,7 @@ nao provam regras do servidor, autorizacao ou estado de uma conta.
 `activeExecution`; a selecao fica na conversa do cliente, nunca globalmente.
 `yeshua_agent_restart` e outra mutacao administrativa privada, explicitamente
 autorizada: exige confirmacao e o par exato taskId/requestId da ordem ativa.
-Interrompe o processo e persiste Interrupted, sem replay, limpeza de sessoes,
+Interrompe o processo e persiste Cancelled/ManualCancellation, sem replay, limpeza de sessoes,
 restart de container ou controle Docker. API morta exige recuperacao pelo host.
 `yeshua_codex_status` e `yeshua_codex_auth` mediam toda a autenticacao do operador
 pelo mesmo MCP privado. Somente account RPCs permitidos usam app-server local
@@ -227,3 +227,10 @@ concreto que impedir a chamada.
 
 O Swagger permanece disponivel para exploracao humana, mas nao e uma etapa
 obrigatoria quando o agente foi solicitado a executar a consulta.
+
+AgentTasks nao possui duracao maxima por padrao. executionLimitSeconds e
+opcional/validado por ordem; nao inferir do texto nem herdar na continuacao.
+Expiracao explicita persiste Paused/ExecutionLimitReached; interrupcoes
+tecnicas persistem Interrupted com motivo, sem replay. Contexto, workspace e
+ultimo progresso sao preservados. Heartbeat a cada 15 s e separado de progresso;
+heartbeatStale apenas sinaliza perda de observacao, nunca cancela a execucao.

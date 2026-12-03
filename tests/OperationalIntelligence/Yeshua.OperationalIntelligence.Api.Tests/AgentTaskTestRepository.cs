@@ -18,6 +18,7 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
             if (previous.Work is not null)
             {
                 if (previous.Work.Message != command.Message || previous.Work.Mode != command.Mode || previous.Work.BaseRef != command.BaseRef ||
+                    previous.Work.ExecutionLimitSeconds != command.ExecutionLimitSeconds ||
                     (command.TaskId.HasValue && command.TaskId != previous.Work.TaskId))
                     throw new ArgumentException("requestId ja foi usado para outro pedido.");
                 return Task.FromResult(new AgentTaskReceipt(previous.Work.TaskId, command.RequestId,
@@ -30,8 +31,8 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
             var taskId = command.TaskId ?? Guid.NewGuid();
             var now = DateTime.UtcNow;
             _tasks[taskId] = new() { TaskId = taskId, Title = command.Title ?? command.Message, Status = "Queued", CreatedAtUtc = now, UpdatedAtUtc = now };
-            var work = new AgentTaskWorkItem { TaskId = taskId, MessageId = _messages.Count + 1, RequestId = command.RequestId, Message = command.Message, Mode = command.Mode, BaseRef = command.BaseRef };
-            _messages.Add((work, new() { RequestId = command.RequestId, Message = command.Message, Mode = command.Mode, BaseRef = command.BaseRef, Status = "Queued", CreatedAtUtc = now, UpdatedAtUtc = now }));
+            var work = new AgentTaskWorkItem { TaskId = taskId, MessageId = _messages.Count + 1, RequestId = command.RequestId, Message = command.Message, Mode = command.Mode, BaseRef = command.BaseRef, ExecutionLimitSeconds = command.ExecutionLimitSeconds };
+            _messages.Add((work, new() { RequestId = command.RequestId, Message = command.Message, Mode = command.Mode, BaseRef = command.BaseRef, ExecutionLimitSeconds = command.ExecutionLimitSeconds, Status = "Queued", CreatedAtUtc = now, UpdatedAtUtc = now }));
             return Task.FromResult(new AgentTaskReceipt(taskId, command.RequestId, "Queued", now, false));
         }
     }
@@ -48,6 +49,9 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
                 {
                     RequestId = entry.Message.RequestId, Message = entry.Message.Message, Mode = entry.Message.Mode, BaseRef = entry.Message.BaseRef,
                     Status = entry.Message.Status, Response = entry.Message.Response, Progress = entry.Message.Progress,
+                    ExecutionLimitSeconds = entry.Message.ExecutionLimitSeconds, StopReason = entry.Message.StopReason,
+                    StartedAtUtc = entry.Message.StartedAtUtc, LastHeartbeatAtUtc = entry.Message.LastHeartbeatAtUtc,
+                    LastProgressAtUtc = entry.Message.LastProgressAtUtc,
                     CreatedAtUtc = entry.Message.CreatedAtUtc, UpdatedAtUtc = entry.Message.UpdatedAtUtc
                 }).ToArray();
             return Task.FromResult(new AgentTaskReadResult(tasks, messages, "Consulte sem reenviar."));
@@ -62,6 +66,8 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
             if (next.Work is null || _messages.Any(entry => entry.Message.Status == "Running"))
                 return Task.FromResult<AgentTaskWorkItem?>(null);
             next.Message.Status = "Running";
+            next.Message.StartedAtUtc = DateTimeOffset.UtcNow;
+            next.Message.LastProgressAtUtc = next.Message.StartedAtUtc;
             _tasks[next.Work.TaskId].Status = "Running";
             next.Work.ThreadId = _threads.GetValueOrDefault(next.Work.TaskId);
             next.Work.IsContinuation = _messages.Any(entry => entry.Work.TaskId == next.Work.TaskId && entry.Work.MessageId < next.Work.MessageId);
@@ -73,18 +79,26 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
     {
         lock (_gate)
         {
-            _messages.Single(entry => entry.Work.MessageId == item.MessageId).Message.Progress = progress.Description;
+            var message = _messages.Single(entry => entry.Work.MessageId == item.MessageId).Message;
+            if (progress.Heartbeat) message.LastHeartbeatAtUtc = DateTimeOffset.UtcNow;
+            else
+            {
+                message.Progress = progress.Description;
+                message.LastProgressAtUtc = DateTimeOffset.UtcNow;
+            }
             if (progress.ThreadId is not null) _threads[item.TaskId] = progress.ThreadId;
             return Task.CompletedTask;
         }
     }
 
-    public Task CompleteAsync(AgentTaskWorkItem item, string status, string response, CancellationToken cancellationToken)
+    public Task CompleteAsync(AgentTaskWorkItem item, string status, string response, CancellationToken cancellationToken, string? stopReason = null)
     {
         lock (_gate)
         {
             var message = _messages.Single(entry => entry.Work.MessageId == item.MessageId).Message;
+            if (message.Status != "Running") return Task.CompletedTask;
             message.Status = status;
+            message.StopReason = stopReason;
             message.Response = response;
             _tasks[item.TaskId].Status = status;
             return Task.CompletedTask;
@@ -98,6 +112,7 @@ internal sealed class AgentTaskTestRepository : IAgentTaskRepository
             foreach (var entry in _messages.Where(entry => entry.Message.Status == "Running"))
             {
                 entry.Message.Status = "Interrupted";
+                entry.Message.StopReason = "HostInterruption";
                 _tasks[entry.Work.TaskId].Status = "Interrupted";
             }
             return Task.CompletedTask;

@@ -1,0 +1,168 @@
+TAP version 13
+# (node:5475) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: creates read-only conversation and emits bounded answer without command payloads
+ok 1 - creates read-only conversation and emits bounded answer without command payloads
+  ---
+  duration_ms: 5.086187
+  type: 'test'
+  ...
+# Subtest: continues the exact thread using the requested bounded workspace mode
+ok 2 - continues the exact thread using the requested bounded workspace mode
+  ---
+  duration_ms: 0.478922
+  type: 'test'
+  ...
+# Subtest: development networking requires server opt-in and never changes observe
+ok 3 - development networking requires server opt-in and never changes observe
+  ---
+  duration_ms: 9.308453
+  type: 'test'
+  ...
+# Subtest: development authorizes application publication without permitting Git protection bypass or claiming success
+ok 4 - development authorizes application publication without permitting Git protection bypass or claiming success
+  ---
+  duration_ms: 0.465097
+  type: 'test'
+  ...
+# Subtest: continuation without the original conversation is blocked before starting any thread
+ok 5 - continuation without the original conversation is blocked before starting any thread
+  ---
+  duration_ms: 22.302101
+  type: 'test'
+  ...
+# Subtest: a resumed conversation must be confirmed before returning success
+ok 6 - a resumed conversation must be confirmed before returning success
+  ---
+  duration_ms: 0.517294
+  type: 'test'
+  ...
+# Subtest: ChatGPT authentication is forced and the agent cannot invoke its own authentication tools
+ok 7 - ChatGPT authentication is forced and the agent cannot invoke its own authentication tools
+  ---
+  duration_ms: 0.479904
+  type: 'test'
+  ...
+# Subtest: failure never retries or replaces a missing conversation
+ok 8 - failure never retries or replaces a missing conversation
+  ---
+  duration_ms: 2.319332
+  type: 'test'
+  ...
+# Subtest: rejects unrestricted sandbox requests and incomplete turns
+ok 9 - rejects unrestricted sandbox requests and incomplete turns
+  ---
+  duration_ms: 0.666101
+  type: 'test'
+  ...
+# Subtest: a resumed task cannot silently switch to another conversation
+ok 10 - a resumed task cannot silently switch to another conversation
+  ---
+  duration_ms: 2.974712
+  type: 'test'
+  ...
+# Subtest: even a new task cannot replace its first confirmed conversation
+ok 11 - even a new task cannot replace its first confirmed conversation
+  ---
+  duration_ms: 0.420975
+  type: 'test'
+  ...
+# Subtest: extra-high reasoning is supplied in both authentication modes without changing the model
+ok 12 - extra-high reasoning is supplied in both authentication modes without changing the model
+  ---
+  duration_ms: 0.583147
+  type: 'test'
+  ...
+# Subtest: only a valid structured per-order limit is conveyed to Codex; no implicit deadline
+ok 13 - only a valid structured per-order limit is conveyed to Codex; no implicit deadline
+  ---
+  duration_ms: 1.859654
+  type: 'test'
+  ...
+# Subtest: heartbeat continues during long silent work without cancelling or replaying and stops after completion
+ok 14 - heartbeat continues during long silent work without cancelling or replaying and stops after completion
+  ---
+  duration_ms: 1.599119
+  type: 'test'
+  ...
+# Subtest: heartbeat timer is disposed after a technical interruption without a retry
+ok 15 - heartbeat timer is disposed after a technical interruption without a retry
+  ---
+  duration_ms: 2.310965
+  type: 'test'
+  ...
+# Subtest: compose unifies API and agents and retains existing data and DNS aliases
+ok 16 - compose unifies API and agents and retains existing data and DNS aliases
+  ---
+  duration_ms: 2.026406
+  type: 'test'
+  ...
+# Subtest: private MCP and tunnel administration are loopback only and never published by Docker or nginx
+ok 17 - private MCP and tunnel administration are loopback only and never published by Docker or nginx
+  ---
+  duration_ms: 1.813348
+  type: 'test'
+  ...
+# Subtest: root bootstrap copies restricted source then drops privileges before running the API
+ok 18 - root bootstrap copies restricted source then drops privileges before running the API
+  ---
+  duration_ms: 1.705588
+  type: 'test'
+  ...
+# Subtest: Docker build inputs exist and every application sends OTLP to the renamed observability service
+ok 19 - Docker build inputs exist and every application sends OTLP to the renamed observability service
+  ---
+  duration_ms: 71.232063
+  type: 'test'
+  ...
+# Subtest: host CPU and memory dashboard cards reduce live hostmetrics into visible values
+ok 20 - host CPU and memory dashboard cards reduce live hostmetrics into visible values
+  ---
+  duration_ms: 2.063845
+  type: 'test'
+  ...
+# Subtest: general dashboard is the Grafana home and combines infrastructure, diagnosis and technical detail
+ok 21 - general dashboard is the Grafana home and combines infrastructure, diagnosis and technical detail
+  ---
+  duration_ms: 1.312356
+  type: 'test'
+  ...
+# Subtest: backup observability is semantic, low-cardinality and covered by actionable alerts
+ok 22 - backup observability is semantic, low-cardinality and covered by actionable alerts
+  ---
+  duration_ms: 10.222696
+  type: 'test'
+  ...
+# Subtest: container recovery requires an explicit confirmation and rejects target arguments
+ok 23 - container recovery requires an explicit confirmation and rejects target arguments
+  ---
+  duration_ms: 71.468112
+  type: 'test'
+  ...
+# Subtest: container recovery refuses a container from a different Compose service or project
+ok 24 - container recovery refuses a container from a different Compose service or project
+  ---
+  duration_ms: 77.009417
+  type: 'test'
+  ...
+# Subtest: container recovery restarts only the verified operational container and checks health
+ok 25 - container recovery restarts only the verified operational container and checks health
+  ---
+  duration_ms: 34.568015
+  type: 'test'
+  ...
+# Subtest: failed health is reported without claiming success or restarting again
+ok 26 - failed health is reported without claiming success or restarting again
+  ---
+  duration_ms: 55.638421
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1214.629982

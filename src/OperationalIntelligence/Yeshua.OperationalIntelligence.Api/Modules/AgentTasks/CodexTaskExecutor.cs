@@ -47,7 +47,7 @@ public sealed class CodexTaskExecutor(IOptions<AgentTaskOptions> options, AgentG
             var drainErrors = DrainAsync(process.StandardError, cancellationToken);
             var input = JsonSerializer.Serialize(new
             {
-                item.Message, item.ThreadId, item.Mode, item.IsContinuation,
+                item.Message, item.ThreadId, item.Mode, item.IsContinuation, item.ExecutionLimitSeconds,
                 workspacePath = workspace, settings.MaxResponseChars, settings.ChatGptAuthentication,
                 settings.AllowDevelopmentNetwork
             }, JsonOptions);
@@ -72,18 +72,34 @@ public sealed class CodexTaskExecutor(IOptions<AgentTaskOptions> options, AgentG
                     currentThreadId ??= threadId;
                     await progress(new(threadId, root.GetProperty("description").GetString() ?? "Processando."), cancellationToken);
                 }
+                else if (type == "heartbeat")
+                    await progress(new(null, "", Heartbeat: true), cancellationToken);
                 else if (type == "result")
-                    result = new(root.GetProperty("response").GetString() ?? "", root.GetProperty("success").GetBoolean());
+                {
+                    var success = root.GetProperty("success").GetBoolean();
+                    result = new(root.GetProperty("response").GetString() ?? "", success,
+                        success ? null : "RuntimeInterruption");
+                }
             }
             await process.WaitForExitAsync(cancellationToken);
             await drainErrors;
             if (result is null || process.ExitCode != 0)
-                return new("O Codex nao concluiu a tarefa. Confira o login e a sessao original. Nao foi criada outra conversa nem repetido o pedido; historico e workspace continuam preservados.", false);
+                return new("O Codex nao concluiu a tarefa. Confira o login e a sessao original. Nao foi criada outra conversa nem repetido o pedido; historico e workspace continuam preservados.", false, "RuntimeInterruption");
             if (result.Success)
             {
-                var publication = await git.PublishAsync(item, workspace, result.Response, cancellationToken);
-                if (publication.Length > 0)
-                    result = new(publication + "\n\n" + result.Response, true);
+                try
+                {
+                    var publication = await git.PublishAsync(item, workspace, result.Response, cancellationToken);
+                    if (publication.Length > 0)
+                        result = new(publication + "\n\n" + result.Response, true);
+                }
+                catch (Exception) when (!cancellationToken.IsCancellationRequested)
+                {
+                    // The completed turn is still useful evidence when publication fails.
+                    // Do not replay the model or claim that a remote PR was published.
+                    result = new("Publicacao interrompida. Confira o estado Git antes de solicitar retomada explicita; workspace e contexto preservados. Nenhum replay automatico.\n\n"
+                        + result.Response, false, "PublicationInterruption");
+                }
             }
             return result;
         }

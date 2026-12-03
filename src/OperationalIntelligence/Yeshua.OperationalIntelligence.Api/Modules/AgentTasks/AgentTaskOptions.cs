@@ -18,7 +18,8 @@ public sealed class AgentTaskOptions
     public int MaxMessageChars { get; init; } = 16000;
     public int MaxResponseChars { get; init; } = 64000;
     public int MaxPendingMessages { get; init; } = 100;
-    public int MaxTurnSeconds { get; init; } = 1800;
+    // Observation only: a stale heartbeat never cancels an execution.
+    public int HeartbeatStaleSeconds { get; init; } = 45;
     public int PollSeconds { get; init; } = 2;
 }
 

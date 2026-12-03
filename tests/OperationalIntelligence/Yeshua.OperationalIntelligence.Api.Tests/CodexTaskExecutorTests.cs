@@ -8,6 +8,86 @@ namespace Yeshua.OperationalIntelligence.Api.Tests;
 public sealed class CodexTaskExecutorTests
 {
     [TestMethod]
+    public async Task PublicationFaultRetainsCompletedTurnAndWorkspaceWithoutClaimingPublicationOrReplaying()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "yeshua-publish-outcome-" + Guid.NewGuid().ToString("N"));
+        var taskId = Guid.NewGuid();
+        var workspace = Path.Combine(root, taskId.ToString("N"));
+        Directory.CreateDirectory(Path.Combine(workspace, ".git"));
+        var checkpoint = Path.Combine(workspace, "checkpoint.txt");
+        await File.WriteAllTextAsync(checkpoint, "work preserved");
+        try
+        {
+            var options = Options.Create(new AgentTaskOptions
+            {
+                WorkspacePath = root,
+                RuntimeScript = Path.Combine(AppContext.BaseDirectory, "Fixtures", "agent-outcome.cjs"),
+                Git = new() { Enabled = true, WorkspacesRoot = root }
+            });
+            var git = new PublicationFaultWorkspace(options, taskId);
+            var executor = new CodexTaskExecutor(options, git);
+            var result = await executor.ExecuteAsync(new()
+                { TaskId = taskId, RequestId = "publication", Mode = "workspace-write", Message = "complete", ExecutionLimitSeconds = 60 },
+                (_, _) => Task.CompletedTask, default);
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual("PublicationInterruption", result.StopReason);
+            StringAssert.Contains(result.Response, "Completed turn evidence");
+            Assert.IsFalse(result.Response.Contains("private-token"));
+            Assert.AreEqual(1, git.PublicationCalls);
+            Assert.AreEqual("work preserved", await File.ReadAllTextAsync(checkpoint));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    private sealed class PublicationFaultWorkspace(IOptions<AgentTaskOptions> options, Guid taskId)
+        : AgentGitWorkspace(options, new AgentGitHubClient(new HttpClient(), options))
+    {
+        public int PublicationCalls { get; private set; }
+        protected override Task<string> RunAsync(string directory, AgentGitIdentity? identity, CancellationToken token, params string[] arguments)
+        {
+            if (arguments[0] == "status")
+            {
+                PublicationCalls++;
+                throw new IOException("private-token");
+            }
+            return Task.FromResult(arguments[0] switch
+            {
+                "symbolic-ref" => Branch(taskId),
+                "remote" => "https://github.com/playsistemasinteligentes/YeshuaCreator.git",
+                "rev-parse" => new string('a', 40),
+                _ => ""
+            });
+        }
+    }
+
+    [TestMethod]
+    public async Task RuntimeInterruptionPreservesWorkspaceAndThreadAndReportsHeartbeatSeparately()
+    {
+        var workspace = Path.Combine(Path.GetTempPath(), "yeshua-task-outcome-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(workspace);
+        var checkpoint = Path.Combine(workspace, "checkpoint.txt");
+        await File.WriteAllTextAsync(checkpoint, "work preserved");
+        try
+        {
+            var executor = Create(new AgentTaskOptions
+            {
+                WorkspacePath = workspace,
+                RuntimeScript = Path.Combine(AppContext.BaseDirectory, "Fixtures", "agent-outcome.cjs")
+            });
+            var observed = new List<AgentTaskProgress>();
+            var result = await executor.ExecuteAsync(new()
+                { TaskId = Guid.NewGuid(), RequestId = "technical", Message = "Fixture", ExecutionLimitSeconds = 60 },
+                (progress, _) => { observed.Add(progress); return Task.CompletedTask; }, default);
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual("RuntimeInterruption", result.StopReason);
+            Assert.AreEqual("original-thread", observed.Single(progress => !progress.Heartbeat).ThreadId);
+            Assert.AreEqual(1, observed.Count(progress => progress.Heartbeat));
+            Assert.AreEqual("work preserved", await File.ReadAllTextAsync(checkpoint));
+        }
+        finally { Directory.Delete(workspace, recursive: true); }
+    }
+
+    [TestMethod]
     public async Task LostContinuationCannotStartANewConversation()
     {
         var executor = Create(new AgentTaskOptions { NodeExecutable = "must-not-run" });

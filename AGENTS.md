@@ -1,5 +1,16 @@
 # Contexto Do Projeto Yeshua
 
+- Decisao de 2026-12-03: AgentTasks nao tem duracao maxima por padrao.
+  Somente executionLimitSeconds estruturado, opcional e validado na ordem
+  limita aquela execucao; ordens antigas e continuacoes que omitem o campo
+  nao herdam limite. Expiracao e Paused/ExecutionLimitReached, aguardando nova
+  ordem explicita na mesma task/thread/workspace, sem replay. Interrupcao
+  tecnica recuperavel e Interrupted; cancelamento manual e Cancelled;
+  conclusao confirmada e Completed. Heartbeat e progresso sao evidencias
+  separadas; ausencia de heartbeat nao cancela nem prova travamento.
+  MaxTurnSeconds legado deixa de determinar a duracao, mesmo se permanecer
+  em configuracao externa. Sem merge/deploy ou retomada de #38/#89 nesta task.
+
 - Decisao de 03/12/2026: a Engine e a fonte dos contratos usados pelo MCP.
   `BusinessApiContract.Metadata.cs` declara os tipos de retorno das bordas DSL;
   o exportador nativo gerado usa esses tipos e os parametros HTTP efetivamente
@@ -2567,7 +2578,7 @@ aplicativos sem misturar registries, rotas, sagas ou dependencias.
   confirmacao adicional por deploy nem acesso geral ao host.
 - A recuperacao administrativa `yeshua_agent_restart` exige pedido explicito,
   `confirm=true` e o par taskId/requestId de `activeExecution`. Ela interrompe
-  somente o processo da ordem atual e persiste Interrupted, sem repetir trabalho,
+  somente o processo da ordem atual e persiste Cancelled/ManualCancellation, sem repetir trabalho,
   apagar sessoes ou conceder controle Docker ao agente. Um pedido atrasado nao
   pode interromper a ordem seguinte. Mensagens enfileiradas nao sao canceladas.
   Cada turno ja inicia um processo novo; nao existe daemon Codex a reiniciar.
