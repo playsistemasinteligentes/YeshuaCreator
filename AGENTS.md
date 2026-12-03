@@ -1,5 +1,18 @@
 # Contexto Do Projeto Yeshua
 
+- Decisao de 03/12/2026: a Engine e a fonte dos contratos usados pelo MCP.
+  `BusinessApiContract.Metadata.cs` declara os tipos de retorno das bordas DSL;
+  o exportador nativo gerado usa esses tipos e os parametros HTTP efetivamente
+  vinculados pelo ASP.NET. `--export-api-contract` exporta sem Swagger, SQL ou
+  servico em execucao. Tipos customizados sao lidos pela metadata de serializacao
+  .NET somente nessa etapa de build; nao ha reflection por chamada de negocio.
+  OpenAPI permanece apenas formato estatico de intercambio com o adaptador ja
+  existente. Swagger e documentacao opcional que consome os mesmos tipos.
+  Read/ReadQuery retornam State<DataPagination<DTO>>; nao declarar Entity no lugar
+  da pagina. Endpoints manuais continuam incluidos pelo binding HTTP existente;
+  somente exclusoes explicitas removem operacoes. Essa decisao substitui as
+  notas historicas que atribuiam ao Swagger a producao dos schemas MCP.
+
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 

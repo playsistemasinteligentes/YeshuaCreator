@@ -1,0 +1,54 @@
+{
+  "checkedAtUtc": "2026-12-03T16:43:36.339631+00:00",
+  "applications": [
+    {
+      "application": "APS.ADM",
+      "before": 1503,
+      "after": 1503,
+      "format": "3.1.0",
+      "sha256": "9db1943101b4a90f79eb401a57b64485ec6e2833e934547593c2397b09a79767",
+      "identityDifferences": []
+    },
+    {
+      "application": "Central",
+      "before": 163,
+      "after": 163,
+      "format": "3.1.0",
+      "sha256": "63230932203089cb6a24d4375cc6d01a4ec980b8860d9e68d349e91beaa1e9ef",
+      "identityDifferences": []
+    },
+    {
+      "application": "Clinica",
+      "before": 283,
+      "after": 283,
+      "format": "3.1.0",
+      "sha256": "4adcb016a9362739911a7be7f1f4134a25ef7e60a9d49fcb9887efa705d0f9ae",
+      "identityDifferences": []
+    },
+    {
+      "application": "Fiscal",
+      "before": 385,
+      "after": 385,
+      "format": "3.1.0",
+      "sha256": "c3081ccd76766c894fc0c121bee5a1c919f0f451eb5b05756fb83515c51d2432",
+      "identityDifferences": []
+    },
+    {
+      "application": "Memorias",
+      "before": 193,
+      "after": 193,
+      "format": "3.1.0",
+      "sha256": "e13094bc60cd5a4436d882cfc9bc3550c2b5cd928f084de4d60a1be1dfa1bb49",
+      "identityDifferences": []
+    },
+    {
+      "application": "Presenca",
+      "before": 166,
+      "after": 166,
+      "format": "3.1.0",
+      "sha256": "f78371bd8f8a03872cacde81fb1fb09eeb7962d840c31c8c941b74f2b8dc69a3",
+      "identityDifferences": []
+    }
+  ],
+  "differences": []
+}

@@ -29,6 +29,13 @@ dependencia conceitual da engine.
 
 ## Responsabilidades Da Engine
 
+- Gerar os contratos nativos de descoberta/execucao do MCP pelas mesmas bordas
+  tipadas das APIs. Swagger apenas documenta; o build MCP usa o exportador nativo
+  `--export-api-contract`, sem resolver servicos Swagger. Metadata compilada de
+  serializacao e binding HTTP pode ser lida no export offline para incluir tipos
+  customizados/endpoints manuais, nunca no caminho quente. Preservar o formato
+  JSON real das respostas e descrever Read/ReadQuery como pagina de DTOs.
+
 - Definir a DSL/metalinguagem usada pelos projetos de Studio.
 - Descobrir e consolidar migrations.
 - Gerar bordas padronizadas de arquitetura.

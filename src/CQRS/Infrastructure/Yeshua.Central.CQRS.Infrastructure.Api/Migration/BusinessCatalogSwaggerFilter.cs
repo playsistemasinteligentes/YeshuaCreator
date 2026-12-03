@@ -9,159 +9,19 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
         var path = "/" + context.ApiDescription.RelativePath?.Split('?')[0];
-        operation.OperationId ??= "Central" + ".HTTP." + context.ApiDescription.HttpMethod + "." + path;
-        if (string.IsNullOrWhiteSpace(operation.Description)) operation.Description = operation.Summary ?? context.ApiDescription.HttpMethod + " " + path;
+        BusinessApiContract.Operations.TryGetValue((path, context.ApiDescription.HttpMethod!), out var declared);
+        operation.OperationId = declared?.Id ?? operation.OperationId ?? "Central" + ".HTTP." + context.ApiDescription.HttpMethod + "." + path;
+        operation.Description = declared?.Description ?? operation.Description ?? operation.Summary ?? context.ApiDescription.HttpMethod + " " + path;
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
         operation.Security = metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any()
             && !metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()
             ? new List<OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } }
             : new List<OpenApiSecurityRequirement>();
-        switch (path)
+        if (declared?.OutputType is not null)
         {
-            case "/yapi/Central/CatalogoAdicionarAplicativoAoTenantUseCase":
-            {
-                operation.OperationId = "Central.Central.Catalogo.AdicionarAplicativoAoTenant";
-                operation.Description = "Central.Central.Catalogo.AdicionarAplicativoAoTenant";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.AdicionarAplicativoAoTenantOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/SuportePrepararChamadoSuporteUseCase":
-            {
-                operation.OperationId = "Central.Central.Suporte.PrepararChamadoSuporte";
-                operation.Description = "Central.Central.Suporte.PrepararChamadoSuporte";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.PrepararChamadoSuporteOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/SuporteAbrirChamadoSuporteUseCase":
-            {
-                operation.OperationId = "Central.Central.Suporte.AbrirChamadoSuporte";
-                operation.Description = "Central.Central.Suporte.AbrirChamadoSuporte";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.AbrirChamadoSuporteOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/SuporteConsultarChamadoSuporteUseCase":
-            {
-                operation.OperationId = "Central.Central.Suporte.ConsultarChamadoSuporte";
-                operation.Description = "Central.Central.Suporte.ConsultarChamadoSuporte";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConsultarChamadoSuporteOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroConsultarFinanceiroUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.ConsultarFinanceiro";
-                operation.Description = "Consulta o saldo, as cobran\u00E7as e as contrata\u00E7\u00F5es do pr\u00F3prio usu\u00E1rio e tenant autenticados. N\u00E3o cria recargas, confirma pagamentos ou contrata servi\u00E7os.";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConsultarFinanceiroOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroCriarRecargaUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.CriarRecarga";
-                operation.Description = "Central.Central.Financeiro.CriarRecarga";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.CriarRecargaOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroConfirmarPagamentoTesteUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.ConfirmarPagamentoTeste";
-                operation.Description = "Central.Central.Financeiro.ConfirmarPagamentoTeste";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ConfirmarPagamentoTesteOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroContratarUsoUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.ContratarUso";
-                operation.Description = "Central.Central.Financeiro.ContratarUso";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.ContratarUsoOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroAtualizarAcessoUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.AtualizarAcesso";
-                operation.Description = "Central.Central.Financeiro.AtualizarAcesso";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.AtualizarAcessoOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroAdicionarCreditosCarteiraUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.AdicionarCreditosCarteira";
-                operation.Description = "Central.Central.Financeiro.AdicionarCreditosCarteira";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.AdicionarCreditosCarteiraOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Central/FinanceiroAlocarCreditosCarteiraUseCase":
-            {
-                operation.OperationId = "Central.Central.Financeiro.AlocarCreditosCarteira";
-                operation.Description = "Central.Central.Financeiro.AlocarCreditosCarteira";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.AlocarCreditosCarteiraOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/FileUpload/InfraStarSessionUploadUseCase":
-            {
-                operation.OperationId = "Central.FileUpload.Infra.StarSessionUpload";
-                operation.Description = "Central.FileUpload.Infra.StarSessionUpload";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.StarSessionUploadOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/FileUpload/InfraSendFileUseCase":
-            {
-                operation.OperationId = "Central.FileUpload.Infra.SendFile";
-                operation.Description = "Central.FileUpload.Infra.SendFile";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.SendFileOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Saga/OperacaoRetrySagaStepUseCase":
-            {
-                operation.OperationId = "Central.Saga.Operacao.RetrySagaStep";
-                operation.Description = "Central.Saga.Operacao.RetrySagaStep";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.RetrySagaStepOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContascreateContaUseCase":
-            {
-                operation.OperationId = "Central.Y.Contas.CreateConta";
-                operation.Description = "Central.Y.Contas.CreateConta";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.CreateContaOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasLoginUseCase":
-            {
-                operation.OperationId = "Central.Y.Contas.Login";
-                operation.Description = "Central.Y.Contas.Login";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.LoginOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasRecoveryAccountUseCase":
-            {
-                operation.OperationId = "Central.Y.Contas.RecoveryAccount";
-                operation.Description = "Central.Y.Contas.RecoveryAccount";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.RecoveryAccountOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
-            case "/yapi/Y/ContasOpenApplicationSessionUseCase":
-            {
-                operation.OperationId = "Central.Y.Contas.OpenApplicationSession";
-                operation.Description = "Central.Y.Contas.OpenApplicationSession";
-                operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> { ["application/json"] = new() {
-                    Schema = context.SchemaGenerator.GenerateSchema(typeof(global::Command.UseCase.OpenApplicationSessionOutputCommand), context.SchemaRepository) } } };
-                break;
-            }
+            operation.Responses["200"] = new OpenApiResponse { Description = "OK", Content = new Dictionary<string, OpenApiMediaType> {
+                ["application/json"] = new() { Schema = context.SchemaGenerator.GenerateSchema(declared.OutputType, context.SchemaRepository) } } };
         }
+        if (BusinessApiContract.IsExcluded(path, declared)) operation.Extensions["x-yeshua-agent-excluded"] = new Microsoft.OpenApi.Any.OpenApiBoolean(true);
     }
 }

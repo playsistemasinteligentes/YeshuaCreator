@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build the business catalog from the Studio DSL and ordinary Swagger exports.
+"""Build the business catalog from native Engine/API contracts.
 
 No running API, SQL, credentials or schema inference. The Engine supplies the
-explicit exclusions; all published Swagger operations are included by default.
+typed contracts and explicit exclusions; all published HTTP operations are included.
+OpenAPI is only the static interchange format, not a Swagger dependency.
 """
 import argparse
 import copy
@@ -69,9 +70,9 @@ def from_dsl(document, declaration):
             raise ValueError("Invalid or duplicate DSL operation: " + identity)
         actual = document.get("paths", {}).get(route, {}).get("post", {})
         if actual.get("operationId") != identity or actual.get("description") != item["description"]:
-            raise ValueError("Swagger/DSL mismatch; regenerate the application: " + identity)
+            raise ValueError("API/DSL mismatch; regenerate the application: " + identity)
         if bool(actual.get("x-yeshua-agent-excluded")) != bool(item.get("excludedFromAgents")):
-            raise ValueError("Swagger/DSL exclusion mismatch: " + identity)
+            raise ValueError("API/DSL exclusion mismatch: " + identity)
         declared[identity] = item
     identities, exposures = set(), []
     for route, methods in document.get("paths", {}).items():
@@ -147,8 +148,13 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
 
     files, sources = {}, []
     with tempfile.TemporaryDirectory(prefix="yeshua-business-catalog-") as temporary:
+        # Export from this build's binaries, not a running/stale local API's bin directory.
+        binaries = {}
         for app in applications:
             name = app["application"]
+            # Each host keeps its own dependency closure (including package versions).
+            api_binaries = Path(temporary) / "bin" / name
+            binaries[name] = api_binaries
             api_path = app["apiBasePath"]
             if not re.fullmatch(r"/apps/[A-Za-z0-9_.-]+/yapi", api_path):
                 raise ValueError("Unsupported canonical application route: " + name)
@@ -166,23 +172,23 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
             openapi = Path(temporary) / (name + ".json")
             run(["dotnet", "build", str(api / (api.name + ".csproj")), "--configuration", configuration,
                  "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false", "-p:WarningLevel=0",
-                 "-p:YeshuaCommitSha=" + commit, *restore_arguments], root)
-            run(["dotnet", str(api / "bin" / configuration / "net8.0" / (api.name + ".dll")),
-                 "--export-openapi", str(openapi)], api)
+                 "--output", str(api_binaries), "-p:YeshuaCommitSha=" + commit, *restore_arguments], root)
+            run(["dotnet", str(api_binaries / (api.name + ".dll")),
+                 "--export-api-contract", str(openapi)], api)
             document = json.loads(openapi.read_text(encoding="utf-8-sig"))
             projected, exposures = from_dsl(document, declaration)
             files[name + ".openapi.json"] = projected
             sources.append({"application": name, "baseAddress": origin + api_path[:-len("yapi")],
                             "openApi": name + ".openapi.json", "exposures": exposures})
             print(f"{name}: {len(exposures)} published API operations (explicit exclusions applied)", flush=True)
-    files["manifest.json"] = {"generatedBy": "Yeshua.Engine + Swagger", "sources": sources}
-    output.mkdir(parents=True, exist_ok=True)
-    for name, content in files.items():
-        (output / name).write_text(json.dumps(content, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    # Reuse the runtime adapter as the final validation, without starting an API.
-    central = root / "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api"
-    run(["dotnet", str(central / "bin" / configuration / "net8.0/Yeshua.Central.CQRS.Infrastructure.Api.dll"),
-         "--validate-business-catalog", str(output)], central)
+        files["manifest.json"] = {"generatedBy": "Yeshua.Engine native API contracts", "sources": sources}
+        output.mkdir(parents=True, exist_ok=True)
+        for name, content in files.items():
+            (output / name).write_text(json.dumps(content, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        # Reuse this build's runtime adapter before discarding the temporary binaries.
+        central = root / "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api"
+        run(["dotnet", str(binaries["Central"] / "Yeshua.Central.CQRS.Infrastructure.Api.dll"),
+             "--validate-business-catalog", str(output)], central)
     print(f"Catalog complete: {len(sources)} applications", flush=True)
 
 

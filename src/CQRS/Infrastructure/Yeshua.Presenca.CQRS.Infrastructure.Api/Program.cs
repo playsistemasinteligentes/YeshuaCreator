@@ -116,6 +116,14 @@ API.Migrations.Endpoints.MapEndpoints(app);
 API.Migrations.EndpointsCuston.MapEndpoints(app);
 
 // Uses the ordinary Swagger producer without starting workers or touching SQL.
+if (args.Length == 2 && args[0] == "--export-api-contract")
+{
+    app.UseRouting();
+    app.UseEndpoints(_ => { });
+    API.Migrations.BusinessApiContract.Export(app, args[1]);
+    return;
+}
+
 if (args.Length == 2 && args[0] == "--export-openapi")
 {
     app.UseRouting();

@@ -156,6 +156,14 @@ if (agentOAuth?.Enabled == true)
     app.MapCentralBusinessMcp();
 }
 
+if (args.Length == 2 && args[0] == "--export-api-contract")
+{
+    app.UseRouting();
+    app.UseEndpoints(_ => { });
+    API.Migrations.BusinessApiContract.Export(app, args[1]);
+    return;
+}
+
 if (args.Length == 2 && args[0] == "--export-openapi")
 {
     app.UseRouting();

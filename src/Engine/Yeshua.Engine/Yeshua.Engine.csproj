@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Dominio\CodeGeneration\Templates\ApiContracts\BusinessApiContractExporter.cs.template" LogicalName="Yeshua.Engine.NativeApiContractTemplate" WithCulture="false" />
     <EmbeddedResource Include="Dominio\CodeGeneration\Templates\Command\NameCrudCommand.cs" />
     <EmbeddedResource Include="Dominio\CodeGeneration\Templates\Worker\ICommand.cs" />
     <EmbeddedResource Include="Dominio\CodeGeneration\Templates\Worker\IWorker.cs" />

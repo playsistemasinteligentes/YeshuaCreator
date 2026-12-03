@@ -115,20 +115,23 @@ normal da Central/aplicativo; não foi criada uma ACL de negócio no MCP.
 `ExposeToAgents()` é compatibilidade com DSLs anteriores, sem necessidade de
 marcar novas operações. Para ocultar explicitamente um Command, use
 `.ExcludeFromAgents()` no grupo do Command; em uma entidade, a mesma chamada
-após `AddEntity` oculta seu CRUD/consultas/metadados. O filtro Swagger projeta
+após `AddEntity` oculta seu CRUD/consultas/metadados. O contrato nativo projeta
 `x-yeshua-agent-excluded: true`. Nenhuma aplicação possui exclusões iniciais.
 Commands internos que não têm endpoint não ganham endpoint por causa do catálogo.
 
 O Studio exporta `Migration/BusinessCatalog.json` e
-`Migration/BusinessCatalogSwaggerFilter.cs` pelo modo existente
+`Migration/BusinessApiContract.Metadata.cs`, `BusinessApiContract.Exporter.cs` e
+o filtro opcional de documentação `BusinessCatalogSwaggerFilter.cs` pelo modo existente
 `--export-business-catalog <arquivo>`, sem SQL nem regeneração dos miolos.
-O filtro descreve Commands tipados e fornece identidade/descrição estável às
-demais operações; os schemas permanecem produzidos pelo Swagger normal.
+A definição tipada gerada fornece identidade/descrição e o retorno real das
+operações. A exportação `--export-api-contract` usa binding HTTP e metadata de
+serialização .NET, sem Swagger. Read/ReadQuery descrevem página de DTOs.
+O Swagger opcional consome a mesma definição; OpenAPI é formato de arquivo.
 
 O preparador `scripts/operational/project-business-catalog.py --build-all`
 compila/exporta as APIs e inclui suas operações reais, aplicando somente a marca
 explícita de exclusão. Identidade duplicada, referência externa ou divergência
-entre DSL e Swagger interrompe o build antes de migrations/troca de serviços.
+entre DSL e contrato nativo interrompe o build antes de migrations/troca de serviços.
 O adapter real valida o pacote offline. Central e Operational embutem o mesmo
 pacote, lido uma única vez no início, sem fetch de Swagger, Git ou SQL por chamada.
 A entrada oficial de deploy continua sendo a mesma obtida da main.

@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Central.BusinessMcp;
 
-// Swagger binding adapter, prepared once with the catalog. Authorization remains
+// Static HTTP contract adapter, prepared once with the catalog. Authorization remains
 // entirely at the API destination. There is no user-supplied target or method.
 internal sealed class BusinessHttpOperation
 {

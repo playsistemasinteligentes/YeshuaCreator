@@ -25,12 +25,20 @@ public class BusinessCatalogGenerationTests
             var manifest = Path.Combine(directory, "BusinessCatalog.json");
             BusinessCatalogManifest.Write(fixture, "Sample", manifest);
             var filter = Path.Combine(directory, "BusinessCatalogSwaggerFilter.cs");
+            var native = Path.Combine(directory, "BusinessApiContract.Exporter.cs");
+            var metadata = Path.Combine(directory, "BusinessApiContract.Metadata.cs");
             var stamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             File.SetLastWriteTimeUtc(manifest, stamp);
             File.SetLastWriteTimeUtc(filter, stamp);
+            File.SetLastWriteTimeUtc(native, stamp);
+            File.SetLastWriteTimeUtc(metadata, stamp);
             BusinessCatalogManifest.Write(fixture, "Sample", manifest);
             Assert.AreEqual(stamp, File.GetLastWriteTimeUtc(manifest));
             Assert.AreEqual(stamp, File.GetLastWriteTimeUtc(filter));
+            Assert.AreEqual(stamp, File.GetLastWriteTimeUtc(native));
+            Assert.AreEqual(stamp, File.GetLastWriteTimeUtc(metadata));
+            Assert.IsFalse(File.ReadAllText(native).Contains("Swashbuckle"));
+            Assert.IsFalse(File.ReadAllText(native).Contains("Microsoft.OpenApi"));
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
@@ -48,7 +56,7 @@ public class BusinessCatalogGenerationTests
         Assert.IsTrue(operations.Single(o => o.GetProperty("operationId").GetString()!.EndsWith(".Hidden")).GetProperty("excludedFromAgents").GetBoolean());
         var filter = BusinessCatalogManifest.CreateSwaggerFilter(fixture, "Sample", "/yapi");
         StringAssert.Contains(filter, "x-yeshua-agent-excluded");
-        StringAssert.Contains(filter, "Sample.Commands.Actions.Read");
+        StringAssert.Contains(BusinessCatalogManifest.CreateApiMetadata(fixture, "Sample", "/yapi"), "Sample.Commands.Actions.Read");
         Assert.IsFalse(filter.Contains("lost its endpoint authorization"));
         Assert.IsFalse(text.Contains("inputSchema"));
         Assert.AreEqual(text, BusinessCatalogManifest.Create(fixture, "Sample", "/yapi"));
@@ -72,9 +80,30 @@ public class BusinessCatalogGenerationTests
     {
         var fixture = new Fixture(); fixture.Up();
         fixture.AddEntity("PrivateSample").ExcludeFromAgents();
-        var filter = BusinessCatalogManifest.CreateSwaggerFilter(fixture, "Sample", "/yapi");
+        var filter = BusinessCatalogManifest.CreateApiMetadata(fixture, "Sample", "/yapi");
         StringAssert.Contains(filter, "/yapi/PrivateSample/");
         StringAssert.Contains(filter, "/yapi/getMetaDataPrivateSample");
+    }
+
+    [TestMethod]
+    public void PaginatedReadUsesTheActualDtoPageInTheNativeContractAndEndpointDescription()
+    {
+        var fixture = new Fixture(); fixture.Up();
+        fixture.AddEntity("SampleRecord");
+        var metadata = BusinessCatalogManifest.CreateApiMetadata(fixture, "Sample", "/yapi");
+        StringAssert.Contains(metadata, "DataPagination<global::Repositorio.Outputs.SampleRecordDTO>");
+        var directory = Path.Combine(Path.GetTempPath(), "yeshua-read-contract-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "Endpoints.cs");
+            new SourceCodeInfraestructureAPIEndpointsMigration(fixture, "Sample").WriteCode(null, path, Path.Combine(directory, "Custom.cs"));
+            var source = File.ReadAllText(path);
+            var read = source.Substring(source.IndexOf("/SampleRecord/ReadSampleRecord", StringComparison.Ordinal));
+            read = read.Substring(0, read.IndexOf(".RequireAuthorization();", StringComparison.Ordinal));
+            StringAssert.Contains(read, "State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.SampleRecordDTO>>");
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
 
     private sealed class Fixture : MigrationBase

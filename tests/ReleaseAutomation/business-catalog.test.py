@@ -35,7 +35,7 @@ def contracts(application="Sample"):
 
 
 class CatalogTests(unittest.TestCase):
-    def test_all_swagger_operations_are_discovered_without_an_opt_in(self):
+    def test_all_native_api_operations_are_discovered_without_an_opt_in(self):
         declaration, document = contracts()
         projected, exposures = catalog.from_dsl(document, declaration)
         self.assertEqual(2, len(projected["paths"]))
@@ -96,7 +96,7 @@ class CatalogTests(unittest.TestCase):
                     app = Path(arguments[1]).stem.removeprefix("Yeshua.Studio.")
                     target = Path(arguments[-1]); target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_text(json.dumps(contracts(app)[0]))
-                elif "--export-openapi" in arguments:
+                elif "--export-api-contract" in arguments:
                     app = Path(arguments[1]).name.removeprefix("Yeshua.").removesuffix(".CQRS.Infrastructure.Api.dll")
                     Path(arguments[-1]).write_text(json.dumps(contracts(app)[1]))
 
@@ -108,6 +108,11 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual("https://example.test/apps/newapp/", manifest["sources"][1]["baseAddress"])
             self.assertEqual("--validate-business-catalog", calls[-1][-2])
             self.assertTrue(all("--database-only" not in call for call in calls))
+            self.assertFalse(any("--export-openapi" in call for call in calls))
+            self.assertEqual("Yeshua.Engine native API contracts", manifest["generatedBy"])
+            api_builds = [call for call in calls if len(call) > 2 and call[1] == "build" and "Infrastructure.Api.csproj" in call[2]]
+            outputs = [call[call.index("--output") + 1] for call in api_builds]
+            self.assertEqual(2, len(set(outputs)))
 
     def test_gateway_origin_is_not_taken_from_untrusted_or_noncanonical_addresses(self):
         for origin in ("http://example.test", "https://example.test/path", "https://user:pass@example.test", "https://example.test?key=x"):

@@ -1,4 +1,4 @@
-﻿using Dominio.Migration;
+using Dominio.Migration;
 using Interfaces.Schemas;
 using Migration.Dominio;
 using Migration.Dominio.Schemas.CQRS;
@@ -330,8 +330,8 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine(" return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));");
                 //setResultHttp(sb, "result");
 
-                sb.AppendLine($"}}).Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status200OK)");
-                sb.AppendLine($".Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status400BadRequest)");
+                sb.AppendLine($"}}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}DTO>>>(StatusCodes.Status200OK)");
+                sb.AppendLine($".Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}DTO>>>(StatusCodes.Status400BadRequest)");
                 sb.AppendLine($".Produces(StatusCodes.Status500InternalServerError)");
                 sb.AppendLine($".RequireAuthorization();");
                 sb.AppendLine("");
@@ -353,8 +353,8 @@ namespace Dominio.Schemas.CQRS
                         sb.AppendLine(" return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));");
                         //setResultHttp(sb, "result");
 
-                        sb.AppendLine($"}}).Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status200OK)");
-                        sb.AppendLine($".Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status400BadRequest)");
+                        sb.AppendLine($"}}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}{query.Meta.QueryName}DTO>>>(StatusCodes.Status200OK)");
+                        sb.AppendLine($".Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}{query.Meta.QueryName}DTO>>>(StatusCodes.Status400BadRequest)");
                         sb.AppendLine($".Produces(StatusCodes.Status500InternalServerError)");
                         sb.AppendLine($".RequireAuthorization();");
                         sb.AppendLine("");
@@ -368,8 +368,8 @@ namespace Dominio.Schemas.CQRS
                         sb.AppendLine(" return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));");
                         //setResultHttp(sb, "result");
 
-                        sb.AppendLine($"}}).Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status200OK)");
-                        sb.AppendLine($".Produces<State<{CQRSParam.I.NameSpaceEntitys}.{entity.EntityName}Entity>>(StatusCodes.Status400BadRequest)");
+                        sb.AppendLine($"}}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}{query.Meta.QueryName}DTO>>>(StatusCodes.Status200OK)");
+                        sb.AppendLine($".Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<{CQRSParam.I.NameSpaceRepositorioOutputs}.{entity.EntityName}{query.Meta.QueryName}DTO>>>(StatusCodes.Status400BadRequest)");
                         sb.AppendLine($".Produces(StatusCodes.Status500InternalServerError)");
                         sb.AppendLine($".RequireAuthorization();");
                         sb.AppendLine("");
@@ -573,8 +573,8 @@ namespace Dominio.Schemas.CQRS
 
                         setResultHttp(sb, "result.Data");
 
-                        // Swagger remains the single schema producer for ordinary Commands
-                        // and agent discovery. A stable name is identity, never a grant.
+                        // The same typed endpoint contract feeds native discovery and documentation.
+                        // A stable name is identity, never a grant.
                         var operationId = $"{_applicationName}.{group.Name.SourceType()}.{subGroup.Name.SourceType()}.{useCase.Name.SourceType()}";
                         sb.AppendLine($"}}).WithName({System.Text.Json.JsonSerializer.Serialize(operationId)})");
                         sb.AppendLine($".WithDescription({System.Text.Json.JsonSerializer.Serialize(useCase.Description ?? string.Empty)})");

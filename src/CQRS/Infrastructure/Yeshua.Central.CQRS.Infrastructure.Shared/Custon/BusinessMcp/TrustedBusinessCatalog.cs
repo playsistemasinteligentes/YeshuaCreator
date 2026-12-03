@@ -6,7 +6,7 @@ using Json.Schema;
 namespace Central.BusinessMcp;
 
 // No fetching, code generation or client-supplied servers. Feed this adapter only
-// versioned OpenAPI from an approved application's existing Swagger pipeline.
+// versioned HTTP contracts produced by the approved application's Engine export.
 public sealed class TrustedBusinessCatalog
 {
     internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator, BusinessHttpOperation Http);
@@ -28,8 +28,8 @@ public sealed class TrustedBusinessCatalog
                 || source.BaseAddress.Query != "" || source.BaseAddress.Fragment != "" || source.BaseAddress.UserInfo != "")
                 throw new ArgumentException("Invalid trusted application origin.");
             var doc = source.OpenApi;
-            if (doc.GetProperty("openapi").GetString() is not ("3.0.1" or "3.0.2" or "3.0.3"))
-                throw new ArgumentException("Only the existing OpenAPI 3.0 JSON contract is supported in this increment.");
+            if (doc.GetProperty("openapi").GetString() is not ("3.0.1" or "3.0.2" or "3.0.3" or "3.1.0"))
+                throw new ArgumentException("Only static OpenAPI 3.0/3.1 HTTP contracts are supported.");
             var overrides = source.Exposures.ToDictionary(e => e.OperationId, StringComparer.Ordinal);
             foreach (var path in doc.GetProperty("paths").EnumerateObject())
             foreach (var method in path.Value.EnumerateObject().Where(m => new[] { "get", "post", "put", "delete", "patch", "head", "options", "trace" }.Contains(m.Name)))
@@ -103,7 +103,7 @@ public sealed class TrustedBusinessCatalog
     internal Entry? Find(string app, string operation) => entries.GetValueOrDefault((app, operation));
     private static bool Flag(JsonElement element, string key) => element.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.True;
 
-    // Format adapter only: schemas still originate in Swagger. Preserve local refs,
+    // Format adapter only: schemas originate in the Engine's native export. Preserve local refs,
     // recursive types, required, enums, arrays and compositions; never resolve network refs.
     internal static JsonElement Schema(JsonElement document, JsonElement schema, bool input, bool multipart = false)
     {
@@ -167,7 +167,7 @@ public sealed class TrustedBusinessCatalog
                 ? definitions[rootRef.GetValue<string>()["#/$defs/".Length..].Replace("~1", "/").Replace("~0", "~")]!.AsObject() : root;
             if (objectSchema["type"]?.GetValue<string>() != "object")
                 throw new ArgumentException("Only object command inputs are supported.");
-            // An empty input Command is a valid object in ordinary Swagger.
+            // An empty input Command is a valid object contract.
             // It accepts {}, while additionalProperties=false still rejects data.
             objectSchema["properties"] ??= new JsonObject();
             if (objectSchema["properties"] is not JsonObject properties)

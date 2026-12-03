@@ -1,5 +1,20 @@
 # Decisões do MCP de negócio e OAuth
 
+## Contratos nativos da Engine — 03/12/2026
+
+A Engine gera uma definição tipada por operação e o exportador nativo
+`--export-api-contract`. O catálogo MCP deixou de consumir a exportação Swagger.
+OpenAPI continua sendo o formato estático do pacote, compatível com o adaptador
+existente. A exportação usa os tipos da DSL e o binding HTTP/serialização .NET
+dos endpoints manuais, somente no build, sem SQL, listener ou Swagger provider.
+O Swagger opcional lê a mesma definição tipada para documentar as respostas.
+
+Read e ReadQuery descrevem `State<DataPagination<DTO>>`, conforme o receiver e
+o JSON já consumido pela interface. Rotas, payloads, autenticação e regras dos
+aplicativos mantêm seu comportamento. Tipos com converter JSON customizado não
+representável falham explicitamente na exportação, sem ocultar a operação.
+Esta decisão substitui a dependência de geração Swagger descrita no histórico.
+
 Revisão subsequente: [ensaio TLS/Nginx isolado](evidencias/issue-76-gateway/VALIDATION.md)
 e [roteiro proposto com Presença](PRESENCA_AGENT_OAUTH_VALIDATION_PLAN.md).
 Catálogo real permanece fechado. A [continuidade prefixo/loader](evidencias/issue-76-prefix-loader/VALIDATION.md)
