@@ -3,6 +3,10 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Encaminhamento de negocio: resolver a base da Central pelo mesmo catalogo
+  revisado de aplicativos (em producao /apps/central/). Issuer OAuth identifica
+  a autoridade de login, nao a base de rotas de negocio.
+
 - Revisao de sessao aprovada em 2026-12-02: MCP e somente transporte.
   Nao autentica o bearer nem decide papeis, modulos, funcoes ou escopos de app.
   O registry encaminha argumentos e Authorization intacto a API operacional.

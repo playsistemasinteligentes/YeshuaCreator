@@ -177,7 +177,7 @@ public sealed partial class McpCompatibilityTests
                     return Task.CompletedTask;
                 });
             services.AddSingleton<IDelegationRepository, ForbiddenGrantRepository>();
-            services.AddSingleton(new TrustedBusinessCatalog([new("Sample", new Uri("https://sample.test/apps/sample/"), Json("""
+            services.AddSingleton(new TrustedBusinessCatalog([new("Central", new Uri("https://central.test/apps/central/"), Json("{\"openapi\":\"3.0.1\",\"paths\":{}}"), []), new("Sample", new Uri("https://sample.test/apps/sample/"), Json("""
                 {
                   "openapi": "3.0.1",
                   "paths": {
@@ -351,7 +351,7 @@ public sealed partial class McpCompatibilityTests
         }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            Assert.AreEqual("https://central.test/yapi/agents/execute", request.RequestUri!.AbsoluteUri);
+            Assert.AreEqual("https://central.test/apps/central/yapi/agents/execute", request.RequestUri!.AbsoluteUri);
             try
             {
                 var principal = new JwtSecurityTokenHandler { MapInboundClaims = false }.ValidateToken(request.Headers.Authorization?.Parameter,
