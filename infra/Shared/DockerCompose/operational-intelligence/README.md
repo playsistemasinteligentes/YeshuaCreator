@@ -87,6 +87,11 @@ O arquivo privado existente e
 Consulte `infra/private/providers.example.json` para a estrutura opcional.
 O Compose usa login ChatGPT do operador por padrao
 (`YESHUA_AGENT_CHATGPT_AUTHENTICATION=true`), mediado pelo MCP privado abaixo.
+O executor versionado envia `model_reasoning_effort = "xhigh"` ao SDK em cada
+execucao, inclusive continuacoes. O Dockerfile inclui esse mesmo adaptador na
+imagem: deploy e reconstrucao do servidor mantem extra alto, independentemente
+do arquivo pessoal no volume. Isso nao altera modelo, login, permissoes ou
+historico, nem reinicia uma tarefa em andamento.
 Nao e necessario fornecer chave da API OpenAI para executar o Codex nesse modo.
 O processo nao recebe `OPENAI_API_KEY` nem troca para cobranca por API como fallback.
 O modo anterior por chave exige desativar explicitamente essa opcao e configurar

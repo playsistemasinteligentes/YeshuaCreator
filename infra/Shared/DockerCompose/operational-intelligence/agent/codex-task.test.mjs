@@ -129,3 +129,11 @@ test('even a new task cannot replace its first confirmed conversation', async ()
   ]);
   await assert.rejects(executeTask(input, codex, () => {}), /context is unavailable/);
 });
+
+test('extra-high reasoning is supplied in both authentication modes without changing the model', () => {
+  for (const chatGptAuthentication of [false, true]) {
+    const config = codexConfiguration({ chatGptAuthentication }, {});
+    assert.equal(config.model_reasoning_effort, 'xhigh');
+    assert.equal('model' in config, false);
+  }
+});
