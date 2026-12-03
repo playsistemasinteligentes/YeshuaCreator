@@ -78,7 +78,7 @@ public static class BusinessMcpTransport
                     result = context.Params!.Name switch
                     {
                         "yeshua_business_applications" => await receiver.ApplicationsAsync(http.User, ct),
-                        "yeshua_business_operations" => await receiver.OperationsAsync(http.User, args.GetProperty("application").GetString(), ct),
+                        "yeshua_business_operations" => await receiver.OperationsPageAsync(http.User, args, ct),
                         "yeshua_business_execute" => await receiver.ExecuteAsync(http.User,
                             new(args.GetProperty("application").GetString()!, args.GetProperty("operation").GetString()!, args.GetProperty("parameters")), ct),
                         _ => throw new BusinessAccessException("unknown_tool")
@@ -130,11 +130,12 @@ public static class BusinessMcpTransport
     private static List<Tool> Tools() =>
     [
         Tool("yeshua_business_applications", "Aplicativos de negocio autorizados para esta delegacao.", """{"type":"object","properties":{},"additionalProperties":false}"""),
-        Tool("yeshua_business_operations", "Operacoes autorizadas e contratos completos do aplicativo.", """{"type":"object","properties":{"application":{"type":"string"}},"required":["application"],"additionalProperties":false}"""),
+        Tool("yeshua_business_operations", "Pesquisa e pagina os contratos da API. Use query, operation, offset e limit; siga next.arguments.", BusinessDiscoveryContract.OperationsInput),
         Tool("yeshua_business_execute", "Executa um Command autorizado. accepted significa somente aceite, nunca conclusao. Nao repetir automaticamente em timeout.", """{"type":"object","properties":{"application":{"type":"string"},"operation":{"type":"string"},"parameters":{"type":"object"}},"required":["application","operation","parameters"],"additionalProperties":false}""")
     ];
     private static Tool Tool(string name, string description, string schema) => new()
         { Name = name, Description = description, InputSchema = JsonDocument.Parse(schema).RootElement.Clone(),
+            OutputSchema = name == "yeshua_business_operations" ? BusinessDiscoveryContract.OperationsOutput : null,
             Annotations = new ToolAnnotations { ReadOnlyHint = name != "yeshua_business_execute",
                 DestructiveHint = name == "yeshua_business_execute", IdempotentHint = name != "yeshua_business_execute" } };
 }

@@ -65,6 +65,15 @@ Refinar este documento sempre que uma decisao arquitetural importante ficar mais
   Consentimento continua explicito; Trocar de conta, prompt=login e expiracao
   exigem login. Cookie nao autentica APIs/MCP. Refresh OAuth segue separado.
 
+- Correcao da descoberta na issue #96: `BusinessDiscoveryContract` concentra
+  o contrato de entrada/saida da pesquisa de operacoes, compartilhado pelo MCP
+  unificado e pelo adaptador de compatibilidade da Central. A saida declara os
+  metadados de transporte e a paginacao realmente retornados. `next.arguments`
+  deve validar contra a mesma entrada; filtros ausentes nao viram valores null.
+  Inventario de rotas e validacao de schemas nao comprovam execucao de negocio.
+  Conectores que guardaram schema anterior precisam atualizar a conexao; nao
+  criar outro MCP ou alterar autorizacao para contornar catalogo desatualizado.
+
 - Continuidade do operador em 2026-12-01, homologacao publica e privada:
   o mesmo registry anuncia as tres tools de negocio nas duas entradas. O catalogo
   compartilhado pelos hosts Central/Operational agora le uma projecao OpenAPI

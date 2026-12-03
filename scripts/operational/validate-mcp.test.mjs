@@ -68,3 +68,9 @@ test('transport refuses credentials and non-loopback plain HTTP', () => {
   for (const url of ['http://remote.example/mcp', 'https://user:password@example.com/mcp', 'https://example.com/mcp?token=x'])
     assert.throws(() => new McpClient(url));
 });
+
+test('schema validation accepts nullable filters but rejects non-string search values', () => {
+  const schema = { type: 'object', properties: { query: { type: ['string', 'null'] } }, additionalProperties: false };
+  for (const query of ['GET', null]) validate(schema, { query });
+  for (const query of [1, false, {}, []]) assert.throws(() => validate(schema, { query }));
+});

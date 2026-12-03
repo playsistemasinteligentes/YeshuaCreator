@@ -20,6 +20,46 @@ namespace Yeshua.OperationalIntelligence.Api.Tests;
 public sealed partial class McpCompatibilityTests
 {
     [TestMethod]
+    public async Task DiscoveryContractIncludesEveryFilterAndValidatesEveryReturnedPage()
+    {
+        await using var host = await McpHost.StartAsync(productionCatalog: true);
+        foreach (var url in new[] { host.PublicUrl, host.PrivateUrl })
+        {
+            await using var client = await ConnectAsync(url);
+            var tool = (await client.ListToolsAsync()).Single(t => t.Name == "yeshua_business_operations").ProtocolTool;
+            CollectionAssert.AreEquivalent(new[] { "application", "query", "operation", "offset", "limit" },
+                tool.InputSchema.GetProperty("properties").EnumerateObject().Select(p => p.Name).ToArray());
+            var input = global::Json.Schema.JsonSchema.FromText(tool.InputSchema.GetRawText());
+            var output = global::Json.Schema.JsonSchema.FromText(tool.OutputSchema!.Value.GetRawText());
+            var arguments = new Dictionary<string, object?> { ["application"] = "Memorias", ["limit"] = 50 };
+            var ids = new HashSet<string>(); int? total = null;
+            while (true)
+            {
+                var result = await client.CallToolAsync("yeshua_business_operations", arguments);
+                Assert.AreEqual(false, result.IsError ?? false);
+                var data = result.StructuredContent!.Value;
+                Assert.IsTrue(output.Evaluate(System.Text.Json.Nodes.JsonNode.Parse(data.GetRawText())).IsValid,
+                    "The advertised output schema must describe metadata, transport and pagination.");
+                total ??= data.GetProperty("total").GetInt32();
+                foreach (var op in data.GetProperty("operations").EnumerateArray()) Assert.IsTrue(ids.Add(op.GetProperty("id").GetString()!));
+                if (data.GetProperty("next").ValueKind == JsonValueKind.Null) break;
+                var next = data.GetProperty("next").GetProperty("arguments");
+                Assert.IsTrue(input.Evaluate(System.Text.Json.Nodes.JsonNode.Parse(next.GetRawText())).IsValid);
+                Assert.IsFalse(next.TryGetProperty("query", out _));
+                arguments = next.EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+            }
+            Assert.AreEqual(total!.Value, ids.Count);
+            var search = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> {
+                ["application"] = "Memorias", ["query"] = "GET", ["offset"] = 0, ["limit"] = 1 });
+            Assert.IsTrue(search.StructuredContent!.Value.GetProperty("total").GetInt32() > 1);
+            var id = search.StructuredContent.Value.GetProperty("operations")[0].GetProperty("id").GetString();
+            var exact = await client.CallToolAsync("yeshua_business_operations", new Dictionary<string, object?> {
+                ["application"] = "Memorias", ["operation"] = id, ["limit"] = 1 });
+            Assert.AreEqual(1, exact.StructuredContent!.Value.GetProperty("total").GetInt32());
+        }
+    }
+
+    [TestMethod]
     public async Task UnifiedCatalogIsAnonymousExplicitAndDoesNotGrantAdministrativeAccess()
     {
         var fixture = new BusinessFixture();

@@ -25,6 +25,12 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
             .Select(e => e.Contract).OrderBy(c => c.Application).ThenBy(c => c.Id).ToArray();
     }
 
+    public async Task<object> OperationsPageAsync(ClaimsPrincipal user, JsonElement arguments, CancellationToken ct)
+    {
+        await access.RequireAsync(user, ct);
+        return catalog.OperationsPage(arguments);
+    }
+
     public async Task<BusinessResult> ExecuteAsync(ClaimsPrincipal user, ExecuteBusinessOperation command, CancellationToken ct)
     {
         var correlation = Activity.Current?.TraceId.ToString() ?? ActivityTraceId.CreateRandom().ToString();

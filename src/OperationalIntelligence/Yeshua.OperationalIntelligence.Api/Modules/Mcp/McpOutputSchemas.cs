@@ -170,8 +170,7 @@ public static class McpOutputSchemas
                 ["required"] = new JsonArray("status"), ["additionalProperties"] = false
             },
             ["yeshua_business_applications"] = Object(("applications", Array(Object(("id", text))))),
-            ["yeshua_business_operations"] = Object(("operations", Array(Object(("application", text), ("id", text),
-                ("description", text), ("inputSchema", json), ("outputSchema", json))))),
+            ["yeshua_business_operations"] = JsonNode.Parse(Central.BusinessMcp.BusinessDiscoveryContract.OperationsOutput.GetRawText())!,
             ["yeshua_business_execute"] = Object(("outcome", text), ("correlationId", text), ("httpStatus", Nullable(integer)), ("data", Nullable(json))),
             ["yeshua_health"] = health,
             ["yeshua_explorer"] = Object(("guide", text)),
