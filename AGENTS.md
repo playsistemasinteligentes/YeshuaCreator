@@ -7,22 +7,26 @@ Refinar este documento sempre que uma decisao arquitetural importante ficar mais
   revisado de aplicativos (em producao /apps/central/). Issuer OAuth identifica
   a autoridade de login, nao a base de rotas de negocio.
 
-- Revisao de sessao aprovada em 2026-12-02: MCP e somente transporte.
-  Nao autentica o bearer nem decide papeis, modulos, funcoes ou escopos de app.
-  O registry encaminha argumentos e Authorization intacto a API operacional.
-  A API aplica a concessao global para administracao; negocio segue para
-  POST /yapi/agents/execute na Central, que usa o mesmo emissor do login normal.
-  Entrada no app ocorre sob demanda por getMenu, como no front; o bearer
-  X-Yeshua-Application-Token e preservado literalmente, sem retirar claims
-  nem reassinar. Resposta bem-sucedida sem header novo conserva o token corrente.
-  API de destino decide os acessos. application:* e Clients.Applications ficam
-  somente como compatibilidade antiga; nao filtram operacoes. Consentimentos
-  antigos precisam ser refeitos antes de usar a sessao convencional completa.
-  Tokens ficam cifrados no ticket da Central; cache de app pertence a API e e
-  isolado por usuario/tenant/cliente/concessao/app, ate o prazo OAuth de 5 min.
-  Falha/timeout de Command nunca e repetido automaticamente.
-  Esta decisao substitui filtros MCP e snapshot antecipado por aplicativo
-  descritos nos registros historicos abaixo. SSH nao foi alterado.
+- Organizacao aprovada em 2026-12-02: existe um unico MCP, endpoint e catalogo.
+  Quem executa autoriza. Ferramentas locais protegidas executam diretamente no
+  modulo MCP e usam um unico McpAccessPolicy para validar token da Central e
+  a concessao datacenter.administrar. Publicas nao exigem login. A rota generica
+  /api/operations/{nome} e o cliente HTTP de retorno ao mesmo processo foram
+  removidos. Rotas HTTP anteriores conservam seu papel e reutilizam o mesmo
+  verificador quando protegidas, sem passar pelo MCP por HTTP.
+  A Central emite a permissao no token convencional e, quando consentida, no
+  OAuth. Perfil Admin de tenant nao concede esse direito. O JWT convencional
+  usa o formato e a validade do login existente; OAuth conserva sua janela de
+  5 minutos. Revogacao impede novas emissoes; tokens ja emitidos seguem validos
+  ate sua propria expiracao. O listener local confiavel 5729 permanece para o
+  agente interno; headers externos nunca simulam esse acesso.
+  Operacoes de aplicativos passam sem filtro administrativo no MCP. A Central
+  conserva o fluxo de sessao existente e o getMenu dos apps pode emitir seu
+  proprio token, que e utilizado literalmente. Ninguem no MCP reconstrui,
+  concatena ou reassina tokens, nem decide permissoes de negocio. A base da
+  API Central vem do catalogo revisado, preservando /apps/central/.
+  Nenhum novo MCP, container, banco ou mecanismo de autenticacao foi criado.
+  Esta decisao substitui a ponte HTTP interna e os filtros descritos abaixo.
 
 - Decisao de 2026-12-02: o MCP remoto unificado anuncia todas as ferramentas.
   As 17 administrativas exigem OAuth da Central, scope `datacenter:admin` e a

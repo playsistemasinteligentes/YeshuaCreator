@@ -8,12 +8,12 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp;
 public sealed class McpToolRegistry
 {
     private readonly Dictionary<string, IMcpTool> _tools;
-    private readonly OperationalApiClient _api;
+    private readonly McpAccessPolicy _access;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public McpToolRegistry(IEnumerable<IMcpTool> tools, OperationalApiClient api)
+    public McpToolRegistry(IEnumerable<IMcpTool> tools, McpAccessPolicy access)
     {
-        _api = api;
+        _access = access;
         _tools = tools.ToDictionary(
             tool => NormalizeName(tool.Name),
             StringComparer.OrdinalIgnoreCase);
@@ -52,9 +52,20 @@ public sealed class McpToolRegistry
     public async Task<CallToolResult> CallAsync(
         string name, JsonElement arguments, CancellationToken cancellationToken)
     {
+        if (!_tools.TryGetValue(NormalizeName(name), out var tool))
+            return Error("Ferramenta desconhecida.");
+        // The executor owns authorization. Only local protected tools use this
+        // shared verifier; public tools and app execution pass through unchanged.
+        if (!tool.IsPublic && await _access.AuthorizeAdministrationAsync() is { } denied)
+            return new CallToolResult
+            {
+                IsError = true, Content = [new TextContentBlock { Text = denied.Status == 503 ? "Autenticacao da Central indisponivel." : "Esta operacao local exige token da Central e permissao datacenter.administrar." }],
+                Meta = denied.Challenge is null ? null : new JsonObject
+                { ["mcp/www_authenticate"] = new JsonArray(denied.Challenge) }
+            };
         try
         {
-            var result = await _api.CallAsync(name, arguments, cancellationToken);
+            var result = await tool.CallAsync(arguments, cancellationToken);
             var structured = result.StructuredContent is null
                 ? JsonSerializer.SerializeToElement(new Dictionary<string, string>())
                 : JsonSerializer.SerializeToElement(result.StructuredContent, JsonOptions);

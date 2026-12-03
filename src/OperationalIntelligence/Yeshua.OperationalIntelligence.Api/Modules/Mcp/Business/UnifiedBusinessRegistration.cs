@@ -23,6 +23,7 @@ public static class UnifiedBusinessRegistration
         options.Validate();
         services.AddSingleton(options);
         services.AddCentralAgentResourceAuthentication(options);
+        services.AddCentralSessionResourceAuthentication(jwtRoot);
         services.AddHttpClient<CentralBusinessApiClient>(client => client.Timeout = TimeSpan.FromSeconds(35))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
         return services;

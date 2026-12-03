@@ -6,6 +6,27 @@ namespace Central.AgentOAuth;
 
 public static class AgentResourceAuthentication
 {
+    public const string CentralSessionScheme = "CentralConventionalSession";
+    // The SAME token format emitted by the conventional Central login.
+    // API-specific application tokens are not an administrative Central session.
+    public static IServiceCollection AddCentralSessionResourceAuthentication(this IServiceCollection services, string jwtRoot)
+    {
+        services.AddAuthentication().AddJwtBearer(CentralSessionScheme, bearer =>
+        {
+            bearer.MapInboundClaims = false;
+            bearer.TokenValidationParameters = new()
+            {
+                ValidateIssuer = false, ValidateAudience = false,
+                ValidateLifetime = true, ClockSkew = TimeSpan.Zero,
+                RequireExpirationTime = true, RequireSignedTokens = true,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtRoot)),
+                ValidAlgorithms = [Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256], ValidTypes = ["JWT"]
+            };
+        });
+        return services;
+    }
+
     public static IServiceCollection AddCentralAgentResourceAuthentication(this IServiceCollection services, AgentOAuthOptions options)
     {
         services.AddAuthentication().AddJwtBearer(AgentOAuthOptions.ResourceScheme, bearer =>

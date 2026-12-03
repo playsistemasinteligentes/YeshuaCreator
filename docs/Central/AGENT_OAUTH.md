@@ -1,36 +1,41 @@
 # OAuth de agentes externos — issue #76
 
-## Sessão normal e transporte MCP
+## Sessão normal e MCP unificado
 
-O MCP encaminha o bearer sem interpretá-lo. Ele não decide permissões de
-aplicativo, módulo ou função. A API operacional recebe a chamada em
-POST /api/operations/{nome} e, para negócio, encaminha à API da Central em
-POST /yapi/agents/execute, relativo a base da Central no catalogo revisado
-(em producao /apps/central/). O issuer OAuth nao e a base da API de negocio. O contrato das 24 ferramentas permanece igual.
+Há um único MCP, endereço e catálogo. O executor decide acesso: ferramentas
+públicas executam sem login; as locais protegidas validam o token da Central
+e exigem datacenter.administrar pelo McpAccessPolicy compartilhado. O registry
+chama suas implementações diretamente, sem HTTP para o próprio processo.
+A rota genérica /api/operations/{nome} e seu cliente de retorno foram removidos.
 
-OAuth usa o mesmo LoginHandler e CentralSessionTokenIssuer do login normal.
-A Central guarda o token normal cifrado no ticket OAuth. No primeiro uso de
-um app, a API chama seu getMenu com esse token. O bearer retornado no header
-X-Yeshua-Application-Token segue literalmente nas chamadas seguintes: não há
-remoção de roles, reconstrução de claims ou nova assinatura. Se getMenu não
-emite token novo na resposta bem-sucedida, conserva-se o corrente como no front.
+O mesmo verificador protege as rotas HTTP operacionais que já existiam.
+As APIs de fontes indexados, investigações e políticas mantêm seus contratos.
+A autorização local não envolve uma consulta de permissões à Central por tool.
 
-O cache pertence à API, separado por usuário/tenant/cliente/concessão/app e
-token da Central, até o vencimento OAuth de cinco minutos. Depois de reiniciar
-a API, a próxima chamada abre a entrada novamente. Falha não dispara retry de
-Command. 401/403 do app retornam destination_denied, sem exigir novo escopo.
+Para negócio, o MCP apenas encaminha o bearer intacto à API da Central em
+POST /yapi/agents/execute, usando a base revisada do catálogo (/apps/central/
+em produção). O issuer OAuth não é essa base. Nenhum filtro local de
+aplicativo, módulo ou função é aplicado no MCP. A API de destino decide o acesso.
 
-As APIs decidem os acessos. O usuário informa senha somente no formulário da
-Central, nunca em argumentos MCP. OAuth conserva PKCE, CSRF, cliente/retorno
-cadastrados e revogação. Consentimentos antigos precisam ser refeitos uma vez:
-o refresh não amplia silenciosamente o alcance antes limitado por aplicativo.
+OAuth reutiliza LoginHandler e CentralSessionTokenIssuer do login normal.
+A sessão de negócio segue o mecanismo existente: a Central abre a sessão,
+getMenu pode devolver o token do aplicativo e o sender o utiliza literalmente.
+Sem header novo em resposta bem-sucedida, conserva o token corrente, como o
+front. Tokens não são alterados, concatenados ou reassinados pelo MCP.
+Cache, isolamento por identidade/concessão/app e ausência de retry de Command
+permanecem no fluxo de sessão da Central.
+
+O usuário informa senha somente no formulário da Central, nunca em argumentos
+MCP. OAuth conserva PKCE, CSRF, cliente/retorno cadastrados e revogação.
+application:* não filtra operações no MCP. A API do aplicativo aplica suas regras.
+Não há novo servidor MCP, serviço ou banco nesta organização.
 
 ## Administração global do datacenter no MCP unificado
 
 O endereço continua sendo `https://playsis.com.br/operational/mcp`, com um único
 plugin de autenticação mista. O catálogo anuncia 24 ferramentas: seis consultas
 anônimas, um executor de negócio com sessão da Central e 17 ferramentas de
-administração com OAuth global. Anunciar um método não permite executá-lo.
+administração com permissão global da Central. Anunciar um método não permite executá-lo.
 
 A permissão **`datacenter.administrar`** significa **Administrador do datacenter**.
 É uma concessão global à identidade da Central, registrada em
@@ -53,13 +58,19 @@ Não é necessário adicionar application:Presenca nem configurar cada app.
 application:* e Clients.Applications ficam somente para compatibilidade do
 cadastro antigo. Não concedem nem removem acessos das operações.
 
-A Central lê a concessão na emissão/renovação e inclui `datacenter_permissions`
-no token somente quando a delegação administrativa foi solicitada e permitida.
-A API operacional verifica a assinatura RSA, issuer, audience, tipo `at+jwt`, validade,
-identidade da delegação, scope e permissão global. Não consulta SQL por
-ferramenta. Access tokens duram no máximo cinco minutos: revogar impede novos
-tokens/renovações; um token já emitido mantém seu prazo residual de até cinco
-minutos. Revogar não desfaz uma tarefa ou deploy já aceito.
+A Central inclui datacenter_permissions no token convencional quando a conta
+possui a concessão global. No OAuth, inclui quando o acesso administrativo
+foi solicitado, consentido e permitido. O MCP usa somente esses claims assinados.
+
+O verificador compartilhado aceita OAuth validado com RSA, issuer, audience,
+tipo at+jwt e validade; ou o JWT convencional validado pelo mesmo segredo/formato
+do login, com origem e aplicativo Central. Tokens de aplicativos e o papel
+Admin isolado não concedem administração. Não há SQL ou consulta de permissões
+por ferramenta.
+
+Validade: o token convencional segue o prazo atual de JwtSettings do login.
+OAuth mantém cinco minutos. Revogar impede novas emissões/renovações; um token
+já emitido mantém sua própria validade. Isso não desfaz tarefa ou deploy aceito.
 
 A primeira concessão é uma ação explícita no host administrativo, para uma conta
 já cadastrada. Exemplos com o container API da Central em execução:
