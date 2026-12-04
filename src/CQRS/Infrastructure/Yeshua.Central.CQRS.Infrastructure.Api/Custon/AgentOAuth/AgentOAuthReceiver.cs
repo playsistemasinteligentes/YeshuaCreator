@@ -130,8 +130,10 @@ public sealed class AgentOAuthReceiver(AgentOAuthOptions options, ICentralAgentI
         var requested = scopes.ToArray();
         return requested.Contains("business:discover", StringComparer.Ordinal)
             && requested.All(scope => scope is "business:discover" or "offline_access" ||
-                (scope == DatacenterDelegation.Scope && client.AllowDatacenterAdministration
-                    && owner.DatacenterPermissions.Contains(DatacenterPermissions.Administer, StringComparer.Ordinal)) ||
+                // Requesting/consenting a scope never grants the user's global permission.
+                // Ordinary users can sign in; Principal includes the permission only when
+                // Central actually grants it, and the local MCP executor authorizes its use.
+                (scope == DatacenterDelegation.Scope && client.AllowDatacenterAdministration) ||
                 scope.StartsWith("application:", StringComparison.Ordinal) && options.SupportedScopes.Contains(scope, StringComparer.Ordinal));
     }
     private ClaimsPrincipal Principal(LoginOutputCommand owner, string clientId, IEnumerable<string> scopes)

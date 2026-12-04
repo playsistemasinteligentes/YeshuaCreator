@@ -1,5 +1,14 @@
 # Contexto Para Agentes Da Operational Intelligence API
 
+- Login OAuth comum nao depende de datacenter.administrar, mesmo quando o cliente
+  pede datacenter:admin. Escopo nao concede direito: somente a Central emite o
+  claim global conforme a concessao atual. MCP administrativo exige o claim e,
+  no OAuth, o escopo. Token autenticado com escopo mas sem direito recebe negacao
+  sem novo desafio de login; sem autenticacao/consentimento, manter o desafio.
+  Revogar a concessao retira o claim nas emissoes/renovacoes seguintes sem bloquear
+  a sessao comum. Revogar o consentimento OAuth inteiro continua bloqueando refresh.
+  APIs de aplicativos autorizam suas operacoes; o listener interno 5729 permanece.
+
 - Em 2026-12-04, o despacho de negocio passou a executar localmente o receiver/sender compartilhados. UnifiedBusinessExecutor autentica o bearer da Central e usa a sessao emitida, sem chamada HTTP intermediaria a /yapi/agents/execute. getMenu e operacoes vao diretamente ao app; permissoes continuam no destino. Publico/privado usam o mesmo caminho e catalogo. Nao reemitir tokens nem acrescentar filtros de aplicativo, modulo ou funcao.
 
 - Migrations sao exclusivas do executavel separado Yeshua.OperationalIntelligence.Migration, chamado pelo deploy Shared antes da API. O startup HTTP nao cria banco nem aplica DDL. API e migrador sao publicados em diretorios separados na mesma imagem; o migrador reutiliza recursos SQL e o ledger existentes, sem iniciar agentes ou MCP.

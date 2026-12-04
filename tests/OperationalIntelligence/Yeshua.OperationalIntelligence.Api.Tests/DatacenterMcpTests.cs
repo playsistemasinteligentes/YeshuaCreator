@@ -7,6 +7,36 @@ namespace Yeshua.OperationalIntelligence.Api.Tests;
 public sealed partial class McpCompatibilityTests
 {
     [TestMethod]
+    public async Task OrdinarySessionWithRequestedAdminScopeUsesAppsButAllAdministrativeToolsDenyWithoutReauthentication()
+    {
+        var fixture = new BusinessFixture();
+        await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
+        await using (var client = await BusinessConnect(host.PublicUrl, fixture.Token("ordinary-admin-scope")))
+        {
+            Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
+            var administrative = (await client.ListToolsAsync()).Where(tool =>
+                tool.ProtocolTool.Meta?["securitySchemes"]?.ToJsonString().Contains("datacenter:admin") == true).ToArray();
+            Assert.AreEqual(17, administrative.Length);
+            foreach (var tool in administrative)
+            {
+                var denied = await client.CallToolAsync(tool.Name, new Dictionary<string, object?>());
+                Assert.AreEqual(true, denied.IsError, tool.Name);
+                Assert.IsNull(denied.Meta?["mcp/www_authenticate"], tool.Name);
+            }
+            Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
+        }
+        Assert.AreEqual(0, host.Repository.AcceptedCount);
+        Assert.AreEqual(2, fixture.Destination.Calls);
+        using var http = new HttpClient();
+        http.DefaultRequestHeaders.Authorization = new("Bearer", fixture.Token("ordinary-admin-scope"));
+        using var rejected = await http.PutAsJsonAsync(host.PublicUrl[..^4] + "/api/operational-control/Fixture/Testing",
+            new { defaultLevel = "Warning", defaultDepth = "D0", targets = Array.Empty<object>() });
+        Assert.AreEqual(HttpStatusCode.Forbidden, rejected.StatusCode);
+        Assert.AreEqual(0, rejected.Headers.WwwAuthenticate.Count);
+        Assert.IsNull(host.Policies.Get("Fixture", "Testing"));
+    }
+
+    [TestMethod]
     public async Task DirectHttpControlCannotBypassTheSameDatacenterPermission()
     {
         var fixture = new BusinessFixture();

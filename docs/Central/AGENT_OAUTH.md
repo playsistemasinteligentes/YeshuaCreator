@@ -64,6 +64,16 @@ A Central inclui datacenter_permissions no token convencional quando a conta
 possui a concessão global. No OAuth, inclui quando o acesso administrativo
 foi solicitado, consentido e permitido. O MCP usa somente esses claims assinados.
 
+O pedido de `datacenter:admin` por um cliente habilitado não exige que o usuário
+seja administrador para concluir o login. O escopo consentido não é a concessão
+global: sem ela, a Central emite a sessão normal sem `datacenter_permissions`.
+O usuário continua usando os aplicativos, que autorizam suas próprias operações.
+Se o token já tem o escopo solicitado mas não a permissão global, o executor
+administrativo do MCP responde com negação definitiva (HTTP 403 nas rotas HTTP),
+sem novo desafio OAuth. Falta de autenticação ou de consentimento do escopo
+continua permitindo o desafio apropriado. Isso evita ciclos de login sem
+conceder administração, ocultar ferramentas ou criar outro MCP.
+
 O verificador compartilhado aceita OAuth validado com RSA, issuer, audience,
 tipo at+jwt e validade; ou o JWT convencional validado pelo mesmo segredo/formato
 do login, com origem e aplicativo Central. Tokens de aplicativos e o papel
@@ -71,8 +81,10 @@ Admin isolado não concedem administração. Não há SQL ou consulta de permiss
 por ferramenta.
 
 Validade: o token convencional segue o prazo atual de JwtSettings do login.
-OAuth mantém cinco minutos. Revogar impede novas emissões/renovações; um token
-já emitido mantém sua própria validade. Isso não desfaz tarefa ou deploy aceito.
+OAuth mantém cinco minutos. Revogar a concessão global impede novas emissões
+da permissão administrativa; a sessão comum pode continuar sem esse claim.
+Revogar a autorização OAuth bloqueia sua renovação inteira. Um token já emitido
+mantém sua própria validade. Isso não desfaz tarefa ou deploy aceito.
 
 A primeira concessão é uma ação explícita no host administrativo, para uma conta
 já cadastrada. Exemplos com o container API da Central em execução:

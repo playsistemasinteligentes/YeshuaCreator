@@ -344,12 +344,12 @@ public sealed partial class McpCompatibilityTests
             var claims = new List<Claim> { new("sub", scenario == "owner" ? "18" : "17"), new("tenantId", scenario == "tenant" ? "8" : "7"),
                 new("client_id", scenario == "client" ? "other" : "fixture"), new("delegation_id", scenario == "grant" ? "other" : "grant-1"),
                 new("token_kind", scenario == "legacy" ? "legacy" : "delegated"), new("delegation_kind", "external_agent"),
-                new("scope", scenario == "scope" ? "business:discover" : scenario == "admin" ? "business:discover datacenter:admin" : "business:discover application:Sample"),
+                new("scope", scenario == "scope" ? "business:discover" : scenario is "admin" or "ordinary-admin-scope" ? "business:discover datacenter:admin" : "business:discover application:Sample"),
                 new("userCatalogs", scenario == "catalog" ? "Other" : "Sample"),
                 new(AgentApplicationCredentials.ClaimType, scenario == "corrupt-jwe" ? "invalid" : envelope.ProtectedValue) };
+            if (scenario is "admin" or "ordinary-admin-scope") claims.Add(new("owner_sub", "17"));
             if (scenario == "admin")
             {
-                claims.Add(new("owner_sub", "17"));
                 claims.Add(new(DatacenterDelegation.PermissionClaim, "datacenter.administrar"));
             }
             using var other = RSA.Create(2048);

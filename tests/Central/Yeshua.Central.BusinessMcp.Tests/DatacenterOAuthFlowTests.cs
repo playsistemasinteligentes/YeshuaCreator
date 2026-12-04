@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Net.Http.Json;
 using Central.AgentOAuth;
 using Dominio.Security.Central;
 
@@ -10,18 +11,35 @@ public sealed partial class AgentOAuthFlowTests
     [Fact]
     public async Task DatacenterScopeCannotPromoteAnOrdinaryTenantOwner()
     {
-        await using var host = await Host.Start(datacenterClient: true);
+        await using var host = await Host.Start(datacenterClient: true, mcp: true, executableFixture: true, fixtureApplication: "Clinica");
         using var browser = host.Client();
         var request = Authorization(); request["scope"] = "business:discover datacenter:admin offline_access";
         using var response = await host.Consent(browser, request);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var query = DecodeQuery(response.Headers.Location!);
-        Assert.Equal("access_denied", query["error"]);
-        Assert.False(query.ContainsKey("code"));
+        Assert.True(query.ContainsKey("code"));
+        var tokens = await host.Exchange(query["code"]);
+        var access = tokens.GetProperty("access_token").GetString();
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(access);
+        Assert.Contains(jwt.Claims, c => c.Type == "scope" && c.Value.Contains(DatacenterDelegation.Scope));
+        Assert.DoesNotContain(jwt.Claims, c => c.Type == DatacenterDelegation.PermissionClaim);
+        Assert.Equal("17", jwt.Claims.Single(c => c.Type == "sub").Value);
+        Assert.Equal("7", jwt.Claims.Single(c => c.Type == "tenantId").Value);
+        using var http = host.Client(); http.DefaultRequestHeaders.Authorization = new("Bearer", access);
+        using var execution = await http.PostAsJsonAsync("/yapi/agents/execute", new
+        {
+            application = "Clinica", operation = "Sample.Commands.Execute",
+            parameters = new { quantity = 2, items = new[] { new { kind = "A" } } }
+        });
+        Assert.Contains("completed", await execution.Content.ReadAsStringAsync());
+        Assert.Equal(1, host.Destination.Calls);
+        var refreshed = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
+        var fresh = new JwtSecurityTokenHandler().ReadJwtToken(refreshed.GetProperty("access_token").GetString());
+        Assert.DoesNotContain(fresh.Claims, c => c.Type == DatacenterDelegation.PermissionClaim);
     }
 
     [Fact]
-    public async Task ExplicitGlobalGrantIsDelegatedAndRevocationBlocksRenewal()
+    public async Task ExplicitGlobalGrantIsDelegatedAndRevocationRemovesAuthorityWithoutBlockingNormalRenewal()
     {
         await using var host = await Host.Start(datacenterClient: true);
         host.Identity.DatacenterPermissions = [DatacenterPermissions.Administer];
@@ -37,8 +55,11 @@ public sealed partial class AgentOAuthFlowTests
         Assert.InRange(tokens.GetProperty("expires_in").GetInt32(), 295, 300);
         Assert.Equal("Central,Clinica", jwt.Claims.Single(c => c.Type == "userCatalogs").Value);
         host.Identity.DatacenterPermissions = [];
-        var denied = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
-        Assert.Equal("invalid_grant", denied.GetProperty("error").GetString());
+        var refreshed = await host.Refresh(tokens.GetProperty("refresh_token").GetString()!);
+        var fresh = new JwtSecurityTokenHandler().ReadJwtToken(refreshed.GetProperty("access_token").GetString());
+        Assert.DoesNotContain(fresh.Claims, c => c.Type == DatacenterDelegation.PermissionClaim);
+        Assert.Equal("Central,Clinica", fresh.Claims.Single(c => c.Type == "userCatalogs").Value);
+        Assert.Equal("7", fresh.Claims.Single(c => c.Type == "tenantId").Value);
     }
 
     [Fact]
