@@ -61,9 +61,13 @@ public sealed partial class AgentOAuthFlowTests
         Assert.Contains("code=", login.Headers.Location!.Query);
         browser.DefaultRequestHeaders.Add("Cookie", Assert.Single(login.Headers.GetValues("Set-Cookie")).Split(';')[0]);
         host.Identity.DatacenterPermissions.Clear();
-        using var denied = await host.Consent(browser, authorization, username: "", password: "");
-        Assert.Equal("access_denied", DecodeQuery(denied.Headers.Location!)["error"]);
+        using var ordinary = await host.Consent(browser, authorization, username: "", password: "");
         Assert.Equal(1, host.Identity.LoginCalls); Assert.Equal(1, host.Identity.ResolveCalls);
+        var tokens = await host.Exchange(DecodeQuery(ordinary.Headers.Location!)["code"]);
+        var jwt = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler()
+            .ReadJwtToken(tokens.GetProperty("access_token").GetString());
+        Assert.DoesNotContain(jwt.Claims, claim => claim.Type == DatacenterDelegation.PermissionClaim);
+        Assert.Equal(1, host.Identity.LoginCalls); Assert.Equal(2, host.Identity.ResolveCalls);
     }
 
     [Fact]

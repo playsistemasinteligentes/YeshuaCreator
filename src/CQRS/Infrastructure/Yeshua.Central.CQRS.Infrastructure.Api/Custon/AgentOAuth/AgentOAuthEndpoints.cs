@@ -56,7 +56,7 @@ public static class AgentOAuthEndpoints
                     })).Append("</li>");
                 body.Append("</ul>")
                     .Append(request.GetScopes().Contains(DatacenterDelegation.Scope)
-                        ? "<p>Este acesso administrativo abrange a instalação e seus tenants. Consentir não concede essa permissão: sua conta já deve estar autorizada na Central. A renovação pode ser revogada na Central.</p>"
+                        ? "<p>Você pode entrar e usar os aplicativos com seus acessos atuais. As ferramentas administrativas abrangem a instalação e seus tenants e só estarão disponíveis se sua conta tiver a permissão global na Central. Consentir não concede essa permissão. A renovação pode ser revogada na Central.</p>"
                         : "<p>O agente executará como você no seu tenant, sujeito aos acessos atuais. A renovação pode ser revogada na Central.</p>")
                     .Append("<form class=\"yeshua-auth-form\" autocomplete=\"on\" method=\"post\" action=\"/oauth/authorize\">");
                 foreach (var key in new[] { "client_id", "redirect_uri", "response_type", "response_mode", "scope", "state", "code_challenge", "code_challenge_method", "resource", "prompt" })

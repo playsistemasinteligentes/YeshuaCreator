@@ -40,7 +40,15 @@ public sealed class McpAccessPolicy(
             : await http.AuthenticateAsync(AgentResourceAuthentication.CentralSessionScheme);
         if (conventional?.Succeeded == true && conventional.Principal is { } session
             && DatacenterDelegation.IsAuthorized(session)) return null;
-        var error = authentication.Succeeded || conventional?.Succeeded == true ? "insufficient_scope" : "invalid_token";
+        // A new OAuth login cannot create Central's global grant. Once the
+        // requested scope is present, deny locally without another login loop.
+        if (authentication.Succeeded && authentication.Principal is { } authenticated
+            && (authenticated.FindFirst("scope")?.Value ?? "")
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Contains(DatacenterDelegation.Scope, StringComparer.Ordinal))
+            return new(403, null);
+        if (conventional?.Succeeded == true) return new(403, null);
+        var error = authentication.Succeeded ? "insufficient_scope" : "invalid_token";
         return new(401, $"Bearer resource_metadata=\"{AgentResourceAuthentication.MetadataUri(settings)}\", error=\"{error}\", scope=\"business:discover {DatacenterDelegation.Scope}\"");
     }
 }

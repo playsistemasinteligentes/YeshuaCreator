@@ -59,7 +59,12 @@ public sealed class McpToolRegistry
         if (!tool.IsPublic && await _access.AuthorizeAdministrationAsync() is { } denied)
             return new CallToolResult
             {
-                IsError = true, Content = [new TextContentBlock { Text = denied.Status == 503 ? "Autenticacao da Central indisponivel." : "Esta operacao local exige token da Central e permissao datacenter.administrar." }],
+                IsError = true, Content = [new TextContentBlock { Text = denied.Status switch
+                {
+                    503 => "Autenticacao da Central indisponivel.",
+                    403 => "Sua conta nao possui autorizacao de datacenter para esta ferramenta administrativa. Um novo login nao concede essa permissao.",
+                    _ => "Esta operacao local exige token da Central e permissao datacenter.administrar."
+                } }],
                 Meta = denied.Challenge is null ? null : new JsonObject
                 { ["mcp/www_authenticate"] = new JsonArray(denied.Challenge) }
             };
