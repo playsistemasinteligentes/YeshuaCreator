@@ -1,5 +1,7 @@
 # Contexto Para Agentes Da Operational Intelligence API
 
+- Migrations sao exclusivas do executavel separado Yeshua.OperationalIntelligence.Migration, chamado pelo deploy Shared antes da API. O startup HTTP nao cria banco nem aplica DDL. API e migrador sao publicados em diretorios separados na mesma imagem; o migrador reutiliza recursos SQL e o ledger existentes, sem iniciar agentes ou MCP.
+
 Este projeto expoe o indice de engenharia reversa e os bundles de codigo-fonte
 para aplicativos Yeshua e sistemas legados.
 

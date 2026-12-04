@@ -47,5 +47,10 @@ for legacy_service in operational-intelligence-api operational-intelligence-agen
     docker rm "${legacy_ids[@]}"
   fi
 done
-deploy_step shared containers docker compose up -d --wait --wait-timeout 180 sqlserver redis rabbitmq yeshua-observability operational-intelligence
+# Schema preparation is a one-shot deploy command, never API startup work.
+# Keep the running application untouched if migration fails.
+deploy_step shared dependencies docker compose up -d --wait --wait-timeout 180 sqlserver redis rabbitmq yeshua-observability
+deploy_step shared migration docker compose run --rm --no-deps --user agent --entrypoint dotnet \
+  operational-intelligence /app/migration/Yeshua.OperationalIntelligence.Migration.dll
+deploy_step shared containers docker compose up -d --no-deps --wait --wait-timeout 180 operational-intelligence
 deploy_step shared bridge-install bash "$APP_DIR/infra/deploy-bridge/install.sh"

@@ -1,5 +1,7 @@
 # Contexto Do Projeto Yeshua
 
+- Decisao de 2026-12-03: a API da Inteligencia Operacional nao aplica migrations no startup. O executavel separado Yeshua.OperationalIntelligence.Migration prepara o banco no deploy Shared antes da API, reutilizando recursos SQL, transacoes e OI_SchemaMigrations. Falha da migration impede a substituicao do servico.
+
 - Decisao de 2026-12-03: AgentTasks nao tem duracao maxima por padrao.
   Somente executionLimitSeconds estruturado, opcional e validado na ordem
   limita aquela execucao; ordens antigas e continuacoes que omitem o campo

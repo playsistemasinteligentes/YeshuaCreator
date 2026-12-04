@@ -23,6 +23,7 @@ builder.Services
     .ValidateOnStart();
 
 builder.Services.AddSingleton<OperationalIntelligenceDatabase>();
+
 builder.Services.AddScoped<ISourceContextRepository, SourceContextRepository>();
 builder.Services.AddScoped<IContextCollector, SourceCodeContextCollector>();
 builder.Services.AddScoped<IRuntimeEvidenceProvider, LokiRuntimeEvidenceProvider>();
@@ -54,9 +55,6 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-
-await app.Services.GetRequiredService<OperationalIntelligenceDatabase>()
-    .InitializeAsync(app.Lifetime.ApplicationStopping);
 
 app.UseSwagger();
 app.UseSwaggerUI();

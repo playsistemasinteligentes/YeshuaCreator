@@ -32,6 +32,8 @@ public sealed class SourceRepositorySqlTests
         try
         {
             await database.InitializeAsync();
+            // Repeated deploys must not reapply the embedded migrations.
+            await database.InitializeAsync();
             await using var connection = await database.OpenConnectionAsync();
             var application = Guid.NewGuid();
             var build = Guid.NewGuid();
