@@ -547,3 +547,16 @@ O probe nativo opcional e habilitado por `YESHUA_CODEX_AUTH_SMOKE_BINARY`, camin
 do executavel Codex. Ele usa CODEX_HOME temporario vazio e chama apenas initialize
 e account/read, sem login ou modelo. O probe local foi executado em
 `0.162.0-alpha.17.2`; a imagem fixa `0.164.0` e ainda exige build e teste no Docker.
+
+## Preparacao do banco no deploy
+
+A API nao cria banco nem executa migrations ao iniciar. O deploy Shared compila
+os executaveis da API e de `Yeshua.OperationalIntelligence.Migration`, sobe as
+dependencias, executa o migrador e somente entao substitui a API. Falha nessa
+etapa encerra o deploy antes da subida da nova API.
+
+O migrador reutiliza os recursos SQL e `OI_SchemaMigrations` existentes e encerra
+apos a preparacao, sem iniciar HTTP, agentes ou tunel. Sua publicacao fica em
+`/app/migration`; a API permanece em `/app`. O comando pertence ao script
+versionado `infra/Shared/DockerCompose/deploy.sh`, chamado pelo deploy oficial.
+Nao executar DDL pelo startup HTTP nem por tarefas do agente.

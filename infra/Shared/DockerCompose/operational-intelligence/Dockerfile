@@ -5,6 +5,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/
+COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/Yeshua.OperationalIntelligence.Migration.csproj src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/
 COPY src/CQRS/Application/Yeshua.CQRS.Application.Command/Yeshua.CQRS.Application.Command.csproj src/CQRS/Application/Yeshua.CQRS.Application.Command/
 COPY src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/Yeshua.CQRS.Application.RepositoryInterfaces.csproj src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/
 COPY src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Yeshua.Central.CQRS.Application.RepositoryInterfaces.csproj src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/
@@ -15,7 +16,10 @@ COPY src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Yeshua.Ce
 ENV DOTNET_PROCESSOR_COUNT=1 DOTNET_GCHeapHardLimit=0x20000000
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet restore src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj --disable-parallel
+RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet restore src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/Yeshua.OperationalIntelligence.Migration.csproj --disable-parallel
 COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/ src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/
+COPY src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/ src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/
 COPY src/CQRS/Application/Yeshua.CQRS.Application.Command/ src/CQRS/Application/Yeshua.CQRS.Application.Command/
 COPY src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/ src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/
 COPY src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/ src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/
@@ -27,6 +31,8 @@ COPY --from=business-catalog /catalog/ src/CQRS/Infrastructure/Yeshua.Central.CQ
 # A cached restore layer does not guarantee the disposable NuGet mount survived GC.
 RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet publish src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Yeshua.OperationalIntelligence.Api.csproj -p:RestoreForce=true -p:RestoreDisableParallel=true -c Release -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -o /app/publish
+RUN --mount=type=cache,id=yeshua-nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet publish src/OperationalIntelligence/Yeshua.OperationalIntelligence.Migration/Yeshua.OperationalIntelligence.Migration.csproj -p:RestoreForce=true -p:RestoreDisableParallel=true -c Release -m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -o /app/migration
 
 FROM mcr.microsoft.com/dotnet/sdk:8.0
 
@@ -106,6 +112,7 @@ RUN chmod +x \
       /usr/local/bin/yeshua-agent-sync
 
 COPY --from=build --chown=agent:agent /app/publish /app/
+COPY --from=build --chown=agent:agent /app/migration /app/migration/
 COPY --chown=agent:agent infra/Shared/DockerCompose/operational-intelligence/agent/ /app/agent/
 
 ENV ASPNETCORE_URLS="http://0.0.0.0:5728;http://127.0.0.1:5729"
