@@ -29,6 +29,12 @@ dependencia conceitual da engine.
 
 ## Responsabilidades Da Engine
 
+- DELETE CRUD gerado devolve o envelope State existente com statusCode 200,
+  message OK e data null apos o repository concluir. Nao devolver a entidade
+  parcial construida apenas com o ID nem consultar o registro para preencher
+  resposta. Insert/Update preservam seus retornos; validacoes, erros e arquivos
+  Custon continuam pelo caminho existente. O contrato atual ja aceita data null.
+
 - Gerar os contratos nativos de descoberta/execucao do MCP pelas mesmas bordas
   tipadas das APIs. Swagger apenas documenta; o build MCP usa o exportador nativo
   `--export-api-contract`, sem resolver servicos Swagger. Metadata compilada de

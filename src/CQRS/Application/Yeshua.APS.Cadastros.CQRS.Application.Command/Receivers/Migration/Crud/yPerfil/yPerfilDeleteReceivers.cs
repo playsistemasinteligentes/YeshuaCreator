@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yperfil);
-                     return Success("OK", yperfil);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

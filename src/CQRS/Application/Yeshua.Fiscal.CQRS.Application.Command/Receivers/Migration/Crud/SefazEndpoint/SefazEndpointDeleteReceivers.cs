@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(sefazendpoint);
-                     return Task.FromResult(Success("OK", sefazendpoint));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

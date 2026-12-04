@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(templatedetestes);
-                     return Success("OK", templatedetestes);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

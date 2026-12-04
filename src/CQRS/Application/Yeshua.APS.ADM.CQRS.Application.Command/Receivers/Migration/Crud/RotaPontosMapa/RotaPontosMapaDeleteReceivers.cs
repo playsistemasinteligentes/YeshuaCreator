@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(rotapontosmapa);
-                     return Task.FromResult(Success("OK", rotapontosmapa));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

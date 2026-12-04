@@ -72,7 +72,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(ysagastep);
-                     return Task.FromResult(Success("OK", ysagastep));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

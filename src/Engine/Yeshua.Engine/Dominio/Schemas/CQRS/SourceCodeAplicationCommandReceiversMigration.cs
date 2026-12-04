@@ -145,7 +145,9 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine("                 try");
                 sb.AppendLine("                 {");
                 sb.AppendLine($"                     _repository.{action.ToString()}({_entity.EntityName.ToLower()});");
-                sb.AppendLine($"                     return Task.FromResult(Success(\"OK\", {_entity.EntityName.ToLower()}));");
+                sb.AppendLine(action == CommandType.Delete
+                    ? "                     return Task.FromResult(Success(\"OK\"));"
+                    : $"                     return Task.FromResult(Success(\"OK\", {_entity.EntityName.ToLower()}));");
                 sb.AppendLine("                 }");
                 sb.AppendLine("                 catch (Exception e)");
                 sb.AppendLine("                 {");

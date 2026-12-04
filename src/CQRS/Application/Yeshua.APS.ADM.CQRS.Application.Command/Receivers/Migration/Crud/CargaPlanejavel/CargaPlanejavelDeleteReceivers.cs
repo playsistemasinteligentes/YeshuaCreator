@@ -62,7 +62,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(cargaplanejavel);
-                     return Task.FromResult(Success("OK", cargaplanejavel));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

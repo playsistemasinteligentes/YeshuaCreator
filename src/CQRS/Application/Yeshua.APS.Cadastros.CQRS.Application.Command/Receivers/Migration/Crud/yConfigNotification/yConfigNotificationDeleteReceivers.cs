@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yconfignotification);
-                     return Success("OK", yconfignotification);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

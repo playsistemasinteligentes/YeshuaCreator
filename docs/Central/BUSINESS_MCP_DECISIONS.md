@@ -17,6 +17,15 @@ existente de 1 MiB e a validacao das respostas de sucesso permanecem.
 O retorno da API nao provoca retry, reautenticacao automatica nem coleta
 adicional de logs. 202 continua sendo aceite, nao conclusao.
 
+DELETE CRUD gerado confirma com o mesmo envelope `State`: HTTP 200,
+`statusCode: 200`, `message: "OK"`, `messageList: []` e `data: null`.
+O receiver nao devolve a entidade parcial construida com os parametros de
+exclusao e nao acrescenta consulta ao banco. O contrato nativo existente ja
+aceita esse null; o MCP continua validando respostas pelo mesmo contrato.
+Insert/Update e respostas de erro preservam o comportamento existente.
+O CRUD do Front usa o status HTTP e o ID da tela; a exclusao no estudio do
+Memorias aceita o envelope e recarrega a lista, sem consumir a entidade.
+
 ## Contratos nativos da Engine — 03/12/2026
 
 A Engine gera uma definição tipada por operação e o exportador nativo

@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(medidasteste);
-                     return Task.FromResult(Success("OK", medidasteste));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

@@ -67,7 +67,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yinbox);
-                     return Task.FromResult(Success("OK", yinbox));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

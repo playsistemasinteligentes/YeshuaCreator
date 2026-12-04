@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yinbox);
-                     return Success("OK", yinbox);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

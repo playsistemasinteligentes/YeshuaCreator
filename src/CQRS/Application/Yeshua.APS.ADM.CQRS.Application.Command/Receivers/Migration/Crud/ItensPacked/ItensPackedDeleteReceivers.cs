@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(itenspacked);
-                     return Task.FromResult(Success("OK", itenspacked));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {
