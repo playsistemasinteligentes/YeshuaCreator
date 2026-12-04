@@ -57,6 +57,9 @@ public sealed class SupportDiagnosticSession
     public List<DiagnosticParticipant> Participants { get; set; } = [];
     public List<DiagnosticLayer> Readiness { get; set; } = [];
     public List<DiagnosticAudit> Audit { get; set; } = [];
+    public List<DiagnosticScreenSnapshot> Snapshots { get; set; } = [];
+    public List<DiagnosticArtifact> Artifacts { get; set; } = [];
+    public DiagnosticStopReceipt? StopReceipt { get; set; }
     public string[] AuthorizedFields { get; set; } = ["Status", "Phase", "Type", "Size", "Presence", "Validation"];
 }
 
@@ -70,9 +73,28 @@ public sealed record DiagnosticTimelineEvent(
     int? Status = null, int? DurationMs = null, string? TraceId = null, string? RootOperationId = null,
     string? OperationId = null, string? ExecutionId = null, bool? Visible = null, string? ErrorCode = null,
     string? Version = null, bool? PolicyApplied = null, string? Module = null, string? ScreenTitle = null,
-    string? RouteTemplate = null, string? CausationEventId = null, IReadOnlyList<DiagnosticFieldMetadata>? Fields = null, string? Tab = null, string? ActionName = null);
+    string? RouteTemplate = null, string? CausationEventId = null, IReadOnlyList<DiagnosticFieldMetadata>? Fields = null, string? Tab = null, string? ActionName = null,
+    string? RequestEventId = null);
 
-public sealed record DiagnosticEvidenceSummary(int? LogCount, string[] TraceIds, string[] Gaps);
+public sealed record DiagnosticCorrelation(string TraceId, string RootOperationId, string OperationId, string ExecutionId);
+public sealed record DiagnosticEvidenceSummary(int? LogCount, string[] TraceIds, string[] Gaps)
+{
+    public DiagnosticCorrelation[] LogCorrelations { get; init; } = [];
+    public DiagnosticCorrelation[] TraceCorrelations { get; init; } = [];
+}
+public sealed record DiagnosticCoverage(string EventId, DiagnosticCorrelation? Expected, bool LogConfirmed, bool TraceConfirmed);
+public sealed record DiagnosticStopReceipt(IReadOnlyList<string> PendingEventIds, bool CaptureGap);
+// Explicit structural metadata only: never DOM, field values, text or source pixels.
+public sealed record DiagnosticSnapshotField(string Name, string Classification, bool Visible, bool Enabled);
+public sealed record DiagnosticScreenSnapshot(string Id, DateTimeOffset Timestamp, string Application, string Screen,
+    string View, bool Visible, IReadOnlyList<DiagnosticSnapshotField> Fields, string? CausationEventId = null);
+public sealed record DiagnosticArtifact(string Id, string Kind, string Classification, string ContentType,
+    DateTimeOffset CreatedAtUtc, DateTimeOffset ExpiresAtUtc, long SizeBytes, string Sha256, int ApprovedBy,
+    string SnapshotId);
+public sealed record DiagnosticArtifactContent(DiagnosticArtifact Metadata, string Content);
+public sealed record DiagnosticClassification(string Code, string Confidence, string[] EventIds, string Explanation);
+public sealed record DiagnosticSessionReference(string Id, string ChamadoId, string Application, string Status,
+    DateTimeOffset StartedAtUtc, string? Completeness);
 public sealed record DiagnosticNarrationReference(string ChamadoId, int UploadId, string Classification,
     string Access, DateTimeOffset? AudioExpiresAtUtc, long? SizeBytes, string Integrity);
 public sealed record DiagnosticEvidenceBundle(int ContractVersion, string SessionId, string ChamadoId,
@@ -84,6 +106,11 @@ public sealed record DiagnosticEvidenceBundle(int ContractVersion, string Sessio
     public IReadOnlyDictionary<string, string> Specification => SupportDiagnosticSpecification.Values;
     public string PolicyRevision { get; init; } = "";
     public DiagnosticNarrationReference? Narration { get; init; }
+    public DateTimeOffset? UpdatedAtUtc { get; init; }
+    public DiagnosticCoverage[] Coverage { get; init; } = [];
+    public IReadOnlyList<DiagnosticScreenSnapshot> Snapshots { get; init; } = [];
+    public IReadOnlyList<DiagnosticArtifact> Artifacts { get; init; } = [];
+    public DiagnosticClassification[] Classifications { get; init; } = [];
 }
 
 public interface ISupportDiagnosticStore
@@ -93,6 +120,7 @@ public interface ISupportDiagnosticStore
     void Save(SupportDiagnosticSession session);
     void SaveBundle(SupportDiagnosticSession session, DiagnosticEvidenceBundle bundle);
     DiagnosticEvidenceBundle? LoadBundle(string sessionId, int tenantId, int userId);
+    IReadOnlyList<DiagnosticSessionReference> ListByTicket(string chamadoId, int tenantId, int userId);
 }
 
 public interface ISupportDiagnosticProbe
@@ -106,4 +134,8 @@ public interface ISupportDiagnosticProbe
 [JsonSerializable(typeof(SupportDiagnosticSession))]
 [JsonSerializable(typeof(List<DiagnosticTimelineEvent>))]
 [JsonSerializable(typeof(DiagnosticEvidenceBundle))]
+[JsonSerializable(typeof(DiagnosticScreenSnapshot))]
+[JsonSerializable(typeof(DiagnosticStopReceipt))]
+[JsonSerializable(typeof(DiagnosticArtifactContent))]
+[JsonSerializable(typeof(IReadOnlyList<DiagnosticSessionReference>))]
 public partial class SupportDiagnosticJson : JsonSerializerContext { }

@@ -9,9 +9,14 @@ estado do chamado não é alterado ao iniciar ou encerrar a demonstração.
 
 Preparar cria um DiagnosticSessionId e uma PolicyRevision, vinculados ao chamado,
 ao aplicativo, tenant e usuário autenticados. A política autoriza apenas metadados
-seguros por dez minutos. O Front comprova sessionStorage; o Command exige nova
+seguros por dez minutos. O Front comprova sessionStorage e exclusao local por sessao com Web Locks; o Command exige nova
 verificação da API, Worker necessário, Collector, Loki e Tempo antes de Recording.
 A confirmação de prontidão vale dez segundos. Uma falha deixa a sessão Preparing.
+As consultas/comandos diagnosticos do Front tem limite total de dez segundos,
+incluindo a espera da credencial e leitura da resposta. Uma verificacao falha
+retira a indicacao Ready; nao cancela o single-flight de credencial compartilhado
+nem muda a chamada de negocio. A previa da imagem precisa carregar antes do
+consentimento.
 
 A API consulta a autoridade Central com a autenticação HMAC de módulos existente.
 API e Worker só confirmam prontidão com o exportador OTLP existente habilitado;
@@ -48,11 +53,18 @@ A projeção anônima da política omite os alvos e a auditoria das sessões da 
 o snapshot completo exige a assinatura do Worker.
 
 sessionStorage mantém uma sessão na aba, com identificação do ator; troca de ator
-remove o contexto. O indicador continua durante SPA/reload e informa perda de
+remove o contexto, o dialogo privado e as URLs temporarias de imagens. Web Locks
+impede que uma aba duplicada ou aberta pela aba original reutilize a sessao copiada
+pelo navegador. A restauracao so admite captura depois de adquirir a exclusao.
+Sem essa capacidade em contexto seguro, o Front nao declara prontidao nem cria
+a sessao; o chamado por texto continua disponivel. Nao ha rede para essa exclusao. O indicador continua durante SPA/reload e informa perda de
 confirmação ou expiração. O contrato compartilhado registra navegação, CRUD, abas,
 ações declaradas, chamadas autorizadas, códigos de erros e visibilidade de um
 resultado. A ação pode fornecer um causationEventId à chamada e ao resultado
-visual. Páginas customizadas usam `window.yeshuaFront.diagnostics.recordAction`
+visual. Cada HTTP tem uma admissao HttpStarted e uma conclusao com RequestEventId;
+ausencia de conclusao e lacuna, mesmo se outros traces existirem. O encerramento
+leva um recibo limitado dos IDs ainda na fila e do sinal de perda local; se os
+eventos declarados nao chegarem, o manifesto nao pode ser Complete. Páginas customizadas usam `window.yeshuaFront.diagnostics.recordAction`
 e `recordVisual` com metadata explícita; não há varredura de cliques ou valores.
 
 A sessão aceita até 100 eventos de Front, lotes de 25, fila de 100 e corpos de
@@ -78,41 +90,102 @@ registra Stopped e Draining por até trinta segundos, limitado pela expiração.
 Somente cadeias admitidas antes desse marco continuam; uma concessão já emitida
 pode persistir por no máximo cinco segundos. O polling conserva seu papel de
 reconciliação. Uma saga padrão agenda a consolidação na expiração e antecipa sua
-execução para o fim da drenagem quando há encerramento explícito.
+execução para quinze segundos apos a drenagem quando há encerramento explícito.
+Essa margem permite os dez segundos do tail sampling e os dois segundos de batch
+do Collector existente. Nao estende D2 nem altera polling. A consulta apos a
+drenagem mostra Consolidating enquanto a saga aguarda a ingestao.
 
-A consolidação usa repositories e o runtime de saga existentes. Consulta Loki por
-aplicativo, sessão, tenant e usuário, período fixo, no máximo 1.000 linhas; Tempo
-por atributos de span equivalentes, no máximo vinte traces. Cada resposta é lida
-como stream com teto de 2 MB. Guarda apenas contagens, TraceIds, consultas, builds,
-linha do tempo, conclusão preliminar e lacunas. Falha ou truncamento produz
-Partial/Inconclusive. Expiração sem encerramento nunca declara captura completa.
-"Complete" significa ausência de lacunas observadas dentro desses limites, não
-prova de correção do negócio ou de todos os dados do Collector. A consulta e o
-manifesto continuam disponíveis por ConsultarDiagnosticoChamado e pela Ajuda da
-mesma aba, inclusive depois de expirar. Não há novo pipeline de logs nem labels
-diagnósticos em Prometheus. O marcador de retenção usa o mecanismo de traces
-existente; sua eficácia em produção depende do Collector efetivo.
+A consolidacao usa repositories e o runtime de saga existentes. Consulta Loki por
+aplicativo, sessao, tenant, ator e periodo, no maximo 1.000 linhas. Tempo pesquisa
+ate vinte traces e consulta seus spans por ID, inclusive IDs observados no Front
+e em Loki que ainda nao apareceram no indice de busca. Cada resposta tem teto de
+2 MB e deadline de cinco segundos cobrindo headers e corpo; a consolidacao de
+consultas tem deadline total de quinze segundos. A assinatura de prontidao usa o
+mesmo limite de corpo/prazo. Nao ha espera ilimitada apos ResponseHeadersRead.
 
-NeverCapture prevalece. Não são coletados query strings, headers, payloads,
-mensagens brutas de exceção, valores de campos, conteúdo clínico, DOM, console ou
-vídeo. Campos registram somente nome e classificação. EstadoJson/ManifestoJson
-são NeverCapture na DSL. A narração usa a gravação e prévia/revisão do chamado já
-existentes; o manifesto referencia o upload privado e a transcrição somente se
-já revisados/enviados, sem copiar seu conteúdo. Áudio mantém a retenção volátil
-existente de sete dias; tamanho zero/desconhecido e integridade não inspecionada
-são explicitados, sem fabricar hash. Texto revisado segue a retenção do chamado;
-a cópia diagnóstica não prolonga áudio nem cria outra cópia de transcrição.
-Imagens/snapshot não são coletados por esta entrega. Anexos voluntários futuros
-exigirão prévia, classificação e retenção explícitas.
+O filtro da consulta nao e autorizacao nem prova de correlacao. Cada envelope e
+span e verificado novamente: aplicativo, sessao, revisao, tenant, ator e tupla
+TraceId/RootOperationId/OperationId/ExecutionId. O manifesto v2 lista cobertura por
+chamada; IDs de traces encontrados em busca, isoladamente, nao comprovam spans.
+Admissoes HTTP sem conclusao, tuplas sem contraparte, limites, falhas, ausencia de
+prontidao e continuidades assincronas admitidas sem encerramento observado geram
+lacunas. A correlacao de transicoes Saga/Inbox/Outbox inclui o TraceId ativo apenas
+quando a politica ja autoriza a sessao diagnostica; o payload de baseline e
+preservado. A conclusao tecnica da captura nao implica sucesso do negocio.
+
+Complete exige cobertura de todas as chamadas admitidas observadas e das tuplas
+retidas conhecidas, sem lacunas. Nao prova eventos que nunca chegaram, resultados
+do negocio, nem toda a infraestrutura. Partial/Inconclusive explicam perdas ou
+incerteza. Manifestos v1 antes marcados Complete sao reclassificados Partial ao
+ser consultados, pois nao fizeram verificacao causal por chamada. O manifesto nao
+copia linhas de log, spans integrais, payloads nem conteudo privado.
+
+A fase enriquecida reutiliza o Front e os Commands normais. RegistrarEvidencias-
+DiagnosticoChamado recebe um snapshot estrutural: aplicativo, tela, tipo de vista,
+visibilidade e, quando declarados seguros, nome/classificacao/visibilidade/estado
+dos controles. Ate cinco snapshots, com ate trinta campos cada, sem valores,
+HTML, texto de registros ou pixels originais. Campos de classificacao ausente,
+NeverCapture ou UserApproved sao excluidos da captura automatica. Os controles
+sao pontos explicitos da arquitetura; nao existe varredura indiscriminada do DOM.
+Paginas customizadas podem usar recordVisual com view explicita; sem metadata de
+campos segura, somente a estrutura e visibilidade da vista entram no snapshot.
+
+O usuario pode revisar uma imagem SVG derivada desse snapshot e autorizar sua
+inclusao, ate tres imagens por sessao. Previa e servidor usam o mesmo contrato de
+bytes versionado, comprovado por SHA-256 canonico em .NET e Chromium. O servidor
+gera somente elementos SVG fixos e texto escapado; nunca aceita SVG arbitrario,
+URL de imagem ou pixels de tela enviados pelo navegador. Persiste metadata de
+aprovacao, hash e tamanho; o manifesto guarda a referencia. ConsultarArtefato-
+DiagnosticoChamado reconstrui a imagem imutavel e verifica ator, tenant, hash e
+prazo de sete dias. Nao existe copia de bytes de imagem em SQL ou arquivo para
+sobreviver ao prazo. O snapshot de metadados segue a retencao do manifesto.
+
+ConsultarColetasDiagnosticasChamado lista ate vinte coletas do proprio chamado e
+ator. A Ajuda navega do chamado para coleta, linha do tempo, acao/HTTP/resultado,
+cobertura Loki/Tempo e referencias restritas. Classificacao deterministica aponta
+VisualMismatch somente com a mesma causa semantica e HTTP 2xx, FrontErrorObserved,
+HttpFailureObserved, CaptureIncomplete ou Undetermined. Sao observacoes, nao uma
+afirmacao de causa raiz, e nao exigem outro provedor de IA.
+
+A narracao/transcricao reutiliza a gravacao, revisao e abertura do chamado. A
+referencia privada e atualizada idempotentemente em ConsultarDiagnosticoChamado,
+inclusive depois da consolidacao; o envio do chamado nesta aba solicita essa
+atualizacao. A navegacao permite abrir o relato revisado pela consulta de negocio
+existente, sem copiar texto para o manifesto. Audio conserva a retencao volatil
+existente de sete dias; tamanho desconhecido e integridade nao inspecionada sao
+explicitados. A descricao revisada segue a retencao do chamado. Nenhuma copia
+adicional de transcricao/audio e criada, e nenhum hash de audio e inventado.
+
+NeverCapture prevalece sobre a revisao: a imagem derivada so usa a estrutura ja
+sanitizada; a confirmacao nao habilita valores proibidos. Query strings, headers,
+credenciais, mensagens brutas, conteudo clinico, DOM integral, console e video
+continuam excluidos. Nao ha IDs de diagnostico em labels Prometheus.
 
 ## Ativação futura
 
 Não houve deploy ou migration nesta tarefa. Usar o deploy oficial existente após
-autorização separada. Aplicar S000010 nos aplicativos e M000006 na Central pelo
+autorização separada. Aplicar S000010 nos aplicativos e M000006/M000007 na Central pelo
 Studio/migration existente antes de executar os novos binários. Os Compose usam
 a chave privada de módulos já existente e `OperationalControl:DiagnosticAuthorityBaseUrl`.
 Sem chave/configuração e exportador OTLP, a captura fica sem prontidão; não há chave padrão ou nova
 fonte de segredo. Collector/Loki/Tempo devem ser alcançáveis na rede privada pelos
 endereços existentes (substituições de implantação em `SupportDiagnostics`).
 
-Os testes e os limites de comprovação estão na [matriz de validação](evidencias/issue-89/VALIDATION.md).
+Consulta somente de leitura em 04/12/2026 confirmou que o alias Central aponta
+para YESHUA_CENTRAL, com VIEW DEFINITION, e nao possui as tabelas diagnosticas nem
+as novas colunas standard. Isso e impedimento concreto para a cadeia desta
+revisao nesse banco. Nenhuma migration foi aplicada. Acesso a outro escopo de
+teste, ator/chamado e cenario de fila nao foi presumido.
+
+Testes e matriz vigentes: [retomada integral](evidencias/issue-89/continuation/VALIDATION.md).
+A matriz anterior permanece como historico, com sua declaracao de cobertura corrigida.
+
+## Contratos de consulta de referencia
+
+O cliente segue as APIs oficiais de [Loki](https://grafana.com/docs/loki/latest/reference/loki-http-api/)
+e [Tempo](https://grafana.com/docs/tempo/latest/api_docs/).
+O deadline do corpo e explicito porque [ResponseHeadersRead](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpcompletionoption?view=net-8.0)
+encerra o alcance de HttpClient.Timeout na recepcao dos headers.
+
+O isolamento cobre a copia inicial de [sessionStorage pelo opener](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage),
+usando a exclusao de mesma origem de [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).

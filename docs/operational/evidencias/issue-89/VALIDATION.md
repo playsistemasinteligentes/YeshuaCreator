@@ -1,3 +1,7 @@
+> Registro historico da primeira rodada. A afirmacao de cobertura dos quinze
+> criterios nao comprova aceite integral. Matriz vigente e correcoes da retomada:
+> [continuation/VALIDATION.md](continuation/VALIDATION.md).
+
 # Validação local — issue #89, 04/12/2026
 
 O texto integral consultado está em [ISSUE.md](ISSUE.md). Esta entrega trata os

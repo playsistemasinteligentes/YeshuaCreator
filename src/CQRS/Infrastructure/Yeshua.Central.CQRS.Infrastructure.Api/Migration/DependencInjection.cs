@@ -388,6 +388,12 @@ builder.Services.AddTransient<Command.Receivers.UseCase.EncerrarDiagnosticoChama
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarDiagnosticoChamadoHandler>();
 
+builder.Services.AddTransient<Command.Receivers.UseCase.RegistrarEvidenciasDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarColetasDiagnosticasChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarArtefatoDiagnosticoChamadoHandler>();
+
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.SendFileHandler>();

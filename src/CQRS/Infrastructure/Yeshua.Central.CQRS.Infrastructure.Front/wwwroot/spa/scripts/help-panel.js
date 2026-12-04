@@ -1,4 +1,5 @@
-import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic } from './diagnostic-session.js?v=20261203-diag01';
+import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261204-diag02';
+import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic } from './diagnostic-session.js?v=20261204-diag02';
 import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261117-support03';
 import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 import { getAuthenticationApi, getAuthenticationToken } from './application-context.js';
@@ -19,7 +20,7 @@ const wait = milliseconds => new Promise(resolve => setTimeout(resolve, millisec
 export async function openHelpPanel() {
     const context = readHelpContext();
     if (panel && panel.actor !== actorKey(context)) {
-        panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.dialog.remove(); panel = null;
+        panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose(); panel.dialog.remove(); panel = null;
     }
     if (!panel) panel = createPanel(context);
     else if (!panel.prepared && !panel.field('support-subject').value && !panel.field('support-description').value) panel.context = context;
@@ -47,7 +48,7 @@ function createPanel(context) {
                 <p>Você pode coletar metadados técnicos enquanto reproduz o problema nesta aba. Senhas, conteúdo de registros, DOM, áudio e imagens não são capturados automaticamente.</p>
                 <div class="support-actions"><button type="button" id="support-diagnostic-prepare">Iniciar coleta diagnóstica</button><button type="button" id="support-diagnostic-check" hidden>Verificar coleta</button><button type="button" id="support-diagnostic-start" hidden>Iniciar demonstração</button><button type="button" id="support-diagnostic-stop" hidden>Encerrar demonstração</button></div>
                 <p id="support-diagnostic-status" role="status" aria-live="polite"></p>
-                <ul id="support-diagnostic-layers"></ul><pre id="support-diagnostic-bundle" hidden></pre>
+                <ul id="support-diagnostic-layers"></ul><section id="support-diagnostic-evidence"></section>
             </section>
             <form id="support-ticket-form">
                 <label for="support-subject">Assunto</label><input id="support-subject" maxlength="200" required autocomplete="off" placeholder="Um resumo do que você precisa">
@@ -117,19 +118,22 @@ function createPanel(context) {
     };
     loadInstalledVersion().then(version => { p.field('support-version').textContent = version ? `Versão ${version}` : 'Versão indisponível'; });
     function refreshDiagnostic() {
+        if (p.actor !== actorKey(readHelpContext())) {
+            p.sequence++; p.recorder?.dispose(); p.unsubscribeDiagnostic?.(); p.evidence?.dispose();
+            p.dialog.close(); p.dialog.remove(); if (panel === p) panel = null; return;
+        }
         const d = diagnosticState(); const status = d?.session.status;
         p.field('support-diagnostic-prepare').disabled = ['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
         p.field('support-diagnostic-check').hidden = !d;
-        p.field('support-diagnostic-start').hidden = status !== 'Ready';
-        p.field('support-diagnostic-stop').hidden = !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
+        p.field('support-diagnostic-start').hidden = status !== 'Ready' || !d?.tabReady;
+        p.field('support-diagnostic-stop').hidden = !d?.tabReady || !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
         const labels = { Preparing:'Preparando: verifique as camadas pendentes antes da demonstração.', Ready:'Prontidão confirmada. Clique em Iniciar demonstração.', Recording:'Coleta ativa. Pode reproduzir o problema. Feche a Ajuda para navegar; a coleta continua nesta aba.', Stopping:'Encerramento ainda não confirmado. Tente novamente.', Draining:'Demonstração encerrada. Operações iniciadas estão drenando por até 30 segundos. O chamado continua aberto para edição.', Consolidating:'Consolidando evidências.', EvidenceReady:'Pacote de evidências disponível.', Expired:'Sessão expirada.' };
-        p.field('support-diagnostic-status').textContent = d?.partial && status === 'Recording' ? 'Coleta parcial: uma camada de captura perdeu a confirmação. O aplicativo continua disponível.' : labels[status] || '';
+        p.field('support-diagnostic-status').textContent = d && !d.tabReady ? 'Verificando isolamento desta aba antes de admitir ações.' : d?.partial && status === 'Recording' ? 'Coleta parcial: uma camada de captura perdeu a confirmação. O aplicativo continua disponível.' : labels[status] || '';
         const layers = p.field('support-diagnostic-layers'); layers.replaceChildren();
         for (const layer of d?.session.readiness || []) {
             const li = document.createElement('li'); li.textContent = `${layer.layer}: ${layer.ready ? 'pronto' : 'sem confirmação'} — ${layer.evidence}`; layers.append(li);
         }
-        const bundle = p.field('support-diagnostic-bundle'); bundle.hidden = !d?.bundle;
-        bundle.textContent = d?.bundle ? JSON.stringify(d.bundle, null, 2) : '';
+        p.evidence?.render(d?.bundle, d?.session);
     }
     async function diagnosticAction(action) {
         if (p.busy) return;
@@ -144,6 +148,14 @@ function createPanel(context) {
         const ending = stopDiagnostic();
         if (p.recorder?.active) void p.recorder.stop().catch(() => p.message('A coleta foi encerrada; confira o estado do relato de voz.', true));
         await ending;
+    });
+    p.evidence = mountDiagnosticEvidence(p.field('support-diagnostic-evidence'), p.id, p.message, async chamadoId => {
+        const result = await post(p, '/Central/SuporteConsultarChamadoSuporteUseCase', { chamadoId });
+        if (result.chamadoId !== chamadoId) throw new Error('Chamado não confirmado.');
+        // Explicit private read in the ticket UI; never sent to diagnostic capture.
+        const text = document.createElement('textarea'); text.readOnly = true;
+        text.setAttribute('aria-label', 'Relato revisado do chamado'); text.value = result.descricao || '';
+        p.field('support-diagnostic-evidence').append(text);
     });
     p.unsubscribeDiagnostic = onDiagnosticChange(refreshDiagnostic); refreshDiagnostic();
     p.field('support-ticket-form').addEventListener('submit', event => { event.preventDefault(); void submit(p); });
@@ -183,6 +195,7 @@ async function post(p, endpoint, body, multipart = false) {
         body: multipart ? body : JSON.stringify(body)
     }).catch(() => { throw new Error('Não foi possível concluir. Seu texto foi preservado; tente novamente.'); });
     const result = await response.json().catch(() => null);
+    assertActor(p);
     if (!response.ok || !result) throw new Error(response.status === 401 ? 'Sua sessão expirou. Entre novamente.' : 'Não foi possível concluir. Seu texto foi preservado; tente novamente.');
     return result.data ?? result.Data ?? result;
 }
@@ -210,7 +223,11 @@ async function submit(p) {
             chamadoId: p.id, assunto: p.field('support-subject').value.trim(), descricao: p.field('support-description').value.trim()
         });
         if (!result.aberto || result.chamadoId !== p.id) throw new Error('O servidor ainda não confirmou a abertura. Tente novamente.');
-        p.opened = true; p.message(`Chamado ${result.chamadoId.toUpperCase()} aberto. Seu texto e o contexto da tela foram registrados.`);
+        p.opened = true;
+        if (diagnosticState()?.session.chamadoId === p.id) {
+            try { await checkDiagnostic(); } catch { p.message('Chamado enviado; a atualização das evidências ainda não foi confirmada.'); }
+        }
+        p.message(`Chamado ${result.chamadoId.toUpperCase()} aberto. Seu texto e o contexto da tela foram registrados.`);
     } catch (error) { p.message(error.message, true); }
     finally { p.busy = false; updateControls(p); }
 }
@@ -306,3 +323,12 @@ async function readTranscription(p) {
     } catch (error) { if (sequence === p.sequence) p.message(error.message, true); }
     finally { if (sequence === p.sequence) { p.transcribing = false; updateControls(p); } }
 }
+
+// Another tab can change the active actor while this dialog contains a private artifact.
+window.addEventListener('storage', event => {
+    if (event.key !== 'token' || !panel || panel.actor === actorKey(readHelpContext())) return;
+    diagnosticState();
+    if (!panel) return;
+    panel.sequence++; panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose();
+    panel.dialog.close(); panel.dialog.remove(); panel = null;
+});

@@ -1,4 +1,4 @@
-import { recordDiagnosticAction } from './diagnostic-session.js?v=20261203-diag01';
+import { recordDiagnosticAction } from './diagnostic-session.js?v=20261204-diag02';
 import { loadDataMenu, buildMenu, showModuleLoadError } from './menu.js?v=20261117-support03';
 import { buildCrud } from './crud.js?v=20260926-userarea01';
 import { buildRegister } from './viewsScripts/register.js?v=20260926-auth-central01';

@@ -2,6 +2,7 @@ using Dominio.Interfaces;
 using Dominio.Operational;
 using Shared.Operational;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace Shered.Logger
 {
@@ -498,6 +499,7 @@ namespace Shered.Logger
                     telemetry.DiagnosticDepth,
                     transition.TechnicalOutcome,
                     transition.BusinessOutcome,
+                    TraceId: telemetry.DiagnosticSessionId is null ? null : Activity.Current?.TraceId.ToHexString(),
                     RootOperationId: transition.ExecutionIdentity.RootOperationId,
                     OperationId: transition.ExecutionIdentity.OperationId,
                     ExecutionId: transition.ExecutionIdentity.ExecutionId,
@@ -772,6 +774,7 @@ namespace Shered.Logger
                 telemetry.DiagnosticDepth,
                 snapshot.TechnicalOutcome,
                 snapshot.BusinessOutcome,
+                TraceId: telemetry.DiagnosticSessionId is null ? null : Activity.Current?.TraceId.ToHexString(),
                 RootOperationId: snapshot.RootOperationId,
                 OperationId: snapshot.OperationId,
                 ExecutionId: snapshot.ExecutionId,

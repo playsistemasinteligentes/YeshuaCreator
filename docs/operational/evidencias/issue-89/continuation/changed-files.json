@@ -1,0 +1,658 @@
+{
+  "baseHead": "6ecbcccfbbe9999419d890ad9812193fc44cfdb9",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "note": "Manifest lists itself without self-hash; all other listed hashes are file content hashes, not Git commits. No private audio included.",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "status": "modified",
+      "kind": "documentation",
+      "sizeBytes": 209693,
+      "sha256": "f17e35f8051e387572d47548b9d9fe8338be7244fa6e8b35ef4cb92ea5f18fe3"
+    },
+    {
+      "path": "YESHUA_OPERATIONAL_EVOLUTION_STATUS.md",
+      "status": "modified",
+      "kind": "documentation",
+      "sizeBytes": 16743,
+      "sha256": "d8b2cf7743fa6b87207c26c5562a08aa496ddfefb8ab5c1f0a6c4544c79f27e2"
+    },
+    {
+      "path": "YESHUA_SRE_IMPLEMENTATION_PLAN.md",
+      "status": "modified",
+      "kind": "documentation",
+      "sizeBytes": 62395,
+      "sha256": "4819195d7a163c1004c009e706031bb8bd430a0bd02b382639e884d5c8f7dfda"
+    },
+    {
+      "path": "docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md",
+      "status": "modified",
+      "kind": "documentation",
+      "sizeBytes": 13241,
+      "sha256": "7202b5a2410238072d14177388555f97cc8ed07ff3796affefa893b4d1bc9cd8"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/CHECKPOINT.md",
+      "status": "modified",
+      "kind": "evidence",
+      "sizeBytes": 3816,
+      "sha256": "d2e5915f4fc1a7a85bd310c789483c63fc2fe39620531ef64f5f20810b12c1b1"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/PR_DRAFT.md",
+      "status": "modified",
+      "kind": "evidence",
+      "sizeBytes": 2297,
+      "sha256": "318ebac93aa296a892e2f7a5ea5c8e2f7eab54775f3a5a0be25f4b89fc25432a"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/VALIDATION.md",
+      "status": "modified",
+      "kind": "evidence",
+      "sizeBytes": 10140,
+      "sha256": "e487449c0d21f5c7216ec268dff8c05e7214c664aaeea13e7d4209a880b52d58"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/CHECKPOINT.md",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 3378,
+      "sha256": "6f38f34dafbdbb1e31cd9f3f1330a97d0049e208d95dfc1d8ffd538a79e7c43f"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/VALIDATION.md",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 12643,
+      "sha256": "7ddbde5d6ca2916fc3c056bd5f1bf197a7eb64b3c3070482592fba4174995987"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/api-contract-check.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2494,
+      "sha256": "9e058ea5c40c2ee2c841b1354bba3035d28927f3c8e843eac41fb47064a0f6f0"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/api-contract-export.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 269,
+      "sha256": "3301e92e506d0c2d2cc54fc5a2711298640ebe84cf950b9b86c4c98ccd67f48f"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/application-regression.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 112502,
+      "sha256": "bf31a37485c18f788e422ee5811e7a4f13451bf324937cbd055b1bcaa6d1fb43"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/application-regression.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 1764,
+      "sha256": "f5d96745acd32bb6f01adb1751792140fca88f017366ab5149f244fbfad4781e"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-api-build.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2524,
+      "sha256": "8ebb5a036c13df7fd7c2925be95d7b429c1ae2d9131052a36f1d2229c834a060"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-concrete.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 42870,
+      "sha256": "b39d2c3bcf31661fde562ed383c019a3aad955e4741fc0e6b19f5275127dc47a"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-front-build.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 379,
+      "sha256": "e2ea74bf0f9f4f7febfd9365a5e4a0e5a60fcc668d1142e0516ec84463262965"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-pipeline.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 76971,
+      "sha256": "179d156630061fd931b230e508d6a1966d3c15ec9cc029ed2093ad7caad17ab0"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-schema-readonly-final.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 939,
+      "sha256": "e908f47e6f53fe7a853095d7a502003aff307da1f94f8fbe981ab83eb149c02c"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-schema-readonly.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 1725,
+      "sha256": "2e6aae31ad82c06a0ea39e7ffa8cbd6997482998d25d445ec96aa350e2818314"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-tests.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 98981,
+      "sha256": "e4bbed5b092a249bf8821ee4f7265b858eeee44cd81479e3ee6466afe4d79987"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-tests.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 6693,
+      "sha256": "36147bddb9f35e9d637bc4f8a8d71f338d1a6001399acf8a5a25bc60d7e47883"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/central-worker-build.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2533,
+      "sha256": "5396ee09e27ce823358fc9498c6896d55a0f7c762ba8eac81941a56c5dc188e3"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/changed-files.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": null,
+      "sha256": null
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/codegen-central.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 176129,
+      "sha256": "a344948a93627e861081cf916ad2d97fe7a188c47cd058cf82b465961b2a93ed"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/engine-regression.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 48873,
+      "sha256": "e17fbe3794b75204b6398723ecb32d307c6a11d953f817b8f61897b2bbddf013"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/engine-regression.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 1056,
+      "sha256": "765cc8ba23c2745451942348df5a65462904fe7b411234e88a560072d1901f0e"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-diagnostic.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2449,
+      "sha256": "7a17a2dcd496b669524fe38aa3022d7f23324f385df9fb5d0f157097cfebd332"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-diagnostic.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 58,
+      "sha256": "109d1b704cfa5399dd132eaf7aba150edcb89c989568dcaf5355462f8905523f"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-help-panel-clinica.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 250,
+      "sha256": "9e29ecd0b9399d34039a71aa9c524513148856becca32984d27d4999e7b4cd56"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-help-panel.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 251,
+      "sha256": "b7163a4f685627939e90d05850d0d15bce9a717939cb3ac9e7402769affa29cf"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-help-prompt.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 95,
+      "sha256": "b1d5d83bf1ae5fa02bcfaddff38fe8df5287268fbc2683dd6c479420589d9db4"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-help-shell-cache.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 202,
+      "sha256": "15d47cb61cd337de52c1cd26dcfdd56d17a38c2d83521683337f10dd99e689d6"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-live.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 130,
+      "sha256": "73defd07db622415e5147769f5c7db0c04a8e98602f0c32b1a996a64d43695f1"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-unit.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 6362,
+      "sha256": "82abe321b4c52490617fb504ea4feb0a0bb01cd4df77c48bf89552fad03c8ec5"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/front-verification.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 1228,
+      "sha256": "d1e2366980bbf0d996fab506b75185fe86c706eda68764b09af146fd67e145c2"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/generation-scope.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 1410,
+      "sha256": "4df4782b6604cee4ec0e0a2a623f15fed246f83de110fc80fa0ebe2ae928eee0"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/health.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 307,
+      "sha256": "8ff4e698f38413a48910f42e633c04f8579cbe49504d08586c7bf28d924cdf99"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-adapter-json-expectation.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 96161,
+      "sha256": "faee015d8e7bf0d1d34a6ad43bfa5fb3a7bd5b5f3ee3dbebe74f3a46a94ff7d3"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-central.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 31139,
+      "sha256": "3e16d7b7c734a20f3f74dcfa96713113df3e2e0189a92484c0fa09b59558fc9b"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-codegen-failure.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 178214,
+      "sha256": "fbc2022a05fbc7af23508ebb58199093bad6d9ba129a84dab091597e72526413"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-draining-state-expectation.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 87829,
+      "sha256": "8892d7f6d06c9be5284e019e3de7ab0afcf3c22f3b3fec50ed665cbd7f0464eb"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-front-failure.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 181,
+      "sha256": "c43bd456ed623fca8b5d7653faef8df4e9ae25b2e38cc8f3fecf7cdf457f490e"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/initial-shared-logger-build-failure.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 40640,
+      "sha256": "d853f6e9923015283f7c86b6def7f6613a076d5ef7d32c190809806e225c325e"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/integration-preconditions.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 643,
+      "sha256": "b089420b5248c35c3c4cb42f5d833a2c149a809b299e4ce31ed0699ec0959cfa"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/issue-89-remote.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 19118,
+      "sha256": "52ca6fe8cf2cc624ff22b2a320cbaa931b926c8a2bb1ec3c390f37213dc7558b"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/main-migration-inventory.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 167,
+      "sha256": "641f1da766c11f61173885dd3a76b3e56e78d4c660dcaedbb12d12f683893b51"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/remote-check-final.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 724,
+      "sha256": "b718edcf3bb1036523ac32b14b5f7c1d56591eede2e61851a128576156ddcece"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/remote-check.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2467,
+      "sha256": "e1b02267498f85f451c82b2a2498f62f4b7aab375209d3cdd624b3556bc9499d"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/result-summary.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 3782,
+      "sha256": "922f9d926721e192c6010bb3bf2bc9e4b33367614dc56094adb4b03e05d9faa3"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/shared-tests.trx",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 70574,
+      "sha256": "43840f05f2a011003914f9131380f4483c8810411db7afad3c7b07e904e09c7f"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/shared-tests.txt",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 2040,
+      "sha256": "e53981bf5e0baf2d06598e6db6a3876650e6f11c819964d818ccaa9ae2f88512"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/tested-source-hashes.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 7273,
+      "sha256": "6dbc43d65d47163b5951a3ac1bd237396d798088ae9a40cc9174133c2c41a691"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/verification.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 5301,
+      "sha256": "3c6446e00f43aa268770b5461e317c9b2a19b9f215f7ccc7766c1c0a618a7ff0"
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/continuation/whitespace-preservation.json",
+      "status": "new",
+      "kind": "evidence",
+      "sizeBytes": 5598,
+      "sha256": "1572f483af0dcead623c3a27c4b18440ad395857116cb761b6eed60bd23eeb6b"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/ConsultarArtefatoDiagnosticoChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 344,
+      "sha256": "386dd86cba9236687af131f658ed3952f71adf60be3193e0aa8e517d96d0ba8f"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/ConsultarColetasDiagnosticasChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 344,
+      "sha256": "386dd86cba9236687af131f658ed3952f71adf60be3193e0aa8e517d96d0ba8f"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/RegistrarEvidenciasDiagnosticoChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 344,
+      "sha256": "386dd86cba9236687af131f658ed3952f71adf60be3193e0aa8e517d96d0ba8f"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/ConsultarArtefatoDiagnosticoChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 897,
+      "sha256": "9a952e22faf5835d6cb0bce8f4152fe444edf4b41e26a5946b06ca99356acf1d"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/ConsultarColetasDiagnosticasChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 827,
+      "sha256": "70f759d5697f28a83ff39f1a9b76b87ddbce7d640dccf6909fdfe7883b863dae"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/RegistrarEvidenciasDiagnosticoChamadoCommands.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 1008,
+      "sha256": "da20e702b1cf410c5fc5fdec3a7375cdca076314724f89f3a8742e330ef3cb3a"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Diagnostics/SupportDiagnosticEnrichment.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 9171,
+      "sha256": "0040262cbf5490d7b5f55e03b7e4b38d80cb6fd004743ec608c72979710b94ea"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Diagnostics/SupportDiagnosticWorkflow.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 24200,
+      "sha256": "413d03a6526157ad119ca1ac15651b78837081def4f7b798bee1f1bc6e47c8e3"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/ConsultarArtefatoDiagnosticoChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2541,
+      "sha256": "fd865d288f28138e4c102dac36feb1ea395abd5ebd960fdca9d451581c2f6b73"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/ConsultarColetasDiagnosticasChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2525,
+      "sha256": "4a91c8109561e8420e99c883802d03380130964581611b207956463919d940d3"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/ExecutarDiagnosticoChamadoHandler.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 2902,
+      "sha256": "aef743d2c16a6b9c3f23ae40167269df699f111c65727464535887b8a49d1a3b"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/RegistrarEvidenciasDiagnosticoChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2792,
+      "sha256": "e3a65e18c27f21a09860ba07cdbfe3289339e3a3137f4f3ea3af3f04850dd80b"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/ConsultarArtefatoDiagnosticoChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2324,
+      "sha256": "ac6715e5d9de7c52bc38f5ffa74da91ea688e0718124aa1dbcdcaf9afe34b829"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/ConsultarColetasDiagnosticasChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2324,
+      "sha256": "991f558d19492dfe3d084783bae912ca46400ca29daa5dfecb1c11b44ebe89ad"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/RegistrarEvidenciasDiagnosticoChamadoHandler.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2346,
+      "sha256": "72315d4b6967b1306235c83c9f94d353dcfacf9bab60a519abf471e1c1d1a750"
+    },
+    {
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Diagnostics/SupportDiagnosticContracts.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 8566,
+      "sha256": "bdf5ddf0c44fab2a72e330edbfd0b6764f8110c9ccfa2f19c575d565bcaf56cb"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Logger/Logger.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 37139,
+      "sha256": "afd5bc654fea5be5619c19c9a24d8bbd7cf89adf974e11e6d2c7e1cf9cba3cf3"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/BusinessApiContract.Metadata.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 42010,
+      "sha256": "74354db9422690e3eac4c6950d2b0547fe09bf27442e2b46f585b96cacbf59bb"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/BusinessCatalog.json",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 10228,
+      "sha256": "2203bb3cdbc34f3476129b7e5fa5bb73fe5f01e9696269814dd576d31f6de033"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/DependencInjection.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 32988,
+      "sha256": "1b84e6cfae886c29a0c2e89345403d2777607de1a48300b104b24e0b014076ff"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 238577,
+      "sha256": "13a3cbfdf0b1d00fd8dea2e6ef6b3ca91b152eff1625bd46b7f4f608efb1146a"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/ServicesGlobal/apiFetch.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 6963,
+      "sha256": "0cf14dc6ec75d8a4b398f65e36cf9c5e7d959a7646e047a35c24e449b6649b03"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/components/crudActions.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 1745,
+      "sha256": "36662de0515981003383f7158f004fe48d3000bee0ddd7d1674c3174471ad0f9"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/crud.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 59828,
+      "sha256": "b8e9993831bce5d4d789968d3bb4ea309f0466d74289b6a878ed47b4ca38e0aa"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/diagnostic-evidence.js",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 10607,
+      "sha256": "03600add330f83455382270e5b0769352887898ccff889b414a777ddbd4d697d"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/diagnostic-session.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 24079,
+      "sha256": "1e59577727dfdb9a6d8a595f5fc94c29ead532212d4a5ca10f53e24c65450f45"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/help-panel.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 25397,
+      "sha256": "d0fcc97a35c42eaee55488b74f31932974f8128e712bba6cf9b25bd36b53a97f"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/router.js",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 5491,
+      "sha256": "ad7d16a7299d9b3188847ce1f09f20b1cdc782f06b64b194de0a6c963a0be499"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/styles/help-panel.css",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 4015,
+      "sha256": "51db40045529c6fdee84a8c1d1d0d266340aeac193d19c617776ed2f5d1c8b2d"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/Diagnostics/SupportDiagnosticStore.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 4462,
+      "sha256": "71c52f1bbda3b5e0dd065e5ba53aba55ef5747aceb45e9f5cc96a07c0963deee"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Diagnostics/SupportDiagnosticProbe.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 18367,
+      "sha256": "15dd9f42f9ea4f8050fea85aa11533d479c6051a6da4ef66357fc586b40b5390"
+    },
+    {
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs",
+      "status": "modified",
+      "kind": "source",
+      "sizeBytes": 33471,
+      "sha256": "9c94c5fd19b6c5520615d75b44a00342d20102a11078a145fd485e50cbc784e4"
+    },
+    {
+      "path": "src/Studio/Yeshua.Studio.Central/Migrations/M000007.cs",
+      "status": "new",
+      "kind": "source",
+      "sizeBytes": 2510,
+      "sha256": "dd4faa64da3e3ec12ea379bbd55e08bd22e3a1303b63b2c26522396d6005341d"
+    },
+    {
+      "path": "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/OperationalEvidencePublisherTests.cs",
+      "status": "modified",
+      "kind": "test",
+      "sizeBytes": 29334,
+      "sha256": "10ea48f6f0dfe86c47ec5682f7d0e6ceace8ce93fdd13b76b08e8fccb7eb566f"
+    },
+    {
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticInfrastructureTests.cs",
+      "status": "new",
+      "kind": "test",
+      "sizeBytes": 8037,
+      "sha256": "796200d9c5a55d0109261316e977300ba2879d61df4c17e079f8d6c801c57bfc"
+    },
+    {
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticProbeTests.cs",
+      "status": "new",
+      "kind": "test",
+      "sizeBytes": 10519,
+      "sha256": "e73411f4b47b955c3439c0c87293c302a9154502a08892ba46cb5a62dda51ad6"
+    },
+    {
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticTests.cs",
+      "status": "modified",
+      "kind": "test",
+      "sizeBytes": 29613,
+      "sha256": "0b6130a0f0668f4020a65bedd10f9c9ac0f5ce7a02e35e766e65965ec6724c34"
+    },
+    {
+      "path": "tests/Front/Central/diagnostic-session-live.cjs",
+      "status": "new",
+      "kind": "test",
+      "sizeBytes": 6327,
+      "sha256": "b743e7f4ba2418db0a7d5a76c2db0ab7258a4f762716d2e0b85b97872a630009"
+    },
+    {
+      "path": "tests/Front/Central/diagnostic-session.cjs",
+      "status": "modified",
+      "kind": "test",
+      "sizeBytes": 22853,
+      "sha256": "615e717b786cea02fc0c1576bb9683c8b2fe693f09362ebb23374ee6c5cd2a1b"
+    }
+  ]
+}

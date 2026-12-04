@@ -23,7 +23,7 @@ using System.Text.Json;
 namespace Command.Diagnostics;
 
 // Application orchestration only. SQL belongs to ISupportDiagnosticStore's repository.
-public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, IChamadoSuporteReadRepository tickets,
+public sealed partial class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, IChamadoSuporteReadRepository tickets,
     IUnitOfWork work, ISupportDiagnosticProbe probe, IySagaWriteRepository sagas, IySagaReadRepository sagaReads, TimeProvider clock, IyFileUploadReadRepository? uploads = null)
 {
     public SupportDiagnosticSession Start(string id, string chamadoId, int tenant, int user)
@@ -48,7 +48,7 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
                     new("Collector", false, "Nao verificado."), new("Loki", false, "Nao verificado."), new("Tempo", false, "Nao verificado.")],
                 Audit = [new("Started", now, user)]
             };
-            Schedule(created, created.ExpiresAtUtc);
+            Schedule(created, created.ExpiresAtUtc.AddSeconds(15));
             return created;
         });
     }
@@ -56,6 +56,7 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
     public async Task<SupportDiagnosticSession> CheckAsync(string id, int tenant, int user, CancellationToken token)
     {
         var session = Read(id, tenant, user);
+        if (session.Status == "EvidenceReady") { RefreshEvidence(id, tenant, user); return session; }
         if (session.Status is not ("Preparing" or "Ready")) return session;
         IReadOnlyList<DiagnosticLayer> readiness;
         try { readiness = await probe.CheckAsync(session, token); }
@@ -110,19 +111,34 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
         });
     }
 
-    public SupportDiagnosticSession Stop(string id, int tenant, int user) => Change(id, tenant, user, current =>
+    public SupportDiagnosticSession Stop(string id, int tenant, int user, string? receiptJson = null)
+    {
+        DiagnosticStopReceipt? receipt = null;
+        if (!string.IsNullOrEmpty(receiptJson))
+        {
+            if (receiptJson.Length > 4096) throw new ArgumentException("Recibo extenso.");
+            receipt = JsonSerializer.Deserialize(receiptJson, SupportDiagnosticJson.Default.DiagnosticStopReceipt)
+                ?? throw new ArgumentException("Recibo invalido.");
+            if (receipt.PendingEventIds is null || receipt.PendingEventIds.Count > 100 ||
+                receipt.PendingEventIds.Any(value => !Guid.TryParseExact(value,"N",out _))) throw new ArgumentException("Recibo invalido.");
+        }
+        return Change(id, tenant, user, current =>
     {
         current = Required(current);
         if (current.Status is "Draining" or "Consolidating" or "EvidenceReady" or "Expired") return current;
         var now = clock.GetUtcNow();
+        current.StopReceipt = receipt;
         current.Status = "Draining"; current.StoppedAtUtc = now;
         current.DrainUntilUtc = now.AddSeconds(30) < current.ExpiresAtUtc ? now.AddSeconds(30) : current.ExpiresAtUtc;
         current.Audit.Add(new("Stopped", now, user));
         var scheduled = sagaReads.FirstByCorrelationId(Guid.Parse(current.Id).ToString("D"));
-        if (scheduled is not null) sagas.UpdateNextExecutionAt(scheduled.id, current.DrainUntilUtc.Value.UtcDateTime);
-        else Schedule(current, current.DrainUntilUtc.Value);
+        // Collector tail sampling waits 10s, then batches for up to 2s. This is
+        // ingestion grace, not additional D2 admission/draining or faster polling.
+        if (scheduled is not null) sagas.UpdateNextExecutionAt(scheduled.id, current.DrainUntilUtc.Value.AddSeconds(15).UtcDateTime);
+        else Schedule(current, current.DrainUntilUtc.Value.AddSeconds(15));
         return current;
     });
+    }
 
     public SupportDiagnosticSession Read(string id, int tenant, int user) => Change(id, tenant, user, Required);
 
@@ -177,27 +193,95 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
         catch { summary = new(null, [], ["Loki/Tempo nao confirmaram evidencias retidas."]); }
         var gaps = summary.Gaps.ToList();
         if (session.StoppedAtUtc is null) gaps.Add("Sessao expirou sem encerramento confirmado; eventos finais podem estar ausentes.");
+        if (session.StoppedAtUtc is not null && session.StopReceipt is null) gaps.Add("Encerramento sem recibo dos eventos pendentes do Front.");
+        if (session.StopReceipt is { } receipt)
+        {
+            if (receipt.CaptureGap) gaps.Add("Front informou perda de captura no encerramento.");
+            if (receipt.PendingEventIds.Except(session.Timeline.Select(e => e.Id)).Any())
+                gaps.Add("Eventos declarados no encerramento nao foram recebidos antes da consolidacao.");
+        }
         if (!session.Readiness.Any(layer => layer.Layer == "Front" && layer.Ready)) gaps.Add("Demonstracao nao foi iniciada com prontidao completa.");
         if (session.Timeline.Any(item => item.PolicyApplied == false)) gaps.Add("Houve chamadas sem confirmacao de aplicacao da politica D2.");
         if (session.Timeline.Any(item => item.ErrorCode == "CaptureGap")) gaps.Add("O Front informou falha ou perda na captura.");
         if (session.CaptureLimitReached) gaps.Add("Limite de captura atingido.");
         if (session.Timeline.Count == 0) gaps.Add("Nenhuma acao do Front foi recebida.");
         if (summary.TraceIds.Length == 0) gaps.Add("Nenhum trace retido confirmado.");
+        var coverage = session.Timeline.Where(item => item.Kind == "Http").Select(item =>
+        {
+            var expected = ExpectedCorrelation(item);
+            return new DiagnosticCoverage(item.Id, expected, expected is not null && summary.LogCorrelations.Contains(expected),
+                expected is not null && summary.TraceCorrelations.Contains(expected));
+        }).ToArray();
+        foreach (var item in coverage)
+        {
+            if (item.Expected is null) gaps.Add("Chamada sem identidade causal completa: " + item.EventId);
+            if (!item.LogConfirmed) gaps.Add("Log correlacionado nao confirmado para chamada: " + item.EventId);
+            if (!item.TraceConfirmed) gaps.Add("Span correlacionado nao confirmado para chamada: " + item.EventId);
+        }
+        // A stray search hit can never turn an unobserved/uncorrelated reproduction into Complete.
+        if (coverage.Length == 0) gaps.Add("Nenhuma chamada HTTP com cobertura verificavel foi observada.");
+        foreach (var admitted in session.Timeline.Where(e => e.Kind == "HttpStarted"))
+            if (!session.Timeline.Any(e => e.Kind == "Http" && e.RequestEventId == admitted.Id))
+                gaps.Add("Chamada admitida sem termino confirmado dentro da coleta: " + admitted.Id);
+        foreach (var completed in session.Timeline.Where(e => e.Kind == "Http"))
+            if (!session.Timeline.Any(e => e.Kind == "HttpStarted" && e.Id == completed.RequestEventId))
+                gaps.Add("Admissao da chamada nao confirmada: " + completed.Id);
+        foreach (var correlation in summary.LogCorrelations.Except(summary.TraceCorrelations))
+            gaps.Add("Execucao presente em Loki sem span confirmado: " + correlation.ExecutionId);
+        foreach (var correlation in summary.TraceCorrelations.Except(summary.LogCorrelations))
+            gaps.Add("Execucao presente em Tempo sem log confirmado: " + correlation.ExecutionId);
         var completeness = gaps.Count == 0 ? "Complete" : session.Timeline.Count == 0 ? "Inconclusive" : "Partial";
-        var bundle = new DiagnosticEvidenceBundle(1, session.Id, session.ChamadoId, session.StartedAtUtc,
+        var bundle = new DiagnosticEvidenceBundle(2, session.Id, session.ChamadoId, session.StartedAtUtc,
             session.DrainUntilUtc ?? session.ExpiresAtUtc, completeness,
             $"{session.Timeline.Count} eventos do Front; {session.Timeline.Count(item => item.Kind == "Http")} chamadas HTTP; " +
                 $"{session.Timeline.Count(item => item.Kind == "Error")} erros do Front; {session.Timeline.Count(item => item.Visible == false)} resultados sem visibilidade. " +
                 "Causa ainda nao determinada; HTTP 200 nao comprova resultado visual.",
             session.Timeline.OrderBy(item => item.Timestamp).ToArray(), session.Participants, loki, tempo,
             summary, gaps.Distinct().ToArray())
-            { PolicyRevision = session.PolicyRevision, Narration = NarrationReference(session) };
+            { PolicyRevision = session.PolicyRevision, Narration = NarrationReference(session), Coverage = coverage,
+                UpdatedAtUtc = clock.GetUtcNow(), Snapshots = session.Snapshots, Artifacts = session.Artifacts,
+                Classifications = Classify(session, gaps) };
         Change(id, tenant, user, current =>
         {
             current = Required(current);
+            // Re-read enrichment under the session lock; a concurrent human review is never overwritten.
+            bundle = bundle with { Snapshots = current.Snapshots, Artifacts = current.Artifacts,
+                Narration = NarrationReference(current), Classifications = Classify(current, gaps) };
             store.SaveBundle(current, bundle); current.Status = "EvidenceReady";
             current.Audit.Add(new("EvidenceReady", clock.GetUtcNow(), user)); return current;
         });
+    }
+
+    private static DiagnosticCorrelation? ExpectedCorrelation(DiagnosticTimelineEvent item)
+    {
+        if (item.TraceId is not { Length: 32 } || !item.TraceId.All(char.IsAsciiHexDigit) ||
+            item.TraceId.All(c => c == '0') || string.IsNullOrEmpty(item.RootOperationId) ||
+            string.IsNullOrEmpty(item.OperationId) || string.IsNullOrEmpty(item.ExecutionId)) return null;
+        return new(item.TraceId.ToLowerInvariant(), item.RootOperationId, item.OperationId, item.ExecutionId);
+    }
+
+    public DiagnosticEvidenceBundle? RefreshEvidence(string id, int tenant, int user)
+    {
+        DiagnosticEvidenceBundle? result = null;
+        Change(id, tenant, user, current =>
+        {
+            current = Required(current); result = store.LoadBundle(id, tenant, user);
+            if (result is null) return current;
+            var narration = NarrationReference(current);
+            var legacyComplete = result.ContractVersion < 2 && result.Completeness == "Complete";
+            if (legacyComplete)
+                result = result with { Completeness = "Partial", Gaps = result.Gaps.Append("Manifesto anterior sem verificacao causal por chamada; cobertura integral nao comprovada.").Distinct().ToArray() };
+            if (legacyComplete || result.Narration != narration || !result.Snapshots.Select(s => s.Id).SequenceEqual(current.Snapshots.Select(s => s.Id)) ||
+                !result.Artifacts.SequenceEqual(current.Artifacts))
+            {
+                result = result with { Narration = narration, Snapshots = current.Snapshots.ToArray(),
+                    Artifacts = current.Artifacts.ToArray(), UpdatedAtUtc = clock.GetUtcNow(),
+                    Classifications = Classify(current, result.Gaps) };
+                store.SaveBundle(current, result);
+            }
+            return current;
+        });
+        return result;
     }
 
     private DiagnosticNarrationReference? NarrationReference(SupportDiagnosticSession session)
@@ -238,6 +322,10 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
             {
                 current.Status = "Expired"; current.Audit.Add(new("Expired", clock.GetUtcNow(), user));
             }
+            if (current?.Status == "Draining" && current.DrainUntilUtc <= clock.GetUtcNow())
+            {
+                current.Status = "Consolidating"; current.Audit.Add(new("Drained", clock.GetUtcNow(), user));
+            }
             current = change(current); store.Save(current); work.Commit(); return current;
         }
         catch { work.Rollback(); throw; }
@@ -254,7 +342,7 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
         if (item is null) throw new ArgumentException("Evento invalido.");
         ValidateId(item.Id);
         if (item.Application != session.Application || !Token(item.Screen, 100) ||
-            item.Kind is not ("Navigation" or "Action" or "Http" or "Error" or "Visual") ||
+            item.Kind is not ("Navigation" or "Action" or "HttpStarted" or "Http" or "Error" or "Visual") ||
             item.Action is not ("Navigate" or "Read" or "Detail" or "Edit" or "New" or "Save" or "Delete" or "DeclaredAction" or "Request" or "ScriptError" or "UnhandledRejection" or "Result") ||
             item.Timestamp < session.StartedAtUtc || item.Timestamp > clock.GetUtcNow().AddSeconds(30) ||
             item.Entity is not null && !Token(item.Entity, 100) ||
@@ -270,6 +358,7 @@ public sealed class SupportDiagnosticWorkflow(ISupportDiagnosticStore store, ICh
             item.ScreenTitle is not null && !Label(item.ScreenTitle, 160) ||
             item.RouteTemplate is not null && !Token(item.RouteTemplate, 150) ||
             item.CausationEventId is not null && !Guid.TryParseExact(item.CausationEventId, "N", out _) ||
+            item.RequestEventId is not null && !Guid.TryParseExact(item.RequestEventId, "N", out _) ||
             item.Fields is not null && (item.Fields.Count > 50 || item.Fields.Any(field => field is null || !Token(field.Name, 100) ||
                 field.Classification is not ("NeverCapture" or "IdentifierOnly" or "SafeMetadata" or "UserApproved"))) ||
             new[] { item.TraceId, item.RootOperationId, item.OperationId, item.ExecutionId }.Any(value => value is not null &&

@@ -4,11 +4,12 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../../../src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot');
-const output = path.resolve(__dirname, '../../../docs/operational/evidencias/issue-89/front-diagnostic.json');
+const output = process.env.DIAGNOSTIC_TEST_OUTPUT || path.resolve(__dirname, '../../../docs/operational/evidencias/issue-89/front-diagnostic.json');
 const jwt = user => 'fixture.' + Buffer.from(JSON.stringify({ tenantId: 2, nameid: String(user), tokenOrigin: 'Central',
     application: 'Central', userCatalogs: 'Central', exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url') + '.SECRET_SIGNATURE';
 let server, browser, ready = false, failTelemetry = false, session, held, holdNext = false;
 const events = [], business = [], controls = [], results = [];
+let imageApprovals = 0, stallDiagnosticCheck = false;
 function check(name, action) { action(); results.push({ name, passed: true }); }
 (async () => {
     server = http.createServer(async (req, res) => {
@@ -18,12 +19,12 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.end(`<!doctype html><html><head><style>.hidden,[hidden]{display:none!important}</style></head><body>
             <button id="help">Ajuda</button><button id="detail">Detalhar</button><button id="navigate">Outra tela</button>
-            <section id="crud-container"><h1>Sessões</h1><section id="form-container" hidden><textarea id="clinical">SECRET_CLINICAL</textarea><input type="password" value="SECRET_PASSWORD"></section></section>
+            <section id="crud-container"><h1>Sessões</h1><section id="form-container" hidden><textarea id="clinical">SECRET_CLINICAL</textarea><input type="password" value="SECRET_PASSWORD"><input id="insert-status" value="SECRET_STATUS_VALUE"><input id="insert-id" value="9"></section></section>
             <script>window.environments={authenticationApi:'/apps/central/yapi',urlApi:'/apps/central/yapi'};
             window.yeshuaActiveApplication={application:'Central',title:'Central'};window.yeshuaHelpModule={application:'Central',name:'Administracao'};
-            window.yeshuaFront={crud:{state:{metadata:{entityName:'Sessoes',entityDescription:'Sessões',formFields:[{id:'Prontuario',classification:'NeverCapture'}]},currentAction:'Search',currentRecord:{id:9,prontuario:'SECRET_RECORD'}}}};</script>
+            window.yeshuaFront={crud:{state:{metadata:{entityName:'Sessoes',entityDescription:'Sessões',formFields:[{id:'Prontuario',classification:'NeverCapture'},{id:'status',classification:'SafeMetadata'},{id:'id',classification:'IdentifierOnly'},{id:'senha',classification:'NeverCapture'}]},currentAction:'Search',currentRecord:{id:9,prontuario:'SECRET_RECORD'}}}};</script>
             <script type="module">
-            import * as diagnostic from '/spa/scripts/diagnostic-session.js?v=20261203-diag01';
+            import * as diagnostic from '/spa/scripts/diagnostic-session.js?v=20261204-diag02';
             import {apiFetch} from '/spa/scripts/ServicesGlobal/apiFetch.js';
             import {openHelpPanel} from '/spa/scripts/help-panel.js';
             import {handleRouting} from '/spa/scripts/router.js';
@@ -53,21 +54,31 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
                 if (holdNext) { holdNext = false; held = finish; } else finish(); return;
             }
             controls.push(endpoint);
+            if (endpoint.includes('ConsultarColetasDiagnosticasChamado')) return reply({ coletasJson: JSON.stringify([{id:session.id,chamadoId:session.chamadoId,application:'Central',status:session.status,startedAtUtc:session.startedAtUtc}]) });
+            if (endpoint.includes('RegistrarEvidenciasDiagnosticoChamado')) {
+                const snapshot=JSON.parse(body.snapshotJson); session.snapshots ||= []; session.artifacts ||= [];
+                if (!session.snapshots.some(s=>s.id===snapshot.id)) session.snapshots.push(snapshot);
+                if (body.imagemRevisada) { imageApprovals++; session.artifacts.push({id:snapshot.id,kind:'Image',classification:'UserApproved',contentType:'image/svg+xml',createdAtUtc:new Date().toISOString(),expiresAtUtc:new Date(Date.now()+604800000).toISOString(),sizeBytes:500,sha256:'f'.repeat(64),approvedBy:7,snapshotId:snapshot.id}); }
+            }
             if (endpoint.includes('PrepararChamadoSuporte')) return reply({ chamadoId: body.chamadoId, aberto: false });
             if (endpoint.includes('IniciarDiagnosticoChamado')) session = { id: body.diagnosticSessionId, chamadoId: body.chamadoId,
                 application: 'Central', tenantId: 2, userId: 7, policyRevision: 'b'.repeat(32), status: 'Preparing',
                 startedAtUtc: new Date().toISOString(), expiresAtUtc: new Date(Date.now() + 600000).toISOString(), readiness: [] };
             if (endpoint.includes('ConsultarDiagnosticoChamado')) {
+                if (stallDiagnosticCheck) { stallDiagnosticCheck=false; return; }
                 session.readiness = ['API', 'Worker', 'Collector', 'Loki', 'Tempo'].map(layer => ({ layer, ready: ready || layer !== 'Tempo', evidence: 'Fixture' }));
                 if (['Preparing', 'Ready'].includes(session.status)) session.status = ready ? 'Ready' : 'Preparing';
             }
             if (endpoint.includes('IniciarDemonstracaoChamado')) session.status = 'Recording';
-            if (endpoint.includes('EncerrarDiagnosticoChamado')) { session.status = 'Draining'; session.stoppedAtUtc = new Date().toISOString(); }
+            if (endpoint.includes('EncerrarDiagnosticoChamado')) { session.status = 'Draining'; session.stoppedAtUtc = new Date().toISOString(); session.stopReceipt=JSON.parse(body.eventosJson); }
             if (endpoint.includes('RegistrarEventosDiagnosticoChamado')) {
                 if (failTelemetry) return reply({}, 503);
                 const batch = JSON.parse(body.eventosJson); for (const event of batch) if (!events.some(existing => existing.id === event.id)) events.push(event);
             }
-            return reply({ sessaoJson: JSON.stringify(session), manifestoJson: '' });
+            const bundle = ['Draining','EvidenceReady'].includes(session?.status) ? { sessionId:session.id,chamadoId:session.chamadoId,completeness:'Partial',conclusion:'HTTP 200 não comprova visibilidade.',
+                timeline:events,snapshots:session.snapshots||[],artifacts:session.artifacts||[],classifications:[{code:'VisualMismatch',explanation:'Resultado sem visibilidade.'}],gaps:['Fixture sem backends reais'],
+                coverage:events.filter(e=>e.kind==='Http').map(e=>({eventId:e.id,expected:{traceId:'a'.repeat(32),rootOperationId:'root-fixture',operationId:'operation-fixture',executionId:'execution-fixture'},logConfirmed:true,traceConfirmed:true})),lokiQuery:'{service_name="Central"}',tempoQuery:'{span.yeshua.diagnostic_session_id="'+session.id+'"}',summary:{traceIds:['a'.repeat(32)]} } : null;
+            return reply({ sessaoJson: JSON.stringify(session), manifestoJson: bundle ? JSON.stringify(bundle) : '' });
         }
         const file = path.resolve(root, '.' + endpoint);
         if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
@@ -85,6 +96,12 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     check('normal path performs only its business request and sends no diagnostic header', () => {
         assert.equal(business.length, 1); assert.equal(controls.length, 0); assert.equal(business[0].session, undefined);
     });
+    const previewHash=await page.evaluate(async()=>{
+        const {renderSnapshotImage}=await import('/spa/scripts/diagnostic-evidence.js?v=20261204-diag02');
+        const svg=renderSnapshotImage({application:'Central',screen:'Sessoes',view:'Form',visible:false,fields:[]});
+        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(svg))),b=>b.toString(16).padStart(2,'0')).join('');
+    });
+    check('review preview bytes match the server image contract',()=>assert.equal(previewHash,'cc2d447c1cec4e4ce36e020a3fecd485a8f777d03f635355731274ea894ceb0b'));
     await page.click('#help'); await page.click('#support-diagnostic-prepare');
     await page.waitForFunction(() => diagnostic.diagnosticState()?.session.status === 'Preparing');
     check('partial readiness identifies Tempo and prevents demonstration', () => { assert.equal(session.status, 'Preparing'); });
@@ -106,6 +123,21 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
         assert.equal(action.fields[0].classification, 'NeverCapture');
     });
     assert(await page.locator('#form-container').isHidden());
+    check('sanitized structural snapshot excludes NeverCapture fields and all original pixels/values',()=> {
+        assert.equal(session.snapshots.length,1); assert.equal(session.snapshots[0].visible,false);
+        assert.deepEqual(session.snapshots[0].fields.map(f=>f.name),['status','id']); assert(session.snapshots[0].fields.every(f=>!f.visible)); assert(!JSON.stringify(session.snapshots).includes('SECRET'));
+    });
+    await page.click('#help'); await page.click('[data-evidence="preview"]');
+    await page.locator('[data-evidence="review"]').waitFor({state:'visible'});
+    assert(await page.locator('[data-evidence="approve"]').isDisabled());
+    assert(!(await page.locator('[data-evidence="image"]').evaluate(image=>fetch(image.src).then(r=>r.text()))).includes('SECRET'));
+    await page.click('[data-evidence="cancel"]'); assert.equal(imageApprovals,0);
+    await page.click('[data-evidence="preview"]');await page.locator('[data-evidence="review"]').waitFor({state:'visible'});
+    await page.check('[data-evidence="consent"]');await page.click('[data-evidence="approve"]');
+    await page.waitForFunction(()=>document.querySelector('[data-evidence="review"]').hidden);
+    check('optional sanitized image requires preview and explicit human approval',()=>assert.equal(imageApprovals,1));
+    await page.click('.support-close');
+
     await page.click('#navigate'); await page.waitForFunction(() => window.yeshuaFront.crud.state.metadata.entityName === 'OutraTela');
     await page.evaluate(() => diagnostic.flushDiagnosticEvents());
     check('SPA navigation remains correlated in the same tab', () => { assert(events.some(event => event.kind === 'Navigation' && event.screen === 'OutraTela')); });
@@ -114,6 +146,13 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     const other = await context.newPage(); await other.goto(`http://127.0.0.1:${server.address().port}/fixture#dashboard`);
     await other.waitForFunction(() => window.fixtureReady);
     assert.equal(await other.evaluate(() => diagnostic.diagnosticState()), null); await other.close();
+    const popupPromise=page.waitForEvent('popup');
+    await page.evaluate(()=>window.open(location.href,'_blank'));
+    const popup=await popupPromise;await popup.waitForFunction(()=>window.fixtureReady);
+    await popup.waitForFunction(()=>diagnostic.diagnosticState()===null);
+    assert.equal(await page.evaluate(()=>diagnostic.diagnosticState()?.tabReady),true);await popup.close();
+    results.push({name:'a popup with cloned sessionStorage cannot acquire the originating tab diagnostic lock',passed:true});
+
     results.push({ name: 'session survives reload and is absent from a separate tab', passed: true });
     await page.evaluate(() => { setTimeout(() => { throw new Error('SECRET_SCRIPT_ERROR'); }, 0); Promise.reject(new Error('SECRET_REJECTION')); });
     await page.waitForTimeout(100); await page.evaluate(() => diagnostic.flushDiagnosticEvents());
@@ -139,7 +178,14 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     while (!held) await new Promise(resolve => setTimeout(resolve, 10));
     await page.click('#help'); await page.click('#support-diagnostic-stop');
     await page.waitForFunction(() => diagnostic.diagnosticState()?.session.status === 'Draining');
+    assert(Array.isArray(session.stopReceipt.pendingEventIds));
     held(); held = null; await page.evaluate(async () => { await window.pendingBusiness; await diagnostic.flushDiagnosticEvents(); });
+    await page.click('[data-evidence="list"]');
+    await page.locator('[data-evidence="sessions"] button').first().click();
+    await page.locator('[data-evidence="bundle"] h4').waitFor();
+    await page.locator('[data-evidence="bundle"] li button').filter({hasText:'HTTP 200'}).first().click();
+    assert.match(await page.locator('[data-correlation]').textContent(),/Loki: confirmado.*Tempo: confirmado/);
+    check('ticket navigation opens session evidence and per-request Loki/Tempo correlation',()=>assert.equal(imageApprovals,1));
     const count = events.length;
     await page.evaluate(async () => { diagnostic.recordDiagnosticAction('Detail'); await apiFetch('/apps/central/yapi/Sessoes/ReadSessoes', { method: 'POST' }); await diagnostic.flushDiagnosticEvents(); });
     check('draining keeps the admitted request and does not admit new actions or requests', () => {
@@ -159,9 +205,31 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     assert.equal(await page.evaluate(() => diagnostic.diagnosticState()?.session.status), 'Expired');
     assert.equal(await page.evaluate(() => diagnostic.diagnosticState()?.session.chamadoId), session.chamadoId);
     results.push({ name: 'expiry stops admission while preserving the same ticket for evidence consultation', passed: true });
+    await page.click('#help');
     await page.evaluate(token => localStorage.setItem('token', token), jwt(8));
     assert.equal(await page.evaluate(() => diagnostic.diagnosticState()), null);
-    results.push({ name: 'actor switch clears the prior diagnostic state', passed: true });
+    assert.equal(await page.locator('#help-panel-dialog').count(),0);
+    results.push({ name: 'actor switch clears the prior diagnostic state and private evidence dialog', passed: true });
+    const noLocks=await browser.newContext();
+    await noLocks.addInitScript(token=>{localStorage.setItem('token',token);Object.defineProperty(navigator,'locks',{value:undefined});},jwt(7));
+    const unsupported=await noLocks.newPage();await unsupported.goto(`http://127.0.0.1:${server.address().port}/fixture#dashboard`);
+    await unsupported.waitForFunction(()=>window.fixtureReady);const starts=controls.filter(e=>e.includes('IniciarDiagnosticoChamado')).length;
+    await unsupported.click('#help');await unsupported.click('#support-diagnostic-prepare');
+    await unsupported.waitForFunction(()=>document.querySelector('#support-message').textContent.includes('Web Locks'));
+    assert.equal(controls.filter(e=>e.includes('IniciarDiagnosticoChamado')).length,starts);
+    assert(await unsupported.locator('#support-diagnostic-start').isHidden());await noLocks.close();
+    results.push({name:'missing tab-isolation capability never advertises readiness or creates a diagnostic session',passed:true});
+
+    const timeoutContext=await browser.newContext();await timeoutContext.addInitScript(token=>localStorage.setItem('token',token),jwt(7));
+    const timeoutPage=await timeoutContext.newPage();await timeoutPage.goto(`http://127.0.0.1:${server.address().port}/fixture#dashboard`);
+    await timeoutPage.waitForFunction(()=>window.fixtureReady);await timeoutPage.click('#help');await timeoutPage.click('#support-diagnostic-prepare');
+    await timeoutPage.waitForFunction(()=>diagnostic.diagnosticState()?.session.status==='Ready');
+    await timeoutPage.clock.install();stallDiagnosticCheck=true;await timeoutPage.click('#support-diagnostic-check');
+    await timeoutPage.clock.runFor(10001);await timeoutPage.waitForFunction(()=>document.querySelector('#support-message').textContent.includes('no prazo'));
+    assert.equal(await timeoutPage.evaluate(()=>diagnostic.diagnosticState()?.session.status),'Preparing');
+    assert(await timeoutPage.locator('#support-diagnostic-start').isHidden());
+    await timeoutPage.click('.support-close');assert(await timeoutPage.locator('#help-panel-dialog').isHidden());await timeoutContext.close();
+    results.push({name:'a stalled diagnostic request times out and releases the dialog without blocking the application',passed:true});
     fs.writeFileSync(output, JSON.stringify({ passed: results.length, failed: 0, results, eventCount: events.length }, null, 2) + '\n');
     console.log(`Passed ${results.length} browser diagnostic checks; ${events.length} sanitized events.`);
 })().catch(error => {

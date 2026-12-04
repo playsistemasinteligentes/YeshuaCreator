@@ -84,9 +84,27 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Central.Central.Suporte.ConsultarArtefatoDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteConsultarArtefatoDiagnosticoChamadoUseCase",
+      "description": "Consulta uma imagem sanitizada previamente revisada na propria coleta, verificando identidade, prazo de sete dias e hash. Nao concede acesso a Loki ou Tempo.",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Central.Central.Suporte.ConsultarChamadoSuporte",
       "path": "/yapi/Central/SuporteConsultarChamadoSuporteUseCase",
       "description": "Central.Central.Suporte.ConsultarChamadoSuporte",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.ConsultarColetasDiagnosticasChamado",
+      "path": "/yapi/Central/SuporteConsultarColetasDiagnosticasChamadoUseCase",
+      "description": "Lista ate vinte coletas vinculadas a um chamado do proprio usuario e tenant, sem conteudo de anexos.",
       "excludedFromAgents": false,
       "grant": "application:Central",
       "scope": "application:Central",
@@ -141,6 +159,15 @@
       "operationId": "Central.Central.Suporte.RegistrarEventosDiagnosticoChamado",
       "path": "/yapi/Central/SuporteRegistrarEventosDiagnosticoChamadoUseCase",
       "description": "Central.Central.Suporte.RegistrarEventosDiagnosticoChamado",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.RegistrarEvidenciasDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteRegistrarEvidenciasDiagnosticoChamadoUseCase",
+      "description": "Registra snapshot estrutural sanitizado na coleta do proprio usuario e tenant. Imagem derivada exige revisao explicita; nao recebe valores de formulario, DOM ou pixels originais.",
       "excludedFromAgents": false,
       "grant": "application:Central",
       "scope": "application:Central",

@@ -1,0 +1,31 @@
+{
+  "collectedAtUtc": "2026-12-04T20:00:46.094758+00:00",
+  "issues/89": {
+    "state": "open",
+    "updated_at": "2026-12-02T15:45:29Z",
+    "comments": 0
+  },
+  "pulls/105": {
+    "html_url": "https://github.com/playsistemasinteligentes/YeshuaCreator/pull/105",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "updated_at": "2026-12-04T12:43:00Z",
+    "body": "Alteracao preparada pelo agente operacional.\n\nTask: `f8731e06-2214-42f4-849a-652323d7c4b5`\n\nBase Git validada: `786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e`\n\nHEAD: `6ecbcccfbbe9999419d890ad9812193fc44cfdb9`\n\nProgresso preservado na branch isolada da tarefa.\n\n- **#38:** investigada primeiro. O acesso aos originais e chunks de 5/6 foi negado por permissão. Existência, integridade, duração e causa continuam inconclusivas. Comparação sanitizada registrada; nenhuma correção especulativa ou divulgação de áudio.\n- **#89:** critérios iniciais implementados localmente: prontidão, single-flight, propagação assíncrona, drenagem, Front compartilhado e manifesto Loki/Tempo. Integração real e fase enriquecida permanecem pendentes; mantido **Refs #89**.\n- **Validação final:** 158 testes .NET, 30 Node, 12 verificações diagnósticas Chromium, quatro regressões de navegador e 13 builds aprovados. Falhas intermediárias foram corrigidas e documentadas.\n\nAlterações em Engine/Shared, Central/Front, migrations, Compose, testes e documentação: [inventário completo](docs/operational/evidencias/issue-89/changed-files.json). [Matriz, resultados e limitações](docs/operational/evidencias/issue-89/VALIDATION.md).\n\nSHA base: `786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e`. Nenhum merge ou deploy. A consulta final não encontrou PR desta branch; a publicação posterior pelo aplicativo ainda não foi verificada, portanto não há novo SHA ou URL de PR confirmado.\n\nRevisao e deploy permanecem com o operador.",
+    "headSha": "6ecbcccfbbe9999419d890ad9812193fc44cfdb9",
+    "headRef": "codex/task-f8731e06221442f4849a652323d7c4b5",
+    "baseSha": "7a72df35a8a7de62bf702ecee0252d8f01cd608b"
+  },
+  "issues/89/comments": [],
+  "pulls/105/reviews": [],
+  "commits/6ecbcccfbbe9999419d890ad9812193fc44cfdb9/check-runs": {
+    "total_count": 0,
+    "check_runs": []
+  },
+  "commits/6ecbcccfbbe9999419d890ad9812193fc44cfdb9/status": {
+    "state": "pending",
+    "statuses": [],
+    "total_count": 0,
+    "sha": "6ecbcccfbbe9999419d890ad9812193fc44cfdb9"
+  }
+}

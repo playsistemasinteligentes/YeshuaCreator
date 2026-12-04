@@ -1,4 +1,4 @@
-import { diagnosticCaptureEnabled, recordDiagnosticAction } from '../diagnostic-session.js?v=20261203-diag01';
+import { diagnosticCaptureEnabled, recordDiagnosticAction } from '../diagnostic-session.js?v=20261204-diag02';
 import {
     initActionModal,
     showActionModal,

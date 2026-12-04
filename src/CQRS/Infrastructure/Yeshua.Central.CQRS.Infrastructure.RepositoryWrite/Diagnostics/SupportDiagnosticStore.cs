@@ -45,9 +45,9 @@ public sealed class SupportDiagnosticStore(IUnitOfWork work) : ISupportDiagnosti
     public void SaveBundle(SupportDiagnosticSession session, DiagnosticEvidenceBundle bundle)
     {
         var json = JsonSerializer.Serialize(bundle, SupportDiagnosticJson.Default.DiagnosticEvidenceBundle);
-        work.Execute(@"IF NOT EXISTS(SELECT Id FROM PacoteEvidenciaDiagnostica WITH(UPDLOCK,HOLDLOCK)
-                WHERE Id=@Id AND TenantID=@TenantId AND UserId=@UserId AND Deleted=0)
-            INSERT INTO PacoteEvidenciaDiagnostica(Id,ManifestoJson,TenantID,UserId,Deleted,Changed,OperationalEntityId)
+        work.Execute(@"UPDATE PacoteEvidenciaDiagnostica WITH(UPDLOCK,HOLDLOCK) SET ManifestoJson=@json,Changed=SYSUTCDATETIME()
+                WHERE Id=@Id AND TenantID=@TenantId AND UserId=@UserId AND Deleted=0;
+            IF @@ROWCOUNT=0 INSERT INTO PacoteEvidenciaDiagnostica(Id,ManifestoJson,TenantID,UserId,Deleted,Changed,OperationalEntityId)
                 VALUES(@Id,@json,@TenantId,@UserId,0,SYSUTCDATETIME(),@Id);",
             new { session.Id, session.TenantId, session.UserId, json });
     }
@@ -58,4 +58,17 @@ public sealed class SupportDiagnosticStore(IUnitOfWork work) : ISupportDiagnosti
             new { sessionId, tenantId, userId }).FirstOrDefault();
         return json is null ? null : JsonSerializer.Deserialize(json, SupportDiagnosticJson.Default.DiagnosticEvidenceBundle);
     }
+    public IReadOnlyList<DiagnosticSessionReference> ListByTicket(string chamadoId, int tenantId, int userId)
+    {
+        // Bounded, actor-scoped metadata. Never return another caller's session body or attachment.
+        return work.Query<DiagnosticSessionReference>(@"SELECT TOP(20) s.Id,s.ChamadoId,
+            JSON_VALUE(s.EstadoJson,'$.application') Application,JSON_VALUE(s.EstadoJson,'$.status') Status,
+            TRY_CONVERT(datetimeoffset,JSON_VALUE(s.EstadoJson,'$.startedAtUtc')) StartedAtUtc,
+            JSON_VALUE(b.ManifestoJson,'$.completeness') Completeness
+            FROM SessaoDiagnosticaChamado s LEFT JOIN PacoteEvidenciaDiagnostica b
+                ON b.Id=s.Id AND b.TenantID=@tenantId AND b.UserId=@userId AND b.Deleted=0
+            WHERE s.ChamadoId=@chamadoId AND s.TenantID=@tenantId AND s.UserId=@userId AND s.Deleted=0
+            ORDER BY s.Changed DESC", new { chamadoId, tenantId, userId }).ToArray();
+    }
+
 }

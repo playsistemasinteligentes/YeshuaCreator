@@ -1376,3 +1376,16 @@ limites de concessão/cota e configuração em
 `docs/operational/evidencias/issue-89/VALIDATION.md`. Geração e testes locais não
 comprovam migration SQL, implantação nem funcionamento no pipeline de produção.
 Sem merge/deploy. Publicação posterior depende de confirmação do aplicativo.
+
+Retomada integral de 04/12/2026: foram corrigidos deadline do corpo, correlacao
+por chamada e admissões sem termino, TraceId das transicoes diagnosticas,
+revisao tardia de narracao e classificacao de completude legada. A fase
+enriquecida possui snapshot estrutural, imagem derivada com previa/aprovacao,
+classificacao por evidencias e navegacao chamado/coleta/evento/correlacao. Web
+Locks impede reutilizar a coleta por uma aba com sessionStorage copiado.
+Consulta do cliente concreto a Loki/Tempo reais foi somente de leitura e vazia;
+nao comprova ingestao da revisao. SQL metadata confirmou schema diagnostico
+ausente em YESHUA_CENTRAL com VIEW DEFINITION. Suites locais aprovadas nao
+substituem cadeia SQL/broker/Worker/Front real, ainda sem escopo/ativacao aprovada.
+Matriz vigente: docs/operational/evidencias/issue-89/continuation/VALIDATION.md.
+Sem migration, merge ou deploy. Refs #89; nao encerrar a issue como integral.

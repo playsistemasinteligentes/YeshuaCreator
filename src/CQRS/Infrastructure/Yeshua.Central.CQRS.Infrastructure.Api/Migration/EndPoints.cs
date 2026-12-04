@@ -3869,6 +3869,78 @@ return Results.Problem(ex.Message);
 .RequireAuthorization();
 
 
+app.MapPost("/yapi/Central/SuporteRegistrarEvidenciasDiagnosticoChamadoUseCase", async ([FromServices] Command.Receivers.UseCase.RegistrarEvidenciasDiagnosticoChamadoHandler receiver, [FromBody] Command.UseCase.RegistrarEvidenciasDiagnosticoChamadoInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Central.Central.Suporte.RegistrarEvidenciasDiagnosticoChamado")
+.WithDescription("Registra snapshot estrutural sanitizado na coleta do proprio usuario e tenant. Imagem derivada exige revisao explicita; nao recebe valores de formulario, DOM ou pixels originais.")
+.Produces<Command.UseCase.RegistrarEvidenciasDiagnosticoChamadoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Central/SuporteConsultarColetasDiagnosticasChamadoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarColetasDiagnosticasChamadoHandler receiver, [FromBody] Command.UseCase.ConsultarColetasDiagnosticasChamadoInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Central.Central.Suporte.ConsultarColetasDiagnosticasChamado")
+.WithDescription("Lista ate vinte coletas vinculadas a um chamado do proprio usuario e tenant, sem conteudo de anexos.")
+.Produces<Command.UseCase.ConsultarColetasDiagnosticasChamadoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Central/SuporteConsultarArtefatoDiagnosticoChamadoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarArtefatoDiagnosticoChamadoHandler receiver, [FromBody] Command.UseCase.ConsultarArtefatoDiagnosticoChamadoInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Central.Central.Suporte.ConsultarArtefatoDiagnosticoChamado")
+.WithDescription("Consulta uma imagem sanitizada previamente revisada na propria coleta, verificando identidade, prazo de sete dias e hash. Nao concede acesso a Loki ou Tempo.")
+.Produces<Command.UseCase.ConsultarArtefatoDiagnosticoChamadoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
 {
 try

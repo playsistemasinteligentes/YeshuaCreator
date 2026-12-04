@@ -38,7 +38,7 @@ public partial class ExecutarDiagnosticoChamadoHandler
                 "Check" => await workflow.CheckAsync(comand.DiagnosticSessionId, tenant, user, cancellationToken),
                 "Record" => workflow.Record(comand.DiagnosticSessionId, tenant, user),
                 "Append" => workflow.Append(comand.DiagnosticSessionId, tenant, user, comand.EventosJson),
-                "Stop" => workflow.Stop(comand.DiagnosticSessionId, tenant, user),
+                "Stop" => workflow.Stop(comand.DiagnosticSessionId, tenant, user, comand.EventosJson),
                 _ => throw new ArgumentException("Operacao invalida.") };
             var bundle = store.LoadBundle(session.Id, tenant, user);
             return Success("OK", new() {

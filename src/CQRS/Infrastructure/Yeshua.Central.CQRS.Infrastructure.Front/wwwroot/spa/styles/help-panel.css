@@ -23,3 +23,10 @@
 .yeshua-support-dialog [hidden] { display: none !important; }
 .support-audio-https { margin-top:14px !important; }
 .support-audio-https a { color:#185a43; text-decoration:underline; font-weight:600; }
+.support-diagnostic{margin:18px 0;padding:14px;border:1px solid #d2ded8;border-radius:8px}
+.support-diagnostic h3,.support-diagnostic h4{font-weight:700;margin:14px 0 8px}
+.support-diagnostic button{margin:4px 4px 4px 0}
+.support-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;font-size:12px;padding:10px;background:#f3f6f5}
+.support-diagnostic input[type=checkbox]{width:auto;margin-right:8px}
+.support-diagnostic [data-evidence=review]{padding:12px;border:1px solid #b8cbc1;border-radius:6px}
+.support-diagnostic [data-evidence=bundle] li{margin-bottom:6px}

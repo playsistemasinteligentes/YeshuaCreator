@@ -1,3 +1,6 @@
+> Checkpoint historico. Retomada integral na mesma branch/PR #105 registrada em
+> [continuation/CHECKPOINT.md](continuation/CHECKPOINT.md), com matriz corrigida.
+
 # Checkpoint de desenvolvimento — 04/12/2026
 
 Refs #38 e Refs #89; sem merge/deploy ou Git de escrita pelo terminal.
