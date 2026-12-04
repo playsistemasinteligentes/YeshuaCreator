@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yconfignotification);
-                     return Task.FromResult(Success("OK", yconfignotification));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

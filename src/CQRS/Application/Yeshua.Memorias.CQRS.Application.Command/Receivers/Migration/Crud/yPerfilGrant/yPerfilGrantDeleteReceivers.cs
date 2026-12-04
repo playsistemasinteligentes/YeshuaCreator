@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yperfilgrant);
-                     return Task.FromResult(Success("OK", yperfilgrant));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

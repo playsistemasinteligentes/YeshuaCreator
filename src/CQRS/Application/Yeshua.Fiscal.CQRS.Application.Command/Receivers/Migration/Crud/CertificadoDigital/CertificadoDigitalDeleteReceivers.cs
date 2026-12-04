@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(certificadodigital);
-                     return Task.FromResult(Success("OK", certificadodigital));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yfileupload);
-                     return Success("OK", yfileupload);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

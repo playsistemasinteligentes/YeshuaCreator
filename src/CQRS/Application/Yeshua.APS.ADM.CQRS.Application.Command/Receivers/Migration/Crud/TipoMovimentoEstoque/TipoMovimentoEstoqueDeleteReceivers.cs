@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(tipomovimentoestoque);
-                     return Task.FromResult(Success("OK", tipomovimentoestoque));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

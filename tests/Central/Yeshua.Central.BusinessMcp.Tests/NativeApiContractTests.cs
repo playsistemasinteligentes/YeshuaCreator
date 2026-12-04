@@ -13,6 +13,43 @@ namespace Yeshua.Central.BusinessMcp.Tests;
 public sealed class NativeApiContractTests
 {
     [Fact]
+    public async Task NativeDeleteContractAndMcpAcceptTheExistingEnvelopeWithNullData()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer(); builder.Services.AddEndpointsApiExplorer();
+        await using var app = builder.Build();
+        var deletes = 0;
+        app.MapDelete("/yapi/yTenant/DeleteyTenant", ([FromBody] DeleteRequest input) =>
+        {
+            Assert.Equal(42, input.Id); deletes++;
+            return Results.Json(new State<Dominio.Entitys.yTenantEntity>(200, "OK", null!));
+        }).Produces<State<Dominio.Entitys.yTenantEntity>>();
+        app.UseRouting(); app.UseEndpoints(_ => { });
+        var path = Path.Combine(Path.GetTempPath(), "native-delete-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            global::API.Migrations.BusinessApiContract.Export(app, path);
+            using var document = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+            var catalog = new TrustedBusinessCatalog([new("Central", new Uri("https://native.test/"), document.RootElement.Clone(), [])]);
+            var operation = Assert.Single(catalog.PublicOperations());
+            Assert.Equal("DELETE", operation.Method);
+            await app.StartAsync();
+            var receiver = new BusinessMcpReceiver(catalog,
+                new DelegatedAccess(new BusinessMcpTests.Store(), TimeProvider.System),
+                new Destination(app.GetTestClient()), new BusinessMcpTests.Audit());
+            var result = await receiver.ExecuteAsync(BusinessMcpTests.Principal(),
+                new("Central", operation.Id, BusinessMcpTests.Json("""{"id":42}""")), default);
+            Assert.Equal("completed", result.Outcome); Assert.Equal(200, result.HttpStatus);
+            Assert.Equal(JsonValueKind.Null, result.Data!.Value.GetProperty("data").ValueKind);
+            Assert.Equal("OK", result.Data.Value.GetProperty("message").GetString());
+            Assert.Equal(1, deletes);
+        }
+        finally { File.Delete(path); }
+    }
+
+    public sealed record DeleteRequest(int Id);
+
+    [Fact]
     public async Task EngineContractExportsAndExecutesTheActualReadPageWithoutAnySwaggerServices()
     {
         var builder = WebApplication.CreateBuilder();

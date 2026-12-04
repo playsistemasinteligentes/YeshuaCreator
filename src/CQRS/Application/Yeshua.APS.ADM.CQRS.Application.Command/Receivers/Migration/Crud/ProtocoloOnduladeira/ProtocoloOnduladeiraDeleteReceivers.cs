@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(protocoloonduladeira);
-                     return Task.FromResult(Success("OK", protocoloonduladeira));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

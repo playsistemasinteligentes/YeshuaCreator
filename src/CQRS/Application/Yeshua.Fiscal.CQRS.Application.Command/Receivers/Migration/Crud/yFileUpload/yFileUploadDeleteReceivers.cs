@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yfileupload);
-                     return Task.FromResult(Success("OK", yfileupload));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

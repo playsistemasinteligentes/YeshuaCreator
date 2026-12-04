@@ -57,7 +57,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(roteiro);
-                     return Success("OK", roteiro);
+                     return Success("OK");
                  }
                  catch (Exception e)
                  {

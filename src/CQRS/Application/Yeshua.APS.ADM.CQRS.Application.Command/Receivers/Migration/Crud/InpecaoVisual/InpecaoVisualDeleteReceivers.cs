@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(inpecaovisual);
-                     return Task.FromResult(Success("OK", inpecaovisual));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

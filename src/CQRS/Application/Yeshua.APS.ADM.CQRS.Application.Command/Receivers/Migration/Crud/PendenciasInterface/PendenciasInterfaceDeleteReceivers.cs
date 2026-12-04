@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(pendenciasinterface);
-                     return Task.FromResult(Success("OK", pendenciasinterface));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {

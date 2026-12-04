@@ -63,7 +63,7 @@ namespace Command.Receivers.Write
                  try
                  {
                      _repository.Delete(yconfigarcteture);
-                     return Task.FromResult(Success("OK", yconfigarcteture));
+                     return Task.FromResult(Success("OK"));
                  }
                  catch (Exception e)
                  {
