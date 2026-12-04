@@ -77,27 +77,21 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
             deadline.CancelAfter(TimeSpan.FromSeconds(30));
             using var response = await sender.SendAsync(identity, entry.Contract.Application, entry.Grant, request, deadline.Token);
             status = (int)response.StatusCode;
-            if (status == 202)
+            // Keep the destination status and body for rejections as well as success.
+            // Accepted is not completion; never execute follow-up URLs or retry here.
+            outcome = status switch
             {
-                // Accepted is not completion. No follow-up URL is executed or trusted.
-                outcome = "accepted";
-                return new(outcome, correlation, status);
-            }
-            if (status is < 200 or >= 300)
-            {
-                outcome = status switch
-                {
-                    401 or 403 => "destination_denied",
-                    409 => "conflict",
-                    400 or 422 => "destination_rejected",
-                    429 => "rate_limited",
-                    _ => "destination_failed"
-                };
-                return new(outcome, correlation, status);
-            }
+                202 => "accepted",
+                >= 200 and < 300 => "completed",
+                401 or 403 => "destination_denied",
+                409 => "conflict",
+                400 or 422 => "destination_rejected",
+                429 => "rate_limited",
+                _ => "destination_failed"
+            };
             if (status is 204 or 205 || request.Method == HttpMethod.Head)
             {
-                outcome = "completed"; return new(outcome, correlation, status);
+                return new(outcome, correlation, status);
             }
             await using var body = await response.Content.ReadAsStreamAsync(deadline.Token);
             using var buffer = new MemoryStream();
@@ -108,13 +102,21 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
                 if (buffer.Length + count > 1048576) throw new JsonException();
                 buffer.Write(chunk, 0, count);
             }
-            if (buffer.Length == 0) { outcome = "completed"; return new(outcome, correlation, status); }
+            if (buffer.Length == 0) return new(outcome, correlation, status);
             var mediaType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
             JsonElement data;
             if (mediaType == "application/json" || mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase))
             {
-                using var json = JsonDocument.Parse(buffer.ToArray()); data = json.RootElement.Clone();
-                if (entry.Http.Responses.TryGetValue(status.Value.ToString(), out var output)
+                try
+                {
+                    using var json = JsonDocument.Parse(buffer.ToArray()); data = json.RootElement.Clone();
+                }
+                catch (JsonException) when (outcome != "completed")
+                {
+                    // Preserve a destination's malformed error/acceptance body as text.
+                    data = JsonSerializer.SerializeToElement(new { contentType = mediaType, text = Encoding.UTF8.GetString(buffer.ToArray()) });
+                }
+                if (outcome == "completed" && entry.Http.Responses.TryGetValue(status.Value.ToString(), out var output)
                     && !JsonSchema.FromText(output.GetRawText()).Evaluate(JsonNode.Parse(data.GetRawText()),
                         new EvaluationOptions { RequireFormatValidation = true }).IsValid)
                 {
@@ -124,7 +126,6 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
             else if (mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase) || mediaType.Contains("xml", StringComparison.OrdinalIgnoreCase))
                 data = JsonSerializer.SerializeToElement(new { contentType = mediaType, text = Encoding.UTF8.GetString(buffer.ToArray()) });
             else data = JsonSerializer.SerializeToElement(new { contentType = mediaType, base64 = Convert.ToBase64String(buffer.ToArray()) });
-            outcome = "completed";
             return new(outcome, correlation, status, data);
         }
         catch (BusinessAccessException) { outcome = "session_unavailable"; throw; }

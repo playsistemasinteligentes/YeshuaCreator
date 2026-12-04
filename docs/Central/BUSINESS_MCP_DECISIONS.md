@@ -9,6 +9,14 @@ Os contratos, catalogo unico, perfis privados e permissoes administrativas
 permanecem. Esta decisao substitui as notas historicas sobre despacho pela
 API Central. Nao foi ampliada a coleta de logs.
 
+O executor preserva `httpStatus` e devolve em `data` o corpo recebido da API,
+inclusive em 202 e erros 4xx/5xx. JSON conserva campos, listas e mensagens;
+texto/XML usam o envelope existente `contentType`/`text`, binario usa `base64`.
+Erros ou aceites com JSON malformado conservam o texto recebido. O limite
+existente de 1 MiB e a validacao das respostas de sucesso permanecem.
+O retorno da API nao provoca retry, reautenticacao automatica nem coleta
+adicional de logs. 202 continua sendo aceite, nao conclusao.
+
 ## Contratos nativos da Engine — 03/12/2026
 
 A Engine gera uma definição tipada por operação e o exportador nativo

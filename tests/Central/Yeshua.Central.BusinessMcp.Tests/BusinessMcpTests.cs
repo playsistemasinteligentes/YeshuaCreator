@@ -155,8 +155,11 @@ public sealed class BusinessMcpTests
     }
     [Theory]
     [InlineData(202, "accepted")]
+    [InlineData(400, "destination_rejected")]
+    [InlineData(401, "destination_denied")]
     [InlineData(403, "destination_denied")]
     [InlineData(409, "conflict")]
+    [InlineData(422, "destination_rejected")]
     [InlineData(302, "destination_failed")]
     [InlineData(500, "destination_failed")]
     [InlineData(429, "rate_limited")]
@@ -166,7 +169,68 @@ public sealed class BusinessMcpTests
         f.Sender.Status = status;
         var result = await f.Execute();
         Assert.Equal(outcome, result.Outcome);
-        Assert.Null(result.Data);
+        Assert.Equal(status, result.HttpStatus);
+        Assert.Equal(f.Sender.Body, result.Data!.Value.GetRawText());
+        Assert.Equal(1, f.Sender.Calls);
+    }
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(422)]
+    [InlineData(403)]
+    [InlineData(500)]
+    [InlineData(202)]
+    public async Task DestinationMessagesArePreservedWithoutApplyingTheSuccessSchemaOrAuditingPayloads(int status)
+    {
+        var f = new Fixture();
+        f.Sender.Status = status;
+        f.Sender.ContentType = "application/problem+json";
+        f.Sender.Body = """{"statusCode":400,"message":"Cadastro rejeitado","messageList":["Telefone de Contato deve ser informado."],"errors":{"telefone":["Obrigatório"]}}""";
+        var result = await f.Execute();
+        Assert.Equal(status, result.HttpStatus);
+        Assert.Equal(f.Sender.Body, result.Data!.Value.GetRawText());
+        Assert.DoesNotContain("Telefone de Contato", JsonSerializer.Serialize(f.Audit.Events));
+        Assert.Equal(1, f.Sender.Calls);
+    }
+
+    [Theory]
+    [InlineData("text/plain", "Telefone deve ser informado.", "text")]
+    [InlineData("application/xml", "<error>Cadastro rejeitado</error>", "text")]
+    [InlineData("application/json", "resposta JSON incompleta {", "text")]
+    [InlineData("application/octet-stream", "rejeitado", "base64")]
+    public async Task DestinationErrorsKeepNonJsonAndMalformedJsonBodies(string contentType, string body, string field)
+    {
+        var f = new Fixture();
+        f.Sender.Status = 400; f.Sender.ContentType = contentType; f.Sender.Body = body;
+        var result = await f.Execute();
+        Assert.Equal("destination_rejected", result.Outcome);
+        Assert.Equal(400, result.HttpStatus);
+        var data = result.Data!.Value;
+        Assert.Equal(contentType, data.GetProperty("contentType").GetString());
+        Assert.Equal(field == "base64" ? Convert.ToBase64String(Encoding.UTF8.GetBytes(body)) : body,
+            data.GetProperty(field).GetString());
+        Assert.Equal(1, f.Sender.Calls);
+    }
+
+    [Theory]
+    [InlineData(400, "destination_rejected")]
+    [InlineData(202, "accepted")]
+    [InlineData(204, "completed")]
+    public async Task EmptyDestinationBodyKeepsItsOriginalStatusAndOutcome(int status, string outcome)
+    {
+        var f = new Fixture(); f.Sender.Status = status; f.Sender.Body = "";
+        var result = await f.Execute();
+        Assert.Equal(status, result.HttpStatus); Assert.Equal(outcome, result.Outcome);
+        Assert.Null(result.Data); Assert.Equal(1, f.Sender.Calls);
+    }
+
+    [Fact]
+    public async Task DestinationErrorBodyStillRespectsTheExistingResponseSizeLimit()
+    {
+        var f = new Fixture(); f.Sender.Status = 400; f.Sender.Body = new string('x', 1048577);
+        var result = await f.Execute();
+        Assert.Equal("invalid_destination_response", result.Outcome);
+        Assert.Equal(400, result.HttpStatus); Assert.Null(result.Data);
         Assert.Equal(1, f.Sender.Calls);
     }
     [Theory]
@@ -240,6 +304,7 @@ public sealed class BusinessMcpTests
     {
         public int Calls, Status = 200;
         public string Body = "{\"ok\":true}";
+        public string ContentType = "application/json";
         public Exception? Failure;
         public Uri? Target;
         public DelegatedIdentity? Identity;
@@ -250,7 +315,7 @@ public sealed class BusinessMcpTests
             Assert.True(request.Headers.Contains("traceparent"));
             Assert.True(request.Headers.Contains(Aplication.Interfaces.Services.OperationalExecutionHeaders.RootOperationId));
             if (Failure is not null) throw Failure;
-            return Task.FromResult(new HttpResponseMessage((HttpStatusCode)Status) { Content = new StringContent(Body, Encoding.UTF8, "application/json") });
+            return Task.FromResult(new HttpResponseMessage((HttpStatusCode)Status) { Content = new StringContent(Body, Encoding.UTF8, ContentType) });
         }
     }
     internal sealed class Fixture

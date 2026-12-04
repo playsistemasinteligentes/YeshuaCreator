@@ -23,21 +23,34 @@ public sealed partial class McpCompatibilityTests
     }
 
     [TestMethod]
-    public async Task DestinationRejectionIsReturnedOnceWithoutAnAuthenticationLoop()
+    public async Task DestinationStatusAndBodyReachBothMcpEntriesWithoutRetryOrAuthenticationLoop()
     {
-        foreach (var status in new[] { HttpStatusCode.BadRequest, HttpStatusCode.Forbidden })
+        foreach (var status in new[] { HttpStatusCode.BadRequest, HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.Forbidden, HttpStatusCode.InternalServerError, HttpStatusCode.Accepted })
         {
             var fixture = new BusinessFixture();
             fixture.Destination.Status = status;
+            fixture.Destination.ResponseBody = """{"message":"Cadastro rejeitado","messageList":["Telefone de Contato deve ser informado."],"data":null}""";
             await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: fixture.Configure);
-            await using var client = await BusinessConnect(host.PublicUrl, fixture.Token("scope"));
-            var result = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
-            Assert.AreEqual(true, result.IsError);
-            Assert.AreEqual((int)status, result.StructuredContent!.Value.GetProperty("httpStatus").GetInt32());
-            Assert.AreEqual(status == HttpStatusCode.BadRequest ? "destination_rejected" : "destination_denied",
-                result.StructuredContent.Value.GetProperty("outcome").GetString());
-            Assert.IsNull(result.Meta?["mcp/www_authenticate"]);
-            Assert.AreEqual(1, fixture.Destination.Calls);
+            var calls = 0;
+            foreach (var url in new[] { host.PublicUrl, host.PrivateUrl })
+            {
+                await using var client = await BusinessConnect(url, fixture.Token("scope"));
+                var result = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
+                Assert.AreEqual(status != HttpStatusCode.Accepted, result.IsError ?? false);
+                var response = result.StructuredContent!.Value;
+                Assert.AreEqual((int)status, response.GetProperty("httpStatus").GetInt32());
+                Assert.AreEqual(status switch
+                {
+                    HttpStatusCode.Accepted => "accepted",
+                    HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity => "destination_rejected",
+                    HttpStatusCode.Forbidden => "destination_denied",
+                    _ => "destination_failed"
+                }, response.GetProperty("outcome").GetString());
+                Assert.AreEqual(fixture.Destination.ResponseBody, response.GetProperty("data").GetRawText());
+                Assert.IsNull(result.Meta?["mcp/www_authenticate"]);
+                Assert.AreEqual(++calls, fixture.Destination.Calls);
+            }
             Assert.AreEqual(1, fixture.Destination.MenuCalls);
         }
     }
