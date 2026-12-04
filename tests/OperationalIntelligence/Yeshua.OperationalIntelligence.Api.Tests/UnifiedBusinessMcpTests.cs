@@ -416,6 +416,7 @@ public sealed partial class McpCompatibilityTests
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Bearers = new();
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Paths = new();
         public HttpStatusCode Status = HttpStatusCode.OK;
+        public string ResponseBody = "{\"ok\":true}";
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Paths.Enqueue(request.RequestUri!.AbsoluteUri);
@@ -433,7 +434,7 @@ public sealed partial class McpCompatibilityTests
             Assert.AreEqual("prepared-only-for-tenant-7", request.Headers.Authorization!.Parameter);
             Assert.AreEqual(1, (await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken)).GetProperty("quantity").GetInt32());
             Calls++;
-            return new HttpResponseMessage(Status) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") };
+            return new HttpResponseMessage(Status) { Content = new StringContent(ResponseBody, Encoding.UTF8, "application/json") };
         }
         protected override void Dispose(bool disposing) { }
     }
