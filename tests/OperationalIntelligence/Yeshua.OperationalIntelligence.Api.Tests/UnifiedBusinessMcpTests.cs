@@ -205,7 +205,8 @@ public sealed partial class McpCompatibilityTests
         internal const string Root = "synthetic-unified-business-root-at-least-32-bytes";
         private readonly AgentOAuthOptions options;
         public readonly BusinessDestination Destination = new();
-        public readonly System.Collections.Concurrent.ConcurrentQueue<string> ForwardedBearers = new();
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> AuthenticatedBearers = new();
+        public Uri DestinationBaseAddress = new("https://sample.test/apps/sample/");
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> AuthenticatedPaths = new();
         public BusinessFixture()
         {
@@ -222,10 +223,11 @@ public sealed partial class McpCompatibilityTests
                 bearer => bearer.Events.OnMessageReceived = context =>
                 {
                     AuthenticatedPaths.Enqueue(context.Request.Path.Value!);
+                    AuthenticatedBearers.Enqueue(context.Request.Headers.Authorization.ToString());
                     return Task.CompletedTask;
                 });
             services.AddSingleton<IDelegationRepository, ForbiddenGrantRepository>();
-            services.AddSingleton(new TrustedBusinessCatalog([new("Central", new Uri("https://central.test/apps/central/"), Json("{\"openapi\":\"3.0.1\",\"paths\":{}}"), []), new("Sample", new Uri("https://sample.test/apps/sample/"), Json("""
+            services.AddSingleton(new TrustedBusinessCatalog([new("Central", new Uri("https://central.test/apps/central/"), Json("{\"openapi\":\"3.0.1\",\"paths\":{}}"), []), new("Sample", DestinationBaseAddress, Json("""
                 {
                   "openapi": "3.0.1",
                   "paths": {
@@ -330,8 +332,8 @@ public sealed partial class McpCompatibilityTests
                 }
                 """), [new("Sample.Execute", "existing-policy", "application:Sample", PublicMetadata: true),
                     new("Sample.Hidden", "existing-policy", "application:Sample")]) ]));
-            services.AddHttpClient<CentralBusinessApiClient>()
-                .ConfigurePrimaryHttpMessageHandler(sp => new BusinessApiBackend(options, sp.GetRequiredService<TrustedBusinessCatalog>(), Destination, token => ForwardedBearers.Enqueue(token)));
+            services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>()
+                .ConfigurePrimaryHttpMessageHandler(() => Destination);
         }
         public string Token(string scenario = "valid")
         {
@@ -407,64 +409,31 @@ public sealed partial class McpCompatibilityTests
         public Task<Delegation?> FindAsync(string id, CancellationToken cancellationToken) =>
             throw new AssertFailedException("Authorization repository I/O is forbidden after issuance.");
     }
-    // Normal API boundary fixture: authentication is performed here, never by MCP.
-    private sealed class BusinessApiBackend : HttpMessageHandler
-    {
-        private readonly AgentOAuthOptions options;
-        private readonly Action<string> onBearer;
-        private readonly BusinessMcpReceiver receiver;
-        private readonly MemoryCache cache = new(new MemoryCacheOptions());
-        public BusinessApiBackend(AgentOAuthOptions options, TrustedBusinessCatalog catalog, BusinessDestination destination, Action<string> onBearer)
-        {
-            this.options = options; this.onBearer = onBearer;
-            var codec = new AgentApplicationCredentials(options, new JwtSettings { SecretKey = BusinessFixture.Root }, TimeProvider.System);
-            var sender = new AgentApplicationSender(new HttpClient(destination), codec, catalog, cache);
-            receiver = new(catalog, new DelegatedAccess(null, TimeProvider.System, new(true)), sender,
-                new AgentBusinessAudit(NullLogger<AgentBusinessAudit>.Instance));
-        }
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        {
-            Assert.AreEqual("https://central.test/apps/central/yapi/agents/execute", request.RequestUri!.AbsoluteUri);
-            onBearer(request.Headers.Authorization?.Parameter ?? "");
-            try
-            {
-                var principal = new JwtSecurityTokenHandler { MapInboundClaims = false }.ValidateToken(request.Headers.Authorization?.Parameter,
-                    new TokenValidationParameters
-                    {
-                        ValidateIssuer = true, ValidIssuer = options.Issuer, ValidateAudience = true, ValidAudience = options.Resource,
-                        ValidateLifetime = true, ClockSkew = TimeSpan.Zero, IssuerSigningKey = options.SigningKey(), ValidTypes = ["at+jwt"]
-                    }, out _);
-                var command = await request.Content!.ReadFromJsonAsync<ExecuteBusinessOperation>(cancellationToken: ct);
-                var result = await receiver.ExecuteAsync(principal, command!, ct);
-                return new(HttpStatusCode.OK) { Content = JsonContent.Create(result) };
-            }
-            catch (Exception error) when (error is BusinessAccessException or SecurityTokenException or ArgumentException)
-            {
-                var response = new HttpResponseMessage(HttpStatusCode.Unauthorized);
-                response.Headers.TryAddWithoutValidation("WWW-Authenticate", "Bearer resource_metadata=\"" + AgentResourceAuthentication.MetadataUri(options) + "\", scope=\"business:discover\"");
-                return response;
-            }
-        }
-        protected override void Dispose(bool disposing) { if (disposing) cache.Dispose(); base.Dispose(disposing); }
-    }
     private sealed class BusinessDestination : HttpMessageHandler
     {
         public int Calls;
+        public int MenuCalls;
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> Bearers = new();
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> Paths = new();
         public HttpStatusCode Status = HttpStatusCode.OK;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Paths.Enqueue(request.RequestUri!.AbsoluteUri);
+            Bearers.Enqueue(request.Headers.Authorization?.Parameter ?? "");
             if (request.Method == HttpMethod.Get)
             {
                 Assert.AreEqual("https://sample.test/apps/sample/yapi/getMenu", request.RequestUri!.AbsoluteUri);
                 Assert.AreEqual("synthetic-central-session", request.Headers.Authorization!.Parameter);
+                MenuCalls++;
                 var session = new HttpResponseMessage(HttpStatusCode.OK);
                 session.Headers.Add("X-Yeshua-Application-Token", "prepared-only-for-tenant-7");
-                return Task.FromResult(session);
+                return session;
             }
             Assert.AreEqual("https://sample.test/apps/sample/yapi/Sample/Execute", request.RequestUri!.AbsoluteUri);
             Assert.AreEqual("prepared-only-for-tenant-7", request.Headers.Authorization!.Parameter);
+            Assert.AreEqual(1, (await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken)).GetProperty("quantity").GetInt32());
             Calls++;
-            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") });
+            return new HttpResponseMessage(Status) { Content = new StringContent("{\"ok\":true}", Encoding.UTF8, "application/json") };
         }
         protected override void Dispose(bool disposing) { }
     }

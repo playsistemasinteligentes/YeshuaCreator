@@ -12,18 +12,20 @@ O mesmo verificador protege as rotas HTTP operacionais que já existiam.
 As APIs de fontes indexados, investigações e políticas mantêm seus contratos.
 A autorização local não envolve uma consulta de permissões à Central por tool.
 
-Para negócio, o MCP apenas encaminha o bearer intacto à API da Central em
-POST /yapi/agents/execute, usando a base revisada do catálogo (/apps/central/
-em produção). O issuer OAuth não é essa base. Nenhum filtro local de
-aplicativo, módulo ou função é aplicado no MCP. A API de destino decide o acesso.
+Para negocio, o proprio MCP executa o `BusinessMcpReceiver` e o
+`AgentApplicationSender` compartilhados como biblioteca. O bearer OAuth da
+Central e autenticado localmente; nao ha chamada intermediaria para
+`POST /yapi/agents/execute`. O recurso, login, consentimento, refresh e os
+contratos das tres ferramentas continuam os mesmos.
 
-OAuth reutiliza LoginHandler e CentralSessionTokenIssuer do login normal.
-A sessão de negócio segue o mecanismo existente: a Central abre a sessão,
-getMenu pode devolver o token do aplicativo e o sender o utiliza literalmente.
-Sem header novo em resposta bem-sucedida, conserva o token corrente, como o
-front. Tokens não são alterados, concatenados ou reassinados pelo MCP.
-Cache, isolamento por identidade/concessão/app e ausência de retry de Command
-permanecem no fluxo de sessão da Central.
+O receiver abre a sessao normal emitida pela Central e chama diretamente o
+`getMenu` da API do aplicativo. Se houver token novo, usa esse token literalmente;
+caso contrario, conserva a sessao corrente, como o front. O Command vai direto
+a API de destino, que autoriza e executa. O MCP nao cria permissoes de negocio,
+nao reemite tokens e nao faz consultas adicionais de autorizacao a Central.
+Cache por identidade/concessao/app e ausencia de retry de Command permanecem.
+O endpoint da Central fica apenas para compatibilidade de consumidores antigos;
+o MCP unificado nao depende dele.
 
 O usuário informa senha somente no formulário da Central, nunca em argumentos
 MCP. OAuth conserva PKCE, CSRF, cliente/retorno cadastrados e revogação.

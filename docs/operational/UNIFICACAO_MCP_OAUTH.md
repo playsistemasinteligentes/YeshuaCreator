@@ -1,5 +1,14 @@
 # Unificacao MCP e OAuth — issue #79
 
+Atualizacao de 04/12/2026: o executor de negocio roda dentro do MCP operacional,
+reutilizando o receiver/sender existentes como biblioteca. A chamada HTTP a
+Central /yapi/agents/execute saiu do caminho unificado. A Central continua no
+login/emissao/refresh; a preparacao getMenu e a execucao vao diretamente para
+a API do aplicativo, que decide acesso. Token do app e usado literalmente.
+Os contratos, catalogo unico, perfis privados e permissoes administrativas
+permanecem. Esta decisao substitui as notas historicas sobre despacho pela
+API Central. Nao foi ampliada a coleta de logs.
+
 Atualizacao de 03/12/2026: o produtor atual do catalogo e o contrato nativo gerado
 pela Engine, exportado com `--export-api-contract`. O preparador nao usa mais
 `--export-openapi` nem ISwaggerProvider. A definicao tipada e compartilhada com
