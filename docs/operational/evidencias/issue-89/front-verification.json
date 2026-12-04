@@ -1,0 +1,57 @@
+[
+  {
+    "name": "front-regression",
+    "command": [
+      "node",
+      "--experimental-default-type=module",
+      "--test",
+      "tests/Front/help-prompt.test.mjs",
+      "tests/Front/authentication-context.test.mjs",
+      "tests/Front/commercial-session.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "front-diagnostic",
+    "command": [
+      "node",
+      "tests/Front/Central/diagnostic-session.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "front-help-prompt",
+    "command": [
+      "node",
+      "tests/Front/Central/help-prompt.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "front-help-panel",
+    "command": [
+      "node",
+      "tests/Front/Central/help-panel.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "front-help-shell-cache",
+    "command": [
+      "node",
+      "tests/Front/Central/help-shell-cache.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "front-help-panel-clinica",
+    "command": [
+      "node",
+      "tests/Front/Central/help-panel.cjs"
+    ],
+    "environment": {
+      "HELP_APPLICATION_SESSION": "Clinica"
+    },
+    "exitCode": 0
+  }
+]

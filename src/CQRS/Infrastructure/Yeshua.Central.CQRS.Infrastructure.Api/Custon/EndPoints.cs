@@ -1,4 +1,5 @@
-﻿namespace API.Migrations;
+﻿using Central.Diagnostics;
+namespace API.Migrations;
 
 public static class EndpointsCuston
 {
@@ -6,6 +7,7 @@ public static class EndpointsCuston
 
     public static void MapEndpoints(this WebApplication app)
     {
+        app.MapSupportDiagnosticAuthority();
         var version = System.Reflection.CustomAttributeExtensions
             .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(EndpointsCuston).Assembly)
             ?.InformationalVersion ?? throw new InvalidOperationException("Versao compilada ausente.");

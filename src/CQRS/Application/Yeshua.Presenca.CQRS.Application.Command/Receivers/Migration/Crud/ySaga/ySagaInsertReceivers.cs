@@ -59,6 +59,9 @@ namespace Command.Receivers.Write
                  ysaga.OperationId = hasExecutionIdentity ? executionIdentity.OperationId : c.OperationId;
                  ysaga.ExecutionId = hasExecutionIdentity ? executionIdentity.ExecutionId : c.ExecutionId;
                  ysaga.CausationId = hasExecutionIdentity ? executionIdentity.CausationId : c.CausationId;
+                 ysaga.DiagnosticSessionId = c.DiagnosticSessionId;
+                 ysaga.DiagnosticPolicyRevision = c.DiagnosticPolicyRevision;
+                 ysaga.DiagnosticStartedAtUtc = c.DiagnosticStartedAtUtc;
                  System.Diagnostics.Activity.Current?.SetTag("yeshua.operational_entity_id", ysaga.OperationalEntityId);
                  var domainResult = ySagaDomainBehavior.Apply(ysaga, context);
                  if (!domainResult.IsValid)

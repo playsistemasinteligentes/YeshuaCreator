@@ -14,8 +14,10 @@ public sealed class WorkerExecutionContext : IExecutionContext
     private readonly string _processingScope;
     private readonly OperationalExecutionIdentityState _operationalIdentity = new();
 
-    public WorkerExecutionContext(IConfiguration configuration)
+    public IDiagnosticPolicyUpdater? DiagnosticPolicyUpdater { get; }
+    public WorkerExecutionContext(IConfiguration configuration, IDiagnosticPolicyUpdater? diagnosticPolicyUpdater = null)
     {
+        DiagnosticPolicyUpdater = diagnosticPolicyUpdater;
         _tenantId = GetWorkerTenantId(configuration);
         _userId = GetWorkerUserId(configuration);
         _processingScope = GetRequiredProcessingScope(configuration);

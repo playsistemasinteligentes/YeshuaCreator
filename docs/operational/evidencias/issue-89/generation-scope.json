@@ -1,0 +1,58 @@
+[
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Program.cs",
+    "action": "restore pre-existing entry point; OAuth/MCP/authentication untouched"
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 20
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.APS.Cadastros.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 0
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 18
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 26
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 0
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 45
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 0
+  },
+  {
+    "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Migration/EndPoints.cs",
+    "unrelatedGenerationChunksRestored": 26
+  }
+]

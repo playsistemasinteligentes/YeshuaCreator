@@ -1,0 +1,254 @@
+using Command.Diagnostics;
+using Dominio.Operational;
+using Dominio.Patterns.Saga;
+using IRepository.Read;
+using IRepository.Write;
+using Repositorio.Outputs;
+using RepositoryInterfaces.Diagnostics;
+using RepositoryInterfaces.Patterns.UnitOfWork;
+using System.Reflection;
+using System.Text.Json;
+using Yeshua.Generated.OperationalControl;
+
+namespace Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support;
+
+public sealed class SupportDiagnosticTests
+{
+    [Fact]
+    public async Task Readiness_is_required_and_partial_pipeline_names_the_missing_layer()
+    {
+        var f = new Fixture(); var session = f.Start();
+        Assert.Equal("Preparing", session.Status); Assert.Equal(1, f.Scheduled);
+        Assert.Equal(session.ExpiresAtUtc.UtcDateTime, f.ScheduledAt);
+        Assert.Throws<ArgumentException>(() => f.Workflow.Record(f.Id, 2, 7));
+        f.Probe.Missing = "Tempo";
+        session = await f.Workflow.CheckAsync(f.Id, 2, 7, default);
+        Assert.Equal("Preparing", session.Status);
+        Assert.Contains(session.Readiness, layer => layer.Layer == "Tempo" && !layer.Ready);
+        f.Probe.Missing = "";
+        Assert.Equal("Ready", (await f.Workflow.CheckAsync(f.Id, 2, 7, default)).Status);
+        f.Clock.Now += TimeSpan.FromSeconds(11);
+        Assert.Throws<ArgumentException>(() => f.Workflow.Record(f.Id, 2, 7));
+        await f.Workflow.CheckAsync(f.Id, 2, 7, default);
+        Assert.Equal("Recording", f.Workflow.Record(f.Id, 2, 7).Status);
+        Assert.Equal(0, f.Ticket.Status);
+    }
+
+    [Fact]
+    public async Task Starting_stopping_and_consolidating_are_idempotent_and_do_not_open_the_ticket()
+    {
+        var f = new Fixture(); var started = f.Start();
+        Assert.Equal(started.PolicyRevision, f.Start().PolicyRevision); Assert.Equal(1, f.Scheduled);
+        await f.Ready();
+        var stopped = f.Workflow.Stop(f.Id, 2, 7);
+        Assert.Equal("Draining", stopped.Status); Assert.Equal(f.Clock.Now.AddSeconds(30), stopped.DrainUntilUtc);
+        f.Workflow.Stop(f.Id, 2, 7); Assert.Equal(1, f.Rescheduled); Assert.Equal(1, f.Scheduled);
+        await Assert.ThrowsAsync<ArgumentException>(() => f.Workflow.ConsolidateAsync(f.Id, 2, 7, default));
+        f.Clock.Now += TimeSpan.FromSeconds(31);
+        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        Assert.Equal("EvidenceReady", f.Workflow.Read(f.Id, 2, 7).Status);
+        Assert.Equal(1, f.Store.BundleWrites); Assert.Equal(0, f.Ticket.Status);
+    }
+
+    [Fact]
+    public async Task Tenant_and_actor_isolation_cover_read_record_append_stop_and_policy_fetch()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready();
+        foreach (var actor in new[] { (3, 7), (2, 8) })
+        {
+            Assert.Throws<ArgumentException>(() => f.Workflow.Read(f.Id, actor.Item1, actor.Item2));
+            Assert.Throws<ArgumentException>(() => f.Workflow.Record(f.Id, actor.Item1, actor.Item2));
+            Assert.Throws<ArgumentException>(() => f.Workflow.Append(f.Id, actor.Item1, actor.Item2, "[]"));
+            Assert.Throws<ArgumentException>(() => f.Workflow.Stop(f.Id, actor.Item1, actor.Item2));
+            Assert.Throws<ArgumentException>(() => f.Authorize(actor.Item1, actor.Item2));
+        }
+        Assert.Equal("Recording", f.Workflow.Read(f.Id, 2, 7).Status);
+    }
+
+    [Fact]
+    public async Task Draining_preserves_only_chains_admitted_before_stop_and_expiration_closes_d2()
+    {
+        var f = new Fixture(); var session = f.Start(); await f.Ready();
+        Assert.NotNull(f.Authorize());
+        var request = new DiagnosticRequest(f.Id, session.PolicyRevision, f.Clock.Now);
+        f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(1);
+        Assert.Null(f.Authorize(continuation: false)); Assert.NotNull(f.Authorize(continuation: true, request: request));
+        Assert.Null(f.Authorize(continuation: true, request: request with { StartedAtUtc = f.Clock.Now }));
+        f.Clock.Now += TimeSpan.FromSeconds(30); Assert.Null(f.Authorize(continuation: true, request: request));
+        f.Clock.Now = session.ExpiresAtUtc;
+        Assert.Null(f.Authorize()); Assert.Equal("Expired", f.Workflow.Read(f.Id, 2, 7).Status);
+    }
+
+    [Fact]
+    public async Task Capture_limits_bound_front_events_and_process_allocations_without_reset_on_retry()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready();
+        var duplicate = f.Event(); var json = JsonSerializer.Serialize(new List<DiagnosticTimelineEvent> { duplicate }, SupportDiagnosticJson.Default.ListDiagnosticTimelineEvent);
+        f.Workflow.Append(f.Id, 2, 7, json); f.Workflow.Append(f.Id, 2, 7, json);
+        Assert.Single(f.Workflow.Read(f.Id, 2, 7).Timeline);
+        for (var i = 0; i < 5; i++) f.Append(Enumerable.Range(0, 25).Select(_ => f.Event()).ToList());
+        Assert.Equal(100, f.Workflow.Read(f.Id, 2, 7).FrontCapturedCount);
+        Assert.True(f.Workflow.Read(f.Id, 2, 7).CaptureLimitReached);
+        for (var i = 0; i < 8; i++) Assert.NotNull(f.Authorize(instance: Guid.NewGuid().ToString("N")));
+        Assert.Null(f.Authorize(instance: Guid.NewGuid().ToString("N")));
+        Assert.Equal(400, f.Workflow.Read(f.Id, 2, 7).BackendCaptureBudgetAllocated);
+    }
+
+    [Fact]
+    public async Task Timeline_is_an_allowlist_and_does_not_retain_payloads_queries_or_error_messages()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready();
+        var raw = JsonSerializer.Serialize(new[] { new {
+            id = Guid.NewGuid().ToString("N"), timestamp = f.Clock.Now, kind = "Error", application = "Central",
+            screen = "Sessoes", action = "ScriptError", errorCode = "ScriptError", message = "SECRET_NOTE",
+            password = "SECRET_PASSWORD", headers = new { Authorization = "SECRET_TOKEN" }, payload = "SECRET_PAYLOAD"
+        } });
+        f.Workflow.Append(f.Id, 2, 7, raw);
+        var saved = JsonSerializer.Serialize(f.Workflow.Read(f.Id, 2, 7), SupportDiagnosticJson.Default.SupportDiagnosticSession);
+        Assert.DoesNotContain("SECRET", saved);
+        Assert.Throws<ArgumentException>(() => f.Append([f.Event() with { Endpoint = "/Sessoes/Read?token=SECRET" }]));
+        Assert.Throws<ArgumentException>(() => f.Append([f.Event() with { RecordId = "patient@example.invalid" }]));
+        Assert.Throws<ArgumentException>(() => f.Append([f.Event() with { ErrorCode = "SECRET_NOTE" }]));
+    }
+
+    [Fact]
+    public async Task Bundle_contains_scoped_queries_counts_ids_and_visual_evidence_without_copying_logs()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready();
+        f.Append([f.Event() with { Kind = "Http", Action = "Request", Status = 200, PolicyApplied = true },
+            f.Event() with { Kind = "Visual", Action = "Result", Visible = false }]);
+        f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(31);
+        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
+        Assert.Equal("Complete", bundle.Completeness);
+        Assert.Contains("Data.DiagnosticSessionId", bundle.LokiQuery);
+        Assert.Contains("tenant=\"2\"", bundle.LokiQuery); Assert.Contains("actor=\"7\"", bundle.LokiQuery);
+        Assert.Contains(f.Id, bundle.TempoQuery); Assert.Equal(3, bundle.Summary.LogCount);
+        Assert.Single(bundle.Summary.TraceIds); Assert.Contains(bundle.Timeline, item => item.Visible == false);
+        Assert.DoesNotContain("rawLog", JsonSerializer.Serialize(bundle, SupportDiagnosticJson.Default.DiagnosticEvidenceBundle));
+    }
+
+    [Fact]
+    public async Task Pipeline_failure_consolidates_as_partial_and_does_not_fail_the_ticket()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready(); f.Append([f.Event()]);
+        f.Probe.FailSummary = true; f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(31);
+        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
+        Assert.Equal("Partial", bundle.Completeness); Assert.NotEmpty(bundle.Gaps); Assert.Equal(0, f.Ticket.Status);
+    }
+
+    [Fact]
+    public void Explicit_d2_is_session_bound_and_quota_survives_snapshot_reconciliation()
+    {
+        var now = DateTimeOffset.UtcNow; var request = new DiagnosticRequest(Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N"), now);
+        var lease = new DiagnosticLease(request, 2, 7, "Central", now.AddMinutes(1), now.AddSeconds(5), 3, "Recording", null, null);
+        var state = new OperationalLoggingPolicyState("Central", "Test"); state.Install(lease);
+        var exposed = ((IOperationalLoggingPolicyAccessor)state).ForSynchronization(false);
+        Assert.Empty(exposed.Targets); Assert.Empty(exposed.DiagnosticAudit);
+        Assert.Single(((IOperationalLoggingPolicyAccessor)state).ForSynchronization(true).Targets);
+        Assert.Equal("D0", state.Evaluate(new("Command", "Read", null, null) { TenantId = 2, UserId = 7 }).Depth);
+        using (DiagnosticExecution.Begin(lease))
+        {
+            Assert.Equal("D0", state.Evaluate(new("Command", "Read", null, null) { TenantId = 3, UserId = 7 }).Depth);
+            Assert.Equal("D2", state.Evaluate(new("Command", "Read", null, null) { TenantId = 2, UserId = 7 }).Depth);
+            state.Replace(state.Current with { Targets = [] }); state.Install(lease);
+            Assert.Equal("D2", state.Evaluate(new("Command", "Read", null, null) { TenantId = 2, UserId = 7 }).Depth);
+            Assert.Equal("D2", state.Evaluate(new("Command", "Read", null, null) { TenantId = 2, UserId = 7 }).Depth);
+            Assert.False(state.IsReady(lease));
+            Assert.Equal("D0", state.Evaluate(new("Command", "Read", null, null) { TenantId = 2, UserId = 7 }).Depth);
+        }
+    }
+
+    [Fact]
+    public void Normal_policy_evaluation_does_not_allocate_or_scan_explicit_sessions()
+    {
+        var state = new OperationalLoggingPolicyState("Central", "Test");
+        for (var i = 0; i < 100; i++)
+        {
+            var now = DateTimeOffset.UtcNow;
+            state.Install(new(new(Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N"), now),
+                2, 7, "Central", now.AddMinutes(1), now.AddSeconds(5), 50, "Recording", null, null));
+        }
+        var context = new OperationalLoggingContext("Command", "Read", null, null) { TenantId = 2, UserId = 7 };
+        for (var i = 0; i < 1000; i++) state.Evaluate(context);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 10000; i++) state.Evaluate(context);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0, allocated); Assert.Equal("D0", state.Evaluate(context).Depth);
+        var publicJson = JsonSerializer.Serialize(((IOperationalLoggingPolicyAccessor)state).ForSynchronization(false));
+        Assert.DoesNotContain(state.Current.Targets[0].DiagnosticSessionId!, publicJson);
+    }
+
+    [Fact]
+    public async Task Reviewed_narration_is_a_private_reference_and_never_copies_report_content()
+    {
+        var f = new Fixture(); f.Start(); await f.Ready();
+        f.Ticket.Status = 1; f.Ticket.UploadId = 3; f.Ticket.StepStatus = 5;
+        f.Ticket.Descricao = "SECRET_REVIEWED_REPORT"; f.Ticket.TranscriptPayload = "SECRET_TRANSCRIPT";
+        f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(31);
+        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
+        Assert.Equal(f.TicketId, bundle.Narration!.ChamadoId); Assert.Equal(3, bundle.Narration.UploadId);
+        Assert.Equal("NotInspected", bundle.Narration.Integrity); Assert.Null(bundle.Narration.SizeBytes);
+        Assert.DoesNotContain("SECRET", JsonSerializer.Serialize(bundle, SupportDiagnosticJson.Default.DiagnosticEvidenceBundle));
+    }
+
+    private sealed class Fixture
+    {
+        public readonly string Id = Guid.NewGuid().ToString("N"), TicketId = Guid.NewGuid().ToString("N");
+        public readonly Clock Clock = new(); public readonly Store Store = new(); public readonly Probe Probe = new();
+        public readonly SupportTicketData Ticket = new() { Aplicativo = "Central" };
+        public readonly SupportDiagnosticWorkflow Workflow;
+        public int Scheduled, Rescheduled; public DateTime ScheduledAt;
+        private readonly object sync = new(); private bool transaction;
+        public Fixture()
+        {
+            Ticket.Id = TicketId;
+            var work = Fake<IUnitOfWork>((name, _) => { if (name == "BeginTran") { Monitor.Enter(sync); transaction = true; }
+                if (name is "Commit" or "Rollback") { transaction = false; Monitor.Exit(sync); } return null; });
+            var read = Fake<IChamadoSuporteReadRepository>((_, args) => (string)args![0]! == TicketId ? Ticket : null);
+            var write = Fake<IySagaWriteRepository>((name, args) => {
+                if (name == "Save") { Scheduled++; var saga = (SagaBase)args![0]!; saga.Id = 1; ScheduledAt = saga.NextExecutionAt; }
+                if (name == "UpdateNextExecutionAt") { Rescheduled++; ScheduledAt = (DateTime)args![1]!; } return null; });
+            var sagaRead = Fake<IySagaReadRepository>((_, _) => Scheduled == 0 ? null : new ySagaDTO { id = 1 });
+            Probe.AssertOutsideTransaction = () => Assert.False(transaction);
+            Workflow = new(Store, read, work, Probe, write, sagaRead, Clock);
+        }
+        public SupportDiagnosticSession Start() => Workflow.Start(Id, TicketId, 2, 7);
+        public async Task Ready() { await Workflow.CheckAsync(Id, 2, 7, default); Workflow.Record(Id, 2, 7); }
+        public DiagnosticTimelineEvent Event() => new(Guid.NewGuid().ToString("N"), Clock.Now, "Action", "Central", "Sessoes", "Detail");
+        public void Append(List<DiagnosticTimelineEvent> events) => Workflow.Append(Id, 2, 7,
+            JsonSerializer.Serialize(events, SupportDiagnosticJson.Default.ListDiagnosticTimelineEvent));
+        public DiagnosticLease? Authorize(int tenant = 2, int user = 7, bool continuation = false, DiagnosticRequest? request = null, string? instance = null)
+            => Workflow.Authorize(request ?? new(Id, Workflow.Read(Id, 2, 7).PolicyRevision, Clock.Now), tenant, user,
+                "Central", instance ?? Id, "Test", "1.0.0", "fixture", continuation);
+    }
+    private sealed class Clock : TimeProvider { public DateTimeOffset Now = DateTimeOffset.UtcNow; public override DateTimeOffset GetUtcNow() => Now; }
+    private sealed class Probe : ISupportDiagnosticProbe
+    {
+        public string Missing = ""; public bool FailSummary; public Action? AssertOutsideTransaction;
+        public Task<IReadOnlyList<DiagnosticLayer>> CheckAsync(SupportDiagnosticSession session, CancellationToken token)
+        { AssertOutsideTransaction?.Invoke(); return Task.FromResult<IReadOnlyList<DiagnosticLayer>>(new[] { "API", "Worker", "Collector", "Loki", "Tempo" }
+            .Select(layer => new DiagnosticLayer(layer, layer != Missing, "Fixture")).ToArray()); }
+        public Task<DiagnosticEvidenceSummary> SummarizeAsync(SupportDiagnosticSession session, string loki, string tempo, CancellationToken token)
+        { AssertOutsideTransaction?.Invoke(); if (FailSummary) throw new HttpRequestException(); return Task.FromResult(new DiagnosticEvidenceSummary(3, [new string('a', 32)], [])); }
+    }
+    private sealed class Store : ISupportDiagnosticStore
+    {
+        private readonly Dictionary<(string, int, int), string> sessions = new();
+        private readonly Dictionary<(string, int, int), DiagnosticEvidenceBundle> bundles = new();
+        public int BundleWrites;
+        public void Lock(string id, int tenant, int user) { }
+        public SupportDiagnosticSession? Load(string id, int tenant, int user) => sessions.TryGetValue((id, tenant, user), out var json)
+            ? JsonSerializer.Deserialize(json, SupportDiagnosticJson.Default.SupportDiagnosticSession) : null;
+        public void Save(SupportDiagnosticSession session) => sessions[(session.Id, session.TenantId, session.UserId)] = JsonSerializer.Serialize(session, SupportDiagnosticJson.Default.SupportDiagnosticSession);
+        public void SaveBundle(SupportDiagnosticSession session, DiagnosticEvidenceBundle bundle) { if (bundles.TryAdd((session.Id, session.TenantId, session.UserId), bundle)) BundleWrites++; }
+        public DiagnosticEvidenceBundle? LoadBundle(string id, int tenant, int user) => bundles.GetValueOrDefault((id, tenant, user));
+    }
+    public class Stub<T> : DispatchProxy
+    { public Func<string, object?[]?, object?> Call = default!; protected override object? Invoke(MethodInfo? method, object?[]? args) => Call(method!.Name, args); }
+    private static T Fake<T>(Func<string, object?[]?, object?> call) where T : class
+    { var result = DispatchProxy.Create<T, Stub<T>>(); ((Stub<T>)(object)result).Call = call; return result; }
+}

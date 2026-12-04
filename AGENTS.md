@@ -16,6 +16,18 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Issue #89 em 04/12/2026: a Ajuda cria sessao D2 vinculada ao chamado/ator/app.
+  Engine/Shared propagam sessao, revisao e inicio de cadeia; header nao autoriza.
+  Prontidao exige API, Worker com confirmacao assinada da revisao e pipeline.
+  Atualizacao single-flight sob demanda usa concessoes de ate 5 s, com cache,
+  timeout e cotas; polling padrao 30 s/minimo 5 s permanece. Sem sessao nao ha
+  nova rede/captura. Front compartilhado guarda por aba e registra somente
+  contexto seguro, HTTP e visibilidade. Saga normal consolida manifesto limitado
+  Loki/Tempo, sem payloads ou copias de audio/transcricao; NeverCapture prevalece.
+  Decisoes/limites: docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md. Validacao
+  local nao comprova migration/ativacao real. #38 segue inconclusiva: acesso
+  privado aos originais/chunks negado, sem contorno ou correcao especulativa.
+
 - Encaminhamento de negocio: resolver a base da Central pelo mesmo catalogo
   revisado de aplicativos (em producao /apps/central/). Issuer OAuth identifica
   a autoridade de login, nao a base de rotas de negocio.

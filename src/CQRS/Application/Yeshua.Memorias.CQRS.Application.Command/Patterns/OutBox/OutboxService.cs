@@ -263,6 +263,9 @@ namespace Command.Patterns.OutBox
             entity.OperationId = identity.OperationId;
             entity.ExecutionId = identity.ExecutionId;
             entity.CausationId = identity.CausationId;
+            entity.DiagnosticSessionId = identity.Diagnostic?.SessionId ?? Dominio.Operational.DiagnosticExecution.Current?.Request.SessionId;
+            entity.DiagnosticPolicyRevision = identity.Diagnostic?.PolicyRevision ?? Dominio.Operational.DiagnosticExecution.Current?.Request.PolicyRevision;
+            entity.DiagnosticStartedAtUtc = identity.Diagnostic?.StartedAtUtc.UtcDateTime ?? Dominio.Operational.DiagnosticExecution.Current?.Request.StartedAtUtc.UtcDateTime;
         }
 
         private static void ApplyIdentity(
@@ -273,6 +276,9 @@ namespace Command.Patterns.OutBox
             entity.OperationId = identity.OperationId;
             entity.ExecutionId = identity.ExecutionId;
             entity.CausationId = identity.CausationId;
+            entity.DiagnosticSessionId = identity.Diagnostic?.SessionId ?? Dominio.Operational.DiagnosticExecution.Current?.Request.SessionId;
+            entity.DiagnosticPolicyRevision = identity.Diagnostic?.PolicyRevision ?? Dominio.Operational.DiagnosticExecution.Current?.Request.PolicyRevision;
+            entity.DiagnosticStartedAtUtc = identity.Diagnostic?.StartedAtUtc.UtcDateTime ?? Dominio.Operational.DiagnosticExecution.Current?.Request.StartedAtUtc.UtcDateTime;
         }
     }
 }//Dominio.Schemas.CQRS.SourceCodeApplicationOutboxService

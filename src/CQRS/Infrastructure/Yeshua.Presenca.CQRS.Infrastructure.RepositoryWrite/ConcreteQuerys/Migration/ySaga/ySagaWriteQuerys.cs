@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InserirySagaQuery(IySagaEntity ySaga)
         {
-            this.Query = $@" INSERT INTO [ySaga] ([CorrelationId], [Type], [Status], [KeyCurrentStep], [CreatedAt], [CompletedAt], [EntityType], [EntityId], [NextExecutionAt], [LockedAt], [LockedBy], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [ProcessingScope], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId]) OUTPUT INSERTED.[Id] VALUES(@CorrelationId, @Type, @Status, @KeyCurrentStep, @CreatedAt, @CompletedAt, @EntityType, @EntityId, @NextExecutionAt, @LockedAt, @LockedBy, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @ProcessingScope, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId) ";
+            this.Query = $@" INSERT INTO [ySaga] ([CorrelationId], [Type], [Status], [KeyCurrentStep], [CreatedAt], [CompletedAt], [EntityType], [EntityId], [NextExecutionAt], [LockedAt], [LockedBy], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [ProcessingScope], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc]) OUTPUT INSERTED.[Id] VALUES(@CorrelationId, @Type, @Status, @KeyCurrentStep, @CreatedAt, @CompletedAt, @EntityType, @EntityId, @NextExecutionAt, @LockedAt, @LockedBy, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @ProcessingScope, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @DiagnosticSessionId, @DiagnosticPolicyRevision, @DiagnosticStartedAtUtc) ";
             this.Parameters = new
             {
                 CorrelationId = ySaga.CorrelationId,
@@ -54,12 +54,15 @@ namespace Query.Write
                 Changed = DateTime.Now,
                 UserId = _executionContext.UserId,
                 OperationalEntityId = ySaga.OperationalEntityId,
+                DiagnosticSessionId = ySaga.DiagnosticSessionId,
+                DiagnosticPolicyRevision = ySaga.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = ySaga.DiagnosticStartedAtUtc,
             };
             return new QueryModel(this.Query, this.Parameters);
         }
         public QueryModel UpdateySagaQuery(IySagaEntity ySaga)
         {
-            this.Query = $@" UPDATE [ySaga] SET [CorrelationId] = @CorrelationId, [Type] = @Type, [Status] = @Status, [KeyCurrentStep] = @KeyCurrentStep, [CreatedAt] = @CreatedAt, [CompletedAt] = @CompletedAt, [EntityType] = @EntityType, [EntityId] = @EntityId, [NextExecutionAt] = @NextExecutionAt, [LockedAt] = @LockedAt, [LockedBy] = @LockedBy, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [Changed] = @Changed, [UserId] = @UserId WHERE [Id] = @Id ";
+            this.Query = $@" UPDATE [ySaga] SET [CorrelationId] = @CorrelationId, [Type] = @Type, [Status] = @Status, [KeyCurrentStep] = @KeyCurrentStep, [CreatedAt] = @CreatedAt, [CompletedAt] = @CompletedAt, [EntityType] = @EntityType, [EntityId] = @EntityId, [NextExecutionAt] = @NextExecutionAt, [LockedAt] = @LockedAt, [LockedBy] = @LockedBy, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [Changed] = @Changed, [UserId] = @UserId, [DiagnosticSessionId] = @DiagnosticSessionId, [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision, [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
             this.Parameters = new
             {
                 CorrelationId = ySaga.CorrelationId,
@@ -79,6 +82,9 @@ namespace Query.Write
                 CausationId = ySaga.CausationId,
                 Changed = ySaga.Changed,
                 UserId = _executionContext.UserId,
+                DiagnosticSessionId = ySaga.DiagnosticSessionId,
+                DiagnosticPolicyRevision = ySaga.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = ySaga.DiagnosticStartedAtUtc,
                 Id = ySaga.Id,
             };
             return new QueryModel(this.Query, this.Parameters);
@@ -279,6 +285,36 @@ namespace Query.Write
             this.Parameters = new
             {
                 OperationalEntityId = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticSessionId(int id, string value)
+        {
+            this.Query = $@" UPDATE [ySaga] SET [DiagnosticSessionId] = @DiagnosticSessionId WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticSessionId = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticPolicyRevision(int id, string value)
+        {
+            this.Query = $@" UPDATE [ySaga] SET [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticPolicyRevision = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticStartedAtUtc(int id, DateTime value)
+        {
+            this.Query = $@" UPDATE [ySaga] SET [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticStartedAtUtc = value,
                 Id = id,
             };
             return new QueryModel(this.Query, this.Parameters);

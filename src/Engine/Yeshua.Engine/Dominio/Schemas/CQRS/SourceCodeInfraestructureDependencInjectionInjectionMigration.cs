@@ -86,6 +86,9 @@ namespace Dominio.Schemas.CQRS
             sb.AppendLine("                        sp.GetRequiredService<OperationalLoggingPolicyState>());");
             sb.AppendLine("                    builder.Services.AddSingleton<Dominio.Interfaces.IOperationalTelemetryPolicy>(sp =>");
             sb.AppendLine("                        sp.GetRequiredService<OperationalLoggingPolicyState>());");
+            sb.AppendLine("                    builder.Services.AddSingleton<Aplication.Interfaces.Services.IDiagnosticPolicyInstaller>(sp =>");
+            sb.AppendLine("                        sp.GetRequiredService<OperationalLoggingPolicyState>());");
+            sb.AppendLine("                    builder.Services.AddYeshuaDiagnosticUpdates(httpEdge: " + (_InfraEstrutctureType == InfraEstrutctureType.Worker ? "false" : "true") + @");");
             sb.AppendLine("                    builder.Services.AddSingleton<Dominio.Interfaces.IDomainTrackingPolicy>(sp =>");
             sb.AppendLine("                        sp.GetRequiredService<OperationalLoggingPolicyState>());");
             if (_InfraEstrutctureType == InfraEstrutctureType.Worker)

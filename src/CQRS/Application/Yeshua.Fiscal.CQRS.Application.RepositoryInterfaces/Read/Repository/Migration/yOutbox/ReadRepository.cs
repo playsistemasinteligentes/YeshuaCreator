@@ -53,6 +53,9 @@ namespace IRepository.Read
         public bool ExistsByChanged(DateTime value , bool TakeOffTenantID = false);
         public bool ExistsByUserId(int value , bool TakeOffTenantID = false);
         public bool ExistsByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public yOutboxDTO FirstById(int value , bool TakeOffTenantID = false);
         public yOutboxDTO FirstByMessageId(string value , bool TakeOffTenantID = false);
         public yOutboxDTO FirstByType(string value , bool TakeOffTenantID = false);
@@ -80,6 +83,9 @@ namespace IRepository.Read
         public yOutboxDTO FirstByChanged(DateTime value , bool TakeOffTenantID = false);
         public yOutboxDTO FirstByUserId(int value , bool TakeOffTenantID = false);
         public yOutboxDTO FirstByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public yOutboxDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public yOutboxDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public yOutboxDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<yOutboxDTO> GetAllById(int value , bool TakeOffTenantID = false);
         public IEnumerable<yOutboxDTO> GetAllByMessageId(string value , bool TakeOffTenantID = false);
         public IEnumerable<yOutboxDTO> GetAllByType(string value , bool TakeOffTenantID = false);
@@ -107,6 +113,9 @@ namespace IRepository.Read
         public IEnumerable<yOutboxDTO> GetAllByChanged(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<yOutboxDTO> GetAllByUserId(int value , bool TakeOffTenantID = false);
         public IEnumerable<yOutboxDTO> GetAllByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public DataPagination<yOutboxStandardDTO> GetyOutboxProximaPendente(ICommandRead command , bool TakeOffTenantID = false);
     }
 }

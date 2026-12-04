@@ -36,6 +36,13 @@ namespace Command.Patterns
             if (!handlers.TryGetValue(step.Key, out var handler))
                 throw new Exception($"Handler não encontrado: {step.Key}");
 
+            if (step.Status is SagaStepStatus.Pending or SagaStepStatus.PendingApply &&
+                DiagnosticExecution.Current is { } diagnostic)
+            {
+                saga.SetDiagnosticIdentity(diagnostic.Request);
+                step.SetDiagnosticIdentity(diagnostic.Request);
+            }
+
             var telemetry = _logger.Evaluate(
                 "Saga",
                 saga.Type,
@@ -349,7 +356,7 @@ namespace Command.Patterns
                 rootOperationId,
                 operationId,
                 executionId,
-                causationId);
+                causationId, DiagnosticExecution.Current?.Request ?? step.Diagnostic ?? saga.Diagnostic);
         }
 
         private static long ElapsedMilliseconds(long startedTimestamp) =>

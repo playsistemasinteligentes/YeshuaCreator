@@ -75,7 +75,7 @@ namespace Shered.Logger
 
             try
             {
-                return _policy.Evaluate(
+                var decision = _policy.Evaluate(
                     component,
                     operation,
                     entity,
@@ -84,6 +84,9 @@ namespace Shered.Logger
                     operationId,
                     tenantId,
                     userId);
+                if (decision.Enabled && decision.DiagnosticDepth >= OperationalDepth.D2 && decision.DiagnosticSessionId is { } diagnosticSessionId)
+                    DiagnosticExecution.MarkApplied(diagnosticSessionId);
+                return decision;
             }
             catch
             {

@@ -40,6 +40,9 @@ namespace Command.Write
         public DateTime? Changed { get; set; }
         public int? UserId { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
  public string OperationalEntity => "yOutbox";
  public string? OperationalRecordId => OperationalEntityId;
     }

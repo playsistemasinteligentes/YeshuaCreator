@@ -1,0 +1,2804 @@
+{
+  "baseSha": "786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "files": [
+    {
+      "status": " M",
+      "path": "AGENTS.md"
+    },
+    {
+      "status": " M",
+      "path": "YESHUA_OPERATIONAL_EVOLUTION_STATUS.md"
+    },
+    {
+      "status": " M",
+      "path": "YESHUA_SRE_IMPLEMENTATION_PLAN.md"
+    },
+    {
+      "status": " M",
+      "path": "docs/Arquitetura/OBJETOS_DA_ARQUITETURA_YESHUA.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-38/ISSUE.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-38/VALIDATION.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-38/database-comparison.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-38/private-file-access-20261204.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-38/private-file-access.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/CHECKPOINT.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/ISSUE.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/PR_DRAFT.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/VALIDATION.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/application-regression.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/application-regression.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/aps-adm-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/aps-adm-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/browser-dependencies.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/browser-install.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/central-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/central-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/central-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/central-front-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/central-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/changed-files.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/chromium-install.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/clinica-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/clinica-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/codegen.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/compose-static.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/custom-preservation.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/engine-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/engine-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/fiscal-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/fiscal-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-diagnostic.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-diagnostic.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-help-panel-clinica.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-help-panel.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-help-prompt.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-help-shell-cache.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-regression.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/front-verification.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/generation-cleanup.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/generation-scope.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/http-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/http-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/central-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/central-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/central-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/front-help-panel.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/front-help-prompt.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/shared-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/shared-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/initial-failures/verification.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/memorias-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/memorias-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/presenca-api-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/presenca-worker-build.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/previous-runs/central-diagnostic.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/previous-runs/engine-diagnostic.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/previous-runs/http-diagnostic.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/previous-runs/shared-diagnostic.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/publication-check.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/result-summary.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/shared-diagnostic-tests.trx"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/shared-diagnostic-tests.txt"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/verification.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/operational/evidencias/issue-89/workspace-check.json"
+    },
+    {
+      "status": " M",
+      "path": "infra/APS.ADM/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "infra/Central/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "infra/Clinica/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "infra/Fiscal/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "infra/Memorias/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "infra/Presenca/DockerCompose/docker-compose.yml"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.APS.ADM.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.Command/Patterns/Command/DiagnosticRecordScope.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.Command/Patterns/OutBox/OutboxRecordScope.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.Command/Patterns/Queue/QueueMessage .cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.Command/Patterns/Saga/SagaExecutor.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/Services/IDiagnosticPolicyUpdater.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/Services/IExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/Services/OperationalExecutionIdentityState.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/ConsultarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/EncerrarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/ExecutarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/IniciarDemonstracaoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/IniciarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Custon/UseCases/Central/Suporte/RegistrarEventosDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/ConsultarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/EncerrarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/ExecutarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/IniciarDemonstracaoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/IniciarDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Commands/Migration/UseCases/Central/Suporte/RegistrarEventosDiagnosticoChamadoCommands.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Diagnostics/SupportDiagnosticWorkflow.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Patterns/OutBox/InboxListenerHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Patterns/OutBox/OutboxWorkerHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/Saga/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaHandlerResolver.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/Saga/ConsolidarEvidenciaDiagnostica/evidencia/ConsolidarEvidenciaChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/Saga/ConsolidarEvidenciaDiagnostica/evidencia/SupportDiagnosticConsolidation.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/ConsultarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/EncerrarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/ExecutarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/IniciarDemonstracaoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/IniciarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Custon/UseCases/Central/Suporte/RegistrarEventosDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Saga/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaHandlerResolver.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Saga/ConsolidarEvidenciaDiagnostica/evidencia/ConsolidarEvidenciaChamadoHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Datacenter/ConfigurarAcessoDatacenterHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/ConsultarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/EncerrarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/ExecutarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/IniciarDemonstracaoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/IniciarDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/Receivers/Migration/UseCases/Central/Suporte/RegistrarEventosDiagnosticoChamadoHandler.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Diagnostics/SupportDiagnosticContracts.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/PacoteEvidenciaDiagnostica/ReadDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/PacoteEvidenciaDiagnostica/TenantIDDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/PacoteEvidenciaDiagnostica/UserIdDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/SessaoDiagnosticaChamado/ReadDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/SessaoDiagnosticaChamado/TenantIDDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Custon/SessaoDiagnosticaChamado/UserIdDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/PacoteEvidenciaDiagnostica/ReadDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/PacoteEvidenciaDiagnostica/TenantIDDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/PacoteEvidenciaDiagnostica/UserIdDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/SessaoDiagnosticaChamado/ReadDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/SessaoDiagnosticaChamado/TenantIDDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/SessaoDiagnosticaChamado/UserIdDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Custon/PacoteEvidenciaDiagnostica/ReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Custon/SessaoDiagnosticaChamado/ReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/PacoteEvidenciaDiagnostica/ReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/SessaoDiagnosticaChamado/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Custon/PacoteEvidenciaDiagnostica/WriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Custon/SessaoDiagnosticaChamado/WriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/PacoteEvidenciaDiagnostica/WriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/SessaoDiagnosticaChamado/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Patterns/OutBox/InboxListenerHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Patterns/OutBox/OutboxWorkerHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Fiscal.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Crud/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Crud/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Crud/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Crud/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Read/yInbox/yInboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Read/yOutbox/yOutboxCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Read/ySaga/ySagaCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Commands/Migration/Read/ySagaStep/ySagaStepCommands.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Patterns/Migration/Saga/SagaWorkerCommandHandler.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Patterns/OutBox/OutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yInbox/yInboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/yOutbox/yOutboxUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySaga/ySagaUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepDeleteReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepInsertReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Crud/ySagaStep/ySagaStepUpdateReceivers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.Command/Receivers/Migration/Saga/SagaResolverRegistry.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yInbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/yOutbox/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySaga/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/DTOs/Migration/ySagaStep/ReadDTO.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yInbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/yOutbox/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySaga/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Read/Repository/Migration/ySagaStep/ReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yInbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/yOutbox/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySaga/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Application/Yeshua.Presenca.CQRS.Application.RepositoryInterfaces/Write/Repository/Migration/ySagaStep/WriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.APS.ADM.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.CQRS.Domain/Operational/DiagnosticExecution.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.CQRS.Domain/Operational/OperationalActivity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.CQRS.Domain/Operational/OperationalEvidence.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.CQRS.Domain/Patterns/Saga/SagaBase.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.CQRS.Domain/Patterns/Saga/SagaStepBase.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Behaviors/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaDomainBehavior.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Behaviors/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoDomainBehavior.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Behaviors/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaDomainBehavior.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Behaviors/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoDomainBehavior.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/PacoteEvidenciaDiagnostica/IPacoteEvidenciaDiagnosticaEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaFactory.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/SessaoDiagnosticaChamado/ISessaoDiagnosticaChamadoEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoFactory.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/PacoteEvidenciaDiagnostica/IPacoteEvidenciaDiagnosticaEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaFactory.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/SessaoDiagnosticaChamado/ISessaoDiagnosticaChamadoEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoEntity.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoFactory.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yDatacenterAccess/IyDatacenterAccessEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yDatacenterAccess/yDatacenterAccessEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yDatacenterAccess/yDatacenterAccessEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Saga/Custon/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSaga.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Saga/Custon/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaStep.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Saga/Migration/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSaga.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Domain/Yeshua.Central.CQRS.Domain/Saga/Migration/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaStep.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Fiscal.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Memorias.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yInbox/IyInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yInbox/yInboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yOutbox/IyOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/yOutbox/yOutboxEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySaga/IySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySaga/ySagaEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySagaStep/IySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntity.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Domain/Yeshua.Presenca.CQRS.Domain/Entitys/Migration/ySagaStep/ySagaStepEntityDecorator.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Custon/YeshuaModuleHttpOutboxTransportWorker.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Logger/Logger.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/ModuleTransport/YeshuaModuleAuthentication.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Operational/DiagnosticHttpEdge.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Operational/DiagnosticPolicyHttpSource.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Operational/DiagnosticPolicyUpdater.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Operational/OperationalEvidencePublisher.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Yeshua.CQRS.Infrastructure.Shared.csproj"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/Diagnostics/SupportDiagnosticEndpoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Custon/IndependenceInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/BusinessApiContract.Metadata.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/BusinessCatalog.json"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/ServicesGlobal/apiFetch.js"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/components/crudActions.js"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/crud.js"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/diagnostic-session.js"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/help-panel.js"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/router.js"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaReadRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaWriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/PacoteEvidenciaDiagnostica/PacoteEvidenciaDiagnosticaWriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/SessaoDiagnosticaChamado/SessaoDiagnosticaChamadoWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/Diagnostics/SupportDiagnosticStore.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Diagnostics/SupportDiagnosticProbe.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Custon/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Custon/YeshuaModuleHttpOutboxTransportWorker.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Custon/MediaOutboxTransportWorker.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Custon/MediaRenderResultInboxWorker.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Migration/EndPoints.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/IyInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yInbox/yInboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/IyOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/yOutbox/yOutboxReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/IySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySaga/ySagaReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/IySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteQuerys/Migration/ySagaStep/ySagaStepReadQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yInbox/yInboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/yOutbox/yOutboxReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySaga/ySagaReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryRead/ConcreteRepository/Migration/ySagaStep/ySagaStepReadRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/IyInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yInbox/yInboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/IyOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/yOutbox/yOutboxWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/IySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySaga/ySagaWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/IySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteQuerys/Migration/ySagaStep/ySagaStepWriteQuerys.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Custon/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yInbox/yInboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/yOutbox/yOutboxWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySaga/ySagaWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.RepositoryWrite/ConcreteRepository/Migration/ySagaStep/ySagaStepWriteRepository.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Shared/Operational/Migration/OperationalLoggingPolicy.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Migration/Operational/OperationalPolicySynchronizer.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Migration/MigrationStanard/S000010.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/CSharpCQRS.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeAplicationHandlesAndResolvers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeApplicationOutboxService.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeApplicationSagaQueueWorkers.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeApplicationSagaWorker.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeInfraestructureAPIEndpointsMigration.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeInfraestructureDependencInjectionInjectionMigration.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Engine/Yeshua.Engine/Dominio/Schemas/CQRS/SourceCodeInfrastructureOperationalControlMigration.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.APS.ADM/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.AppClinicas/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.Central/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": "??",
+      "path": "src/Studio/Yeshua.Studio.Central/Migrations/M000006.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.Fiscal/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.Memorias/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": " M",
+      "path": "src/Studio/Yeshua.Studio.Presenca/Dominio/ORM/entities.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/DiagnosticHttpEdgeTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/DiagnosticPolicyUpdaterTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/DiagnosticPropagationTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Saga/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaApiSmokeTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticTests.cs"
+    },
+    {
+      "status": " M",
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Migration/ApiSmokeCrudSuiteTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Migration/Saga/ConsolidarEvidenciaDiagnostica/ConsolidarEvidenciaDiagnosticaSagaApiSmokeTests.cs"
+    },
+    {
+      "status": " M",
+      "path": "tests/Engine/Yeshua.Engine.Tests/OperationalEvidenceGenerationTests.cs"
+    },
+    {
+      "status": "??",
+      "path": "tests/Front/Central/diagnostic-session.cjs"
+    },
+    {
+      "status": " M",
+      "path": "tests/Front/Central/help-panel.cjs"
+    },
+    {
+      "status": " M",
+      "path": "tests/Front/Central/help-prompt.cjs"
+    },
+    {
+      "status": " M",
+      "path": "tests/Front/Central/help-shell-cache.cjs"
+    }
+  ],
+  "total": 699,
+  "note": "Inventory includes implementation, generated outputs, tests and evidence. No audio files. Publication remains unverified."
+}

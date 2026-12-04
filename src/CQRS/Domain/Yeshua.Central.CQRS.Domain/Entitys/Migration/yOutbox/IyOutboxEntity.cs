@@ -48,6 +48,9 @@
     DateTime? Changed { get; set; }
     int? UserId { get; set; }
     string OperationalEntityId { get; }
+    string? DiagnosticSessionId { get; set; }
+    string? DiagnosticPolicyRevision { get; set; }
+    DateTime? DiagnosticStartedAtUtc { get; set; }
     
                     bool isValidInsert();
                     bool isValidUpdate();

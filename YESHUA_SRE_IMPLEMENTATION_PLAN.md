@@ -1357,3 +1357,22 @@ Ao concluir uma entrega:
 4. retirar afirmacoes que nao correspondam mais ao codigo;
 5. atualizar o gate externo afetado;
 6. nao promover uma intencao futura para IMPLEMENTADO sem teste.
+
+
+## Sessão diagnóstica da Ajuda — issue #89, 04/12/2026
+
+Implementação local do fluxo Preparing/Ready/Recording/Draining/Consolidating/
+EvidenceReady/Expired ligado ao chamado, com atualização D2 online e prontidão
+por sessão/revisão. Engine/Shared propagam a identidade em Saga/Step/Inbox/Outbox,
+filas e Workers. Front compartilhado mantém a sessão na aba e correlaciona ação,
+HTTP e resultado visual, sem conteúdo sensível. Consolidação por saga padrão
+persiste manifesto limitado Loki/Tempo; áudio revisado permanece referência
+privada do chamado. Polling padrão/minimum e caminho normal preservados.
+
+Taxonomia: G3/G4/G5/G6/G7, profundidade D2, metadados seguros e identificadores;
+NeverCapture prevalece. Retenção seletiva reutiliza o marcador existente. Detalhes,
+limites de concessão/cota e configuração em
+`docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md`; evidências reais em
+`docs/operational/evidencias/issue-89/VALIDATION.md`. Geração e testes locais não
+comprovam migration SQL, implantação nem funcionamento no pipeline de produção.
+Sem merge/deploy. Publicação posterior depende de confirmação do aplicativo.

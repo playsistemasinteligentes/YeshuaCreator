@@ -46,6 +46,9 @@ namespace Repositorio.Outputs
     public DateTime changed { get; set; }
     public int userid { get; set; }
     public string operationalentityid { get; set; } = string.Empty;
+    public string diagnosticsessionid { get; set; } = string.Empty;
+    public string diagnosticpolicyrevision { get; set; } = string.Empty;
+    public DateTime diagnosticstartedatutc { get; set; }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesReadDTOsMigration

@@ -93,9 +93,54 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Central.Central.Suporte.ConsultarDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteConsultarDiagnosticoChamadoUseCase",
+      "description": "Central.Central.Suporte.ConsultarDiagnosticoChamado",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.EncerrarDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteEncerrarDiagnosticoChamadoUseCase",
+      "description": "Central.Central.Suporte.EncerrarDiagnosticoChamado",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.IniciarDemonstracaoChamado",
+      "path": "/yapi/Central/SuporteIniciarDemonstracaoChamadoUseCase",
+      "description": "Central.Central.Suporte.IniciarDemonstracaoChamado",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.IniciarDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteIniciarDiagnosticoChamadoUseCase",
+      "description": "Central.Central.Suporte.IniciarDiagnosticoChamado",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Central.Central.Suporte.PrepararChamadoSuporte",
       "path": "/yapi/Central/SuportePrepararChamadoSuporteUseCase",
       "description": "Central.Central.Suporte.PrepararChamadoSuporte",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Central.Central.Suporte.RegistrarEventosDiagnosticoChamado",
+      "path": "/yapi/Central/SuporteRegistrarEventosDiagnosticoChamadoUseCase",
+      "description": "Central.Central.Suporte.RegistrarEventosDiagnosticoChamado",
       "excludedFromAgents": false,
       "grant": "application:Central",
       "scope": "application:Central",

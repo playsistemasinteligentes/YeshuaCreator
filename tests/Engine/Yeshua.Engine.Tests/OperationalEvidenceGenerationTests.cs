@@ -160,6 +160,29 @@ public sealed class OperationalEvidenceGenerationTests
     }
 
     [TestMethod]
+    public void Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence()
+    {
+        var migration = new Migration.Dominio.Migration.S000010(); migration.Up();
+        var schema = new SqlServerSchema(null!, "Central").ApplyMigration(migration);
+        foreach (var entity in new[] { "ySaga", "ySagaStep", "yInbox", "yOutbox" })
+            foreach (var field in new[] { "DiagnosticSessionId", "DiagnosticPolicyRevision", "DiagnosticStartedAtUtc" })
+                Assert.IsTrue(schema.Any(query => query.Query.Contains($"ALTER TABLE [{entity}] ADD [{field}]", StringComparison.Ordinal)), entity + field);
+        Assert.IsFalse(schema.Any(query => query.Query.Contains("DROP TABLE", StringComparison.OrdinalIgnoreCase)));
+        var directory = CreateDirectory();
+        try
+        {
+            var path = Path.Combine(directory, "Synchronizer.cs");
+            new SourceCodeInfrastructureOperationalControlSynchronizerMigration().WriteGeneratedCode(path);
+            var generated = File.ReadAllText(path);
+            StringAssert.Contains(generated, "Math.Max(5, seconds)");
+            StringAssert.Contains(generated, ": 30)");
+            StringAssert.Contains(generated, "RequireExplicitSession");
+            StringAssert.Contains(generated, "_diagnosticUpdater.EnsureAsync");
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [TestMethod]
     public void SagaWorkerGenerationStartsOneCausalExecutionPerRecord()
     {
         var directory = CreateDirectory();
@@ -175,6 +198,8 @@ public sealed class OperationalEvidenceGenerationTests
             var content = File.ReadAllText(migrationPath);
             StringAssert.Contains(content, "new OperationalExecutionIdentity(");
             StringAssert.Contains(content, "sagaDto.rootoperationid");
+            StringAssert.Contains(content, "DiagnosticRecordScope.Begin");
+            StringAssert.Contains(content, "DiagnosticRequest.FromFields(sagaDto.diagnosticsessionid");
             StringAssert.Contains(content, "BeginOperationalExecution(");
             StringAssert.Contains(content, "\"SagaWorker.Record\"");
             StringAssert.Contains(content, "sagaDto.operationid");
@@ -214,6 +239,9 @@ public sealed class OperationalEvidenceGenerationTests
             StringAssert.Contains(content, "identity.OperationId");
             StringAssert.Contains(content, "identity.ExecutionId");
             StringAssert.Contains(content, "identity.CausationId");
+            StringAssert.Contains(content, "DiagnosticSessionId");
+            StringAssert.Contains(content, "DiagnosticPolicyRevision");
+            StringAssert.Contains(content, "DiagnosticStartedAtUtc");
             StringAssert.Contains(content, "\"Outbox\",");
             StringAssert.Contains(content, "\"Inbox\",");
             StringAssert.Contains(content, "identity.OperationId");

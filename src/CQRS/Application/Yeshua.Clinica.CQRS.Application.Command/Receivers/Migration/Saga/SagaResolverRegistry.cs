@@ -71,6 +71,7 @@ namespace Command.Receivers.Migration.Saga
             saga.EntityId = dto.entityid;
             saga.NextExecutionAt = dto.nextexecutionat;
             saga.HydrateOperationalIdentity(dto.rootoperationid, dto.operationid, dto.executionid, dto.causationid);
+            saga.HydrateDiagnosticIdentity(dto.diagnosticsessionid, dto.diagnosticpolicyrevision, dto.diagnosticstartedatutc);
 
             if (dto.Steps != null && dto.Steps.Any())
             {
@@ -82,6 +83,7 @@ namespace Command.Receivers.Migration.Saga
                         continue;
 
                     step.Hydrate(dtoStep.id, dtoStep.status, dtoStep.correlationid, dtoStep.completedat, dtoStep.retrycount, dtoStep.payload, dtoStep.rootoperationid, dtoStep.operationid, dtoStep.executionid, dtoStep.causationid, dtoStep.executioncount, dtoStep.lastexecutionat, dtoStep.errormessage, dtoStep.failurenature, dtoStep.failuretransience, dtoStep.failureorigin, dtoStep.failureretryable, dtoStep.failurecode);
+                    step.HydrateDiagnosticIdentity(dtoStep.diagnosticsessionid, dtoStep.diagnosticpolicyrevision, dtoStep.diagnosticstartedatutc);
                 }
             }
 

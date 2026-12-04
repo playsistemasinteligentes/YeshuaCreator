@@ -150,6 +150,37 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public static MyApp.QueryBuilder.Query<yDatacenterAccess> Query() => new MyApp.QueryBuilder.Query<yDatacenterAccess>();
     }
 
+    public class SessaoDiagnosticaChamado
+    {
+        public string? Id { get; set; }
+        public string ChamadoId { get; set; }
+        public string? EstadoJson { get; set; }
+        public int? TenantID { get; set; }
+        public yTenant yTenant { get; set; }
+        public bool? Deleted { get; set; }
+        public DateTime? Changed { get; set; }
+        public int? UserId { get; set; }
+        public yUser yUser { get; set; }
+        public string OperationalEntityId { get; set; }
+
+        public static MyApp.QueryBuilder.Query<SessaoDiagnosticaChamado> Query() => new MyApp.QueryBuilder.Query<SessaoDiagnosticaChamado>();
+    }
+
+    public class PacoteEvidenciaDiagnostica
+    {
+        public string? Id { get; set; }
+        public string? ManifestoJson { get; set; }
+        public int? TenantID { get; set; }
+        public yTenant yTenant { get; set; }
+        public bool? Deleted { get; set; }
+        public DateTime? Changed { get; set; }
+        public int? UserId { get; set; }
+        public yUser yUser { get; set; }
+        public string OperationalEntityId { get; set; }
+
+        public static MyApp.QueryBuilder.Query<PacoteEvidenciaDiagnostica> Query() => new MyApp.QueryBuilder.Query<PacoteEvidenciaDiagnostica>();
+    }
+
     public class yFileUpload
     {
         public int? Id { get; set; }
@@ -198,6 +229,9 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<ySaga> Query() => new MyApp.QueryBuilder.Query<ySaga>();
     }
@@ -233,6 +267,9 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public string? FailureOrigin { get; set; }
         public bool? FailureRetryable { get; set; }
         public string? FailureCode { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<ySagaStep> Query() => new MyApp.QueryBuilder.Query<ySagaStep>();
     }
@@ -271,6 +308,9 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<yOutbox> Query() => new MyApp.QueryBuilder.Query<yOutbox>();
     }
@@ -306,6 +346,9 @@ namespace Yeshua.Studio.Central.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<yInbox> Query() => new MyApp.QueryBuilder.Query<yInbox>();
     }

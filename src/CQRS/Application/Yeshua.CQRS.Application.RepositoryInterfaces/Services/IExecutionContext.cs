@@ -20,6 +20,7 @@ namespace Aplication.Interfaces.Services
         string TraceId { get; }
         ExecutionOrigin Origem { get; }
         string ProcessingScope { get; }
+        IDiagnosticPolicyUpdater? DiagnosticPolicyUpdater => null;
         OperationalExecutionIdentity OperationalIdentity =>
             OperationalExecutionIdentity.FromTrace(TraceId);
         bool TryGetOperationalIdentity(out OperationalExecutionIdentity identity)

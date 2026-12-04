@@ -36,6 +36,8 @@ public static class OperationalActivity
         activity.SetTag("yeshua.operation_id", identity.OperationId);
         activity.SetTag("yeshua.execution_id", identity.ExecutionId);
         activity.SetTag("yeshua.causation_id", identity.CausationId);
+        if (identity.Diagnostic is { } diagnostic)
+            activity.SetTag("yeshua.diagnostic_policy_revision", diagnostic.PolicyRevision);
     }
 
     public static void SetDiagnosticSession(
@@ -46,6 +48,7 @@ public static class OperationalActivity
             return;
 
         activity.SetTag("yeshua.diagnostic_session_id", diagnosticSessionId);
+        DiagnosticExecution.Record(activity);
         RequireRetention(activity, "diagnostic");
     }
 

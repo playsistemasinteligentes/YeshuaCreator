@@ -170,6 +170,9 @@ namespace MyApp.Domain.Entities
         public string? OperationId { get; set; }
         public string? ExecutionId { get; set; }
         public string? CausationId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
         public string ProcessingScope { get; set; }
         public int? TenantID { get; set; }
         public yTenant yTenant { get; set; }
@@ -201,6 +204,9 @@ namespace MyApp.Domain.Entities
         public string? OperationId { get; set; }
         public string? ExecutionId { get; set; }
         public string? CausationId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
         public int? TenantID { get; set; }
         public yTenant yTenant { get; set; }
         public bool? Deleted { get; set; }
@@ -239,6 +245,9 @@ namespace MyApp.Domain.Entities
         public string? OperationId { get; set; }
         public string? ExecutionId { get; set; }
         public string? CausationId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
         public int? SagaId { get; set; }
         public ySaga ySaga { get; set; }
         public int? SagaStepId { get; set; }
@@ -274,6 +283,9 @@ namespace MyApp.Domain.Entities
         public string? OperationId { get; set; }
         public string? ExecutionId { get; set; }
         public string? CausationId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
         public int? SagaId { get; set; }
         public ySaga ySaga { get; set; }
         public int? SagaStepId { get; set; }

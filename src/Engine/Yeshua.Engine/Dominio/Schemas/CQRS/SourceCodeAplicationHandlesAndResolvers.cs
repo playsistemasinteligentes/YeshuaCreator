@@ -537,6 +537,7 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine("            saga.EntityId = dto.entityid;");
                 sb.AppendLine("            saga.NextExecutionAt = dto.nextexecutionat;");
                 sb.AppendLine("            saga.HydrateOperationalIdentity(dto.rootoperationid, dto.operationid, dto.executionid, dto.causationid);");
+                sb.AppendLine("            saga.HydrateDiagnosticIdentity(dto.diagnosticsessionid, dto.diagnosticpolicyrevision, dto.diagnosticstartedatutc);");
                 sb.AppendLine();
 
                 sb.AppendLine("            if (dto.Steps != null && dto.Steps.Any())");
@@ -549,6 +550,7 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine("                        continue;");
                 sb.AppendLine();
                 sb.AppendLine("                    step.Hydrate(dtoStep.id, dtoStep.status, dtoStep.correlationid, dtoStep.completedat, dtoStep.retrycount, dtoStep.payload, dtoStep.rootoperationid, dtoStep.operationid, dtoStep.executionid, dtoStep.causationid, dtoStep.executioncount, dtoStep.lastexecutionat, dtoStep.errormessage, dtoStep.failurenature, dtoStep.failuretransience, dtoStep.failureorigin, dtoStep.failureretryable, dtoStep.failurecode);");
+                sb.AppendLine("                    step.HydrateDiagnosticIdentity(dtoStep.diagnosticsessionid, dtoStep.diagnosticpolicyrevision, dtoStep.diagnosticstartedatutc);");
                 sb.AppendLine("                }");
                 sb.AppendLine("            }");
                 sb.AppendLine();

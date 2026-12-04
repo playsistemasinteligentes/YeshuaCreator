@@ -34,7 +34,7 @@ namespace Query.Read
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $@" select [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] from [ySagaStep] ";
+            this.Query = $@" select [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] from [ySagaStep] ";
 if (Command.Id.HasValue) dict["Id"] = Command.Id.Value;
 if (Command.Id.HasValue) whereClauses.Add($"[Id] = @Id");
 if (Command.SagaId.HasValue) dict["SagaId"] = Command.SagaId.Value;
@@ -82,6 +82,10 @@ if (!string.IsNullOrEmpty(Command.FailureOrigin)) dict["FailureOrigin"] = $"%{Co
 if (!string.IsNullOrEmpty(Command.FailureOrigin)) whereClauses.Add($"[FailureOrigin] like @FailureOrigin");
 if (!string.IsNullOrEmpty(Command.FailureCode)) dict["FailureCode"] = $"%{Command.FailureCode}%";
 if (!string.IsNullOrEmpty(Command.FailureCode)) whereClauses.Add($"[FailureCode] like @FailureCode");
+if (!string.IsNullOrEmpty(Command.DiagnosticSessionId)) dict["DiagnosticSessionId"] = $"%{Command.DiagnosticSessionId}%";
+if (!string.IsNullOrEmpty(Command.DiagnosticSessionId)) whereClauses.Add($"[DiagnosticSessionId] like @DiagnosticSessionId");
+if (!string.IsNullOrEmpty(Command.DiagnosticPolicyRevision)) dict["DiagnosticPolicyRevision"] = $"%{Command.DiagnosticPolicyRevision}%";
+if (!string.IsNullOrEmpty(Command.DiagnosticPolicyRevision)) whereClauses.Add($"[DiagnosticPolicyRevision] like @DiagnosticPolicyRevision");
             if (whereClauses.Any()) 
                  this.Query += $" WHERE {string.Join(" AND ", whereClauses)}"; 
             int page = Command.Paginacao?.Page ?? 1;
@@ -625,12 +629,63 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             this.Parameters = parameters;
             return new QueryModel(this.Query, parameters);
         }
+        public QueryModel ExistsByDiagnosticSessionIdQuery(string value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT 1 FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticSessionId"] = value; //04
+                      whereClauses.Add($" [DiagnosticSessionId] = @DiagnosticSessionId ");//04
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
+        public QueryModel ExistsByDiagnosticPolicyRevisionQuery(string value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT 1 FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticPolicyRevision"] = value; //04
+                      whereClauses.Add($" [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision ");//04
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
+        public QueryModel ExistsByDiagnosticStartedAtUtcQuery(DateTime value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT 1 FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticStartedAtUtc"] = value; //04
+                      whereClauses.Add($" [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc ");//04
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
         public QueryModel FirstByIdQuery(int value , bool TakeOffTenantID = false)
         {
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -647,7 +702,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -664,7 +719,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -681,7 +736,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -698,7 +753,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -715,7 +770,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -732,7 +787,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -749,7 +804,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -766,7 +821,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -783,7 +838,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -800,7 +855,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -817,7 +872,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -834,7 +889,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -851,7 +906,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -868,7 +923,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -885,7 +940,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -902,7 +957,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -919,7 +974,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -936,7 +991,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -953,7 +1008,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -970,7 +1025,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -987,7 +1042,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -1004,7 +1059,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -1021,7 +1076,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -1038,7 +1093,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -1055,7 +1110,7 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode] FROM [ySagaStep] ";
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
 if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
 if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -1064,6 +1119,57 @@ if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
                       whereClauses.Add($" [FailureCode] = @FailureCode ");//06
             if (whereClauses.Any()) 
             this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})"; 
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
+        public QueryModel FirstByDiagnosticSessionIdQuery(string value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticSessionId"] = value; //06
+                      whereClauses.Add($" [DiagnosticSessionId] = @DiagnosticSessionId ");//06
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
+        public QueryModel FirstByDiagnosticPolicyRevisionQuery(string value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticPolicyRevision"] = value; //06
+                      whereClauses.Add($" [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision ");//06
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
+            this.Parameters = parameters;
+            return new QueryModel(this.Query, parameters);
+        }
+        public QueryModel FirstByDiagnosticStartedAtUtcQuery(DateTime value , bool TakeOffTenantID = false)
+        {
+            var whereClauses = new List<string>();
+            dynamic parameters = new ExpandoObject();
+            var dict = (IDictionary<string, object>)parameters;
+            this.Query = $"SELECT [Id], [SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc] FROM [ySagaStep] ";
+if (!TakeOffTenantID)  dict["TenantID"] = _executionContext.TenantID;
+if (!TakeOffTenantID)  whereClauses.Add($"[TenantID] = @TenantID");
+ dict["Deleted"] = 0;
+ whereClauses.Add($"[Deleted] = @Deleted");
+                      dict["DiagnosticStartedAtUtc"] = value; //06
+                      whereClauses.Add($" [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc ");//06
+            if (whereClauses.Any())
+            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})";
             this.Parameters = parameters;
             return new QueryModel(this.Query, parameters);
         }

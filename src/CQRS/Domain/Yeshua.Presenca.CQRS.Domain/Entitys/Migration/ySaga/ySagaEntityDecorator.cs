@@ -42,6 +42,9 @@
             public const ulong Changed = 1UL << 19;
             public const ulong UserId = 1UL << 20;
             public const ulong OperationalEntityId = 1UL << 21;
+            public const ulong DiagnosticSessionId = 1UL << 22;
+            public const ulong DiagnosticPolicyRevision = 1UL << 23;
+            public const ulong DiagnosticStartedAtUtc = 1UL << 24;
         }
 
         public static class ySagaOperationalFields
@@ -68,6 +71,9 @@
             public const Dominio.Operational.OperationalDataClassification Changed = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification UserId = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification OperationalEntityId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticSessionId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticPolicyRevision = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticStartedAtUtc = Dominio.Operational.OperationalDataClassification.Internal;
         }
 
         public partial class ySagaDecorator : IySagaEntity
@@ -386,6 +392,48 @@
                                         }
                                     }
     public string OperationalEntityId => _inner.OperationalEntityId;
+
+                                    public string? DiagnosticSessionId
+                                    {
+                                        get => _inner.DiagnosticSessionId;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticSessionId != value)
+                                            {
+                                                _inner.DiagnosticSessionId = value;
+                                                if ((_trackingMask & ySagaTrackingFields.DiagnosticSessionId) != 0UL)
+                                                    _logger.DomainValueChanged("ySaga", "DiagnosticSessionId", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaOperationalFields.DiagnosticSessionId, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public string? DiagnosticPolicyRevision
+                                    {
+                                        get => _inner.DiagnosticPolicyRevision;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticPolicyRevision != value)
+                                            {
+                                                _inner.DiagnosticPolicyRevision = value;
+                                                if ((_trackingMask & ySagaTrackingFields.DiagnosticPolicyRevision) != 0UL)
+                                                    _logger.DomainValueChanged("ySaga", "DiagnosticPolicyRevision", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaOperationalFields.DiagnosticPolicyRevision, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public DateTime? DiagnosticStartedAtUtc
+                                    {
+                                        get => _inner.DiagnosticStartedAtUtc;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticStartedAtUtc != value)
+                                            {
+                                                _inner.DiagnosticStartedAtUtc = value;
+                                                if ((_trackingMask & ySagaTrackingFields.DiagnosticStartedAtUtc) != 0UL)
+                                                    _logger.DomainValueChanged("ySaga", "DiagnosticStartedAtUtc", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaOperationalFields.DiagnosticStartedAtUtc, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
 
                         public bool isValidInsert() => _inner.isValidInsert();
                         public bool isValidUpdate() => _inner.isValidUpdate();

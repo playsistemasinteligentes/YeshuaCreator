@@ -51,12 +51,14 @@ public sealed class MediaOutboxTransportWorker
             claimed++;
             _context.SetTenantId(outbox.tenantid);
             _context.SetUserId(outbox.userid);
+            using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_context,
+                DiagnosticRequest.FromFields(outbox.diagnosticsessionid, outbox.diagnosticpolicyrevision, outbox.diagnosticstartedatutc), outbox.tenantid, outbox.userid);
             using var execution = _context.BeginOperationalExecution(
                 new OperationalExecutionIdentity(outbox.rootoperationid, outbox.operationid,
-                    outbox.executionid, outbox.causationid), "Memorias.RenderTransport");
+                    outbox.executionid, outbox.causationid, global::Dominio.Operational.DiagnosticRequest.FromFields(outbox.diagnosticsessionid, outbox.diagnosticpolicyrevision, outbox.diagnosticstartedatutc)), "Memorias.RenderTransport");
             var identity = _context.OperationalIdentity;
 
-            var message = new QueueMessage(outbox.type, outbox.payload)
+            var message = new QueueMessage(outbox.type, outbox.payload, identity)
             {
                 MenssageId = outbox.messageid,
                 CorrelationId = outbox.correlationid,

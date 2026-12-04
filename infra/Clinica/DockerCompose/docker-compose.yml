@@ -10,6 +10,9 @@ services:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7214"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
+      YeshuaModules__Authentication__SourceModule: "Clinica"
+      YeshuaModules__Authentication__SharedKey: "${YESHUA_MODULE_SHARED_KEY:-}"
       ASPNETCORE_ENVIRONMENT: "Production"
       YeshuaProcessing__Scope: "production"
       OpenTelemetry__ExportMode: "${YESHUA_TELEMETRY_EXPORT_MODE:-ConsoleJsonl}"
@@ -42,6 +45,9 @@ services:
         YESHUA_COMMIT_SHA: "${YESHUA_COMMIT_SHA:-UNSET}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7215"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
+      YeshuaModules__Authentication__SourceModule: "Clinica"
+      YeshuaModules__Authentication__SharedKey: "${YESHUA_MODULE_SHARED_KEY:-}"
       ASPNETCORE_ENVIRONMENT: "Production"
       YeshuaProcessing__Scope: "production"
       OpenTelemetry__ExportMode: "${YESHUA_TELEMETRY_EXPORT_MODE:-ConsoleJsonl}"

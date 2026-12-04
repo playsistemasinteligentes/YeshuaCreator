@@ -23,16 +23,18 @@ namespace Command.Receivers.Migration.Saga
         private readonly Dictionary<string, ISagaHandlerResolver> _resolverMap;
         private readonly Dictionary<string, Func<SagaBase>> _factoryMap;
 
-        public SagaResolverRegistry(TranscreverAudioSuporteSagaHandlerResolver TranscreverAudioSuporteResolver)
+        public SagaResolverRegistry(TranscreverAudioSuporteSagaHandlerResolver TranscreverAudioSuporteResolver, ConsolidarEvidenciaDiagnosticaSagaHandlerResolver ConsolidarEvidenciaDiagnosticaResolver)
         {
             _resolverMap = new Dictionary<string, ISagaHandlerResolver>
             {
                 { nameof(TranscreverAudioSuporteSaga), TranscreverAudioSuporteResolver },
+                { nameof(ConsolidarEvidenciaDiagnosticaSaga), ConsolidarEvidenciaDiagnosticaResolver },
             };
 
             _factoryMap = new Dictionary<string, Func<SagaBase>>
             {
                 { nameof(TranscreverAudioSuporteSaga), () => new TranscreverAudioSuporteSaga() },
+                { nameof(ConsolidarEvidenciaDiagnosticaSaga), () => new ConsolidarEvidenciaDiagnosticaSaga() },
             };
         }
 
@@ -69,6 +71,7 @@ namespace Command.Receivers.Migration.Saga
             saga.EntityId = dto.entityid;
             saga.NextExecutionAt = dto.nextexecutionat;
             saga.HydrateOperationalIdentity(dto.rootoperationid, dto.operationid, dto.executionid, dto.causationid);
+            saga.HydrateDiagnosticIdentity(dto.diagnosticsessionid, dto.diagnosticpolicyrevision, dto.diagnosticstartedatutc);
 
             if (dto.Steps != null && dto.Steps.Any())
             {
@@ -80,6 +83,7 @@ namespace Command.Receivers.Migration.Saga
                         continue;
 
                     step.Hydrate(dtoStep.id, dtoStep.status, dtoStep.correlationid, dtoStep.completedat, dtoStep.retrycount, dtoStep.payload, dtoStep.rootoperationid, dtoStep.operationid, dtoStep.executionid, dtoStep.causationid, dtoStep.executioncount, dtoStep.lastexecutionat, dtoStep.errormessage, dtoStep.failurenature, dtoStep.failuretransience, dtoStep.failureorigin, dtoStep.failureretryable, dtoStep.failurecode);
+                    step.HydrateDiagnosticIdentity(dtoStep.diagnosticsessionid, dtoStep.diagnosticpolicyrevision, dtoStep.diagnosticstartedatutc);
                 }
             }
 
