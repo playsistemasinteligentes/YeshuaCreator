@@ -11,8 +11,8 @@ public static class McpEndpoints
         if (app.Configuration.GetValue<bool?>("Mcp:Enabled") == false)
             return;
 
-        // A single MCP endpoint/catalog. Only the local protected executor
-        // explicitly validates a token; public/app tools do not inherit a gate.
+        // One endpoint/catalog. Anonymous tools stay anonymous; business execution
+        // authenticates its OAuth session without inheriting datacenter permissions.
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapMcp("/mcp").AllowAnonymous();

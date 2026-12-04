@@ -133,7 +133,7 @@ public sealed partial class McpCompatibilityTests
         Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
         Assert.AreEqual(1, host.Repository.AcceptedCount);
         Assert.AreEqual(2, fixture.Destination.Calls);
-        Assert.IsTrue(fixture.ForwardedBearers.All(bearer => bearer == token));
+        Assert.IsTrue(fixture.AuthenticatedBearers.All(bearer => bearer == "Bearer " + token));
     }
 
     [TestMethod]
@@ -144,8 +144,9 @@ public sealed partial class McpCompatibilityTests
         var token = fixture.Token("scope"); // Only the normal discovery scope, no datacenter permission.
         await using var client = await BusinessConnect(host.PublicUrl, token);
         Assert.AreEqual(false, (await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments())).IsError ?? false);
-        Assert.AreEqual(0, fixture.AuthenticatedPaths.Count);
-        Assert.AreEqual(token, fixture.ForwardedBearers.Single());
+        Assert.IsTrue(fixture.AuthenticatedPaths.Any(path => path == "/mcp"));
+        Assert.IsTrue(fixture.AuthenticatedBearers.All(bearer => bearer == "Bearer " + token));
+        Assert.IsFalse(fixture.Destination.Bearers.Any(bearer => bearer == token));
         fixture.Destination.Status = HttpStatusCode.Forbidden;
         var denied = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
         Assert.AreEqual(true, denied.IsError);

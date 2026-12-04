@@ -1,5 +1,7 @@
 # Contexto Do Projeto Yeshua
 
+- Decisao de 2026-12-04: o executor de negocio do MCP unificado roda no proprio host operacional. Reutiliza BusinessMcpReceiver e AgentApplicationSender como biblioteca, sem chamar /yapi/agents/execute na Central. A Central continua emitindo OAuth e a sessao; getMenu e a execucao seguem diretamente para a API do aplicativo, que decide permissoes. Nao criar outro executor, novo MCP, verificacao de permissoes de negocio ou novos produtores de logs para esta mudanca.
+
 - Decisao de 2026-12-03: a API da Inteligencia Operacional nao aplica migrations no startup. O executavel separado Yeshua.OperationalIntelligence.Migration prepara o banco no deploy Shared antes da API, reutilizando recursos SQL, transacoes e OI_SchemaMigrations. Falha da migration impede a substituicao do servico.
 
 - Decisao de 2026-12-03: AgentTasks nao tem duracao maxima por padrao.

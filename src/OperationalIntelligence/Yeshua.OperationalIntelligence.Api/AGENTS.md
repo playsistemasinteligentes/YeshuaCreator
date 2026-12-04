@@ -1,5 +1,7 @@
 # Contexto Para Agentes Da Operational Intelligence API
 
+- Em 2026-12-04, o despacho de negocio passou a executar localmente o receiver/sender compartilhados. UnifiedBusinessExecutor autentica o bearer da Central e usa a sessao emitida, sem chamada HTTP intermediaria a /yapi/agents/execute. getMenu e operacoes vao diretamente ao app; permissoes continuam no destino. Publico/privado usam o mesmo caminho e catalogo. Nao reemitir tokens nem acrescentar filtros de aplicativo, modulo ou funcao.
+
 - Migrations sao exclusivas do executavel separado Yeshua.OperationalIntelligence.Migration, chamado pelo deploy Shared antes da API. O startup HTTP nao cria banco nem aplica DDL. API e migrador sao publicados em diretorios separados na mesma imagem; o migrador reutiliza recursos SQL e o ledger existentes, sem iniciar agentes ou MCP.
 
 Este projeto expoe o indice de engenharia reversa e os bundles de codigo-fonte
@@ -40,7 +42,7 @@ runtime e escrita de politica usam o mesmo `McpAccessPolicy` por filtro.
 O endpoint publico inclui yeshua_health, yeshua_explorer
 e yeshua_app_explore, alem de yeshua_source_search. A issue #79 acrescenta
 as tres tools yeshua_business_applications/operations/execute: descoberta anonima
-dos contratos HTTP publicados, exceto exclusoes explicitas; a API da Central autentica a sessao de negocio mesmo no listener privado. Catalogo em
+dos contratos HTTP publicados, exceto exclusoes explicitas; o MCP autentica a sessao emitida pela Central, inclusive no listener privado. Catalogo em
 Infrastructure.Shared/Custon/BusinessMcp/Catalog, gerado pelos contratos nativos
 da Engine no build oficial, sem consumir Swagger. OpenAPI e apenas o formato do
 artefato estatico existente. Todas as operacoes HTTP publicadas entram por padrao, exceto

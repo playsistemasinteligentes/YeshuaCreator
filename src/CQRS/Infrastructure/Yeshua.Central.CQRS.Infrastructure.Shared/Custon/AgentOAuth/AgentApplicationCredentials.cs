@@ -8,7 +8,7 @@ namespace Central.AgentOAuth;
 
 public sealed record PreparedApplicationCredentials(string ProtectedValue, DateTimeOffset ExpiresAt);
 
-// Encrypted Central session owned by the API. The MCP adapter never opens it.
+// Central-issued session envelope shared by the server-side executors.
 public sealed class AgentApplicationCredentials
 {
     public const string ClaimType = "application_credentials";
@@ -38,7 +38,7 @@ public sealed class AgentApplicationCredentials
                 && (notBefore is null || notBefore.Value <= clock.GetUtcNow().UtcDateTime)
         };
     }
-    // Stored by Central's API. MCP carries the enclosing bearer opaquely.
+    // Only Central issues this envelope during login/refresh.
     public PreparedApplicationCredentials Protect(string owner, int tenant, string client, string grant,
         string centralToken, DateTimeOffset expiration)
     {

@@ -15,8 +15,8 @@ public static class UnifiedBusinessRegistration
         return services;
     }
 
-    // Same private profile/root as Central. No remote Authority, JWKS, grants,
-    // identity provider or session preparation is registered in this resource host.
+    // Same issuer/profile and session codec. No remote grants or identity SQL.
+    // The shared executor calls the destination app directly from this host.
     public static IServiceCollection AddUnifiedBusinessExecution(this IServiceCollection services,
         AgentOAuthOptions options, string jwtRoot)
     {
@@ -24,8 +24,17 @@ public static class UnifiedBusinessRegistration
         services.AddSingleton(options);
         services.AddCentralAgentResourceAuthentication(options);
         services.AddCentralSessionResourceAuthentication(jwtRoot);
-        services.AddHttpClient<CentralBusinessApiClient>(client => client.Timeout = TimeSpan.FromSeconds(35))
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(new JwtSettings { SecretKey = jwtRoot });
+        services.AddSingleton<AgentApplicationCredentials>();
+        services.AddMemoryCache();
+        services.AddScoped<DelegatedAccess>(sp => new(null, sp.GetRequiredService<TimeProvider>(),
+            new DelegationValidationOptions(UseShortLivedTokenSnapshot: true)));
+        services.AddScoped<IBusinessAuditWriter, AgentBusinessAudit>();
+        services.AddScoped<BusinessMcpReceiver>();
+        services.AddHttpClient<IApplicationDelegationSender, AgentApplicationSender>(client => client.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddScoped<UnifiedBusinessExecutor>();
         return services;
     }
 }

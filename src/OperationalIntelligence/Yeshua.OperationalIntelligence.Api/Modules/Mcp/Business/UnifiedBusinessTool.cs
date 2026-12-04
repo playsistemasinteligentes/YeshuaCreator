@@ -51,9 +51,9 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
             .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id)).ToArray() });
         var application = arguments.GetProperty("application").GetString()!;
         if (action == "operations") return Result(catalog.OperationsPage(arguments));
-        var client = services.GetService<CentralBusinessApiClient>();
-        return client is null ? McpToolResult.Error("business_execution_unavailable")
-            : await client.ExecuteAsync(arguments, ct);
+        var executor = services.GetService<UnifiedBusinessExecutor>();
+        return executor is null ? McpToolResult.Error("business_execution_unavailable")
+            : await executor.ExecuteAsync(arguments, ct);
     }
     private static McpToolResult Result(object value, bool error = false) => new(
         [McpContentItem.TextItem(JsonSerializer.Serialize(value, JsonOptions))], value, error);

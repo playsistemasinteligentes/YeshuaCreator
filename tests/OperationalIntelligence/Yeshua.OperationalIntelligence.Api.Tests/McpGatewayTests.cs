@@ -59,33 +59,45 @@ public sealed partial class McpCompatibilityTests
         Assert.IsTrue((await privateClient.ListToolsAsync()).Any(t => t.Name == "yeshua_task_send"));
     }
     [TestMethod]
-    public async Task ActualNginxRoutesBusinessExecutionToCentralPrefixAndKeepsBearerIntact()
+    public async Task ActualNginxRoutesDirectlyToApplicationWithoutCentralRelay()
     {
         var binary = Environment.GetEnvironmentVariable("YESHUA_TEST_NGINX");
         if (string.IsNullOrWhiteSpace(binary)) Assert.Inconclusive("Set YESHUA_TEST_NGINX for the isolated TLS gateway test.");
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
-        await using var central = builder.Build();
+        await using var application = builder.Build();
         string? receivedBearer = null;
-        central.MapPost("/yapi/agents/execute", (HttpContext http, JsonElement arguments) =>
+        var relayCalls = 0;
+        application.MapPost("/yapi/agents/execute", () =>
+        {
+            Interlocked.Increment(ref relayCalls);
+            return Results.StatusCode(500);
+        });
+        application.MapGet("/yapi/getMenu", (HttpContext http) =>
+        {
+            Assert.AreEqual("Bearer synthetic-central-session", http.Request.Headers.Authorization.ToString());
+            http.Response.Headers["X-Yeshua-Application-Token"] = "gateway-application-session";
+            return Results.Json(new { });
+        });
+        application.MapPost("/yapi/Sample/Execute", (HttpContext http, JsonElement body) =>
         {
             receivedBearer = http.Request.Headers.Authorization.ToString();
-            Assert.AreEqual("Sample", arguments.GetProperty("application").GetString());
-            Assert.AreEqual("Sample.Execute", arguments.GetProperty("operation").GetString());
-            return Results.Json(new BusinessResult("completed", "synthetic", 200, JsonSerializer.SerializeToElement(new { ok = true })));
+            Assert.AreEqual(1, body.GetProperty("quantity").GetInt32());
+            return Results.Json(new { ok = true });
         });
-        await central.StartAsync();
+        await application.StartAsync();
         HttpClient? routed = null;
-        var fixture = new BusinessFixture();
+        var fixture = new BusinessFixture { DestinationBaseAddress = new("https://destination.test/apps/clinica/") };
         await using var host = await McpHost.StartAsync(productionCatalog: true, businessSetup: services =>
         {
             fixture.Configure(services);
-            services.AddScoped<CentralBusinessApiClient>(sp => new(routed!, sp.GetRequiredService<TrustedBusinessCatalog>(),
-                sp.GetRequiredService<IHttpContextAccessor>()));
+            services.AddScoped<IApplicationDelegationSender>(sp => new global::Central.AgentOAuth.AgentApplicationSender(
+                routed!, sp.GetRequiredService<global::Central.AgentOAuth.AgentApplicationCredentials>(),
+                sp.GetRequiredService<TrustedBusinessCatalog>(), sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()));
         });
         var upstream = new Uri(host.PublicUrl).GetLeftPart(UriPartial.Authority);
-        await using var gateway = await IsolatedNginxGateway.Start(binary!, central.Urls.Single(), upstream);
+        await using var gateway = await IsolatedNginxGateway.Start(binary!, application.Urls.Single(), upstream);
         using var businessHttp = gateway.Client(); routed = businessHttp;
         using var http = gateway.Client();
         var token = fixture.Token("scope");
@@ -95,8 +107,10 @@ public sealed partial class McpCompatibilityTests
             http, ownsHttpClient: false));
         var result = await client.CallToolAsync("yeshua_business_execute", BusinessFixture.Arguments());
         Assert.AreEqual(false, result.IsError ?? false, ((ModelContextProtocol.Protocol.TextContentBlock)result.Content[0]).Text);
-        Assert.AreEqual("Bearer " + token, receivedBearer);
-        Assert.AreEqual(0, fixture.AuthenticatedPaths.Count);
+        Assert.AreEqual("Bearer gateway-application-session", receivedBearer);
+        Assert.AreEqual(0, relayCalls);
+        Assert.IsTrue(fixture.AuthenticatedPaths.Any(path => path == "/mcp"));
+        Assert.IsTrue(fixture.AuthenticatedBearers.All(bearer => bearer == "Bearer " + token));
     }
 
 }
