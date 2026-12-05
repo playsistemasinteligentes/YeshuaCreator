@@ -45,6 +45,9 @@
     public DateTime? Changed { get; set; }
     public int? UserId { get; set; }
     public string OperationalEntityId { get; set; }
+    public string? DiagnosticSessionId { get; set; }
+    public string? DiagnosticPolicyRevision { get; set; }
+    public DateTime? DiagnosticStartedAtUtc { get; set; }
     private List<string> _erroMensagem = new List<string>();
  internal yInboxEntity(int? id, string? messageid, string type, string? entitytype, string? entityid, string? correlationid, string payload, int status, DateTime createdat, int retrycount, string? lasterror, DateTime? processingat, DateTime? nextattemptat, int? sagaid, int? sagastepid ){
  Id = id; 
@@ -69,6 +72,9 @@
  Deleted = false; 
  Changed = DateTime.Now; 
  OperationalEntityId = Guid.NewGuid().ToString("N"); 
+ DiagnosticSessionId = null;
+ DiagnosticPolicyRevision = null;
+ DiagnosticStartedAtUtc = null;
 }
 public bool isValidData()
 {

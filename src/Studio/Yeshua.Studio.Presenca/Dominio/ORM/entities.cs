@@ -319,6 +319,9 @@ namespace Yeshua.Studio.Presenca.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<ySaga> Query() => new MyApp.QueryBuilder.Query<ySaga>();
     }
@@ -354,6 +357,9 @@ namespace Yeshua.Studio.Presenca.Domain.Entities
         public string? FailureOrigin { get; set; }
         public bool? FailureRetryable { get; set; }
         public string? FailureCode { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<ySagaStep> Query() => new MyApp.QueryBuilder.Query<ySagaStep>();
     }
@@ -392,6 +398,9 @@ namespace Yeshua.Studio.Presenca.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<yOutbox> Query() => new MyApp.QueryBuilder.Query<yOutbox>();
     }
@@ -427,6 +436,9 @@ namespace Yeshua.Studio.Presenca.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<yInbox> Query() => new MyApp.QueryBuilder.Query<yInbox>();
     }

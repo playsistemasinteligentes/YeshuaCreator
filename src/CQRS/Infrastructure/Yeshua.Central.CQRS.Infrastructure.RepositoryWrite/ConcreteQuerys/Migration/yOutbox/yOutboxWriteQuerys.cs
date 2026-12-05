@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InseriryOutboxQuery(IyOutboxEntity yOutbox)
         {
-            this.Query = $@" INSERT INTO [yOutbox] ([MessageId], [Type], [EntityType], [EntityId], [CorrelationId], [Payload], [Status], [TransportType], [TransportData], [CreatedAt], [SentAt], [RetryCount], [LastError], [ProcessingAt], [NextAttemptAt], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [SagaId], [SagaStepId], [ProcessingScope], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId]) OUTPUT INSERTED.[Id] VALUES(@MessageId, @Type, @EntityType, @EntityId, @CorrelationId, @Payload, @Status, @TransportType, @TransportData, @CreatedAt, @SentAt, @RetryCount, @LastError, @ProcessingAt, @NextAttemptAt, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @SagaId, @SagaStepId, @ProcessingScope, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId) ";
+            this.Query = $@" INSERT INTO [yOutbox] ([MessageId], [Type], [EntityType], [EntityId], [CorrelationId], [Payload], [Status], [TransportType], [TransportData], [CreatedAt], [SentAt], [RetryCount], [LastError], [ProcessingAt], [NextAttemptAt], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [SagaId], [SagaStepId], [ProcessingScope], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc]) OUTPUT INSERTED.[Id] VALUES(@MessageId, @Type, @EntityType, @EntityId, @CorrelationId, @Payload, @Status, @TransportType, @TransportData, @CreatedAt, @SentAt, @RetryCount, @LastError, @ProcessingAt, @NextAttemptAt, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @SagaId, @SagaStepId, @ProcessingScope, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @DiagnosticSessionId, @DiagnosticPolicyRevision, @DiagnosticStartedAtUtc) ";
             this.Parameters = new
             {
                 MessageId = yOutbox.MessageId,
@@ -60,12 +60,15 @@ namespace Query.Write
                 Changed = DateTime.Now,
                 UserId = _executionContext.UserId,
                 OperationalEntityId = yOutbox.OperationalEntityId,
+                DiagnosticSessionId = yOutbox.DiagnosticSessionId,
+                DiagnosticPolicyRevision = yOutbox.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = yOutbox.DiagnosticStartedAtUtc,
             };
             return new QueryModel(this.Query, this.Parameters);
         }
         public QueryModel UpdateyOutboxQuery(IyOutboxEntity yOutbox)
         {
-            this.Query = $@" UPDATE [yOutbox] SET [MessageId] = @MessageId, [Type] = @Type, [EntityType] = @EntityType, [EntityId] = @EntityId, [CorrelationId] = @CorrelationId, [Payload] = @Payload, [Status] = @Status, [TransportType] = @TransportType, [TransportData] = @TransportData, [CreatedAt] = @CreatedAt, [SentAt] = @SentAt, [RetryCount] = @RetryCount, [LastError] = @LastError, [ProcessingAt] = @ProcessingAt, [NextAttemptAt] = @NextAttemptAt, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [SagaId] = @SagaId, [SagaStepId] = @SagaStepId, [Changed] = @Changed, [UserId] = @UserId WHERE [Id] = @Id ";
+            this.Query = $@" UPDATE [yOutbox] SET [MessageId] = @MessageId, [Type] = @Type, [EntityType] = @EntityType, [EntityId] = @EntityId, [CorrelationId] = @CorrelationId, [Payload] = @Payload, [Status] = @Status, [TransportType] = @TransportType, [TransportData] = @TransportData, [CreatedAt] = @CreatedAt, [SentAt] = @SentAt, [RetryCount] = @RetryCount, [LastError] = @LastError, [ProcessingAt] = @ProcessingAt, [NextAttemptAt] = @NextAttemptAt, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [SagaId] = @SagaId, [SagaStepId] = @SagaStepId, [Changed] = @Changed, [UserId] = @UserId, [DiagnosticSessionId] = @DiagnosticSessionId, [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision, [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
             this.Parameters = new
             {
                 MessageId = yOutbox.MessageId,
@@ -91,6 +94,9 @@ namespace Query.Write
                 SagaStepId = yOutbox.SagaStepId,
                 Changed = yOutbox.Changed,
                 UserId = _executionContext.UserId,
+                DiagnosticSessionId = yOutbox.DiagnosticSessionId,
+                DiagnosticPolicyRevision = yOutbox.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = yOutbox.DiagnosticStartedAtUtc,
                 Id = yOutbox.Id,
             };
             return new QueryModel(this.Query, this.Parameters);
@@ -351,6 +357,36 @@ namespace Query.Write
             this.Parameters = new
             {
                 OperationalEntityId = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticSessionId(int id, string value)
+        {
+            this.Query = $@" UPDATE [yOutbox] SET [DiagnosticSessionId] = @DiagnosticSessionId WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticSessionId = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticPolicyRevision(int id, string value)
+        {
+            this.Query = $@" UPDATE [yOutbox] SET [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticPolicyRevision = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticStartedAtUtc(int id, DateTime value)
+        {
+            this.Query = $@" UPDATE [yOutbox] SET [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticStartedAtUtc = value,
                 Id = id,
             };
             return new QueryModel(this.Query, this.Parameters);

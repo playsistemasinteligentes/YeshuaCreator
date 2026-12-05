@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Yeshua.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.CQRS.Domain/bin/Debug/net8.0/Yeshua.CQRS.Domain.dll
+  Yeshua.Clinica.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.Clinica.CQRS.Domain/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Domain.dll
+  Yeshua.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.CQRS.Application.Command.dll
+  Yeshua.Clinica.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.CQRS.Infrastructure.Shared.dll
+  Yeshua.CQRS.Infrastructure.RepositoryWrite -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.RepositoryWrite/bin/Debug/net8.0/Yeshua.CQRS.Infrastructure.RepositoryWrite.dll
+  Yeshua.Clinica.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Clinica.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Application.Command.dll
+  Yeshua.Clinica.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Infrastructure.Shared.dll
+  Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Infrastructure.RepositoryRead.dll
+  Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Infrastructure.RepositoryWrite.dll
+  Yeshua.Clinica.CQRS.Infrastructure.Api -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/bin/Debug/net8.0/Yeshua.Clinica.CQRS.Infrastructure.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.90

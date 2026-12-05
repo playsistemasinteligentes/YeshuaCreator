@@ -1,0 +1,99 @@
+[
+  {
+    "application": "Central",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.Central/Yeshua.Studio.Central.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 451
+  },
+  {
+    "application": "Clinica",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.AppClinicas/Yeshua.Studio.AppClinicas.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 511
+  },
+  {
+    "application": "APS.ADM",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.APS.ADM/Yeshua.Studio.APS.ADM.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 1301
+  },
+  {
+    "application": "Fiscal",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.Fiscal/Yeshua.Studio.Fiscal.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 1382
+  },
+  {
+    "application": "Memorias",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.Memorias/Yeshua.Studio.Memorias.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 572
+  },
+  {
+    "application": "Presenca",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "src/Studio/Yeshua.Studio.Presenca/Yeshua.Studio.Presenca.csproj",
+      "--no-launch-profile",
+      "--",
+      "--codegen-only",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5"
+    ],
+    "exitCode": 0,
+    "mode": "codegen-only; no SQL",
+    "errors": [],
+    "warningLines": 455
+  }
+]

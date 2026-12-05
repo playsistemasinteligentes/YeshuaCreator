@@ -53,6 +53,8 @@ public sealed class OperationalEvidencePublisher
             WriteOptional(writer, "OperationalEntityId", envelope.OperationalEntityId);
             WriteOptional(writer, "ErrorCode", envelope.ErrorCode);
             WriteOptional(writer, "DiagnosticSessionId", envelope.DiagnosticSessionId);
+            if (DiagnosticExecution.Current is { } diagnostic && diagnostic.Request.SessionId == envelope.DiagnosticSessionId)
+                WriteOptional(writer, "DiagnosticPolicyRevision", diagnostic.Request.PolicyRevision);
             if (envelope.TenantId is { } tenantId)
                 writer.WriteNumber("TenantId", tenantId);
             if (envelope.UserId is { } userId)

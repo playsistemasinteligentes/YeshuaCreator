@@ -51,6 +51,9 @@ namespace IRepository.Read
         public bool ExistsByFailureOrigin(string value , bool TakeOffTenantID = false);
         public bool ExistsByFailureRetryable(bool value , bool TakeOffTenantID = false);
         public bool ExistsByFailureCode(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public ySagaStepDTO FirstById(int value , bool TakeOffTenantID = false);
         public ySagaStepDTO FirstBySagaId(int value , bool TakeOffTenantID = false);
         public ySagaStepDTO FirstByStepKey(string value , bool TakeOffTenantID = false);
@@ -77,6 +80,9 @@ namespace IRepository.Read
         public ySagaStepDTO FirstByFailureOrigin(string value , bool TakeOffTenantID = false);
         public ySagaStepDTO FirstByFailureRetryable(bool value , bool TakeOffTenantID = false);
         public ySagaStepDTO FirstByFailureCode(string value , bool TakeOffTenantID = false);
+        public ySagaStepDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public ySagaStepDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public ySagaStepDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaStepDTO> GetAllById(int value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaStepDTO> GetAllBySagaId(int value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaStepDTO> GetAllByStepKey(string value , bool TakeOffTenantID = false);
@@ -103,6 +109,9 @@ namespace IRepository.Read
         public IEnumerable<ySagaStepDTO> GetAllByFailureOrigin(string value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaStepDTO> GetAllByFailureRetryable(bool value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaStepDTO> GetAllByFailureCode(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesReadMigration

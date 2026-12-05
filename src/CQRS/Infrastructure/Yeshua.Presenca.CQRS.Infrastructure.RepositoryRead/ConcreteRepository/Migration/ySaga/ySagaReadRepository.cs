@@ -268,6 +268,30 @@ namespace Read.Repository
                 return result == 1;
         }
 
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
         public ySagaDTO FirstById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -436,6 +460,30 @@ namespace Read.Repository
                 return result;
         }
 
+        public ySagaDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public ySagaDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public ySagaDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
         public IEnumerable<ySagaDTO> GetAllById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -599,6 +647,30 @@ namespace Read.Repository
         public IEnumerable<ySagaDTO> GetAllByOperationalEntityId(string value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByOperationalEntityIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
 
                 var result = _unitOfWork.Query<ySagaDTO>(query.Query,query.Parameters).ToList();
                 return result;

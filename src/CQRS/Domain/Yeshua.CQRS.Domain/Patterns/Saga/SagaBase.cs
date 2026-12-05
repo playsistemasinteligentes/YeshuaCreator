@@ -1,3 +1,4 @@
+﻿using Dominio.Operational;
 ﻿using Dominio.Patterns.Saga;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,17 @@ namespace Dominio.Patterns.Saga
         public string? OperationId { get; private set; }
         public string? ExecutionId { get; private set; }
         public string? CausationId { get; private set; }
+        public DiagnosticRequest? Diagnostic { get; private set; }
+        public void SetDiagnosticIdentity(DiagnosticRequest diagnostic)
+        {
+            if (Diagnostic == diagnostic) return;
+            Diagnostic = diagnostic;
+            MarkDirty();
+        }
+
+        public void HydrateDiagnosticIdentity(string? session, string? revision, DateTime? started)
+            => Diagnostic = DiagnosticRequest.FromFields(session, revision, started);
+
 
         protected readonly List<SagaStepBase> _steps = new();
         public IReadOnlyCollection<SagaStepBase> Steps => _steps;
@@ -64,6 +76,7 @@ namespace Dominio.Patterns.Saga
             OperationId = operationId;
             ExecutionId = executionId;
             CausationId = causationId;
+            Diagnostic = DiagnosticExecution.Propagate(Diagnostic);
             MarkDirty();
         }
         public void HydrateOperationalIdentity(
@@ -105,6 +118,10 @@ namespace Dominio.Patterns.Saga
             if (Status != SagaStatus.NotStarted)
                 throw new Exception("Saga já iniciada");
 
+            Diagnostic = DiagnosticExecution.Propagate(Diagnostic);
+            if (Diagnostic is { } diagnostic)
+                foreach (var step in _steps)
+                    step.HydrateDiagnosticIdentity(diagnostic.SessionId, diagnostic.PolicyRevision, diagnostic.StartedAtUtc.UtcDateTime);
             Status = SagaStatus.InProgress;
             _steps.FirstOrDefault()?.SetPending();
 

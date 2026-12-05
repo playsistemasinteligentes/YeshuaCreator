@@ -37,6 +37,9 @@ namespace IQuery.Write
         QueryModel UpdateChanged(int id, DateTime value);
         QueryModel UpdateUserId(int id, int value);
         QueryModel UpdateOperationalEntityId(int id, string value);
+        QueryModel UpdateDiagnosticSessionId(int id, string value);
+        QueryModel UpdateDiagnosticPolicyRevision(int id, string value);
+        QueryModel UpdateDiagnosticStartedAtUtc(int id, DateTime value);
         public QueryModel DeleteySagaQuery(IySagaEntity ySaga);
     }
 }

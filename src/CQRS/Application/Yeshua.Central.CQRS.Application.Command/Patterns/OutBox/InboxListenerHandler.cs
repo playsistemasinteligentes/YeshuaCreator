@@ -67,9 +67,12 @@ public class InboxListenerHandler : ReciverBase<InboxInputCommand, InboxOutputCo
         _context.SetTenantId(saga.tenantid);
         _context.SetUserId(saga.userid);
         _context.SetTraceId(saga.correlationid);
+        using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_context,
+            DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc), saga.tenantid, saga.userid);
         var decision = _evidenceLogger.Evaluate("Inbox", command.status, saga.entitytype, saga.entityid);
         var parent = _context.TryGetOperationalIdentity(out var incoming) ? incoming
-            : new OperationalExecutionIdentity(step.rootoperationid, step.operationid, step.executionid, step.causationid);
+            : new OperationalExecutionIdentity(step.rootoperationid, step.operationid, step.executionid, step.causationid,
+                DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc));
         using var execution = decision.Enabled
             ? _context.BeginOperationalExecution(parent, "Saga.ExternalResult")
             : null;

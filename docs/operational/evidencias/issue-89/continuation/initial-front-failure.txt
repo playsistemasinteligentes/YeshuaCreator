@@ -1,0 +1,4 @@
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Front/Central/diagnostic-session.cjs:89:16 {
+  name: 'TimeoutError'
+}

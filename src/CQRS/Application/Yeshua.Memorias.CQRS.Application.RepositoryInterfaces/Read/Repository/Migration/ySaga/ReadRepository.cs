@@ -45,6 +45,9 @@ namespace IRepository.Read
         public bool ExistsByChanged(DateTime value , bool TakeOffTenantID = false);
         public bool ExistsByUserId(int value , bool TakeOffTenantID = false);
         public bool ExistsByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public ySagaDTO FirstById(int value , bool TakeOffTenantID = false);
         public ySagaDTO FirstByCorrelationId(string value , bool TakeOffTenantID = false);
         public ySagaDTO FirstByType(string value , bool TakeOffTenantID = false);
@@ -66,6 +69,9 @@ namespace IRepository.Read
         public ySagaDTO FirstByChanged(DateTime value , bool TakeOffTenantID = false);
         public ySagaDTO FirstByUserId(int value , bool TakeOffTenantID = false);
         public ySagaDTO FirstByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public ySagaDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public ySagaDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public ySagaDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> GetAllById(int value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> GetAllByCorrelationId(string value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> GetAllByType(string value , bool TakeOffTenantID = false);
@@ -87,6 +93,9 @@ namespace IRepository.Read
         public IEnumerable<ySagaDTO> GetAllByChanged(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> GetAllByUserId(int value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> GetAllByOperationalEntityId(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false);
+        public IEnumerable<ySagaDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false);
         public IEnumerable<ySagaDTO> ClaimRunnableSagas(int limit, string lockedBy, DateTime lockedAt, DateTime nextExecutionAt);
         public RepositoryInterfaces.Patterns.Worker.WorkerQueueHealthSnapshot GetRunnableSagaHealth(RepositoryInterfaces.Patterns.Worker.WorkerQueueItemHealthThresholds thresholds);
         public IReadOnlyList<RepositoryInterfaces.Patterns.Worker.WorkerQueueSickItem> GetSickSagaItems(RepositoryInterfaces.Patterns.Worker.WorkerQueueItemHealthThresholds thresholds, int limit);

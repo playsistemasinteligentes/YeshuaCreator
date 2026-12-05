@@ -325,6 +325,30 @@ namespace Read.Repository
                 return result == 1;
         }
 
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
         public ySagaStepDTO FirstById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -533,6 +557,30 @@ namespace Read.Repository
                 return result;
         }
 
+        public ySagaStepDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaStepDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public ySagaStepDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaStepDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public ySagaStepDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<ySagaStepDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
         public IEnumerable<ySagaStepDTO> GetAllById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -736,6 +784,30 @@ namespace Read.Repository
         public IEnumerable<ySagaStepDTO> GetAllByFailureCode(string value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByFailureCodeQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaStepDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaStepDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<ySagaStepDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ySagaStepDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
 
                 var result = _unitOfWork.Query<ySagaStepDTO>(query.Query,query.Parameters).ToList();
                 return result;

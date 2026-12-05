@@ -59,6 +59,9 @@ namespace Command.Receivers.Write
                  youtbox.OperationId = hasExecutionIdentity ? executionIdentity.OperationId : c.OperationId;
                  youtbox.ExecutionId = hasExecutionIdentity ? executionIdentity.ExecutionId : c.ExecutionId;
                  youtbox.CausationId = hasExecutionIdentity ? executionIdentity.CausationId : c.CausationId;
+                 youtbox.DiagnosticSessionId = c.DiagnosticSessionId;
+                 youtbox.DiagnosticPolicyRevision = c.DiagnosticPolicyRevision;
+                 youtbox.DiagnosticStartedAtUtc = c.DiagnosticStartedAtUtc;
                  System.Diagnostics.Activity.Current?.SetTag("yeshua.operational_entity_id", youtbox.OperationalEntityId);
                  var domainResult = yOutboxDomainBehavior.Apply(youtbox, context);
                  if (!domainResult.IsValid)

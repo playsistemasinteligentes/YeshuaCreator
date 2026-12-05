@@ -67,6 +67,8 @@ public sealed class YeshuaModuleHttpOutboxTransportWorker
         foreach (var item in pending)
         {
             var parentIdentity = ReadIdentity(item);
+            using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(
+                _executionContext, parentIdentity.Diagnostic, item.tenantid, item.userid);
             var telemetry = _logger.Evaluate(
                 "Worker",
                 "Outbox.YeshuaApi.Deliver",
@@ -132,7 +134,8 @@ public sealed class YeshuaModuleHttpOutboxTransportWorker
             rootOperationId = identity.RootOperationId,
             operationId = identity.OperationId,
             executionId = identity.ExecutionId,
-            causationId = identity.CausationId
+            causationId = identity.CausationId,
+            diagnostic = identity.Diagnostic
         });
 
         using var request = new HttpRequestMessage(HttpMethod.Post, uri);

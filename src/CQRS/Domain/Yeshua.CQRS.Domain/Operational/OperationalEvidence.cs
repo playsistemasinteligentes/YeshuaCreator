@@ -50,12 +50,13 @@ public readonly record struct OperationalExecutionIdentity(
     string? RootOperationId,
     string? OperationId,
     string? ExecutionId,
-    string? CausationId)
+    string? CausationId,
+    DiagnosticRequest? Diagnostic = null)
 {
     public static OperationalExecutionIdentity FromTrace(string? traceId) =>
         string.IsNullOrWhiteSpace(traceId)
             ? default
-            : new OperationalExecutionIdentity(traceId, traceId, traceId, null);
+            : new OperationalExecutionIdentity(traceId, traceId, traceId, null, DiagnosticExecution.Current?.Request);
 }
 
 public readonly record struct OperationalEvidenceEnvelope(

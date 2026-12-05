@@ -39,6 +39,9 @@ namespace Command.Read
         public string? FailureOrigin { get; set; }
         public bool? FailureRetryable { get; set; }
         public string? FailureCode { get; set; }
+        public string? DiagnosticSessionId { get; set; }
+        public string? DiagnosticPolicyRevision { get; set; }
+        public DateTime? DiagnosticStartedAtUtc { get; set; }
  public Pagination Paginacao { get; set; }
  public string OperationalEntity => "ySagaStep";
  public string? OperationalRecordId => OperationalEntityId;

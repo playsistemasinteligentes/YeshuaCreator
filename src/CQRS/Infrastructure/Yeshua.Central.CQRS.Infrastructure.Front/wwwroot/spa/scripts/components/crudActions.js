@@ -1,3 +1,4 @@
+import { diagnosticCaptureEnabled, recordDiagnosticAction } from '../diagnostic-session.js?v=20261204-diag02';
 import {
     initActionModal,
     showActionModal,
@@ -34,6 +35,7 @@ export async function setupCrudActions(metadata, getFormData) {
         btn.className = "bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded ml-2";
 
         btn.onclick = async () => {
+            if (diagnosticCaptureEnabled()) recordDiagnosticAction('DeclaredAction', { actionName: 'RecordAudio', entity: metadata?.entityName });
 
             const data = getFormData ? getFormData() : {};
 

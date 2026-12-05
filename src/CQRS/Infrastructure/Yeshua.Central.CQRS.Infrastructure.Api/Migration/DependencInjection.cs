@@ -44,6 +44,9 @@ public static void MapDependencInjection(WebApplicationBuilder builder)
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
                     builder.Services.AddSingleton<Dominio.Interfaces.IOperationalTelemetryPolicy>(sp =>
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
+                    builder.Services.AddSingleton<Aplication.Interfaces.Services.IDiagnosticPolicyInstaller>(sp =>
+                        sp.GetRequiredService<OperationalLoggingPolicyState>());
+                    builder.Services.AddYeshuaDiagnosticUpdates(httpEdge: true);
                     builder.Services.AddSingleton<Dominio.Interfaces.IDomainTrackingPolicy>(sp =>
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
 
@@ -93,6 +96,12 @@ builder.Services.AddTransient<IRepository.Read.IContratacaoUsoReadRepository, Re
 
 builder.Services.AddTransient<IRepository.Write.IyDatacenterAccessWriteRepository, Input.Repository.yDatacenterAccess.yDatacenterAccessWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyDatacenterAccessReadRepository, Read.Repository.yDatacenterAccessReadRepository>();
+
+builder.Services.AddTransient<IRepository.Write.ISessaoDiagnosticaChamadoWriteRepository, Input.Repository.SessaoDiagnosticaChamado.SessaoDiagnosticaChamadoWriteRepository>();
+builder.Services.AddTransient<IRepository.Read.ISessaoDiagnosticaChamadoReadRepository, Read.Repository.SessaoDiagnosticaChamadoReadRepository>();
+
+builder.Services.AddTransient<IRepository.Write.IPacoteEvidenciaDiagnosticaWriteRepository, Input.Repository.PacoteEvidenciaDiagnostica.PacoteEvidenciaDiagnosticaWriteRepository>();
+builder.Services.AddTransient<IRepository.Read.IPacoteEvidenciaDiagnosticaReadRepository, Read.Repository.PacoteEvidenciaDiagnosticaReadRepository>();
 
 builder.Services.AddTransient<IRepository.Write.IyFileUploadWriteRepository, Input.Repository.yFileUpload.yFileUploadWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyFileUploadReadRepository, Read.Repository.yFileUploadReadRepository>();
@@ -335,6 +344,9 @@ builder.Services.AddTransient<Command.Receivers.Read.yUserGrantReadFKUserIdRecei
 builder.Services.AddTransient<Dominio.Saga.TranscreverAudioSuporteSaga>();
 builder.Services.AddTransient<Command.Receivers.TranscreverAudioSuporteSagaHandlerResolver>();
 builder.Services.AddTransient<TranscreverAudioChamadoHandler>();
+builder.Services.AddTransient<Dominio.Saga.ConsolidarEvidenciaDiagnosticaSaga>();
+builder.Services.AddTransient<Command.Receivers.ConsolidarEvidenciaDiagnosticaSagaHandlerResolver>();
+builder.Services.AddTransient<ConsolidarEvidenciaChamadoHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.AdicionarAplicativoAoTenantHandler>();
 
@@ -363,6 +375,24 @@ builder.Services.AddTransient<Command.Receivers.UseCase.AdicionarCreditosCarteir
 builder.Services.AddTransient<Command.Receivers.UseCase.AlocarCreditosCarteiraHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ConfigurarAcessoDatacenterHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.IniciarDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.IniciarDemonstracaoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.RegistrarEventosDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.EncerrarDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.RegistrarEvidenciasDiagnosticoChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarColetasDiagnosticasChamadoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarArtefatoDiagnosticoChamadoHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 

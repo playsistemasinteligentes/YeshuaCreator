@@ -108,9 +108,12 @@ public class InboxListenerHandler : ReciverBase<InboxInputCommand, InboxOutputCo
         _context.SetTenantId(saga.tenantid);
         _context.SetUserId(saga.userid);
         _context.SetTraceId(saga.correlationid);
+        using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_context,
+            DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc), saga.tenantid, saga.userid);
         var decision = _evidenceLogger.Evaluate("Inbox", command.status, saga.entitytype, saga.entityid);
         var parent = _context.TryGetOperationalIdentity(out var incoming) ? incoming
-            : new OperationalExecutionIdentity(step.rootoperationid, step.operationid, step.executionid, step.causationid);
+            : new OperationalExecutionIdentity(step.rootoperationid, step.operationid, step.executionid, step.causationid,
+                DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc));
         using var execution = decision.Enabled
             ? _context.BeginOperationalExecution(parent, "Saga.ExternalResult")
             : null;
@@ -187,14 +190,18 @@ public class yOutBoxWorkerHandler : ReciverBase<yOutboxInputCommand, yOutboxOutp
             if (claimedAt == default) throw new InvalidOperationException("Reserva de entrega ausente.");
             _context.SetTenantId(evt.tenantid);
             _context.SetUserId(evt.userid);
+            using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_context,
+                Dominio.Operational.DiagnosticRequest.FromFields(evt.diagnosticsessionid, evt.diagnosticpolicyrevision, evt.diagnosticstartedatutc), evt.tenantid, evt.userid);
             var telemetry = _evidenceLogger.Evaluate("Outbox", evt.type, evt.entitytype, evt.entityid);
             using var execution = telemetry.Enabled
                 ? _context.BeginOperationalExecution(new Dominio.Operational.OperationalExecutionIdentity(
-                    evt.rootoperationid, evt.operationid, evt.executionid, evt.causationid), "Outbox.Delivery")
+                    evt.rootoperationid, evt.operationid, evt.executionid, evt.causationid,
+                    Dominio.Operational.DiagnosticRequest.FromFields(evt.diagnosticsessionid, evt.diagnosticpolicyrevision, evt.diagnosticstartedatutc)), "Outbox.Delivery")
                 : null;
             var identity = _context.TryGetOperationalIdentity(out var activeIdentity) ? activeIdentity
                 : new Dominio.Operational.OperationalExecutionIdentity(
-                    evt.rootoperationid, evt.operationid, evt.executionid, evt.causationid);
+                    evt.rootoperationid, evt.operationid, evt.executionid, evt.causationid,
+                    Dominio.Operational.DiagnosticRequest.FromFields(evt.diagnosticsessionid, evt.diagnosticpolicyrevision, evt.diagnosticstartedatutc));
             var message = new QueueMessage(evt.type, evt.payload,
                 identity)
             {

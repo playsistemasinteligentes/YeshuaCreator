@@ -43,6 +43,9 @@ namespace IQuery.Read
         public QueryModel ExistsByFailureOriginQuery(string value , bool TakeOffTenantID = false);
         public QueryModel ExistsByFailureRetryableQuery(bool value , bool TakeOffTenantID = false);
         public QueryModel ExistsByFailureCodeQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel ExistsByDiagnosticSessionIdQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel ExistsByDiagnosticPolicyRevisionQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel ExistsByDiagnosticStartedAtUtcQuery(DateTime value , bool TakeOffTenantID = false);
         public QueryModel FirstByIdQuery(int value , bool TakeOffTenantID = false);
         public QueryModel FirstBySagaIdQuery(int value , bool TakeOffTenantID = false);
         public QueryModel FirstByStepKeyQuery(string value , bool TakeOffTenantID = false);
@@ -69,6 +72,9 @@ namespace IQuery.Read
         public QueryModel FirstByFailureOriginQuery(string value , bool TakeOffTenantID = false);
         public QueryModel FirstByFailureRetryableQuery(bool value , bool TakeOffTenantID = false);
         public QueryModel FirstByFailureCodeQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel FirstByDiagnosticSessionIdQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel FirstByDiagnosticPolicyRevisionQuery(string value , bool TakeOffTenantID = false);
+        public QueryModel FirstByDiagnosticStartedAtUtcQuery(DateTime value , bool TakeOffTenantID = false);
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeInfraestructureQueryReadMigration

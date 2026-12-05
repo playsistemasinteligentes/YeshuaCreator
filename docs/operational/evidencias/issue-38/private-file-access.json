@@ -1,0 +1,47 @@
+{
+  "checkedAtUtc": "2026-12-03T17:23:17.342945+00:00",
+  "paths": [
+    {
+      "path": "/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/5/audio.webm",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/5/audio.webm'",
+      "exists": "unknown"
+    },
+    {
+      "path": "/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/6/audio.webm",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/6/audio.webm'",
+      "exists": "unknown"
+    },
+    {
+      "path": "/storage/volatile/ia/transcriptions/input/central/1/5/audio.webm",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/storage/volatile/ia/transcriptions/input/central/1/5/audio.webm'",
+      "exists": "unknown"
+    },
+    {
+      "path": "/storage/volatile/ia/transcriptions/input/central/1/6/audio.webm",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/storage/volatile/ia/transcriptions/input/central/1/6/audio.webm'",
+      "exists": "unknown"
+    },
+    {
+      "path": "/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/5/pending_merge",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/root/YeshuaStorage/volatile/ia/transcriptions/input/central/1/5/pending_merge'",
+      "exists": "unknown"
+    },
+    {
+      "path": "/storage/volatile/ia/transcriptions/input/central/1/5/pending_merge",
+      "observedError": "PermissionError",
+      "errno": 13,
+      "detail": "[Errno 13] Permission denied: '/storage/volatile/ia/transcriptions/input/central/1/5/pending_merge'",
+      "exists": "unknown"
+    }
+  ]
+}

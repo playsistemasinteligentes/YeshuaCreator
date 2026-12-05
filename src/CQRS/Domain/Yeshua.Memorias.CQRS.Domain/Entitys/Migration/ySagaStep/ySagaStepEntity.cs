@@ -46,6 +46,9 @@
     public string? FailureOrigin { get; set; }
     public bool? FailureRetryable { get; set; }
     public string? FailureCode { get; set; }
+    public string? DiagnosticSessionId { get; set; }
+    public string? DiagnosticPolicyRevision { get; set; }
+    public DateTime? DiagnosticStartedAtUtc { get; set; }
     private List<string> _erroMensagem = new List<string>();
  internal ySagaStepEntity(int? id, int sagaid, string stepkey, int indexorder, string correlationid, int status, int executioncount, DateTime? lastexecutionat, DateTime? completedat, string? errormessage, string? payload, int retrycount ){
  Id = id; 
@@ -72,6 +75,9 @@
  FailureOrigin = null; 
  FailureRetryable = null; 
  FailureCode = null; 
+ DiagnosticSessionId = null;
+ DiagnosticPolicyRevision = null;
+ DiagnosticStartedAtUtc = null;
 }
 public bool isValidData()
 {

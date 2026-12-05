@@ -1,0 +1,30 @@
+{
+  "collectedAtUtc": "2026-12-04T20:14:30.632352+00:00",
+  "toolAvailability": {
+    "docker": false,
+    "sqlcmd": false,
+    "rabbitmqctl": false,
+    "erl": false
+  },
+  "testConfigurationPresent": {
+    "YESHUA_TEST_SQL": false,
+    "YESHUA_TEST_RABBITMQ": false,
+    "YESHUA_SUPPORT_DIAGNOSTIC_BASE_URL": false,
+    "YESHUA_DIAGNOSTIC_TEST_TENANT": false,
+    "YESHUA_DIAGNOSTIC_TEST_ACTOR": false
+  },
+  "dns": {
+    "yeshua-observability": {
+      "resolved": true,
+      "addresses": [
+        "172.18.0.5"
+      ]
+    },
+    "yeshua-telemetry": {
+      "resolved": true,
+      "addresses": [
+        "172.18.0.5"
+      ]
+    }
+  }
+}

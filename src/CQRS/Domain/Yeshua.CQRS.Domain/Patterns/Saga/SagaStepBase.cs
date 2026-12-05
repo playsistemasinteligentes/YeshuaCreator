@@ -35,6 +35,17 @@ namespace Dominio.Patterns.Saga
         public string? OperationId { get; private set; }
         public string? ExecutionId { get; private set; }
         public string? CausationId { get; private set; }
+        public DiagnosticRequest? Diagnostic { get; private set; }
+        public void SetDiagnosticIdentity(DiagnosticRequest diagnostic)
+        {
+            if (Diagnostic == diagnostic) return;
+            Diagnostic = diagnostic;
+            MarkDirty();
+        }
+
+        public void HydrateDiagnosticIdentity(string? session, string? revision, DateTime? started)
+            => Diagnostic = DiagnosticRequest.FromFields(session, revision, started);
+
         public bool IsNew { get; private set; } = true;
         public bool IsDirty { get; private set; } = false;
 
@@ -144,6 +155,7 @@ namespace Dominio.Patterns.Saga
             OperationId = operationId;
             ExecutionId = executionId;
             CausationId = causationId;
+            Diagnostic = DiagnosticExecution.Propagate(Diagnostic);
             MarkDirty();
         }
         public void Hydrate(

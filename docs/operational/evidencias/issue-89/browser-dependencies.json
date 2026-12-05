@@ -1,0 +1,42 @@
+[
+  {
+    "package": "libatk-bridge2.0-0",
+    "version": "2.46.0-5",
+    "sha256": "fbb07714fdd3fdee7b63fd8595053f4fa8021d8e350a5de6281c6ce7cd4f158f"
+  },
+  {
+    "package": "libatk1.0-0",
+    "version": "2.46.0-5",
+    "sha256": "909dd661e03760a9ba1529bfc772f259cec8431999ee38b7c5521186237cdd98"
+  },
+  {
+    "package": "libatspi2.0-0",
+    "version": "2.46.0-5",
+    "sha256": "1c0332f3b712a8e5ee56800bbcab83a8f92098874094f2b0bdfd6b7fd45e8b83"
+  },
+  {
+    "package": "libcups2",
+    "version": "2.4.2-3+deb12u9",
+    "sha256": "8dbfd3b7cd81166a2d79bb7e3898b0203fec05c7e927f60e207122a1e36b95c8"
+  },
+  {
+    "package": "libxcomposite1",
+    "version": "1:0.4.5-1",
+    "sha256": "4c26ebf519d2ebc22fc1416dee45e12c4c4ef68aa9b2ed890356830df42b652a"
+  },
+  {
+    "package": "libxdamage1",
+    "version": "1:1.1.6-1",
+    "sha256": "fcdf7e4c29b307ba8711c864e1e646d76315a8f55121198143653e56592fa8a7"
+  },
+  {
+    "package": "libnspr4",
+    "version": "2:4.35-1",
+    "sha256": "6cca09767e94e4b5d2888ef31ad797bd3e7cec27fbbe98b49b10d4884746ce77"
+  },
+  {
+    "package": "libnss3",
+    "version": "2:3.87.1-1+deb12u2",
+    "sha256": "bb4339de2e76be9862225447c6c24b9d759baba5ee861d86dfb558ebf4474d14"
+  }
+]

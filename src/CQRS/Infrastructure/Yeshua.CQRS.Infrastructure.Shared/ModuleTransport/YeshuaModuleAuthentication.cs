@@ -8,6 +8,9 @@ namespace Shared.ModuleTransport;
 
 public static class YeshuaModuleAuthenticationHeaders
 {
+    // Explicit logical endpoint selected by server code when a trusted gateway
+    // strips its catalog prefix. Never read this option from an HTTP header.
+    public static readonly HttpRequestOptionsKey<string> SignaturePath = new("Yeshua.Module.SignaturePath");
     public const string SourceModule = "X-Yeshua-Source-Module";
     public const string MessageId = "X-Yeshua-Message-Id";
     public const string Timestamp = "X-Yeshua-Timestamp";
@@ -151,7 +154,8 @@ public sealed class YeshuaModuleAuthenticationHandler : DelegatingHandler
         var timestamp = _timeProvider.GetUtcNow()
             .ToUnixTimeSeconds()
             .ToString(CultureInfo.InvariantCulture);
-        var pathAndQuery = request.RequestUri?.PathAndQuery ?? "/";
+        var pathAndQuery = request.Options.TryGetValue(YeshuaModuleAuthenticationHeaders.SignaturePath, out var logicalPath)
+            ? logicalPath : request.RequestUri?.PathAndQuery ?? "/";
         var signature = YeshuaModuleRequestSignature.Create(
             request.Method.Method,
             pathAndQuery,

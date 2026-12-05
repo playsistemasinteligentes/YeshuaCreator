@@ -290,6 +290,7 @@ public sealed class OperationalEvidencePublisherTests
     [TestMethod]
     public void SagaTransition_EmitsSearchableD1NarrativeWithRuntimeIdentity()
     {
+        using var activity=new Activity("Saga.Retry").SetIdFormat(ActivityIdFormat.W3C).Start();
         var sink = new CapturingSink();
         var telemetry = new OperationalTelemetryDecision(true, "Warning", "D1");
         var runtime = new FixedRuntimeIdentityProvider(new RuntimeIdentity(
@@ -326,6 +327,7 @@ public sealed class OperationalEvidencePublisherTests
         var root = document.RootElement;
         var data = root.GetProperty("Data");
         Assert.AreEqual("Saga.RetryScheduled", data.GetProperty("EventName").GetString());
+        Assert.IsFalse(data.TryGetProperty("TraceId",out _));
         Assert.AreEqual("Fiscal", root.GetProperty("Application").GetString());
         Assert.AreEqual("D1", root.GetProperty("Depth").GetString());
         Assert.AreEqual("Failed", root.GetProperty("TechnicalOutcome").GetString());
@@ -342,8 +344,26 @@ public sealed class OperationalEvidencePublisherTests
     }
 
     [TestMethod]
+    public void Explicit_diagnostic_transitions_include_the_active_trace_without_changing_baseline_capture()
+    {
+        using var activity=new Activity("Diagnostic.Transition").SetIdFormat(ActivityIdFormat.W3C).Start();
+        var telemetry=new OperationalTelemetryDecision(true,"Information","D2",DiagnosticSessionId:new string('a',32));
+        var identity=new OperationalExecutionIdentity("root","operation","execution",null);
+        var sink=new CapturingSink();var logger=new Shered.Logger.Logger(new FixedPolicy(telemetry),sink);
+        logger.Transition(new OperationalEvidenceTransition("Outbox","Synthetic","Stored",1,OperationalTechnicalOutcome.Succeeded,
+            OperationalBusinessOutcome.NotEvaluated,identity,MessageId:"message"),telemetry);
+        using var transition=JsonDocument.Parse(sink.SinglePayload);
+        Assert.AreEqual(activity.TraceId.ToHexString(),transition.RootElement.GetProperty("Data").GetProperty("TraceId").GetString());
+        logger.Saga(new SagaOperationalTransition("SyntheticSaga","Step","correlation","StepStarted",1,0,
+            OperationalTechnicalOutcome.NotEvaluated,OperationalBusinessOutcome.NotEvaluated,telemetry,identity));
+        using var saga=JsonDocument.Parse(sink.Payloads.Last());
+        Assert.AreEqual(activity.TraceId.ToHexString(),saga.RootElement.GetProperty("Data").GetProperty("TraceId").GetString());
+    }
+
+    [TestMethod]
     public void OperationalTransition_EmitsComponentChangeWithoutPayload()
     {
+        using var activity=new Activity("Outbox.Stored").SetIdFormat(ActivityIdFormat.W3C).Start();
         var sink = new CapturingSink();
         var telemetry = new OperationalTelemetryDecision(true, "Information", "D1");
         var logger = new Shered.Logger.Logger(new FixedPolicy(telemetry), sink);
@@ -373,6 +393,7 @@ public sealed class OperationalEvidencePublisherTests
         using var document = JsonDocument.Parse(sink.SinglePayload);
         var data = document.RootElement.GetProperty("Data");
         Assert.AreEqual("Outbox.Stored", data.GetProperty("EventName").GetString());
+        Assert.IsFalse(data.TryGetProperty("TraceId",out _));
         Assert.AreEqual("CargaProntaParaEmissaoFiscal", data.GetProperty("Operation").GetString());
         Assert.AreEqual("message-10", data.GetProperty("MessageId").GetString());
         Assert.AreEqual("saga-10", data.GetProperty("CorrelationId").GetString());

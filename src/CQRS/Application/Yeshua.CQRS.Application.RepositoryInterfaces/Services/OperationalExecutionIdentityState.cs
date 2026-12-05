@@ -79,7 +79,8 @@ public sealed class OperationalExecutionIdentityState
             NormalizeExternalId(causationId) ??
                 previous?.Identity.ExecutionId ??
                 _incomingExecutionId ??
-                _incomingCausationId);
+                _incomingCausationId,
+            DiagnosticExecution.Propagate(previous?.Identity.Diagnostic));
         var frame = new Frame(identity, previous);
         _current.Value = frame;
         return new Scope(this, frame);
@@ -101,7 +102,8 @@ public sealed class OperationalExecutionIdentityState
             parentRoot ?? previous?.Identity.RootOperationId ?? GetOrCreateRootOperationId(),
             continueOperation ? parentOperation ?? CreateId() : CreateId(),
             CreateId(),
-            parentExecution ?? parentCausation);
+            parentExecution ?? parentCausation,
+            DiagnosticExecution.Propagate(parentIdentity.Diagnostic ?? previous?.Identity.Diagnostic));
         var frame = new Frame(identity, previous);
         _current.Value = frame;
         return new Scope(this, frame);

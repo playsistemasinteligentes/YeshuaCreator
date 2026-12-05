@@ -64,6 +64,9 @@ namespace Command.Receivers.Write
                  ysagastep.FailureOrigin = c.FailureOrigin;
                  ysagastep.FailureRetryable = c.FailureRetryable;
                  ysagastep.FailureCode = c.FailureCode;
+                 ysagastep.DiagnosticSessionId = c.DiagnosticSessionId;
+                 ysagastep.DiagnosticPolicyRevision = c.DiagnosticPolicyRevision;
+                 ysagastep.DiagnosticStartedAtUtc = c.DiagnosticStartedAtUtc;
                  System.Diagnostics.Activity.Current?.SetTag("yeshua.operational_entity_id", ysagastep.OperationalEntityId);
                  var domainResult = ySagaStepDomainBehavior.Apply(ysagastep, context);
                  if (!domainResult.IsValid)

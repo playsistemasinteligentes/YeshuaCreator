@@ -1,0 +1,69 @@
+{
+  "purpose": "Read-only system metadata; no business records, DDL, migration, credentials or session writes",
+  "schema": {
+    "connection": "Central",
+    "executedAtUtc": "2026-12-04T20:43:22.4508539+00:00",
+    "elapsedMilliseconds": 476,
+    "rowCount": 0,
+    "truncated": false,
+    "columns": [
+      {
+        "name": "DatabaseName",
+        "dataType": "nvarchar"
+      },
+      {
+        "name": "TableName",
+        "dataType": "nvarchar"
+      },
+      {
+        "name": "ColumnName",
+        "dataType": "nvarchar"
+      }
+    ],
+    "rows": [],
+    "warnings": [
+      "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+    ]
+  },
+  "visibility": {
+    "connection": "Central",
+    "executedAtUtc": "2026-12-04T20:43:37.9867115+00:00",
+    "elapsedMilliseconds": 9,
+    "rowCount": 1,
+    "truncated": false,
+    "columns": [
+      {
+        "name": "DatabaseName",
+        "dataType": "nvarchar"
+      },
+      {
+        "name": "CanViewDatabaseDefinition",
+        "dataType": "int"
+      },
+      {
+        "name": "SagaTableId",
+        "dataType": "int"
+      },
+      {
+        "name": "DiagnosticSessionTableId",
+        "dataType": "int"
+      },
+      {
+        "name": "DiagnosticBundleTableId",
+        "dataType": "int"
+      }
+    ],
+    "rows": [
+      {
+        "DatabaseName": "YESHUA_CENTRAL",
+        "CanViewDatabaseDefinition": 1,
+        "SagaTableId": 1717581157,
+        "DiagnosticSessionTableId": null,
+        "DiagnosticBundleTableId": null
+      }
+    ],
+    "warnings": [
+      "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+    ]
+  }
+}

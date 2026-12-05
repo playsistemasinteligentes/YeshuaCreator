@@ -35,7 +35,7 @@ const oldShell=shell.replace(/<button id="help-prompt-copy"[\s\S]*?<\/button>/,'
    res.setHeader('Content-Type',mime);res.end(content);
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  browser=await chromium.launch({channel:'msedge',headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}});await context.addInitScript(t=>{localStorage.setItem('token',t);Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedHelp=text}});},token);
+  browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL==='default'?undefined:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}});await context.addInitScript(t=>{localStorage.setItem('token',t);Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedHelp=text}});},token);
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000);
   await page.goto(`http://127.0.0.1:${server.address().port}/spa/#dashboard`);await page.waitForFunction(()=>window.oldShellReady);assert.equal(await page.locator('#help-prompt-copy').count(),0);
   legacy=false;await page.reload();await page.locator('#help-prompt-copy').waitFor();await page.locator('#help-prompt-copy').click();await page.getByRole('tab',{name:'Ajuda com IA',exact:true}).click();await page.getByRole('button',{name:'Copiar prompt',exact:true}).click();await page.waitForFunction(()=>window.copiedHelp?.includes('Yeshua Inteligência Operacional'));

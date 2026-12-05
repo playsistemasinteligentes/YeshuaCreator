@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InserirySagaStepQuery(IySagaStepEntity ySagaStep)
         {
-            this.Query = $@" INSERT INTO [ySagaStep] ([SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode]) OUTPUT INSERTED.[Id] VALUES(@SagaId, @StepKey, @IndexOrder, @CorrelationId, @Status, @ExecutionCount, @LastExecutionAt, @CompletedAt, @ErrorMessage, @Payload, @RetryCount, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @FailureNature, @FailureTransience, @FailureOrigin, @FailureRetryable, @FailureCode) ";
+            this.Query = $@" INSERT INTO [ySagaStep] ([SagaId], [StepKey], [IndexOrder], [CorrelationId], [Status], [ExecutionCount], [LastExecutionAt], [CompletedAt], [ErrorMessage], [Payload], [RetryCount], [RootOperationId], [OperationId], [ExecutionId], [CausationId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FailureNature], [FailureTransience], [FailureOrigin], [FailureRetryable], [FailureCode], [DiagnosticSessionId], [DiagnosticPolicyRevision], [DiagnosticStartedAtUtc]) OUTPUT INSERTED.[Id] VALUES(@SagaId, @StepKey, @IndexOrder, @CorrelationId, @Status, @ExecutionCount, @LastExecutionAt, @CompletedAt, @ErrorMessage, @Payload, @RetryCount, @RootOperationId, @OperationId, @ExecutionId, @CausationId, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @FailureNature, @FailureTransience, @FailureOrigin, @FailureRetryable, @FailureCode, @DiagnosticSessionId, @DiagnosticPolicyRevision, @DiagnosticStartedAtUtc) ";
             this.Parameters = new
             {
                 SagaId = ySagaStep.SagaId,
@@ -58,12 +58,15 @@ namespace Query.Write
                 FailureOrigin = ySagaStep.FailureOrigin,
                 FailureRetryable = ySagaStep.FailureRetryable,
                 FailureCode = ySagaStep.FailureCode,
+                DiagnosticSessionId = ySagaStep.DiagnosticSessionId,
+                DiagnosticPolicyRevision = ySagaStep.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = ySagaStep.DiagnosticStartedAtUtc,
             };
             return new QueryModel(this.Query, this.Parameters);
         }
         public QueryModel UpdateySagaStepQuery(IySagaStepEntity ySagaStep)
         {
-            this.Query = $@" UPDATE [ySagaStep] SET [SagaId] = @SagaId, [StepKey] = @StepKey, [IndexOrder] = @IndexOrder, [CorrelationId] = @CorrelationId, [Status] = @Status, [ExecutionCount] = @ExecutionCount, [LastExecutionAt] = @LastExecutionAt, [CompletedAt] = @CompletedAt, [ErrorMessage] = @ErrorMessage, [Payload] = @Payload, [RetryCount] = @RetryCount, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [Changed] = @Changed, [UserId] = @UserId, [FailureNature] = @FailureNature, [FailureTransience] = @FailureTransience, [FailureOrigin] = @FailureOrigin, [FailureRetryable] = @FailureRetryable, [FailureCode] = @FailureCode WHERE [Id] = @Id ";
+            this.Query = $@" UPDATE [ySagaStep] SET [SagaId] = @SagaId, [StepKey] = @StepKey, [IndexOrder] = @IndexOrder, [CorrelationId] = @CorrelationId, [Status] = @Status, [ExecutionCount] = @ExecutionCount, [LastExecutionAt] = @LastExecutionAt, [CompletedAt] = @CompletedAt, [ErrorMessage] = @ErrorMessage, [Payload] = @Payload, [RetryCount] = @RetryCount, [RootOperationId] = @RootOperationId, [OperationId] = @OperationId, [ExecutionId] = @ExecutionId, [CausationId] = @CausationId, [Changed] = @Changed, [UserId] = @UserId, [FailureNature] = @FailureNature, [FailureTransience] = @FailureTransience, [FailureOrigin] = @FailureOrigin, [FailureRetryable] = @FailureRetryable, [FailureCode] = @FailureCode, [DiagnosticSessionId] = @DiagnosticSessionId, [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision, [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
             this.Parameters = new
             {
                 SagaId = ySagaStep.SagaId,
@@ -88,6 +91,9 @@ namespace Query.Write
                 FailureOrigin = ySagaStep.FailureOrigin,
                 FailureRetryable = ySagaStep.FailureRetryable,
                 FailureCode = ySagaStep.FailureCode,
+                DiagnosticSessionId = ySagaStep.DiagnosticSessionId,
+                DiagnosticPolicyRevision = ySagaStep.DiagnosticPolicyRevision,
+                DiagnosticStartedAtUtc = ySagaStep.DiagnosticStartedAtUtc,
                 Id = ySagaStep.Id,
             };
             return new QueryModel(this.Query, this.Parameters);
@@ -338,6 +344,36 @@ namespace Query.Write
             this.Parameters = new
             {
                 FailureCode = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticSessionId(int id, string value)
+        {
+            this.Query = $@" UPDATE [ySagaStep] SET [DiagnosticSessionId] = @DiagnosticSessionId WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticSessionId = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticPolicyRevision(int id, string value)
+        {
+            this.Query = $@" UPDATE [ySagaStep] SET [DiagnosticPolicyRevision] = @DiagnosticPolicyRevision WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticPolicyRevision = value,
+                Id = id,
+            };
+            return new QueryModel(this.Query, this.Parameters);
+        }
+        public QueryModel UpdateDiagnosticStartedAtUtc(int id, DateTime value)
+        {
+            this.Query = $@" UPDATE [ySagaStep] SET [DiagnosticStartedAtUtc] = @DiagnosticStartedAtUtc WHERE [Id] = @Id ";
+            this.Parameters = new
+            {
+                DiagnosticStartedAtUtc = value,
                 Id = id,
             };
             return new QueryModel(this.Query, this.Parameters);

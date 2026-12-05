@@ -1,0 +1,395 @@
+[
+  {
+    "name": "central-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+      "--filter",
+      "FullyQualifiedName~SupportDiagnosticTests|FullyQualifiedName~HelpSupportTests",
+      "--logger",
+      "trx;LogFileName=central-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "  Failed Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticTests.Normal_policy_evaluation_does_not_allocate_or_scan_explicit_sessions [93 ms]",
+      "  Error Message:"
+    ],
+    "warnings": 122,
+    "testCounters": {
+      "total": "19",
+      "executed": "19",
+      "passed": "18",
+      "failed": "1",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "shared-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/Yeshua.CQRS.Infrastructure.Shared.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~DiagnosticPolicyUpdaterTests|FullyQualifiedName~DiagnosticPropagationTests|FullyQualifiedName~OperationalEvidencePublisherTests|FullyQualifiedName~OperationalMetricsTests",
+      "--logger",
+      "trx;LogFileName=shared-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "  Failed Absent_session_does_not_allocate_per_execution [26 ms]",
+      "  Error Message:",
+      "  Failed Saga_step_and_queue_envelope_keep_the_admitted_session_across_serialization [73 ms]",
+      "  Error Message:"
+    ],
+    "warnings": 0,
+    "testCounters": {
+      "total": "42",
+      "executed": "42",
+      "passed": "40",
+      "failed": "2",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "http-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/Yeshua.CQRS.Infrastructure.Shared.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~DiagnosticHttpEdgeTests",
+      "--logger",
+      "trx;LogFileName=http-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "3",
+      "executed": "3",
+      "passed": "3",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "application-regression",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Tests.Application/Yeshua.CQRS.Tests.Application.csproj",
+      "--filter",
+      "FullyQualifiedName~Operational|FullyQualifiedName~SagaUsageRights|FullyQualifiedName~WorkerCycle",
+      "--logger",
+      "trx;LogFileName=application-regression.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 1,
+    "testCounters": {
+      "total": "56",
+      "executed": "56",
+      "passed": "56",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "engine-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~OperationalEvidenceGenerationTests|FullyQualifiedName~SagaQueueGenerationTests|FullyQualifiedName~RuntimeIdentityGenerationTests|FullyQualifiedName~InternalEntityGenerationTests",
+      "--logger",
+      "trx;LogFileName=engine-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 352,
+    "testCounters": {
+      "total": "36",
+      "executed": "36",
+      "passed": "36",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "central-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Yeshua.Central.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 16
+  },
+  {
+    "name": "central-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "clinica-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Yeshua.Clinica.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Yeshua.Clinica.CQRS.Infrastructure.Api.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Yeshua.Clinica.CQRS.Infrastructure.Api.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "clinica-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Yeshua.Clinica.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Yeshua.Clinica.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Yeshua.Clinica.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "aps-adm-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Yeshua.APS.ADM.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Yeshua.APS.ADM.CQRS.Infrastructure.Api.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Yeshua.APS.ADM.CQRS.Infrastructure.Api.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "aps-adm-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Yeshua.APS.ADM.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Yeshua.APS.ADM.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Yeshua.APS.ADM.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "fiscal-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Yeshua.Fiscal.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Yeshua.Fiscal.CQRS.Infrastructure.Api.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Yeshua.Fiscal.CQRS.Infrastructure.Api.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "fiscal-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Yeshua.Fiscal.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Yeshua.Fiscal.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Yeshua.Fiscal.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "memorias-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Yeshua.Memorias.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Yeshua.Memorias.CQRS.Infrastructure.Api.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Yeshua.Memorias.CQRS.Infrastructure.Api.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "memorias-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Yeshua.Memorias.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Yeshua.Memorias.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Yeshua.Memorias.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "presenca-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Yeshua.Presenca.CQRS.Infrastructure.Api.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Yeshua.Presenca.CQRS.Infrastructure.Api.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Yeshua.Presenca.CQRS.Infrastructure.Api.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "presenca-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Yeshua.Presenca.CQRS.Infrastructure.Worker.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Yeshua.Presenca.CQRS.Infrastructure.Worker.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Yeshua.Presenca.CQRS.Infrastructure.Worker.csproj]"
+    ],
+    "warnings": 0
+  },
+  {
+    "name": "central-front-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj",
+      "--nologo",
+      "--no-restore"
+    ],
+    "exitCode": 1,
+    "errors": [
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj]",
+      "/usr/share/dotnet/sdk/8.0.428/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj]"
+    ],
+    "warnings": 0
+  }
+]

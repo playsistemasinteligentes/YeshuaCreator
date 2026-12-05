@@ -46,6 +46,9 @@
             public const ulong FailureOrigin = 1UL << 23;
             public const ulong FailureRetryable = 1UL << 24;
             public const ulong FailureCode = 1UL << 25;
+            public const ulong DiagnosticSessionId = 1UL << 26;
+            public const ulong DiagnosticPolicyRevision = 1UL << 27;
+            public const ulong DiagnosticStartedAtUtc = 1UL << 28;
         }
 
         public static class ySagaStepOperationalFields
@@ -76,6 +79,9 @@
             public const Dominio.Operational.OperationalDataClassification FailureOrigin = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification FailureRetryable = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification FailureCode = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticSessionId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticPolicyRevision = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticStartedAtUtc = Dominio.Operational.OperationalDataClassification.Internal;
         }
 
         public partial class ySagaStepDecorator : IySagaStepEntity
@@ -460,6 +466,48 @@
                                                 _inner.FailureCode = value;
                                                 if ((_trackingMask & ySagaStepTrackingFields.FailureCode) != 0UL)
                                                     _logger.DomainValueChanged("ySagaStep", "FailureCode", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaStepOperationalFields.FailureCode, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public string? DiagnosticSessionId
+                                    {
+                                        get => _inner.DiagnosticSessionId;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticSessionId != value)
+                                            {
+                                                _inner.DiagnosticSessionId = value;
+                                                if ((_trackingMask & ySagaStepTrackingFields.DiagnosticSessionId) != 0UL)
+                                                    _logger.DomainValueChanged("ySagaStep", "DiagnosticSessionId", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaStepOperationalFields.DiagnosticSessionId, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public string? DiagnosticPolicyRevision
+                                    {
+                                        get => _inner.DiagnosticPolicyRevision;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticPolicyRevision != value)
+                                            {
+                                                _inner.DiagnosticPolicyRevision = value;
+                                                if ((_trackingMask & ySagaStepTrackingFields.DiagnosticPolicyRevision) != 0UL)
+                                                    _logger.DomainValueChanged("ySagaStep", "DiagnosticPolicyRevision", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaStepOperationalFields.DiagnosticPolicyRevision, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public DateTime? DiagnosticStartedAtUtc
+                                    {
+                                        get => _inner.DiagnosticStartedAtUtc;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticStartedAtUtc != value)
+                                            {
+                                                _inner.DiagnosticStartedAtUtc = value;
+                                                if ((_trackingMask & ySagaStepTrackingFields.DiagnosticStartedAtUtc) != 0UL)
+                                                    _logger.DomainValueChanged("ySagaStep", "DiagnosticStartedAtUtc", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ySagaStepOperationalFields.DiagnosticStartedAtUtc, _trackingExecutionIdentity);
                                             }
                                         }
                                     }

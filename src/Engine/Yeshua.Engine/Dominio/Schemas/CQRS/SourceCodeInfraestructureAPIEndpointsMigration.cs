@@ -53,6 +53,7 @@ namespace Dominio.Schemas.CQRS
             AppendYeshuaModuleIngressDeclarations(sb);
             sb.AppendLine("public static void MapEndpoints(this WebApplication app)");
             sb.AppendLine("{");
+            sb.AppendLine("app.MapYeshuaDiagnosticReadiness(requiresWorker: " + (_migration.UseCaseGroup.Any(group => group.UseCaseSubGroup.Any(sub => sub.Saga.Any())) ? "true" : "false") + ");");
 
             sb.AppendLine($"app.MapGet(\"{getPrefixo()}/operational/identity\", ([FromServices] IRuntimeIdentityProvider identityProvider) =>");
             sb.AppendLine("    Results.Ok(identityProvider.Current))");
@@ -81,8 +82,8 @@ namespace Dominio.Schemas.CQRS
             sb.AppendLine("    .AllowAnonymous();");
             sb.AppendLine("");
 
-            sb.AppendLine($"app.MapGet(\"{getPrefixo()}/operational/logging-policy\", ([FromServices] Yeshua.Generated.OperationalControl.IOperationalLoggingPolicyAccessor policyAccessor) =>");
-            sb.AppendLine("    Results.Ok(policyAccessor.Current))");
+            sb.AppendLine($"app.MapGet(\"{getPrefixo()}/operational/logging-policy\", ([FromServices] Yeshua.Generated.OperationalControl.IOperationalLoggingPolicyAccessor policyAccessor, HttpContext http) =>");
+            sb.AppendLine("    Results.Ok(policyAccessor.ForSynchronization(DiagnosticWorkerReadiness.IsVerifiedWorkerRequest(http))))");
             sb.AppendLine("    .AllowAnonymous();");
             sb.AppendLine("");
 
@@ -658,7 +659,7 @@ namespace Dominio.Schemas.CQRS
             sb.AppendLine("    string? RootOperationId,");
             sb.AppendLine("    string? OperationId,");
             sb.AppendLine("    string? ExecutionId,");
-            sb.AppendLine("    string? CausationId);");
+            sb.AppendLine("    string? CausationId, Dominio.Operational.DiagnosticRequest? Diagnostic = null);");
             sb.AppendLine("");
         }
 
@@ -731,7 +732,7 @@ namespace Dominio.Schemas.CQRS
             sb.AppendLine("        envelope.RootOperationId,");
             sb.AppendLine("        envelope.OperationId,");
             sb.AppendLine("        envelope.ExecutionId,");
-            sb.AppendLine("        envelope.CausationId);");
+            sb.AppendLine("        envelope.CausationId, envelope.Diagnostic);");
             sb.AppendLine("    using var executionScope = string.IsNullOrWhiteSpace(parentIdentity.RootOperationId)");
             sb.AppendLine("        ? executionContext.BeginOperationalExecution(\"Inbox.YeshuaModuleEvent\")");
             sb.AppendLine("        : executionContext.BeginOperationalExecution(parentIdentity, \"Inbox.YeshuaModuleEvent\");");
