@@ -1,0 +1,83 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "normal path performs only its business request and sends no diagnostic header",
+      "passed": true
+    },
+    {
+      "name": "review preview bytes match the server image contract",
+      "passed": true
+    },
+    {
+      "name": "partial readiness identifies Tempo and prevents demonstration",
+      "passed": true
+    },
+    {
+      "name": "HTTP 200 and the hidden visual result are captured with an explicit semantic cause",
+      "passed": true
+    },
+    {
+      "name": "sanitized structural snapshot excludes NeverCapture fields and all original pixels/values",
+      "passed": true
+    },
+    {
+      "name": "optional sanitized image requires preview and explicit human approval",
+      "passed": true
+    },
+    {
+      "name": "SPA navigation remains correlated in the same tab",
+      "passed": true
+    },
+    {
+      "name": "a popup with cloned sessionStorage cannot acquire the originating tab diagnostic lock",
+      "passed": true
+    },
+    {
+      "name": "session survives reload and is absent from a separate tab",
+      "passed": true
+    },
+    {
+      "name": "global errors and rejections are codes only",
+      "passed": true
+    },
+    {
+      "name": "capture failure preserves HTTP 200 and the application action result",
+      "passed": true
+    },
+    {
+      "name": "a synchronous context-provider failure also preserves the application result",
+      "passed": true
+    },
+    {
+      "name": "ticket navigation opens session evidence and per-request Loki/Tempo correlation",
+      "passed": true
+    },
+    {
+      "name": "draining keeps the admitted request and does not admit new actions or requests",
+      "passed": true
+    },
+    {
+      "name": "no DOM values, request data, query strings, credentials or raw errors enter events",
+      "passed": true
+    },
+    {
+      "name": "expiry stops admission while preserving the same ticket for evidence consultation",
+      "passed": true
+    },
+    {
+      "name": "actor switch clears the prior diagnostic state and private evidence dialog",
+      "passed": true
+    },
+    {
+      "name": "missing tab-isolation capability never advertises readiness or creates a diagnostic session",
+      "passed": true
+    },
+    {
+      "name": "a stalled diagnostic request times out and releases the dialog without blocking the application",
+      "passed": true
+    }
+  ],
+  "eventCount": 15
+}

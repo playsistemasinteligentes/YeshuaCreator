@@ -1,0 +1,201 @@
+{
+  "baseHead": "bed9d769b4812b4dd34b675fad1f4bcb38be44e6",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "05afd7593d3457d193c4c98e91c3f55322b63a37a70e147d034174cce29778d8",
+      "sizeBytes": 210479
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/PR_DRAFT.md",
+      "sha256": "f9dcbd0d888985133dba271d85363bf6818102683612d6605823546acc8a9bbc",
+      "sizeBytes": 1944
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/VALIDATION.md",
+      "sha256": "166cc7cfdf4ca57e51967c3ec7494cdf7520e97d9e379ea9bfabd045de61c198",
+      "sizeBytes": 6658
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-alias-readonly.json",
+      "sha256": "4680a5e9d05473fba97346ba5751ea8d7d98c754c9e63d0aec71cb1911eaa3cf",
+      "sizeBytes": 1089
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-api-build.txt",
+      "sha256": "5529a026ab6b05600280be5c76135d1d032a8e5eead70a86ad409c44321e1b2a",
+      "sizeBytes": 132799
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-diagnostic-tests.trx",
+      "sha256": "a3098087d4913cefaa902bc30ac6db59bfcce53c5d56bf86dd2dc49b2bbc8a86",
+      "sizeBytes": 100643
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-diagnostic-tests.txt",
+      "sha256": "5ce165a842567d6d2c8874c1282823fd15a5d90ff8b991e4cc2db3caaf1c23d8",
+      "sizeBytes": 6507
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-final.trx",
+      "sha256": "9cfd20f1f4b471c7dffa593a99abb851217f30a4160280dea428d73bd2048617",
+      "sizeBytes": 102459
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-final.txt",
+      "sha256": "e42fd4b931d1cc6914241be3d777581750e849b42da709828daca7864903bfa9",
+      "sizeBytes": 2007
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-front-build.txt",
+      "sha256": "92f74107d62e42dce4191f33580fc4e97d1d477f4998a6f068dacbcce3034882",
+      "sizeBytes": 379
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-ledger-readonly.json",
+      "sha256": "b26334224f9010cb28359325f89452aae6b94cdf58c5fd7c715e656714857740",
+      "sizeBytes": 1151
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/central-worker-build.txt",
+      "sha256": "de3e791c1458b433dd998421fb432c80242f257899ff55fb4653ebd5d4dd81af",
+      "sizeBytes": 2533
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/changed-files.json",
+      "sha256": null,
+      "sizeBytes": null
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/engine-final.trx",
+      "sha256": "7656ba4f212cab4a35d414c05550ba562ef42bad3b3fcd915179bd972fb29fd3",
+      "sizeBytes": 54940
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/engine-final.txt",
+      "sha256": "6e4d9dab436e8835fcb213645d2688b05112ce968b0dd0a9d11fa8f3af2db964",
+      "sizeBytes": 701
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/engine-migration-tests.trx",
+      "sha256": "729dea967ab27628eadc421d97f90f47b641bc5d6437cfcf5e5983529721f137",
+      "sizeBytes": 24701
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/engine-migration-tests.txt",
+      "sha256": "433b0261a126cd9f4954769b02ebf4de49cd457dac5c54c73eb2adf7df4a014f",
+      "sizeBytes": 6737
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/front-diagnostic.json",
+      "sha256": "7a17a2dcd496b669524fe38aa3022d7f23324f385df9fb5d0f157097cfebd332",
+      "sizeBytes": 2449
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/front-diagnostic.txt",
+      "sha256": "109d1b704cfa5399dd132eaf7aba150edcb89c989568dcaf5355462f8905523f",
+      "sizeBytes": 58
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/front-unit.txt",
+      "sha256": "20c98dae7f34087c63e2c030153161b61147c8515569ba41c21f7627eecf7335",
+      "sizeBytes": 6369
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/loki-tempo-readonly.trx",
+      "sha256": "f57cc78415468cecf64d6504743b842f1c2c27c7754abe6048b3c6198e817067",
+      "sizeBytes": 3380
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/loki-tempo-readonly.txt",
+      "sha256": "542fa376e70c9c3eec6552c6c6f1573a3f889ce050c4e2e3d44eecc7cd14eb2b",
+      "sizeBytes": 787
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/pr-105-readonly.json",
+      "sha256": "06d24832923732f6731282df95b6eb1a8da63b5928e7bd033030e3ede42550a9",
+      "sizeBytes": 2057
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/result-summary.json",
+      "sha256": "402cb1f64ff0cfc20b19febb6dc5fceb1368e935c91528a325e8854a80f4c134",
+      "sizeBytes": 7847
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/sql-dsl-gerado-revisao.sql",
+      "sha256": "3d5ede2b94d4e5d50cf02dd8a2e0b26c95ac1c66f7e7455a6dffe114190b124e",
+      "sizeBytes": 3242
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/studio-central-build.txt",
+      "sha256": "8ee3aa89481b1208c2492c8f11f75ebb8e1a8670a3afeb90f70ed4d1cf19c6d6",
+      "sizeBytes": 352671
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/support-migration-review.trx",
+      "sha256": "7190ebfbb2a05c9cdca14aae92e35621d0bddc8f5bf3ee98f8f3d7ddb44cc382",
+      "sizeBytes": 5848
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/support-migration-review.txt",
+      "sha256": "89920c74c0d60c391ff58fa452a3fb3fa8a162bb67dbae35fdde8d813d1df30c",
+      "sizeBytes": 6910
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/verification.json",
+      "sha256": "76aebb643e0df7fa04789ea996a86a3b176ea82713c8d3cb6dd7111352f054db",
+      "sizeBytes": 2600
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition-initial-failure.trx",
+      "sha256": "d485134ad9b43e20e4560713433a837ec0e8240ea3beb4437def55fb2c764ad5",
+      "sizeBytes": 21978
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition-initial-failure.txt",
+      "sha256": "5557ffd0fdbb11e8ad5428edac552037f5ba4c8ab79d0a2b8d952a5e1b1dde15",
+      "sizeBytes": 14579
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition-missing-storage.trx",
+      "sha256": "5f0dd42edbfe1e64f93ae68ac2e13a64335f1a91dfbd5262b8ad4ed32e7ff6e3",
+      "sizeBytes": 20304
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition-missing-storage.txt",
+      "sha256": "2616031595740f8e3d95923bd1342e120737e6b33edd0c3b4b90f138ebb72df7",
+      "sizeBytes": 13772
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition.trx",
+      "sha256": "78532af08de62313a19b1f60481e1f6f8a14f9154438fdfa099954f43aa3f149",
+      "sizeBytes": 3464
+    },
+    {
+      "path": "docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition.txt",
+      "sha256": "9a3d50b7d135796d550018f1be95f74a166e87392e12cddad84e061b1dc92e77",
+      "sizeBytes": 5917
+    },
+    {
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticWorkerCompositionTests.cs",
+      "sha256": "1250924241e50705c162696798b97a813744bcfaca5ec3836170c0e315331de3",
+      "sizeBytes": 1805
+    },
+    {
+      "path": "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+      "sha256": "d3aa39db1bfdbd4f2259154cb8341face8290f6d4cb34bc3c444c0b00fcc5e7b",
+      "sizeBytes": 1725
+    },
+    {
+      "path": "tests/Engine/Yeshua.Engine.Tests/SupportDiagnosticMigrationTests.cs",
+      "sha256": "29746d7990d20cc4b886508e2d898e21f890e14c357ff07ab0a1d4be96a0671a",
+      "sizeBytes": 2857
+    },
+    {
+      "path": "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+      "sha256": "b62584c5e8575f83115e82c16bbc527b0de26c93f86e56f53eeefb14430da585",
+      "sizeBytes": 1219
+    }
+  ],
+  "note": "Inventory does not hash itself; SHA-256 is a content hash, not a Git commit."
+}

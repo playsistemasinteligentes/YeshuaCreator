@@ -1,0 +1,76 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Yeshua.CQRS.Tests.Integration.Api.TestKit -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.CQRS.Tests.Integration.Api.TestKit/bin/Debug/net8.0/Yeshua.CQRS.Tests.Integration.Api.TestKit.dll
+  Yeshua.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.CQRS.Domain/bin/Debug/net8.0/Yeshua.CQRS.Domain.dll
+  Yeshua.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.Central.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.Central.CQRS.Domain/bin/Debug/net8.0/Yeshua.Central.CQRS.Domain.dll
+  Yeshua.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.CQRS.Application.Command.dll
+  Yeshua.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.CQRS.Infrastructure.Shared.dll
+  Yeshua.Central.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.Central.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.Central.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.Central.CQRS.Application.Command.dll
+  Yeshua.Central.CQRS.Infrastructure.RepositoryRead -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.RepositoryRead.dll
+  Yeshua.Central.CQRS.Infrastructure.RepositoryWrite -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite.dll
+  Yeshua.Central.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.Shared.dll
+  Yeshua.Central.CQRS.Infrastructure.Worker -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.Worker.dll
+/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/WalletSqlTests.cs(61,30): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj]
+/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/WalletSqlTests.cs(68,35): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj]
+/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/WalletSqlTests.cs(77,32): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj]
+/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/CommercialBillingTests.cs(31,21): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj]
+  Yeshua.Central.CQRS.Tests.Integration.Api.Smoke -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/bin/Debug/net8.0/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.dll
+Test run for /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/bin/Debug/net8.0/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:04.93]     Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker [FAIL]
+  Failed Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker [4 s]
+  Error Message:
+   System.Collections.Generic.KeyNotFoundException : The given key 'Disk' was not present in the dictionary.
+  Stack Trace:
+     at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at Shered.Patterns.FileStore.DiskStorageProvider..ctor(IOptions`1 options) in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/Patterns/FileStore/DiskStorageProvider.cs:line 19
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitIEnumerable(IEnumerableCallSite enumerableCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitDisposeCache(ServiceCallSite transientCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitDisposeCache(ServiceCallSite transientCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitDisposeCache(ServiceCallSite transientCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.<>c__DisplayClass2_0.<RealizeService>b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker() in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticWorkerCompositionTests.cs:line 27
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+WARNING: Overwriting results file: /workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition.trx
+Results File: /workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209/worker-composition.trx
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 4 s - Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.dll (net8.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

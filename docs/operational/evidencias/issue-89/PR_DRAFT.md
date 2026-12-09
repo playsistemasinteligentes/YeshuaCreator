@@ -1,34 +1,29 @@
-A Ajuda prepara uma sessão D2 vinculada ao chamado e confirma prontidão antes da
-reprodução. O Front compartilhado mantém a coleta na aba, registra admissão e
-resultado do HTTP e liga ações, resultado visual, logs e traces. Web Locks impede
-uma aba copiada de reutilizar a sessão. Polling, autorização e caminho normal
-permanecem preservados.
+A Ajuda prepara sessão D2 vinculada ao chamado e libera a reprodução após
+prontidão. O Front compartilhado registra ações, admissão e resultado HTTP e
+liga a linha do tempo a logs/traces. Web Locks protege a sessão contra cópia
+entre abas. A atualização online, propagação assíncrona, drenagem e polling
+existente usam as bordas Engine/Shared e a saga normal.
 
-A consolidação limita headers/corpo e tempo total do cliente Loki/Tempo, verifica
-cada identidade e tupla causal, informa chamadas sem fim e lacunas assíncronas e
-reclassifica manifestos antigos sem prova de cobertura. Narração revisada após a
-consolidação atualiza a referência privada. A fase enriquecida inclui snapshot
-estrutural sanitizado, imagem derivada com revisão/aprovação e prazo, classificação
-baseada em evidências e navegação chamado → coleta → evento → correlação.
-NeverCapture permanece excluído; não copia áudio/transcrição, logs ou spans.
+A consolidação limita headers/corpo, valida ator/tenant/sessão/revisão e verifica
+as tuplas por chamada em Loki/Tempo. A narração revisada após consolidação atualiza
+a referência privada. O pacote também inclui snapshot estrutural sanitizado,
+imagem derivada com revisão explícita e prazo, classificação baseada em
+observações e navegação pelo chamado. NeverCapture prevalece.
 
-Refs #89. Entrega integral **ainda não homologada**: leitura somente de metadata
-confirmou que YESHUA_CENTRAL não possui o schema diagnóstico. Nenhuma migration,
-deploy, escrita de negócio ou publicação no broker foi executada. SQL/broker e
-browser live exigem escopo e ativação autorizados; seus skips não são aprovação.
-GETs filtrados aos Loki/Tempo reais via cliente concreto passaram, sem inserir
-telemetria; não comprovam a cadeia da revisão.
+Refs #89. **Aceite integral e cadeia real ainda pendentes.** O operador autorizou
+a migration exclusivamente em homologação, após confirmação do destino. O alias
+Central observado ainda não foi identificado como homologação; nenhuma migration,
+escrita SQL ou publicação de mensagem foi executada. Dois testes de infraestrutura
+permanecem skipped. GETs limitados a Loki/Tempo passaram sem inserção de dados;
+não comprovam ingestão e correlação reais. Não foi feito merge ou deploy.
 
-Refs #38. Investigação anterior preservada, inconclusiva por acesso privado
-negado aos originais/chunks 5/6. Nenhum áudio privado foi divulgado ou acessado
-nesta retomada; sem contorno de permissões ou correção especulativa.
+Refs #38. A investigação permanece inconclusiva: acesso aos originais/chunks
+5 e 6 foi negado. Os dados anteriores foram preservados, sem contornar permissões
+ou divulgar áudio.
 
-Validação e matriz: docs/operational/evidencias/issue-89/continuation/VALIDATION.md.
-Comandos, contadores finais, falhas intermediárias corrigidas, inventário e hashes
-em verification.json, front-verification.json, result-summary.json e changed-files.json
-na mesma pasta. Exportação nativa confirmou os três novos Commands autenticados.
-
-Reutilizar PR #105 (aberto/draft e head 6ecbcccfbbe9999419d890ad9812193fc44cfdb9
-verificados na retomada), sem criar outra PR com o mesmo diff. A publicação deste
-incremento pelo aplicativo e seu novo SHA precisam ser verificados depois do turno.
-Entrega parcial; manter as issues abertas. Sem merge ou deploy.
+Validação e matriz: docs/operational/evidencias/issue-89/homologacao-20261209/VALIDATION.md.
+Builds Studio/API/Worker/Front passaram; revisão offline das migrations passou;
+testes Central, Engine, Node e Chromium estão documentados com falhas iniciais
+da fixture e skips. O PR #105 estava aberto/draft no head remoto
+`bed9d769b4812b4dd34b675fad1f4bcb38be44e6`, sem checks publicados. A publicação
+pelo aplicativo das alterações posteriores àquele head ainda requer verificação.

@@ -1,0 +1,252 @@
+{
+  "recordedAtUtc": "2026-12-09T09:56:51.734942+00:00",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "head": "bed9d769b4812b4dd34b675fad1f4bcb38be44e6",
+  "migration": "NOT APPLIED: staging server/database not identified, no verified write profile",
+  "realIntegration": "NOT EXECUTED: target, actor, tenant, ticket, deployment and broker scope unavailable",
+  "noMergeOrDeploy": true,
+  "issue38": "blocked by private audio permission; not accessed",
+  "remotePR": {
+    "collectedAtUtc": "2026-12-09T09:51:16.197719+00:00",
+    "url": "https://github.com/playsistemasinteligentes/YeshuaCreator/pull/105",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head": "bed9d769b4812b4dd34b675fad1f4bcb38be44e6",
+    "headRef": "codex/task-f8731e06221442f4849a652323d7c4b5",
+    "base": "7a72df35a8a7de62bf702ecee0252d8f01cd608b",
+    "mergeable": true,
+    "mergeableState": "clean",
+    "checks": 0,
+    "checkRuns": [],
+    "status": "pending",
+    "statuses": 0,
+    "reviews": []
+  },
+  "buildAndSuiteRuns": [
+    {
+      "name": "studio-central-build",
+      "command": [
+        "dotnet",
+        "build",
+        "src/Studio/Yeshua.Studio.Central/Yeshua.Studio.Central.csproj",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 17.75,
+      "errors": [],
+      "warnings": 902
+    },
+    {
+      "name": "central-api-build",
+      "command": [
+        "dotnet",
+        "build",
+        "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Yeshua.Central.CQRS.Infrastructure.Api.csproj",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 47.81,
+      "errors": [],
+      "warnings": 260
+    },
+    {
+      "name": "central-worker-build",
+      "command": [
+        "dotnet",
+        "build",
+        "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 11.31,
+      "errors": [],
+      "warnings": 0
+    },
+    {
+      "name": "central-front-build",
+      "command": [
+        "dotnet",
+        "build",
+        "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 4.01,
+      "errors": [],
+      "warnings": 0
+    },
+    {
+      "name": "engine-migration-tests",
+      "command": [
+        "dotnet",
+        "test",
+        "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+        "--filter",
+        "FullyQualifiedName~Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence|FullyQualifiedName~InternalEntityGenerationTests|FullyQualifiedName~CentralWalletMigrationTests",
+        "--logger",
+        "trx;LogFileName=engine-migration-tests.trx",
+        "--results-directory",
+        "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 12.52,
+      "errors": [],
+      "warnings": 18
+    },
+    {
+      "name": "central-diagnostic-tests",
+      "command": [
+        "dotnet",
+        "test",
+        "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+        "--filter",
+        "FullyQualifiedName~SupportDiagnostic|FullyQualifiedName~HelpSupportTests",
+        "--logger",
+        "trx;LogFileName=central-diagnostic-tests.trx",
+        "--results-directory",
+        "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209",
+        "--nologo"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 21.98,
+      "errors": [],
+      "warnings": 4
+    }
+  ],
+  "testOutcomes": {
+    "engine-migration-tests": {
+      "Passed": 18
+    },
+    "support-migration-review": {
+      "Passed": 1
+    },
+    "central-final": {
+      "Passed": 38,
+      "NotExecuted": 3
+    },
+    "worker-composition": {
+      "Passed": 1
+    },
+    "loki-tempo-readonly": {
+      "Passed": 1
+    },
+    "engine-final": {
+      "Passed": 38
+    }
+  },
+  "browserDiagnostic": {
+    "passed": 19,
+    "failed": 0,
+    "results": [
+      {
+        "name": "normal path performs only its business request and sends no diagnostic header",
+        "passed": true
+      },
+      {
+        "name": "review preview bytes match the server image contract",
+        "passed": true
+      },
+      {
+        "name": "partial readiness identifies Tempo and prevents demonstration",
+        "passed": true
+      },
+      {
+        "name": "HTTP 200 and the hidden visual result are captured with an explicit semantic cause",
+        "passed": true
+      },
+      {
+        "name": "sanitized structural snapshot excludes NeverCapture fields and all original pixels/values",
+        "passed": true
+      },
+      {
+        "name": "optional sanitized image requires preview and explicit human approval",
+        "passed": true
+      },
+      {
+        "name": "SPA navigation remains correlated in the same tab",
+        "passed": true
+      },
+      {
+        "name": "a popup with cloned sessionStorage cannot acquire the originating tab diagnostic lock",
+        "passed": true
+      },
+      {
+        "name": "session survives reload and is absent from a separate tab",
+        "passed": true
+      },
+      {
+        "name": "global errors and rejections are codes only",
+        "passed": true
+      },
+      {
+        "name": "capture failure preserves HTTP 200 and the application action result",
+        "passed": true
+      },
+      {
+        "name": "a synchronous context-provider failure also preserves the application result",
+        "passed": true
+      },
+      {
+        "name": "ticket navigation opens session evidence and per-request Loki/Tempo correlation",
+        "passed": true
+      },
+      {
+        "name": "draining keeps the admitted request and does not admit new actions or requests",
+        "passed": true
+      },
+      {
+        "name": "no DOM values, request data, query strings, credentials or raw errors enter events",
+        "passed": true
+      },
+      {
+        "name": "expiry stops admission while preserving the same ticket for evidence consultation",
+        "passed": true
+      },
+      {
+        "name": "actor switch clears the prior diagnostic state and private evidence dialog",
+        "passed": true
+      },
+      {
+        "name": "missing tab-isolation capability never advertises readiness or creates a diagnostic session",
+        "passed": true
+      },
+      {
+        "name": "a stalled diagnostic request times out and releases the dialog without blocking the application",
+        "passed": true
+      }
+    ],
+    "eventCount": 15
+  },
+  "nodeTests": "30 passed",
+  "intermediateFailures": [
+    "worker-composition-initial-failure: test fixture lacked YeshuaProcessing:Scope",
+    "worker-composition-missing-storage: test fixture lacked Disk storage provider; both corrected in synthetic fixture"
+  ],
+  "liveTelemetry": "read-only Loki/Tempo query for synthetic empty session passed; no ingestion",
+  "notes": [
+    "Current remote PR body is stale; local PR_DRAFT prepares correction, remote update after turn is unverified.",
+    "Current PR checks: zero, aggregate pending; no CI pass established."
+  ],
+  "counts": {
+    "central": {
+      "passed": 38,
+      "skipped": 3
+    },
+    "engine": {
+      "passed": 38,
+      "skipped": 0
+    },
+    "lokiTempoReadonly": {
+      "passed": 1
+    },
+    "node": {
+      "passed": 30
+    },
+    "chromiumDiagnostic": {
+      "passed": 19
+    },
+    "warning": "Suite worker-composition and support-migration-review are included in final Central and Engine counts, respectively; do not add twice."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "Central",
+  "executedAtUtc": "2026-12-09T09:54:14.7300143+00:00",
+  "elapsedMilliseconds": 34,
+  "rowCount": 12,
+  "truncated": false,
+  "columns": [
+    {
+      "name": "ID",
+      "dataType": "int"
+    },
+    {
+      "name": "Migration",
+      "dataType": "varchar"
+    }
+  ],
+  "rows": [
+    {
+      "ID": -9,
+      "Migration": "S000009"
+    },
+    {
+      "ID": -8,
+      "Migration": "S000008"
+    },
+    {
+      "ID": -5,
+      "Migration": "S000005"
+    },
+    {
+      "ID": -4,
+      "Migration": "S000004"
+    },
+    {
+      "ID": -3,
+      "Migration": "S000003"
+    },
+    {
+      "ID": -2,
+      "Migration": "S000002"
+    },
+    {
+      "ID": -1,
+      "Migration": "S000001"
+    },
+    {
+      "ID": 1,
+      "Migration": "M000001"
+    },
+    {
+      "ID": 2,
+      "Migration": "M000002"
+    },
+    {
+      "ID": 3,
+      "Migration": "M000003"
+    },
+    {
+      "ID": 4,
+      "Migration": "M000004"
+    },
+    {
+      "ID": 5,
+      "Migration": "M000005"
+    }
+  ],
+  "warnings": [
+    "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+  ]
+}

@@ -46,6 +46,17 @@ Refinar este documento sempre que uma decisao arquitetural importante ficar mais
   e cadeia real ainda pendentes; matriz vigente em
   docs/operational/evidencias/issue-89/continuation/VALIDATION.md. #38 preservada.
 
+- Continuidade #89 em 09/12/2026: operador autorizou compilar e aplicar as
+  migrations somente no banco Central de homologacao, depois de confirmar destino
+  e ambiente. Nao aplicar em producao/ambiente incerto, nem fazer merge/deploy.
+  Alias Central observado aponta YESHUA_CENTRAL, sem evidencia independente de
+  homologacao; schema diagnostico ausente, nada aplicado. Studio database-only
+  pode criar banco e projetar autorizacao; conferir destinos e ledger antes de
+  executar. SQL gerado offline e teste de composicao real do Worker revisados.
+  Provas SQL/broker/Worker/Front/Loki/Tempo de ponta a ponta aguardam destino e
+  escopo autorizados. Evidencias: docs/operational/evidencias/issue-89/
+  homologacao-20261209/VALIDATION.md. #38 permanece pendente de acesso privado.
+
 - Encaminhamento de negocio: resolver a base da Central pelo mesmo catalogo
   revisado de aplicativos (em producao /apps/central/). Issuer OAuth identifica
   a autoridade de login, nao a base de rotas de negocio.

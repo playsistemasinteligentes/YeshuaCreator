@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Yeshua.Central.CQRS.Infrastructure.Front -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.Front.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.41

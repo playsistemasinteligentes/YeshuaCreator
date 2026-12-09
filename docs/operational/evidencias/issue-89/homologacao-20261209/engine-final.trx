@@ -1,0 +1,301 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="a207b07b-fbf2-454b-ace3-ffce06f7cea7" name="@36ee216ccea5 2026-12-09 09:56:28" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T09:56:28.1632208+00:00" queuing="2026-12-09T09:56:28.1632208+00:00" start="2026-12-09T09:56:27.2221734+00:00" finish="2026-12-09T09:56:28.4776147+00:00" />
+  <TestSettings name="default" id="ae0e7e81-14a5-4735-8aa4-4c6b204fdb18">
+    <Deployment runDeploymentRoot="_36ee216ccea5_2026-12-09_09_56_28" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="306286f1-b1ff-4287-b669-15307c8fcca2" testId="0501acb1-a657-c626-42e8-4c099d40372b" testName="InvalidDeclarationsAreRejected (missingOwner)" computerName="36ee216ccea5" duration="00:00:00.0016186" startTime="2026-12-09T09:56:28.0186719+00:00" endTime="2026-12-09T09:56:28.0236519+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="306286f1-b1ff-4287-b669-15307c8fcca2" />
+    <UnitTestResult executionId="c56a3230-22eb-463b-9838-1552c27cebc6" testId="b23f663a-f494-9453-caad-31343c574dee" testName="Wallet_evolution_reuses_existing_module_without_another_database_insert" computerName="36ee216ccea5" duration="00:00:00.0255662" startTime="2026-12-09T09:56:27.9318179+00:00" endTime="2026-12-09T09:56:27.9746879+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c56a3230-22eb-463b-9838-1552c27cebc6" />
+    <UnitTestResult executionId="3d95269e-a53f-4fd0-83e3-650e10f03377" testId="6c92dc36-95df-795e-8feb-230e7eb90c25" testName="Saga_repository_generation_uses_one_predicate_for_claim_and_health" computerName="36ee216ccea5" duration="00:00:00.0026905" startTime="2026-12-09T09:56:28.3484627+00:00" endTime="2026-12-09T09:56:28.3513989+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3d95269e-a53f-4fd0-83e3-650e10f03377" />
+    <UnitTestResult executionId="71261daa-3cd7-434e-b80b-90192135e8f3" testId="6299221b-7181-ad4d-feb1-fb4603993c3f" testName="GlobalTenantIdentityGenerationUsesExplicitKeyAndCentralSequence" computerName="36ee216ccea5" duration="00:00:00.0070869" startTime="2026-12-09T09:56:28.2990339+00:00" endTime="2026-12-09T09:56:28.3064097+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="71261daa-3cd7-434e-b80b-90192135e8f3" />
+    <UnitTestResult executionId="95684a91-fcd7-49ff-9a88-5b849baafd40" testId="6c697792-c225-345a-c03b-2e1e4e0abda4" testName="GlobalUserIdentityAllocatorIsGeneratedOnlyForCentral" computerName="36ee216ccea5" duration="00:00:00.0026957" startTime="2026-12-09T09:56:28.3065806+00:00" endTime="2026-12-09T09:56:28.3095302+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="95684a91-fcd7-49ff-9a88-5b849baafd40" />
+    <UnitTestResult executionId="0b43aa97-5e7d-45c6-a9df-09db387c047b" testId="8184701c-3c02-d552-305f-400188d262e6" testName="Transactional_saga_without_topology_has_no_queue_worker_source" computerName="36ee216ccea5" duration="00:00:00.0033526" startTime="2026-12-09T09:56:28.3447330+00:00" endTime="2026-12-09T09:56:28.3483671+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0b43aa97-5e7d-45c6-a9df-09db387c047b" />
+    <UnitTestResult executionId="7da0ba22-c76e-482b-b6f6-ab215ed1a528" testId="a0462113-5be6-1040-f830-08e0287a3727" testName="Sagas_without_queue_policy_do_not_generate_queue_transport_workers" computerName="36ee216ccea5" duration="00:00:00.0018938" startTime="2026-12-09T09:56:28.3423110+00:00" endTime="2026-12-09T09:56:28.3446461+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7da0ba22-c76e-482b-b6f6-ab215ed1a528" />
+    <UnitTestResult executionId="182d2670-4c35-41fa-9460-c18bf20022cd" testId="b3c97d55-6bb4-2cc9-c936-be8a2aa8f7f4" testName="OptionalOperationalIdentityIsCopiedByCrudAndPersistedByInsert" computerName="36ee216ccea5" duration="00:00:00.0018554" startTime="2026-12-09T09:56:28.3096091+00:00" endTime="2026-12-09T09:56:28.3116642+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="182d2670-4c35-41fa-9460-c18bf20022cd" />
+    <UnitTestResult executionId="392f7dcd-a2a2-41a9-9d76-2ed78df4c36a" testId="586c5fd1-21f6-085d-2294-acdbe492994c" testName="OperationalPolicyGenerationDoesNotExposeGlobalExecutionMode" computerName="36ee216ccea5" duration="00:00:00.0029111" startTime="2026-12-09T09:56:28.2309006+00:00" endTime="2026-12-09T09:56:28.2340194+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="392f7dcd-a2a2-41a9-9d76-2ed78df4c36a" />
+    <UnitTestResult executionId="49e6e1e1-906d-4b88-9bc8-39cfa09e4d61" testId="6f03af37-b294-5e3d-687a-190dd4613afa" testName="Generated_queue_workers_are_explicit_and_use_only_declared_queues" computerName="36ee216ccea5" duration="00:00:00.0151137" startTime="2026-12-09T09:56:28.3266610+00:00" endTime="2026-12-09T09:56:28.3422152+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="49e6e1e1-906d-4b88-9bc8-39cfa09e4d61" />
+    <UnitTestResult executionId="d4280a48-80fd-41f1-a71a-800f2fbff1ea" testId="084f61f4-cfcd-39a0-9895-10af6bce8a9b" testName="FileUploadEndpointUsesMultipartBinding" computerName="36ee216ccea5" duration="00:00:00.0222145" startTime="2026-12-09T09:56:28.2764576+00:00" endTime="2026-12-09T09:56:28.2989285+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d4280a48-80fd-41f1-a71a-800f2fbff1ea" />
+    <UnitTestResult executionId="c6a5150c-7f76-47b3-96a3-a974a0b7e797" testId="f3614501-70c0-9fe8-f436-a9eff866d245" testName="ClinicaGenerationCreatesRuntimeIdentityArtifactsAndBuildMetadata" computerName="36ee216ccea5" duration="00:00:00.0144719" startTime="2026-12-09T09:56:28.3117249+00:00" endTime="2026-12-09T09:56:28.3265683+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c6a5150c-7f76-47b3-96a3-a974a0b7e797" />
+    <UnitTestResult executionId="9698b800-7ad9-49e2-8442-0551754feb41" testId="d92fda33-6ca6-b464-6e0c-3ac23808c0f6" testName="ClassificationConventionUsesMetadataNamesAndExplicitOverrides" computerName="36ee216ccea5" duration="00:00:00.0020030" startTime="2026-12-09T09:56:28.2175853+00:00" endTime="2026-12-09T09:56:28.2200356+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9698b800-7ad9-49e2-8442-0551754feb41" />
+    <UnitTestResult executionId="7d8344f7-9079-413e-aa52-361530954e41" testId="46234c5f-1170-8855-ac9a-061c726bd38b" testName="InvalidDeclarationsAreRejected (customTab)" computerName="36ee216ccea5" duration="00:00:00.0015823" startTime="2026-12-09T09:56:28.0753341+00:00" endTime="2026-12-09T09:56:28.0791732+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7d8344f7-9079-413e-aa52-361530954e41" />
+    <UnitTestResult executionId="5a4563f5-b8c8-4bbc-a7a3-8d35a831c9e2" testId="12b91977-a866-76f8-20fd-8d53261a7695" testName="InternalEntityAndCommandHaveNoPublicEndpointsOrMenu" computerName="36ee216ccea5" duration="00:00:00.0566889" startTime="2026-12-09T09:56:28.0806329+00:00" endTime="2026-12-09T09:56:28.1375120+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5a4563f5-b8c8-4bbc-a7a3-8d35a831c9e2" />
+    <UnitTestResult executionId="eeb35534-b936-4eb7-830a-79d3ff59b413" testId="3f8997f6-7d20-082e-d4e6-dd88101c3572" testName="OwnerReceivesEntityDependencyOnceWithoutRepeatingAddEntity" computerName="36ee216ccea5" duration="00:00:00.0019231" startTime="2026-12-09T09:56:28.0164562+00:00" endTime="2026-12-09T09:56:28.0186187+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eeb35534-b936-4eb7-830a-79d3ff59b413" />
+    <UnitTestResult executionId="7a047e4d-1d41-4c35-b991-d728238b64ed" testId="510dc49c-aa45-82cf-5503-5706a0e1a3a6" testName="InvalidDeclarationsAreRejected (menu)" computerName="36ee216ccea5" duration="00:00:00.0003906" startTime="2026-12-09T09:56:28.0253477+00:00" endTime="2026-12-09T09:56:28.0258756+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a047e4d-1d41-4c35-b991-d728238b64ed" />
+    <UnitTestResult executionId="4ae0018c-8463-4d33-a231-d45863a9d391" testId="ac4d1512-2f80-1ef2-e690-447d1d10c696" testName="InvalidDeclarationsAreRejected (publicOwner)" computerName="36ee216ccea5" duration="00:00:00.0003119" startTime="2026-12-09T09:56:28.0237281+00:00" endTime="2026-12-09T09:56:28.0243012+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4ae0018c-8463-4d33-a231-d45863a9d391" />
+    <UnitTestResult executionId="481e41df-57c6-413d-b245-22bf9f49e1cd" testId="f154ab5a-b371-df0e-b70b-2422ee64baaf" testName="EntityDecoratorGeneratesStaticClassificationsWithoutReflection" computerName="36ee216ccea5" duration="00:00:00.0065500" startTime="2026-12-09T09:56:28.2239389+00:00" endTime="2026-12-09T09:56:28.2307497+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="481e41df-57c6-413d-b245-22bf9f49e1cd" />
+    <UnitTestResult executionId="d8880e25-0e6a-465c-8603-18807431a324" testId="fc69e42c-186c-3af7-b988-34125c9b1adf" testName="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" computerName="36ee216ccea5" duration="00:00:00.0075888" startTime="2026-12-09T09:56:28.3550468+00:00" endTime="2026-12-09T09:56:28.3649223+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d8880e25-0e6a-465c-8603-18807431a324">
+      <Output>
+        <StdOut>TestContext Messages:
+-- M000006: tabelas diagnosticas e suas FKs standard
+ CREATE TABLE [SessaoDiagnosticaChamado] ([Id] VARCHAR(32)  PRIMARY KEY  , [ChamadoId] VARCHAR(32)   NOT NULL, [EstadoJson] VARCHAR(MAX)   NULL, [TenantID] INT   NULL, [Deleted] BIT   NULL, [Changed] DATETIME   NULL, [UserId] INT   NULL, [OperationalEntityId] VARCHAR(32)   NOT NULL);
+ CREATE TABLE [PacoteEvidenciaDiagnostica] ([Id] VARCHAR(32)  PRIMARY KEY  , [ManifestoJson] VARCHAR(MAX)   NULL, [TenantID] INT   NULL, [Deleted] BIT   NULL, [Changed] DATETIME   NULL, [UserId] INT   NULL, [OperationalEntityId] VARCHAR(32)   NOT NULL);
+
+IF OBJECT_ID(N'SessaoDiagnosticaChamado', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yTenant', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_SessaoDiagnosticaChamado_yTenant_TenantID')
+BEGIN
+    ALTER TABLE [SessaoDiagnosticaChamado]
+    ADD CONSTRAINT [FK_SessaoDiagnosticaChamado_yTenant_TenantID]
+    FOREIGN KEY([TenantID])
+    REFERENCES [yTenant]([Id]);
+END;
+
+IF OBJECT_ID(N'SessaoDiagnosticaChamado', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yUser', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_SessaoDiagnosticaChamado_yUser_UserId')
+BEGIN
+    ALTER TABLE [SessaoDiagnosticaChamado]
+    ADD CONSTRAINT [FK_SessaoDiagnosticaChamado_yUser_UserId]
+    FOREIGN KEY([UserId])
+    REFERENCES [yUser]([Id]);
+END;
+
+IF OBJECT_ID(N'PacoteEvidenciaDiagnostica', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yTenant', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_PacoteEvidenciaDiagnostica_yTenant_TenantID')
+BEGIN
+    ALTER TABLE [PacoteEvidenciaDiagnostica]
+    ADD CONSTRAINT [FK_PacoteEvidenciaDiagnostica_yTenant_TenantID]
+    FOREIGN KEY([TenantID])
+    REFERENCES [yTenant]([Id]);
+END;
+
+IF OBJECT_ID(N'PacoteEvidenciaDiagnostica', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yUser', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_PacoteEvidenciaDiagnostica_yUser_UserId')
+BEGIN
+    ALTER TABLE [PacoteEvidenciaDiagnostica]
+    ADD CONSTRAINT [FK_PacoteEvidenciaDiagnostica_yUser_UserId]
+    FOREIGN KEY([UserId])
+    REFERENCES [yUser]([Id]);
+END;
+-- M000007: sem SQL de schema
+-- S000010: colunas opcionais de identidade
+     ALTER TABLE [ySaga] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [ySaga] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [ySaga] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [ySagaStep] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [ySagaStep] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [ySagaStep] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [yInbox] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [yInbox] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [yInbox] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [yOutbox] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [yOutbox] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [yOutbox] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3f374182-61d2-4fd6-9191-c948c33f76c1" testId="ca63328b-513f-1bc0-7d78-3e86bde8df96" testName="ConflictingOwnersAreRejected" computerName="36ee216ccea5" duration="00:00:00.0006105" startTime="2026-12-09T09:56:28.0798915+00:00" endTime="2026-12-09T09:56:28.0805968+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3f374182-61d2-4fd6-9191-c948c33f76c1" />
+    <UnitTestResult executionId="35f5f40a-c38e-4a1d-a764-8fd3e67e952d" testId="ccf3810e-eb24-e794-3c80-2f79a551ec8c" testName="Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence" computerName="36ee216ccea5" duration="00:00:00.0029004" startTime="2026-12-09T09:56:28.2620389+00:00" endTime="2026-12-09T09:56:28.2651513+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="35f5f40a-c38e-4a1d-a764-8fd3e67e952d" />
+    <UnitTestResult executionId="b08ba414-5d43-4591-badf-c5a6cc19b961" testId="06884dbe-33fe-ec86-a844-1d629acb769c" testName="InvalidDeclarationsAreRejected (tenantColumn)" computerName="36ee216ccea5" duration="00:00:00.0002676" startTime="2026-12-09T09:56:28.0739468+00:00" endTime="2026-12-09T09:56:28.0745009+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b08ba414-5d43-4591-badf-c5a6cc19b961" />
+    <UnitTestResult executionId="84367d58-4d36-4c9f-8d40-c9ad2b4b5623" testId="9292bb00-7e39-a1db-9954-77e26c10b80b" testName="AsyncOperationalIdentityIsStandardForSagaOutboxAndInbox" computerName="36ee216ccea5" duration="00:00:00.0264456" startTime="2026-12-09T09:56:28.2353016+00:00" endTime="2026-12-09T09:56:28.2619459+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="84367d58-4d36-4c9f-8d40-c9ad2b4b5623" />
+    <UnitTestResult executionId="b132ae84-6c2f-4c4a-bc70-132d22edde6f" testId="04a91834-79fa-2e16-9e52-d048a37065b8" testName="InvalidDeclarationsAreRejected (otherCommand)" computerName="36ee216ccea5" duration="00:00:00.0003145" startTime="2026-12-09T09:56:28.0248656+00:00" endTime="2026-12-09T09:56:28.0253122+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b132ae84-6c2f-4c4a-bc70-132d22edde6f" />
+    <UnitTestResult executionId="11ead5e9-631f-451c-a067-110ece3ed8cf" testId="abbba712-3ddf-9c5b-d072-74fb406efff2" testName="InvalidDeclarationsAreRejected (duplicateOwner)" computerName="36ee216ccea5" duration="00:00:00.0002639" startTime="2026-12-09T09:56:28.0243438+00:00" endTime="2026-12-09T09:56:28.0248135+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="11ead5e9-631f-451c-a067-110ece3ed8cf" />
+    <UnitTestResult executionId="1e8d5322-1abf-4509-aaef-6c5b6dbbddca" testId="208333af-0328-37d0-64c3-e740e6cc8d6c" testName="InvalidDeclarationsAreRejected (action)" computerName="36ee216ccea5" duration="00:00:00.0005607" startTime="2026-12-09T09:56:28.0745886+00:00" endTime="2026-12-09T09:56:28.0752971+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1e8d5322-1abf-4509-aaef-6c5b6dbbddca" />
+    <UnitTestResult executionId="d8bd19c4-7d31-4350-bb90-6dd0a40bb380" testId="7a2e1211-6c08-e328-2f2f-36be69682787" testName="GlobalEntityOmitsTenantButKeepsOtherStandardFields" computerName="36ee216ccea5" duration="00:00:00.0327501" startTime="2026-12-09T09:56:27.9823810+00:00" endTime="2026-12-09T09:56:28.0159687+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d8bd19c4-7d31-4350-bb90-6dd0a40bb380" />
+    <UnitTestResult executionId="4dae8264-8346-4c2d-acb5-51fb253855cc" testId="a70beeba-1ae0-5cc0-51a0-794d5902eed7" testName="Saga_repository_operations_are_not_generated_without_declared_sagas" computerName="36ee216ccea5" duration="00:00:00.0018639" startTime="2026-12-09T09:56:28.3528618+00:00" endTime="2026-12-09T09:56:28.3549591+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4dae8264-8346-4c2d-acb5-51fb253855cc" />
+    <UnitTestResult executionId="a5576dd2-0a7a-40f3-a9e7-3fa6ca2e3efe" testId="630c02e0-8047-bc46-5a77-db8fbe162b80" testName="SagaWorkerGenerationStartsOneCausalExecutionPerRecord" computerName="36ee216ccea5" duration="00:00:00.0018675" startTime="2026-12-09T09:56:28.2652364+00:00" endTime="2026-12-09T09:56:28.2672948+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a5576dd2-0a7a-40f3-a9e7-3fa6ca2e3efe" />
+    <UnitTestResult executionId="1408243d-4f9d-49dc-8ec1-b396c8874492" testId="a955b885-0414-53fa-4322-1f8f8c24db0a" testName="ModuleIngressEndpointIsGeneratedFromDeclaredContracts" computerName="36ee216ccea5" duration="00:00:00.0043161" startTime="2026-12-09T09:56:28.2685337+00:00" endTime="2026-12-09T09:56:28.2730178+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1408243d-4f9d-49dc-8ec1-b396c8874492" />
+    <UnitTestResult executionId="75d90646-46c3-418c-ba0a-411e692c6cd3" testId="bff64fc1-c94c-1fc8-be63-90980c65ea2e" testName="InvalidDeclarationsAreRejected (foreignKey)" computerName="36ee216ccea5" duration="00:00:00.0002755" startTime="2026-12-09T09:56:28.0259108+00:00" endTime="2026-12-09T09:56:28.0263282+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="75d90646-46c3-418c-ba0a-411e692c6cd3" />
+    <UnitTestResult executionId="7826f5a1-c660-4073-9e80-0e395231ce00" testId="b924192c-5356-fe6b-cdcd-b332a5e27b38" testName="CrudReceiverGenerationPropagatesSynchronousExecutionIdentity" computerName="36ee216ccea5" duration="00:00:00.0010137" startTime="2026-12-09T09:56:28.2340881+00:00" endTime="2026-12-09T09:56:28.2352612+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7826f5a1-c660-4073-9e80-0e395231ce00" />
+    <UnitTestResult executionId="987b7e10-97c5-42a7-ad25-a6593e6cd9c5" testId="f5b81be6-d830-1d70-8ffa-0e90a9885db5" testName="GlobalWithoutInternalOwnerIsRejected" computerName="36ee216ccea5" duration="00:00:00.0004251" startTime="2026-12-09T09:56:28.0792563+00:00" endTime="2026-12-09T09:56:28.0798391+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="987b7e10-97c5-42a7-ad25-a6593e6cd9c5" />
+    <UnitTestResult executionId="1411d398-869c-495e-9bb7-2db05dc2aedf" testId="2b6aff06-ff3d-bf10-85a9-7b470a0456e5" testName="OperationalUserLookupIsGeneratedAsAnAuthenticatedMinimalProjection" computerName="36ee216ccea5" duration="00:00:00.0017245" startTime="2026-12-09T09:56:28.2731023+00:00" endTime="2026-12-09T09:56:28.2750179+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1411d398-869c-495e-9bb7-2db05dc2aedf" />
+    <UnitTestResult executionId="f60b8cea-d83f-41f4-adb0-d6e5f0d8eb0b" testId="f14e8fee-e361-1dc7-6a4b-702b4e4aae8d" testName="GeneratesOwnerButNoCrudCommandsReceiversOrQueriesForInternalEntity" computerName="36ee216ccea5" duration="00:00:00.0633873" startTime="2026-12-09T09:56:28.1537871+00:00" endTime="2026-12-09T09:56:28.2174613+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f60b8cea-d83f-41f4-adb0-d6e5f0d8eb0b" />
+    <UnitTestResult executionId="30640eab-4ed3-417c-ad25-c732b4421507" testId="fd5acbc3-a0d5-fc2f-5b6d-59f13e3433b0" testName="OutboxGenerationCopiesTheCurrentOperationalIdentity" computerName="36ee216ccea5" duration="00:00:00.0008829" startTime="2026-12-09T09:56:28.2673673+00:00" endTime="2026-12-09T09:56:28.2684498+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="30640eab-4ed3-417c-ad25-c732b4421507" />
+    <UnitTestResult executionId="9140f4be-cf50-47bd-8698-646feb7cb367" testId="b9bc66c6-8b8c-30e3-df88-ea9a125073b0" testName="InternalRepositoriesExposeOnlyCustomMethodsAndPreserveCustomFiles" computerName="36ee216ccea5" duration="00:00:00.0158149" startTime="2026-12-09T09:56:28.1376237+00:00" endTime="2026-12-09T09:56:28.1536906+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9140f4be-cf50-47bd-8698-646feb7cb367" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GlobalUserIdentityAllocatorIsGeneratedOnlyForCentral" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="6c697792-c225-345a-c03b-2e1e4e0abda4">
+      <Execution id="95684a91-fcd7-49ff-9a88-5b849baafd40" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="GlobalUserIdentityAllocatorIsGeneratedOnlyForCentral" />
+    </UnitTest>
+    <UnitTest name="GeneratesOwnerButNoCrudCommandsReceiversOrQueriesForInternalEntity" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="f14e8fee-e361-1dc7-6a4b-702b4e4aae8d">
+      <Execution id="f60b8cea-d83f-41f4-adb0-d6e5f0d8eb0b" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="GeneratesOwnerButNoCrudCommandsReceiversOrQueriesForInternalEntity" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (customTab)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="46234c5f-1170-8855-ac9a-061c726bd38b">
+      <Execution id="7d8344f7-9079-413e-aa52-361530954e41" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="OperationalPolicyGenerationDoesNotExposeGlobalExecutionMode" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="586c5fd1-21f6-085d-2294-acdbe492994c">
+      <Execution id="392f7dcd-a2a2-41a9-9d76-2ed78df4c36a" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="OperationalPolicyGenerationDoesNotExposeGlobalExecutionMode" />
+    </UnitTest>
+    <UnitTest name="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="fc69e42c-186c-3af7-b988-34125c9b1adf">
+      <Execution id="d8880e25-0e6a-465c-8603-18807431a324" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SupportDiagnosticMigrationTests" name="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (publicOwner)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="ac4d1512-2f80-1ef2-e690-447d1d10c696">
+      <Execution id="4ae0018c-8463-4d33-a231-d45863a9d391" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="OutboxGenerationCopiesTheCurrentOperationalIdentity" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="fd5acbc3-a0d5-fc2f-5b6d-59f13e3433b0">
+      <Execution id="30640eab-4ed3-417c-ad25-c732b4421507" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="OutboxGenerationCopiesTheCurrentOperationalIdentity" />
+    </UnitTest>
+    <UnitTest name="Wallet_evolution_reuses_existing_module_without_another_database_insert" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="b23f663a-f494-9453-caad-31343c574dee">
+      <Execution id="c56a3230-22eb-463b-9838-1552c27cebc6" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.CentralWalletMigrationTests" name="Wallet_evolution_reuses_existing_module_without_another_database_insert" />
+    </UnitTest>
+    <UnitTest name="ModuleIngressEndpointIsGeneratedFromDeclaredContracts" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="a955b885-0414-53fa-4322-1f8f8c24db0a">
+      <Execution id="1408243d-4f9d-49dc-8ec1-b396c8874492" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="ModuleIngressEndpointIsGeneratedFromDeclaredContracts" />
+    </UnitTest>
+    <UnitTest name="FileUploadEndpointUsesMultipartBinding" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="084f61f4-cfcd-39a0-9895-10af6bce8a9b">
+      <Execution id="d4280a48-80fd-41f1-a71a-800f2fbff1ea" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="FileUploadEndpointUsesMultipartBinding" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (foreignKey)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="bff64fc1-c94c-1fc8-be63-90980c65ea2e">
+      <Execution id="75d90646-46c3-418c-ba0a-411e692c6cd3" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="AsyncOperationalIdentityIsStandardForSagaOutboxAndInbox" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="9292bb00-7e39-a1db-9954-77e26c10b80b">
+      <Execution id="84367d58-4d36-4c9f-8d40-c9ad2b4b5623" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="AsyncOperationalIdentityIsStandardForSagaOutboxAndInbox" />
+    </UnitTest>
+    <UnitTest name="Sagas_without_queue_policy_do_not_generate_queue_transport_workers" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="a0462113-5be6-1040-f830-08e0287a3727">
+      <Execution id="7da0ba22-c76e-482b-b6f6-ab215ed1a528" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SagaQueueGenerationTests" name="Sagas_without_queue_policy_do_not_generate_queue_transport_workers" />
+    </UnitTest>
+    <UnitTest name="Saga_repository_generation_uses_one_predicate_for_claim_and_health" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="6c92dc36-95df-795e-8feb-230e7eb90c25">
+      <Execution id="3d95269e-a53f-4fd0-83e3-650e10f03377" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SagaQueueGenerationTests" name="Saga_repository_generation_uses_one_predicate_for_claim_and_health" />
+    </UnitTest>
+    <UnitTest name="OperationalUserLookupIsGeneratedAsAnAuthenticatedMinimalProjection" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="2b6aff06-ff3d-bf10-85a9-7b470a0456e5">
+      <Execution id="1411d398-869c-495e-9bb7-2db05dc2aedf" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="OperationalUserLookupIsGeneratedAsAnAuthenticatedMinimalProjection" />
+    </UnitTest>
+    <UnitTest name="EntityDecoratorGeneratesStaticClassificationsWithoutReflection" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="f154ab5a-b371-df0e-b70b-2422ee64baaf">
+      <Execution id="481e41df-57c6-413d-b245-22bf9f49e1cd" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="EntityDecoratorGeneratesStaticClassificationsWithoutReflection" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (action)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="208333af-0328-37d0-64c3-e740e6cc8d6c">
+      <Execution id="1e8d5322-1abf-4509-aaef-6c5b6dbbddca" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="GlobalEntityOmitsTenantButKeepsOtherStandardFields" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="7a2e1211-6c08-e328-2f2f-36be69682787">
+      <Execution id="d8bd19c4-7d31-4350-bb90-6dd0a40bb380" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="GlobalEntityOmitsTenantButKeepsOtherStandardFields" />
+    </UnitTest>
+    <UnitTest name="InternalRepositoriesExposeOnlyCustomMethodsAndPreserveCustomFiles" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="b9bc66c6-8b8c-30e3-df88-ea9a125073b0">
+      <Execution id="9140f4be-cf50-47bd-8698-646feb7cb367" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InternalRepositoriesExposeOnlyCustomMethodsAndPreserveCustomFiles" />
+    </UnitTest>
+    <UnitTest name="OptionalOperationalIdentityIsCopiedByCrudAndPersistedByInsert" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="b3c97d55-6bb4-2cc9-c936-be8a2aa8f7f4">
+      <Execution id="182d2670-4c35-41fa-9460-c18bf20022cd" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="OptionalOperationalIdentityIsCopiedByCrudAndPersistedByInsert" />
+    </UnitTest>
+    <UnitTest name="ConflictingOwnersAreRejected" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="ca63328b-513f-1bc0-7d78-3e86bde8df96">
+      <Execution id="3f374182-61d2-4fd6-9191-c948c33f76c1" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="ConflictingOwnersAreRejected" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (tenantColumn)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="06884dbe-33fe-ec86-a844-1d629acb769c">
+      <Execution id="b08ba414-5d43-4591-badf-c5a6cc19b961" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="CrudReceiverGenerationPropagatesSynchronousExecutionIdentity" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="b924192c-5356-fe6b-cdcd-b332a5e27b38">
+      <Execution id="7826f5a1-c660-4073-9e80-0e395231ce00" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="CrudReceiverGenerationPropagatesSynchronousExecutionIdentity" />
+    </UnitTest>
+    <UnitTest name="Saga_repository_operations_are_not_generated_without_declared_sagas" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="a70beeba-1ae0-5cc0-51a0-794d5902eed7">
+      <Execution id="4dae8264-8346-4c2d-acb5-51fb253855cc" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SagaQueueGenerationTests" name="Saga_repository_operations_are_not_generated_without_declared_sagas" />
+    </UnitTest>
+    <UnitTest name="ClinicaGenerationCreatesRuntimeIdentityArtifactsAndBuildMetadata" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="f3614501-70c0-9fe8-f436-a9eff866d245">
+      <Execution id="c6a5150c-7f76-47b3-96a3-a974a0b7e797" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.RuntimeIdentityGenerationTests" name="ClinicaGenerationCreatesRuntimeIdentityArtifactsAndBuildMetadata" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (duplicateOwner)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="abbba712-3ddf-9c5b-d072-74fb406efff2">
+      <Execution id="11ead5e9-631f-451c-a067-110ece3ed8cf" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="GlobalWithoutInternalOwnerIsRejected" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="f5b81be6-d830-1d70-8ffa-0e90a9885db5">
+      <Execution id="987b7e10-97c5-42a7-ad25-a6593e6cd9c5" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="GlobalWithoutInternalOwnerIsRejected" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (menu)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="510dc49c-aa45-82cf-5503-5706a0e1a3a6">
+      <Execution id="7a047e4d-1d41-4c35-b991-d728238b64ed" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="InternalEntityAndCommandHaveNoPublicEndpointsOrMenu" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="12b91977-a866-76f8-20fd-8d53261a7695">
+      <Execution id="5a4563f5-b8c8-4bbc-a7a3-8d35a831c9e2" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InternalEntityAndCommandHaveNoPublicEndpointsOrMenu" />
+    </UnitTest>
+    <UnitTest name="Transactional_saga_without_topology_has_no_queue_worker_source" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="8184701c-3c02-d552-305f-400188d262e6">
+      <Execution id="0b43aa97-5e7d-45c6-a9df-09db387c047b" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SagaQueueGenerationTests" name="Transactional_saga_without_topology_has_no_queue_worker_source" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (missingOwner)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="0501acb1-a657-c626-42e8-4c099d40372b">
+      <Execution id="306286f1-b1ff-4287-b669-15307c8fcca2" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="ClassificationConventionUsesMetadataNamesAndExplicitOverrides" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="d92fda33-6ca6-b464-6e0c-3ac23808c0f6">
+      <Execution id="9698b800-7ad9-49e2-8442-0551754feb41" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="ClassificationConventionUsesMetadataNamesAndExplicitOverrides" />
+    </UnitTest>
+    <UnitTest name="OwnerReceivesEntityDependencyOnceWithoutRepeatingAddEntity" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="3f8997f6-7d20-082e-d4e6-dd88101c3572">
+      <Execution id="eeb35534-b936-4eb7-830a-79d3ff59b413" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="OwnerReceivesEntityDependencyOnceWithoutRepeatingAddEntity" />
+    </UnitTest>
+    <UnitTest name="Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="ccf3810e-eb24-e794-3c80-2f79a551ec8c">
+      <Execution id="35f5f40a-c38e-4a1d-a764-8fd3e67e952d" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence" />
+    </UnitTest>
+    <UnitTest name="InvalidDeclarationsAreRejected (otherCommand)" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="04a91834-79fa-2e16-9e52-d048a37065b8">
+      <Execution id="b132ae84-6c2f-4c4a-bc70-132d22edde6f" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.InternalEntityGenerationTests" name="InvalidDeclarationsAreRejected" />
+    </UnitTest>
+    <UnitTest name="SagaWorkerGenerationStartsOneCausalExecutionPerRecord" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="630c02e0-8047-bc46-5a77-db8fbe162b80">
+      <Execution id="a5576dd2-0a7a-40f3-a9e7-3fa6ca2e3efe" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="SagaWorkerGenerationStartsOneCausalExecutionPerRecord" />
+    </UnitTest>
+    <UnitTest name="Generated_queue_workers_are_explicit_and_use_only_declared_queues" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="6f03af37-b294-5e3d-687a-190dd4613afa">
+      <Execution id="49e6e1e1-906d-4b88-9bc8-39cfa09e4d61" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SagaQueueGenerationTests" name="Generated_queue_workers_are_explicit_and_use_only_declared_queues" />
+    </UnitTest>
+    <UnitTest name="GlobalTenantIdentityGenerationUsesExplicitKeyAndCentralSequence" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="6299221b-7181-ad4d-feb1-fb4603993c3f">
+      <Execution id="71261daa-3cd7-434e-b80b-90192135e8f3" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.OperationalEvidenceGenerationTests" name="GlobalTenantIdentityGenerationUsesExplicitKeyAndCentralSequence" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="0501acb1-a657-c626-42e8-4c099d40372b" executionId="306286f1-b1ff-4287-b669-15307c8fcca2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b23f663a-f494-9453-caad-31343c574dee" executionId="c56a3230-22eb-463b-9838-1552c27cebc6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c92dc36-95df-795e-8feb-230e7eb90c25" executionId="3d95269e-a53f-4fd0-83e3-650e10f03377" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6299221b-7181-ad4d-feb1-fb4603993c3f" executionId="71261daa-3cd7-434e-b80b-90192135e8f3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c697792-c225-345a-c03b-2e1e4e0abda4" executionId="95684a91-fcd7-49ff-9a88-5b849baafd40" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8184701c-3c02-d552-305f-400188d262e6" executionId="0b43aa97-5e7d-45c6-a9df-09db387c047b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a0462113-5be6-1040-f830-08e0287a3727" executionId="7da0ba22-c76e-482b-b6f6-ab215ed1a528" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b3c97d55-6bb4-2cc9-c936-be8a2aa8f7f4" executionId="182d2670-4c35-41fa-9460-c18bf20022cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="586c5fd1-21f6-085d-2294-acdbe492994c" executionId="392f7dcd-a2a2-41a9-9d76-2ed78df4c36a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6f03af37-b294-5e3d-687a-190dd4613afa" executionId="49e6e1e1-906d-4b88-9bc8-39cfa09e4d61" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="084f61f4-cfcd-39a0-9895-10af6bce8a9b" executionId="d4280a48-80fd-41f1-a71a-800f2fbff1ea" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f3614501-70c0-9fe8-f436-a9eff866d245" executionId="c6a5150c-7f76-47b3-96a3-a974a0b7e797" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d92fda33-6ca6-b464-6e0c-3ac23808c0f6" executionId="9698b800-7ad9-49e2-8442-0551754feb41" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="46234c5f-1170-8855-ac9a-061c726bd38b" executionId="7d8344f7-9079-413e-aa52-361530954e41" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="12b91977-a866-76f8-20fd-8d53261a7695" executionId="5a4563f5-b8c8-4bbc-a7a3-8d35a831c9e2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3f8997f6-7d20-082e-d4e6-dd88101c3572" executionId="eeb35534-b936-4eb7-830a-79d3ff59b413" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="510dc49c-aa45-82cf-5503-5706a0e1a3a6" executionId="7a047e4d-1d41-4c35-b991-d728238b64ed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ac4d1512-2f80-1ef2-e690-447d1d10c696" executionId="4ae0018c-8463-4d33-a231-d45863a9d391" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f154ab5a-b371-df0e-b70b-2422ee64baaf" executionId="481e41df-57c6-413d-b245-22bf9f49e1cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fc69e42c-186c-3af7-b988-34125c9b1adf" executionId="d8880e25-0e6a-465c-8603-18807431a324" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca63328b-513f-1bc0-7d78-3e86bde8df96" executionId="3f374182-61d2-4fd6-9191-c948c33f76c1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ccf3810e-eb24-e794-3c80-2f79a551ec8c" executionId="35f5f40a-c38e-4a1d-a764-8fd3e67e952d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06884dbe-33fe-ec86-a844-1d629acb769c" executionId="b08ba414-5d43-4591-badf-c5a6cc19b961" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9292bb00-7e39-a1db-9954-77e26c10b80b" executionId="84367d58-4d36-4c9f-8d40-c9ad2b4b5623" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="04a91834-79fa-2e16-9e52-d048a37065b8" executionId="b132ae84-6c2f-4c4a-bc70-132d22edde6f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="abbba712-3ddf-9c5b-d072-74fb406efff2" executionId="11ead5e9-631f-451c-a067-110ece3ed8cf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="208333af-0328-37d0-64c3-e740e6cc8d6c" executionId="1e8d5322-1abf-4509-aaef-6c5b6dbbddca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7a2e1211-6c08-e328-2f2f-36be69682787" executionId="d8bd19c4-7d31-4350-bb90-6dd0a40bb380" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a70beeba-1ae0-5cc0-51a0-794d5902eed7" executionId="4dae8264-8346-4c2d-acb5-51fb253855cc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="630c02e0-8047-bc46-5a77-db8fbe162b80" executionId="a5576dd2-0a7a-40f3-a9e7-3fa6ca2e3efe" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a955b885-0414-53fa-4322-1f8f8c24db0a" executionId="1408243d-4f9d-49dc-8ec1-b396c8874492" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bff64fc1-c94c-1fc8-be63-90980c65ea2e" executionId="75d90646-46c3-418c-ba0a-411e692c6cd3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b924192c-5356-fe6b-cdcd-b332a5e27b38" executionId="7826f5a1-c660-4073-9e80-0e395231ce00" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f5b81be6-d830-1d70-8ffa-0e90a9885db5" executionId="987b7e10-97c5-42a7-ad25-a6593e6cd9c5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2b6aff06-ff3d-bf10-85a9-7b470a0456e5" executionId="1411d398-869c-495e-9bb7-2db05dc2aedf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f14e8fee-e361-1dc7-6a4b-702b4e4aae8d" executionId="f60b8cea-d83f-41f4-adb0-d6e5f0d8eb0b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fd5acbc3-a0d5-fc2f-5b6d-59f13e3433b0" executionId="30640eab-4ed3-417c-ad25-c732b4421507" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9bc66c6-8b8c-30e3-df88-ea9a125073b0" executionId="9140f4be-cf50-47bd-8698-646feb7cb367" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="38" executed="38" passed="38" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>
