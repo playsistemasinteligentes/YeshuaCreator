@@ -15,6 +15,8 @@ export async function renderFinanceiro() {
     host.innerHTML = await template.text(); host.classList.remove('hidden');
     const element = id => host.querySelector(`#financeiro-${id}`);
     let offers = [], movements = [], busy = false, pendingAllocation = null, pendingAddition = null;
+    const selectedServices = new Set();
+    const resourceTitles = { carteira: 'Carteira', 'clinica.access': 'Clínica', 'clinica.transcription': 'Transcrição de áudio' };
     const status = (message, error = false) => { element('status').textContent = message; element('status').dataset.error = String(error); };
     const format = value => Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
     const date = value => value ? new Date(value).toLocaleString('pt-BR') : '-';
@@ -48,34 +50,54 @@ export async function renderFinanceiro() {
         if (offers.some(offer => offer.codigo === selected)) element('oferta').value = selected;
         element('contratar').querySelector('button').disabled = !offers.length;
         total();
-        const resourceTitles = { 'clinica.access': 'Clínica', 'clinica.transcription': 'Transcrição de áudio' };
         table(element('direitos'), ['Serviço', 'Validade', 'Unidades alocadas'], (data.contratacoes || []).map(right =>
             [resourceTitles[right.recurso] || offers.find(offer => offer.recurso === right.recurso)?.titulo || 'Servico contratado',
                 right.validoAteUtc ? new Date(right.validoAteUtc).toLocaleDateString('pt-BR') : 'Sem período',
                 Number(right.unidadesContratadas) > 0 ? format(right.unidadesContratadas) : right.validoAteUtc ? 'Por período' : '0']));
         element('clinica').hidden = !(data.contratacoes || []).some(right => right.recurso === 'clinica.access' && new Date(right.validoAteUtc) > new Date());
         movements = data.movimentos || [];
-        const filter = element('filtro-servico'), previousFilter = filter.value;
-        filter.replaceChildren();
-        for (const [value, title] of [['', 'Todos os serviços'], ['carteira', 'Carteira — adições'], ...Object.entries(resourceTitles)]) {
-            const option = document.createElement('option'); option.value = value; option.textContent = title; filter.append(option);
-        }
-        filter.value = previousFilter;
+        displayFilters();
         displayMovements();
     }
+    function displayFilters() {
+        const target = element('filtro-opcoes');
+        const services = [...new Set(['carteira', ...movements.map(movement => movement.servico).filter(Boolean)])];
+        const available = new Set(services);
+        for (const selected of [...selectedServices]) if (!available.has(selected)) selectedServices.delete(selected);
+        target.replaceChildren();
+        const add = (value, title, checked) => {
+            const label = document.createElement('label'); label.className = 'financeiro-filtro-opcao';
+            const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'financeiro-filtro-servico'; input.value = value;
+            input.checked = checked; input.addEventListener('change', () => {
+                if (value === 'todos') selectedServices.clear();
+                else if (input.checked) selectedServices.add(value);
+                else selectedServices.delete(value);
+                displayFilters(); displayMovements();
+            });
+            const text = document.createElement('span'); text.textContent = title;
+            label.append(input, text); target.append(label);
+        };
+        add('todos', 'Todos', selectedServices.size === 0);
+        for (const service of services) add(service, resourceTitles[service] || service, selectedServices.has(service));
+    }
+    function unitLabel(unit, quantity) {
+        if (unit === 'transcricoes') return Math.abs(quantity) === 1 ? 'transcrição' : 'transcrições';
+        if (unit === 'meses') return Math.abs(quantity) === 1 ? 'mês' : 'meses';
+        return Math.abs(quantity) === 1 ? 'crédito' : 'créditos';
+    }
     function displayMovements() {
-        const selected = element('filtro-servico').value;
-        const rows = movements.filter(movement => !selected || movement.servico === selected).map(movement => {
+        const rows = movements.filter(movement => selectedServices.size === 0 || selectedServices.has(movement.servico)).map(movement => {
             const quantity = Number(movement.quantidade);
+            const unit = movement.unidade || 'creditos', unitText = unitLabel(unit, quantity);
             const description = movement.descricao || (quantity > 0 ? 'Adição à carteira' : 'Alocação de créditos');
             const amount = document.createElement('span');
             amount.className = `financeiro-movimento${quantity > 0 ? ' financeiro-credito' : quantity < 0 ? ' financeiro-debito' : ''}`;
-            amount.textContent = `${quantity > 0 ? '+' : ''}${format(quantity)}`;
-            amount.setAttribute('aria-label', `${quantity > 0 ? 'Crédito' : quantity < 0 ? 'Débito' : 'Sem movimentação'}: ${format(Math.abs(quantity))} créditos`);
-            return [date(movement.criadoEmUtc), quantity < 0 ? `Alocação — ${description}` : description,
-                amount, format(movement.saldoApos)];
+            amount.textContent = `${quantity > 0 ? '+' : ''}${format(quantity)} ${unitText}`;
+            amount.setAttribute('aria-label', `${quantity > 0 ? 'Entrada' : quantity < 0 ? 'Saída' : 'Sem movimentação'}: ${format(Math.abs(quantity))} ${unitText}`);
+            const balance = movement.saldoTexto || `${format(movement.saldoApos)} ${unitLabel(unit, Number(movement.saldoApos))}`;
+            return [date(movement.criadoEmUtc), description, amount, balance];
         });
-        table(element('movimentos'), ['Data', 'Serviço / movimentação', 'Movimentação', 'Saldo'], rows);
+        table(element('movimentos'), ['Data', 'Conta / movimentação', 'Movimentação', 'Saldo após'], rows);
     }
     async function run(command, input = {}, success = '', onSuccess = null) {
         if (busy) return;
@@ -92,7 +114,6 @@ export async function renderFinanceiro() {
         finally { busy = false; host.querySelectorAll('button').forEach(button => button.disabled = false); element('contratar').querySelector('button').disabled = !offers.length; }
     }
     element('atualizar').addEventListener('click', () => run('AtualizarAcesso', {}, 'Acesso e saldo atualizados.'));
-    element('filtro-servico').addEventListener('change', displayMovements);
     element('oferta').addEventListener('change', () => { pendingAllocation = null; total(); });
     element('quantidade').addEventListener('input', () => { pendingAllocation = null; total(); });
     element('creditos').addEventListener('change', () => pendingAddition = null);

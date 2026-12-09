@@ -26,12 +26,15 @@ public sealed class FinanceiroMovement
     public string Tipo { get; set; } = "";
     public string Referencia { get; set; } = "";
     public decimal Quantidade { get; set; }
+    public decimal SaldoAnterior { get; set; }
     public decimal SaldoApos { get; set; }
     public DateTime CriadoEmUtc { get; set; }
     public string Oferta { get; set; } = "";
     public int QuantidadeOferta { get; set; }
     public string Servico { get; set; } = "";
     public string Descricao { get; set; } = "";
+    public string Unidade { get; set; } = "creditos";
+    public string SaldoTexto { get; set; } = "";
 }
 public sealed class FinanceiroCharge
 {

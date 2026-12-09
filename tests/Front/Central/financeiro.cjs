@@ -38,7 +38,7 @@ let server, browser;
             if (!additions.has(input.requestId)) {
                 additions.add(input.requestId); const before = state.saldo; state.saldo += input.creditos;
                 state.movimentos.unshift({ tipo: 'AdicaoCarteira', servico: 'carteira', descricao: 'Adição à carteira', quantidade: input.creditos,
-                    saldoAnterior: before, saldoApos: state.saldo, criadoEmUtc: new Date().toISOString() });
+                    saldoAnterior: before, saldoApos: state.saldo, unidade: 'creditos', saldoTexto: `${state.saldo} créditos na carteira`, criadoEmUtc: new Date().toISOString() });
             }
             if (failAdditionResponse) { failAdditionResponse = false; return route.abort('failed'); }
         }
@@ -49,9 +49,13 @@ let server, browser;
                 state.saldo -= cost;
                 state.contratacoes.push({ recurso: clinic ? 'clinica.access' : 'clinica.transcription',
                     validoAteUtc: clinic ? new Date(Date.now() + 86400000).toISOString() : '', unidadesContratadas: clinic ? 0 : 10 });
-                state.movimentos.unshift({ tipo: 'AlocacaoCarteira', servico: clinic ? 'clinica.access' : 'clinica.transcription',
-                    descricao: clinic ? 'Clínica — 1 mês(es)' : 'Transcrição de áudio — 10 transcrições', quantidade: -cost,
-                    saldoAnterior: before, saldoApos: state.saldo, criadoEmUtc: new Date().toISOString() });
+                const createdAt = new Date().toISOString(), service = clinic ? 'clinica.access' : 'clinica.transcription';
+                state.movimentos.unshift(
+                    { tipo: 'AlocacaoCarteira', servico: 'carteira', descricao: clinic ? 'Alocação para Clínica — 1 mês' : 'Alocação para Transcrição de áudio — 10 transcrições',
+                        quantidade: -cost, saldoAnterior: before, saldoApos: state.saldo, unidade: 'creditos', saldoTexto: `${state.saldo} créditos na carteira`, criadoEmUtc: createdAt },
+                    { tipo: 'EntradaServico', servico: service, descricao: clinic ? 'Entrada em Clínica — período contratado' : 'Entrada em Transcrição de áudio',
+                        quantidade: clinic ? 1 : 10, saldoAnterior: 0, saldoApos: clinic ? 0 : 10, unidade: clinic ? 'meses' : 'transcricoes',
+                        saldoTexto: clinic ? 'Período ativado' : '10 transcrições alocadas', criadoEmUtc: createdAt });
             }
             if (failAllocationResponse) { failAllocationResponse = false; return route.abort('failed'); }
             state.token = token;
@@ -84,39 +88,45 @@ let server, browser;
     const allocationRequests = requests.filter(request => request.endpoint.includes('AlocarCreditosCarteira'));
     assert.equal(allocationRequests[0].input.requestId, allocationRequests[1].input.requestId);
     assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr').first().locator('td').allTextContents(),
-        [await page.locator('#financeiro-movimentos tbody tr').first().locator('td').first().textContent(), 'Alocação — Clínica — 1 mês(es)', '-100', '400']);
-    assert.deepEqual(await page.locator('#financeiro-movimentos th').allTextContents(), ['Data', 'Serviço / movimentação', 'Movimentação', 'Saldo']);
-    assert.equal(await page.locator('#financeiro-movimentos tbody tr').last().locator('td').nth(2).textContent(), '+500');
-    assert.equal(await page.getByLabel('Crédito: 500 créditos', { exact: true }).count(), 1);
-    assert.equal(await page.getByLabel('Débito: 100 créditos', { exact: true }).count(), 1);
+        [await page.locator('#financeiro-movimentos tbody tr').first().locator('td').first().textContent(), 'Alocação para Clínica — 1 mês', '-100 créditos', '400 créditos na carteira']);
+    assert.deepEqual(await page.locator('#financeiro-movimentos th').allTextContents(), ['Data', 'Conta / movimentação', 'Movimentação', 'Saldo após']);
+    assert.equal(await page.locator('#financeiro-movimentos tbody tr').last().locator('td').nth(2).textContent(), '+500 créditos');
+    assert.equal(await page.getByLabel('Entrada: 500 créditos', { exact: true }).count(), 1);
+    assert.equal(await page.getByLabel('Saída: 100 créditos', { exact: true }).count(), 1);
+    assert.equal(await page.getByLabel('Entrada: 1 mês', { exact: true }).count(), 1);
     assert(await page.locator('#financeiro-direitos').getByText('Por período', { exact: true }).isVisible());
     await page.locator('#financeiro-oferta').selectOption('transcricao-creditos'); await allocation.click();
     await page.waitForFunction(() => document.getElementById('financeiro-saldo').textContent === '380');
-    await page.locator('#financeiro-filtro-servico').selectOption('clinica.access');
+    const filter = value => page.locator(`input[name="financeiro-filtro-servico"][value="${value}"]`);
+    await filter('clinica.access').check();
     assert.equal(await page.locator('#financeiro-movimentos tbody tr').count(), 1);
-    assert.match(await page.locator('#financeiro-movimentos').textContent(), /Clínica/);
-    await page.locator('#financeiro-filtro-servico').selectOption('clinica.transcription');
+    assert.match(await page.locator('#financeiro-movimentos').textContent(), /Entrada em Clínica/);
+    await filter('clinica.transcription').check();
+    assert.equal(await page.locator('#financeiro-movimentos tbody tr').count(), 2, 'Multiple service filters can be combined');
     assert.match(await page.locator('#financeiro-movimentos').textContent(), /10 transcrições/);
-    await page.locator('#financeiro-filtro-servico').selectOption('');
-    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(), ['-20', '-100', '+500'], 'Statement keeps the API order');
-    await page.locator('#financeiro-filtro-servico').selectOption('carteira');
+    await filter('todos').check();
+    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(),
+        ['-20 créditos', '+10 transcrições', '-100 créditos', '+1 mês', '+500 créditos'], 'Statement keeps the paired API order');
+    await filter('carteira').check();
     await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
     await page.waitForFunction(() => document.getElementById('financeiro-status').textContent === 'Acesso e saldo atualizados.');
-    assert.equal(await page.locator('#financeiro-filtro-servico').inputValue(), 'carteira', 'Refresh preserves the filter');
-    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(), ['+500']);
+    assert.equal(await filter('carteira').isChecked(), true, 'Refresh preserves the filter');
+    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(), ['-20 créditos', '-100 créditos', '+500 créditos']);
     // Legacy entries can lack saldoAnterior, servico and descricao. Display the returned balance as-is.
     state.movimentos.push(
         { quantidade: '1234567890.1234', saldoApos: '1234567890.1234', criadoEmUtc: '2026-11-01T12:00:00Z' },
         { quantidade: '-0.1234', saldoApos: '1234567890', criadoEmUtc: '2026-10-31T12:00:00Z' },
         { quantidade: 0, saldoApos: 0, criadoEmUtc: null, descricao: '<script>historico</script>' }
     );
-    await page.locator('#financeiro-filtro-servico').selectOption('');
+    await filter('todos').check();
     await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
-    await page.waitForFunction(() => document.querySelectorAll('#financeiro-movimentos tbody tr').length === 6);
-    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(), ['-20', '-100', '+500', '+1.234.567.890,1234', '-0,1234', '0']);
-    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(4)').allTextContents(), ['380', '400', '500', '1.234.567.890,1234', '1.234.567.890', '0']);
-    assert.equal(await page.locator('#financeiro-movimentos tbody tr').nth(3).locator('td').nth(1).textContent(), 'Adição à carteira');
-    assert.equal(await page.locator('#financeiro-movimentos tbody tr').nth(4).locator('td').nth(1).textContent(), 'Alocação — Alocação de créditos');
+    await page.waitForFunction(() => document.querySelectorAll('#financeiro-movimentos tbody tr').length === 8);
+    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(3)').allTextContents(),
+        ['-20 créditos', '+10 transcrições', '-100 créditos', '+1 mês', '+500 créditos', '+1.234.567.890,1234 créditos', '-0,1234 créditos', '0 créditos']);
+    assert.deepEqual(await page.locator('#financeiro-movimentos tbody tr td:nth-child(4)').allTextContents(),
+        ['380 créditos na carteira', '10 transcrições alocadas', '400 créditos na carteira', 'Período ativado', '500 créditos na carteira', '1.234.567.890,1234 créditos', '1.234.567.890 créditos', '0 créditos']);
+    assert.equal(await page.locator('#financeiro-movimentos tbody tr').nth(5).locator('td').nth(1).textContent(), 'Adição à carteira');
+    assert.equal(await page.locator('#financeiro-movimentos tbody tr').nth(6).locator('td').nth(1).textContent(), 'Alocação de créditos');
     assert.equal(await page.locator('#financeiro-movimentos tbody tr').last().locator('td').first().textContent(), '-');
     assert.equal(await page.locator('#financeiro-movimentos script').count(), 0, 'Descriptions remain plain text');
     const contrast = await page.locator('#financeiro-movimentos .financeiro-movimento').evaluateAll(elements => {
@@ -145,7 +155,7 @@ let server, browser;
         }
         if (width <= 680) {
             assert.equal(await page.locator('#financeiro-movimentos tbody td').nth(2).evaluate(element => getComputedStyle(element, '::before').content), '"Movimentação"');
-            assert.equal(await page.locator('#financeiro-movimentos tbody td').nth(3).evaluate(element => getComputedStyle(element, '::before').content), '"Saldo"');
+            assert.equal(await page.locator('#financeiro-movimentos tbody td').nth(3).evaluate(element => getComputedStyle(element, '::before').content), '"Saldo após"');
         }
     }
     await page.screenshot({ path: path.join(artifact, 'financeiro-mobile.png'), fullPage: true });
