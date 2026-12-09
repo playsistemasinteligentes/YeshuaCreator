@@ -57,16 +57,21 @@ public sealed class WalletSqlTests
                 var repository = new FinanceiroRepository(work);
                 var snapshot = repository.Read(7);
                 Assert.Equal(450m, snapshot.Balance);
-                Assert.Equal(3, snapshot.Movements.Count);
-                var clinic = Assert.Single(snapshot.Movements.Where(item => item.Servico == "clinica.access"));
-                Assert.Equal(-100m, clinic.Quantidade); Assert.Equal(450m, clinic.SaldoApos);
-                Assert.Contains("Clínica", clinic.Descricao); Assert.Contains("1 mês", clinic.Descricao);
+                Assert.Equal(4, snapshot.Movements.Count);
+                var walletAllocation = Assert.Single(snapshot.Movements, item => item.Tipo == "AlocacaoCarteira" && item.Servico == "carteira");
+                Assert.Equal(-100m, walletAllocation.Quantidade); Assert.Equal(450m, walletAllocation.SaldoApos);
+                Assert.Equal("creditos", walletAllocation.Unidade); Assert.Contains("Clínica", walletAllocation.Descricao);
+                var clinic = Assert.Single(snapshot.Movements, item => item.Servico == "clinica.access");
+                Assert.Equal(1m, clinic.Quantidade); Assert.Equal("meses", clinic.Unidade);
+                Assert.Contains("Período ativado", clinic.SaldoTexto);
                 Assert.Equal(1, work.ExecuteScalar<int>("SELECT COUNT(*) FROM yTenantApplication WHERE TenantID=7;"));
                 repository.AllocateWalletCredits(7, 12, Guid.NewGuid().ToString("D"), "transcricao-creditos", 2);
                 snapshot = repository.Read(7);
                 Assert.Equal(410m, snapshot.Balance);
-                Assert.Equal(20m, Assert.Single(snapshot.Rights.Where(right => right.Resource == "clinica.transcription")).GrantedUnits);
-                Assert.Contains(snapshot.Movements, item => item.Servico == "clinica.transcription" && item.Descricao.Contains("20 transcrições"));
+                Assert.Equal(20m, Assert.Single(snapshot.Rights, right => right.Resource == "clinica.transcription").GrantedUnits);
+                var transcription = Assert.Single(snapshot.Movements, item => item.Servico == "clinica.transcription");
+                Assert.Equal(20m, transcription.Quantidade); Assert.Equal(20m, transcription.SaldoApos);
+                Assert.Equal("transcricoes", transcription.Unidade); Assert.Equal("20 transcrições alocadas", transcription.SaldoTexto);
                 Assert.Throws<InvalidOperationException>(() => repository.AllocateWalletCredits(7, 12, Guid.NewGuid().ToString("D"), "clinica-periodo", 36));
                 Assert.Equal(410m, repository.Read(7).Balance);
                 repository.AddWalletCredits(8, 13, addition, 100m);
@@ -74,8 +79,10 @@ public sealed class WalletSqlTests
                 work.Execute(@"INSERT INTO ContratacaoUso VALUES('legacy','transcricao-periodo',1,50,SYSUTCDATETIME(),7,12,0,SYSUTCDATETIME(),'legacy');
                     INSERT INTO MovimentoCredito VALUES('legacy','Contratacao','legacy',-50,360,SYSUTCDATETIME(),7,12,0,SYSUTCDATETIME(),'legacy');
                     UPDATE CarteiraCredito SET Saldo=360 WHERE TenantID=7;");
-                var historic = Assert.Single(repository.Read(7).Movements.Where(item => item.Referencia == "legacy"));
-                Assert.Equal("clinica.transcription", historic.Servico); Assert.Contains("1 mês", historic.Descricao);
+                var historic = repository.Read(7).Movements.Where(item => item.Referencia == "legacy").ToArray();
+                Assert.Equal(2, historic.Length);
+                Assert.Contains(historic, item => item.Servico == "carteira" && item.Quantidade == -50m);
+                Assert.Contains(historic, item => item.Servico == "clinica.transcription" && item.Unidade == "meses" && item.Quantidade == 1m);
             }
         }
         finally

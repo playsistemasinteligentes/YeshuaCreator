@@ -90,8 +90,9 @@ public sealed class CommercialHandlerTests
         var finance = Fake<IFinanceiroRepository>((name, _) => name switch
         {
             "Read" => new FinanceiroSnapshot { Balance = 50m, Movements = [new FinanceiroMovement {
-                Tipo = "AlocacaoCarteira", Quantidade = -100, SaldoApos = 50,
-                Servico = "clinica.access", Descricao = "Clínica — 1 mês(es)" }] },
+                Tipo = "AlocacaoCarteira", Quantidade = -100, SaldoAnterior = 150, SaldoApos = 50,
+                Servico = "carteira", Descricao = "Alocação para Clínica — 1 mês", Unidade = "creditos",
+                SaldoTexto = "50 créditos na carteira" }] },
             "ReadOffers" => CommercialOffers.All,
             _ => throw new InvalidOperationException(name)
         });
@@ -99,7 +100,8 @@ public sealed class CommercialHandlerTests
             .ExecuteAsync(new ConsultarFinanceiroInputCommand());
         var movement = Assert.Single(response.Data.Movimentos);
         Assert.Equal(150m, movement.SaldoAnterior); Assert.Equal(50m, movement.SaldoApos);
-        Assert.Equal("clinica.access", movement.Servico); Assert.Equal("Clínica — 1 mês(es)", movement.Descricao);
+        Assert.Equal("carteira", movement.Servico); Assert.Equal("Alocação para Clínica — 1 mês", movement.Descricao);
+        Assert.Equal("creditos", movement.Unidade); Assert.Equal("50 créditos na carteira", movement.SaldoTexto);
     }
 
     private static ExecutarFinanceiroHandler Create(Context context, bool sandbox, IFinanceiroRepository? repository = null)

@@ -10,38 +10,80 @@ namespace Central.Repository.Commercial;
 
 public sealed class FinanceiroRepository(IUnitOfWork work) : IFinanceiroRepository
 {
-    public FinanceiroSnapshot Read(int tenantId) => new()
+    public FinanceiroSnapshot Read(int tenantId)
     {
-        Balance = work.ExecuteScalar<decimal>("SELECT COALESCE((SELECT Saldo FROM CarteiraCredito WHERE Id=CONVERT(varchar(32),@TenantID) AND TenantID=@TenantID AND Deleted=0),0);", new { TenantID = tenantId }),
-        Rights = ReadRights(tenantId),
-        Movements = ReadWalletMovements(tenantId),
-        Charges = work.Query<FinanceiroCharge>(@"SELECT TOP(20) Id,Creditos,Valor,Status FROM CobrancaCredito
-            WHERE TenantID=@TenantID AND Deleted=0 ORDER BY CriadaEmUtc DESC,Id;", new { TenantID = tenantId }).ToList()
-    };
+        var rights = ReadRights(tenantId);
+        return new FinanceiroSnapshot
+        {
+            Balance = work.ExecuteScalar<decimal>("SELECT COALESCE((SELECT Saldo FROM CarteiraCredito WHERE Id=CONVERT(varchar(32),@TenantID) AND TenantID=@TenantID AND Deleted=0),0);", new { TenantID = tenantId }),
+            Rights = rights,
+            Movements = ReadWalletMovements(tenantId, rights),
+            Charges = work.Query<FinanceiroCharge>(@"SELECT TOP(20) Id,Creditos,Valor,Status FROM CobrancaCredito
+                WHERE TenantID=@TenantID AND Deleted=0 ORDER BY CriadaEmUtc DESC,Id;", new { TenantID = tenantId }).ToList()
+        };
+    }
 
-    private List<FinanceiroMovement> ReadWalletMovements(int tenantId)
+    private List<FinanceiroMovement> ReadWalletMovements(int tenantId, IReadOnlyList<UsageRight> currentRights)
     {
-        var movements = work.Query<FinanceiroMovement>(@"SELECT TOP(50) m.Tipo,m.Referencia,m.Quantidade,m.SaldoApos,m.CriadoEmUtc,
+        var walletMovements = work.Query<FinanceiroMovement>(@"SELECT TOP(50) m.Tipo,m.Referencia,m.Quantidade,m.SaldoApos,m.CriadoEmUtc,
                 c.Oferta,COALESCE(c.Quantidade,0) QuantidadeOferta
             FROM MovimentoCredito m LEFT JOIN ContratacaoUso c ON c.Id=m.Referencia AND c.TenantID=m.TenantID AND c.Deleted=0
                 AND m.Tipo IN ('Contratacao','AlocacaoCarteira')
             WHERE m.TenantID=@TenantID AND m.Deleted=0 ORDER BY m.CriadoEmUtc DESC,m.Id;", new { TenantID = tenantId }).ToList();
-        foreach (var movement in movements)
+        var rights = currentRights.ToDictionary(right => right.Resource, StringComparer.OrdinalIgnoreCase);
+        var laterAllocatedUnits = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+        var statement = new List<FinanceiroMovement>(walletMovements.Count * 2);
+        foreach (var movement in walletMovements)
         {
             if (movement.Tipo is "Recarga" or "AdicaoCarteira")
             {
+                movement.SaldoAnterior = movement.SaldoApos - movement.Quantidade;
                 movement.Servico = "carteira";
                 movement.Descricao = "Adição à carteira";
+                movement.Unidade = "creditos";
+                movement.SaldoTexto = $"{FormatNumber(movement.SaldoApos)} créditos na carteira";
+                statement.Add(movement);
                 continue;
             }
             var offer = CommercialOffers.All.FirstOrDefault(item => item.Code == movement.Oferta);
-            movement.Servico = offer?.Resource ?? "";
             var title = offer?.Resource switch { "clinica.access" => "Clínica", "clinica.transcription" => "Transcrição de áudio", _ => movement.Oferta };
-            movement.Descricao = offer is null ? "Alocação de créditos (serviço não identificado)"
-                : offer.Model == "period" ? $"{title} — {offer.Months * movement.QuantidadeOferta} {(offer.Months * movement.QuantidadeOferta == 1 ? "mês" : "meses")}"
-                : $"{title} — {offer.Units * movement.QuantidadeOferta} transcrições";
+            movement.SaldoAnterior = movement.SaldoApos - movement.Quantidade;
+            movement.Servico = "carteira";
+            movement.Unidade = "creditos";
+            movement.Descricao = offer is null ? "Alocação para serviço não identificado"
+                : offer.Model == "period" ? $"Alocação para {title} — {offer.Months * movement.QuantidadeOferta} {(offer.Months * movement.QuantidadeOferta == 1 ? "mês" : "meses")}"
+                : $"Alocação para {title} — {offer.Units * movement.QuantidadeOferta} transcrições";
+            movement.SaldoTexto = $"{FormatNumber(movement.SaldoApos)} créditos na carteira";
+            statement.Add(movement);
+
+            if (offer is null) continue;
+            var amount = offer.Model == "period" ? checked(offer.Months * movement.QuantidadeOferta) : checked(offer.Units * movement.QuantidadeOferta);
+            var serviceBalance = 0m;
+            var balanceText = "Período ativado";
+            if (offer.Model != "period")
+            {
+                laterAllocatedUnits.TryGetValue(offer.Resource, out var later);
+                serviceBalance = (rights.TryGetValue(offer.Resource, out var right) ? right.GrantedUnits : 0m) - later;
+                laterAllocatedUnits[offer.Resource] = later + amount;
+                balanceText = $"{FormatNumber(serviceBalance)} transcrições alocadas";
+            }
+            statement.Add(new FinanceiroMovement
+            {
+                Tipo = "EntradaServico",
+                Referencia = movement.Referencia,
+                Quantidade = amount,
+                SaldoAnterior = offer.Model == "period" ? 0m : serviceBalance - amount,
+                SaldoApos = serviceBalance,
+                CriadoEmUtc = movement.CriadoEmUtc,
+                Oferta = movement.Oferta,
+                QuantidadeOferta = movement.QuantidadeOferta,
+                Servico = offer.Resource,
+                Descricao = offer.Model == "period" ? $"Entrada em {title} — período contratado" : $"Entrada em {title}",
+                Unidade = offer.Model == "period" ? "meses" : "transcricoes",
+                SaldoTexto = balanceText
+            });
         }
-        return movements;
+        return statement;
     }
 
     public void AddWalletCredits(int tenantId, int userId, string requestId, decimal credits)
@@ -200,6 +242,7 @@ public sealed class FinanceiroRepository(IUnitOfWork work) : IFinanceiroReposito
         => Guid.TryParseExact(requestId, "D", out var parsed) ? Hash(tenantId + ":" + parsed.ToString("N"))
             : throw new ArgumentException("Informe a identidade do pedido.");
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+    private static string FormatNumber(decimal value) => value.ToString("0.####", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
     private sealed class RightRow
     {
         public string ResourceKey { get; set; } = "";

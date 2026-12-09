@@ -12,7 +12,13 @@
 .financeiro-forms { display: grid; grid-template-columns: minmax(0, 1fr); }
 .financeiro-forms form { max-width: 560px; }
 .central-financeiro section > p { margin: 0 0 16px; line-height: 1.5; }
-#financeiro-filtro-servico { display: block; max-width: 360px; margin: 8px 0 16px; }
+#financeiro-filtro-servico { border: 0; padding: 0; margin: 8px 0 16px; min-width: 0; }
+#financeiro-filtro-servico legend { font-weight: 600; margin-bottom: 8px; }
+#financeiro-filtro-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.financeiro-filtro-opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 12px; border: 1px solid #aabbb4; border-radius: 999px; background: #fff; cursor: pointer; }
+.financeiro-filtro-opcao:has(input:checked) { border-color: #185a43; background: #e8f3ee; color: #104633; }
+.central-financeiro .financeiro-filtro-opcao input { width: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: #185a43; }
+.financeiro-filtro-opcao:has(input:focus-visible) { outline: 2px solid #366ec2; outline-offset: 3px; }
 .central-financeiro section { border-top: 1px solid #c7d5cf; padding-top: 20px; margin-top: 24px; min-width: 0; }
 .central-financeiro form { display: grid; gap: 10px; align-content: start; }
 .central-financeiro form button { justify-self: start; max-width: 100%; white-space: normal; }

@@ -47,10 +47,16 @@ compatibilidade, fora do fluxo atual. O corpo Up de M000003 e suas definicoes de
 autorizacao continuam iguais; somente seu DTO de movimento recebeu os campos
 opcionais de apresentacao. Nao houve nova tabela ou mudanca de dados historicos.
 
-O extrato separa entrada, saida, saldo anterior e saldo apos, identifica o servico
-e permite filtrar a visualizacao. A identificacao de alocacoes novas e anteriores
-usa a referencia ja persistida para ContratacaoUso; nao consulta uma vez por linha.
-Direitos por periodo sem pacote de unidades aparecem como Por periodo.
+O extrato e uma visualizacao unica de contas diferentes. Uma alocacao aparece em
+duas linhas vinculadas pela mesma referencia: saida em creditos da carteira e
+entrada em meses ou unidades no servico. Esses valores nunca sao somados entre si.
+Cada linha informa sua unidade e o saldo correspondente; para pacotes, o saldo e o
+total alocado, enquanto o disponivel continua sendo calculado no aplicativo que
+consome o servico. O filtro aceita varias contas simultaneamente e `Todos` mostra a
+transferencia completa. A identificacao de alocacoes novas e anteriores usa a
+referencia ja persistida para ContratacaoUso; nao consulta uma vez por linha nem
+cria nova tabela. Direitos por periodo sem pacote de unidades aparecem como Por
+periodo.
 Pagamento real por Pix e transferencia entre servicos nao estao implementados.
 
 Sem periodo ativo, a entrada responde `403` com `USAGE_PERIOD_REQUIRED` antes

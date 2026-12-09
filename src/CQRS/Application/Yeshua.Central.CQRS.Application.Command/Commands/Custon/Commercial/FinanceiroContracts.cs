@@ -22,6 +22,12 @@ public partial record ExecutarFinanceiroOutputCommand : IFinanceiroResult;
 public partial record AdicionarCreditosCarteiraOutputCommand : IFinanceiroResult;
 public partial record AlocarCreditosCarteiraOutputCommand : IFinanceiroResult;
 
+public partial record MovimentoFinanceiroInfo
+{
+    public string Unidade { get; set; } = "creditos";
+    public string SaldoTexto { get; set; } = "";
+}
+
 public static class FinanceiroResults
 {
     public static T Copy<T>(IFinanceiroResult source) where T : IFinanceiroResult, new() => new()
