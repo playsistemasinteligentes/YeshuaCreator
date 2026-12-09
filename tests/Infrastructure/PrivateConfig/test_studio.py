@@ -61,6 +61,17 @@ class StudioTests(unittest.TestCase):
         for key in ("READ", "WRITE", "CENTRALAUTHORIZATION"):
             self.assertEqual("", call.kwargs["env"]["MYCONFIG__" + key + "CONECTIONSTRING"])
 
+    def test_installed_launcher_targets_the_older_task_checkout_without_requiring_its_loader(self):
+        workspace = Path("/workspace/tasks/older-task").resolve()
+        with patch.object(Path, "cwd", return_value=workspace), patch.object(Path, "is_file", return_value=True), \
+                patch.dict(os.environ, {VARIABLE: self.profile()}), patch.object(credentials.subprocess, "run") as run, \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.return_value.returncode = 0
+            self.assertEqual(0, credentials.run_studio("central", "database"))
+        self.assertEqual(workspace, run.call_args.kwargs["cwd"])
+        self.assertEqual(str(workspace), run.call_args.kwargs["env"]["MYCONFIG__SOURCE"])
+        self.assertTrue(str(run.call_args.args[0][3]).startswith(str(workspace)))
+
     def test_database_does_not_fall_back_to_inherited_or_another_apps_connections(self):
         profiles = ["", "fixture-malformed-secret", "null", "[]", "{}"]
         document = json.loads(self.profile())

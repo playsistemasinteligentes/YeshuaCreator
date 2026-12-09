@@ -114,6 +114,7 @@ RUN chmod +x \
 COPY --from=build --chown=agent:agent /app/publish /app/
 COPY --from=build --chown=agent:agent /app/migration /app/migration/
 COPY --chown=agent:agent infra/Shared/DockerCompose/operational-intelligence/agent/ /app/agent/
+COPY infra/private/credentials.py /opt/yeshua-private/credentials.py
 
 ENV ASPNETCORE_URLS="http://0.0.0.0:5728;http://127.0.0.1:5729"
 EXPOSE 5728

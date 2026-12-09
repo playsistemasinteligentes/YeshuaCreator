@@ -549,17 +549,19 @@ executa. Nao imprimir a variavel, gravar conexoes no workspace ou publica-las.
 No checkout da propria task, para gerar codigo:
 
 ```bash
-python3 infra/private/credentials.py studio --target central --studio-mode codegen
+python3 /opt/yeshua-private/credentials.py studio --target central --studio-mode codegen
 ```
 
 Esse modo e o padrao e funciona sem configuracao SQL, sem ler o JSON protegido
 e sem executar migrations. O comando corrige `MYCONFIG__SOURCE` para o checkout
 da task, em vez do caminho Windows presente nos appsettings versionados.
+O lancador pertence a imagem instalada e usa o diretorio atual; tambem atende
+tasks cuja branch ainda nao contem esse comando, sem trocar a base da tarefa.
 
 Para aplicar migrations, somente com ordem explicita e destino confirmado:
 
 ```bash
-python3 infra/private/credentials.py studio --target central --studio-mode database
+python3 /opt/yeshua-private/credentials.py studio --target central --studio-mode database
 ```
 
 Esse modo executa o Studio existente com `--database-only`, usando apenas as

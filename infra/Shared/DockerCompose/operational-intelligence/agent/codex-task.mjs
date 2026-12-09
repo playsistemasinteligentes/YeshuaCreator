@@ -39,7 +39,7 @@ export async function executeTask(input, codex, emit) {
       + 'Se o relatorio estiver ausente, antigo ou parcial, informe a limitacao. Limpeza exige ordem explicita. '
       + (input.mode === 'workspace-write'
         ? 'Esta e uma tarefa de desenvolvimento. Leia AGENTS.md, altere somente o necessario e execute verificacoes adequadas. '
-          + 'Para gerar codigo pelo Studio, use python3 infra/private/credentials.py studio --target <aplicativo> --studio-mode codegen no checkout desta task. '
+          + 'No checkout desta task, use o lancador instalado python3 /opt/yeshua-private/credentials.py studio --target <aplicativo> --studio-mode codegen para gerar codigo, mesmo se a branch for antiga. '
           + 'Para migrations explicitamente autorizadas, confirme o destino e use o mesmo comando com --studio-mode database; isso tambem projeta autorizacoes na Central. '
           + 'A configuracao SQL e fornecida pelo ambiente privado do agente, sem ler credentials.json. Nao imprima nem grave YESHUA_AGENT_STUDIO_CONNECTIONS_JSON ou conexoes. '
           + 'O comando codegen nao acessa SQL. Executar sem esse modo nao substitui uma autorizacao para alterar o banco. '

@@ -670,7 +670,8 @@ def run_studio(target, mode):
         raise ConfigurationError("Studio exige um aplicativo e modo codegen ou database.")
     application = APPS[target]
     studio = "AppClinicas" if application == "Clinica" else application
-    root = Path(__file__).resolve().parents[2]
+    # The installed launcher must also serve tasks based on an older Git commit.
+    root = Path.cwd().resolve()
     project = root / "src" / "Studio" / ("Yeshua.Studio." + studio) / ("Yeshua.Studio." + studio + ".csproj")
     if not project.is_file():
         raise ConfigurationError("Projeto Studio indisponivel neste workspace.")
