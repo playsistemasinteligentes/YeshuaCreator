@@ -11,9 +11,10 @@ imagem derivada com revisão explícita e prazo, classificação baseada em
 observações e navegação pelo chamado. NeverCapture prevalece.
 
 Refs #89. **Aceite integral e cadeia real ainda pendentes.** O operador autorizou
-a migration exclusivamente em homologação, após confirmação do destino. O alias
-Central observado ainda não foi identificado como homologação; nenhuma migration,
-escrita SQL ou publicação de mensagem foi executada. Dois testes de infraestrutura
+a migration exclusivamente em homologação. O destino `YESHUA_CENTRAL` no servidor
+`29f1f197bc1d` foi confirmado, mas ainda falta confirmar homologação e disponibilizar
+ao Studio uma conexão de escrita identificável. Nenhuma migration, escrita SQL ou
+publicação de mensagem foi executada. Dois testes de infraestrutura
 permanecem skipped. GETs limitados a Loki/Tempo passaram sem inserção de dados;
 não comprovam ingestão e correlação reais. Não foi feito merge ou deploy.
 
@@ -25,5 +26,5 @@ Validação e matriz: docs/operational/evidencias/issue-89/homologacao-20261209/
 Builds Studio/API/Worker/Front passaram; revisão offline das migrations passou;
 testes Central, Engine, Node e Chromium estão documentados com falhas iniciais
 da fixture e skips. O PR #105 estava aberto/draft no head remoto
-`bed9d769b4812b4dd34b675fad1f4bcb38be44e6`, sem checks publicados. A publicação
+`8d50ba246eaafa30bbb96d7c9cffa66d99ac1bec`, sem checks publicados. A publicação
 pelo aplicativo das alterações posteriores àquele head ainda requer verificação.

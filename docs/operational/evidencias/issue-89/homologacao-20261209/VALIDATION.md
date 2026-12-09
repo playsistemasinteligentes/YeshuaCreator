@@ -1,5 +1,40 @@
 # Issue #89 — revisão para homologação em 09/12/2026
 
+## Continuidade após confirmação do destino — 15:41 UTC
+
+O operador confirmou expressamente `YESHUA_CENTRAL` no servidor
+`29f1f197bc1d` como destino pretendido para a migration. A confirmação não
+especificou se o ambiente é de homologação; essa identificação permanece
+necessária conforme a autorização anterior, que exclui produção e ambiente
+incerto. Foi solicitada a confirmação, sem pedir nova autorização da migration.
+
+`destino-confirmado-preflight.json` registra consultas exclusivamente de
+metadados: identidade coincidente, 13 registros no ledger completo, tabelas
+diagnósticas ausentes, nenhuma das 12 colunas diagnósticas presentes e presença
+das tabelas standard e de referência. O ledger inclui S000007, não listado na
+seleção parcial anterior. A ferramenta MCP aceita somente SELECT; o resultado
+`CanAlter=1` descreve a credencial interna do MCP, não disponibiliza conexão de
+escrita ao Studio. Nenhum dado de negócio foi consultado ou alterado.
+
+As variáveis de conexão do Studio estão ausentes, o appsettings não configura
+as três conexões e `/root/YeshuaPrivate/production/credentials.json` retornou
+`PermissionError`. Não foi alterada permissão ou tentado contorno. É necessário
+um mecanismo autorizado que disponibilize a conexão ao Studio e permita
+conferir os destinos de schema e de projeção de autorização. Nenhuma migration
+foi executada; sem ela não há schema pós-aplicação ou teste integrado real de
+SQL/broker/Worker/Front com ingestão e correlação Loki/Tempo. Também não foram
+informados aplicativo, tenant, ator, chamado e fluxo de teste autorizados; não
+foram criados dados presumidos. A matriz abaixo continua válida.
+
+O PR #105 foi novamente consultado: aberto, draft e sem merge; head remoto
+`8d50ba246eaafa30bbb96d7c9cffa66d99ac1bec` igual ao HEAD local no início desta
+continuidade, zero check runs e zero statuses, status agregado `pending`.
+A descrição remota ainda menciona `6ecbcccf`; a publicação deste checkpoint
+pelo aplicativo ainda não foi verificada. Sem deploy ou merge.
+
+As seções seguintes descrevem o checkpoint anterior; sua afirmação de que o
+destino pretendido não havia sido informado foi superada pela confirmação acima.
+
 Refs #89 e Refs #38. O operador autorizou compilar a solução e executar as
 migrations **no banco Central de homologação**, após confirmar o destino e o
 ambiente. Não autorizou aplicação em produção ou ambiente de identidade incerta,

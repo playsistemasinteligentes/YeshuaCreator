@@ -16,6 +16,15 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Continuidade #89 em 09/12/2026, 15:41 UTC: operador confirmou
+  YESHUA_CENTRAL no servidor 29f1f197bc1d como destino pretendido; a natureza
+  homologacao ainda nao foi expressamente confirmada. MCP permite somente
+  SELECT, conexoes do Studio ausentes no workspace e arquivo privado inacessivel;
+  nenhuma migration foi executada. Ledger completo inclui S000007, schema D2
+  ausente. Escopo de teste (app/tenant/ator/chamado/fluxo) nao informado.
+  Detalhes e preflight em docs/operational/evidencias/issue-89/
+  homologacao-20261209/VALIDATION.md. #38 segue pendente.
+
 - Issue #89 em 04/12/2026: a Ajuda cria sessao D2 vinculada ao chamado/ator/app.
   Engine/Shared propagam sessao, revisao e inicio de cadeia; header nao autoriza.
   Prontidao exige API, Worker com confirmacao assinada da revisao e pipeline.
