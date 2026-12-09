@@ -10,7 +10,7 @@ public static class CodexProcessEnvironment
         "LANG", "LC_ALL", "CODEX_HOME", "CODEX_BINARY_PATH", "OPERATIONAL_INTELLIGENCE_MCP_URL"
     ];
 
-    public static void Apply(ProcessStartInfo start, AgentTaskOptions options)
+    public static void Apply(ProcessStartInfo start, AgentTaskOptions options, bool studioConnections = false)
     {
         start.Environment.Clear();
         foreach (var key in Allowed)
@@ -26,5 +26,13 @@ public static class CodexProcessEnvironment
                 var value = Environment.GetEnvironmentVariable(key);
                 if (value is not null) start.Environment[key] = value;
             }
+        // Only development tasks receive this explicit SQL projection. Account/Git
+        // processes and read-only tasks retain the original restricted environment.
+        if (studioConnections && options.AllowWorkspaceWrite)
+        {
+            var value = Environment.GetEnvironmentVariable("YESHUA_AGENT_STUDIO_CONNECTIONS_JSON");
+            if (!string.IsNullOrWhiteSpace(value))
+                start.Environment["YESHUA_AGENT_STUDIO_CONNECTIONS_JSON"] = value;
+        }
     }
 }

@@ -1,5 +1,13 @@
 # Contexto Do Projeto Yeshua
 
+- Studio no agente (2026-12-09): conexoes SQL dos aplicativos e da projecao
+  Central sao derivadas do credentials.json pelo loader privado existente e
+  entregues somente a tasks workspace-write com desenvolvimento habilitado.
+  O comando `infra/private/credentials.py studio --target <app>` usa o checkout
+  atual e gera codigo sem SQL por padrao; --studio-mode database exige ordem e
+  destino confirmados. Nao abrir o JSON protegido como agent, duplicar cofres,
+  imprimir conexoes, mudar ACL ou executar migrations implicitamente.
+
 - Decisao de 2026-12-04: o executor de negocio do MCP unificado roda no proprio host operacional. Reutiliza BusinessMcpReceiver e AgentApplicationSender como biblioteca, sem chamar /yapi/agents/execute na Central. A Central continua emitindo OAuth e a sessao; getMenu e a execucao seguem diretamente para a API do aplicativo, que decide permissoes. Nao criar outro executor, novo MCP, verificacao de permissoes de negocio ou novos produtores de logs para esta mudanca.
 
 - Decisao de 2026-12-03: a API da Inteligencia Operacional nao aplica migrations no startup. O executavel separado Yeshua.OperationalIntelligence.Migration prepara o banco no deploy Shared antes da API, reutilizando recursos SQL, transacoes e OI_SchemaMigrations. Falha da migration impede a substituicao do servico.

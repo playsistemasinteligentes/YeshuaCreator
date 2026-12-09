@@ -63,6 +63,13 @@ test('development networking requires server opt-in and never changes observe', 
     assert.equal(codex.calls[0].start.networkAccessEnabled, expected);
     assert.equal(codex.calls[0].start.approvalPolicy, 'never');
     if (mode === 'workspace-write') assert.ok(codex.calls[1].message.includes('Nao execute git commit'));
+    if (mode === 'workspace-write') {
+      assert.ok(codex.calls[1].message.includes('credentials.py studio --target'));
+      assert.ok(codex.calls[1].message.includes('migrations explicitamente autorizadas'));
+      assert.ok(codex.calls[1].message.includes('sem ler credentials.json'));
+    } else {
+      assert.equal(codex.calls[1].message.includes('credentials.py studio'), false);
+    }
   }
 });
 
