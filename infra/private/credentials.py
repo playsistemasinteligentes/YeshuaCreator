@@ -242,6 +242,7 @@ def exports(document, root, target, include_shared=False):
     result.update({key: "" for key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY",
         "YESHUA_MCP_TUNNEL_ID", "YESHUA_MCP_TUNNEL_API_KEY",
         "YESHUA_AGENT_GIT_USERNAME", "YESHUA_AGENT_GIT_EMAIL", "YESHUA_AGENT_GIT_TOKEN",
+        "YESHUA_AGENT_STUDIO_CONNECTIONS_JSON",
         "YESHUA_MEMORIAS_YOUTUBE_CLIENT_ID", "YESHUA_MEMORIAS_YOUTUBE_CLIENT_SECRET",
         "YESHUA_MEMORIAS_YOUTUBE_ENCRYPTION_KEY", "YESHUA_MEMORIAS_YOUTUBE_REDIRECT_URI",
         "YESHUA_MEMORIAS_CONFIG_ADMIN_TENANT_ID", "YESHUA_MEMORIAS_CONFIG_ADMIN_USER_ID")})
@@ -325,6 +326,16 @@ def environment(document, root, target, include_shared=False):
                 if type(value) is not bool:
                     raise ConfigurationError("AgentDevelopment." + name + " deve ser booleano.")
                 result[variable] = str(value).lower()
+            if development.get("Enabled"):
+                # Derived in memory from the same private document, never a second vault.
+                result["YESHUA_AGENT_STUDIO_CONNECTIONS_JSON"] = json.dumps({
+                    "CentralAuthorizationConectionString": result["YESHUA_SQL_CENTRAL_AUTHORIZATION"],
+                    "Applications": {
+                        app: {mode + "ConectionString": result["YESHUA_SQL_" + suffix + "_" + mode.upper()]
+                              for mode in ("Read", "Write")}
+                        for app, suffix in DB_KEYS.items() if app in document.get("Apps", {})
+                    },
+                }, ensure_ascii=True, separators=(",", ":"))
             for name, suffix in (("Owner", "OWNER"), ("Repository", "REPOSITORY"), ("BaseBranch", "BASE_BRANCH"),
                                  ("UserName", "USERNAME"), ("Email", "EMAIL"), ("Token", "TOKEN")):
                 value = get(config, "AgentDevelopment", "GitHub", name)
@@ -653,12 +664,50 @@ def wait_for_configuration(path):
                 writer.write("Confirmacao nao reconhecida; nao informe segredos aqui.\n")
 
 
+def run_studio(target, mode):
+    """Launch the existing Studio with the task workspace and selected SQL settings."""
+    if target not in APPS or mode not in ("codegen", "database"):
+        raise ConfigurationError("Studio exige um aplicativo e modo codegen ou database.")
+    application = APPS[target]
+    studio = "AppClinicas" if application == "Clinica" else application
+    # The installed launcher must also serve tasks based on an older Git commit.
+    root = Path.cwd().resolve()
+    project = root / "src" / "Studio" / ("Yeshua.Studio." + studio) / ("Yeshua.Studio." + studio + ".csproj")
+    if not project.is_file():
+        raise ConfigurationError("Projeto Studio indisponivel neste workspace.")
+    child = dict(os.environ)
+    raw = child.pop("YESHUA_AGENT_STUDIO_CONNECTIONS_JSON", "")
+    keys = ("ReadConectionString", "WriteConectionString", "CentralAuthorizationConectionString")
+    for key in keys:
+        child["MYCONFIG__" + key.upper()] = ""
+    child["MYCONFIG__SOURCE"] = str(root)
+    if mode == "database":
+        try:
+            profile = json.loads(raw)
+            selected = profile["Applications"][application]
+            values = {key: selected[key] for key in keys[:2]}
+            values[keys[2]] = profile[keys[2]]
+            if any(not isinstance(value, str) or not value.strip() for value in values.values()):
+                raise ValueError()
+        except (ValueError, KeyError, TypeError):
+            raise ConfigurationError("Conexoes SQL do Studio nao preparadas para " + application
+                                     + ". Configure o agente de desenvolvimento pelo deploy Shared.") from None
+        child.update({"MYCONFIG__" + key.upper(): value for key, value in values.items()})
+    # The process receives the selected connections, not the bundle or the JSON file.
+    print("Studio " + application + ": " + mode + ". Valores privados omitidos.", flush=True)
+    return subprocess.run(["dotnet", "run", "--project", str(project), "--",
+                           "--codegen-only" if mode == "codegen" else "--database-only"],
+                          cwd=root, env=child, check=False).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description="Configuracao privada Yeshua; validate/init nao imprimem valores.")
-    parser.add_argument("action", choices=["validate", "export", "init"])
+    parser.add_argument("action", choices=["validate", "export", "init", "studio"])
     parser.add_argument("--file", default=os.environ.get("YESHUA_DEPLOY_SECRETS_FILE", DEFAULT_FILE))
     parser.add_argument("--target", default="all", choices=[*APPS, "shared", "all", "gateway"])
     parser.add_argument("--include-shared", action="store_true")
+    parser.add_argument("--studio-mode", choices=["codegen", "database"],
+                        help="studio: codegen por padrao; database aplica migrations somente no destino autorizado.")
     parser.add_argument("--format", choices=["base64", "shell", "application-env"], default="base64",
                         help="export: shell entrega variaveis Bash; application-env entrega somente o runtime do Presenca para Compose.")
     parser.add_argument("--from-running-containers", action="store_true")
@@ -667,6 +716,14 @@ def main():
     parser.add_argument("--wait", action="store_true", help="init: aguarda preparo do arquivo em terminal privado, sem ler segredos do stdin.")
     args = parser.parse_args()
     try:
+        if args.action == "studio":
+            if (args.include_shared or args.test_profile or args.wait or args.from_running_containers
+                    or args.from_development_source or args.format != "base64"
+                    or any(value == "--file" or value.startswith("--file=") for value in sys.argv[1:])):
+                raise ConfigurationError("Studio nao aceita opcoes de exportacao/importacao da configuracao.")
+            return run_studio(args.target, args.studio_mode or "codegen")
+        if args.studio_mode:
+            raise ConfigurationError("--studio-mode e exclusivo de studio.")
         if args.format != "base64" and args.action != "export":
             raise ConfigurationError("--format e exclusivo de export.")
         if args.format == "application-env" and (args.target != "presenca" or args.test_profile):

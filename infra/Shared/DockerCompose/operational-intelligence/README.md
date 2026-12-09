@@ -530,6 +530,54 @@ Este comando foi preparado e testado com Docker simulado. Nao foi executado no
 VPS. Reiniciar por voz quando o MCP inteiro estiver indisponivel ainda depende
 de uma futura entrada externa autorizada; nao e fornecido por esse MCP.
 
+## Studio no agente de desenvolvimento
+
+O agente usa o mesmo `credentials.json` privado do deploy, sem abrir esse arquivo
+como usuario `agent` nem mudar suas permissoes. Com `AgentDevelopment.Enabled=true`
+no provider existente, o leitor privado projeta somente as conexoes SQL dos
+aplicativos e a conexao de autorizacao da Central. O Compose entrega a projecao
+em `YESHUA_AGENT_STUDIO_CONNECTIONS_JSON`; somente o processo de uma task
+`workspace-write`, com desenvolvimento habilitado, recebe essa variavel.
+Processos de login, publicacao Git e tarefas `observe` nao a recebem.
+
+A projecao e derivada em memoria; nao e outro arquivo de segredos, nao entra
+nas mensagens ou argumentos da task e nao exporta JWT, `Shared.SqlServer.AdminPassword`,
+RabbitMQ ou tokens de provedores. O agente administrativo de desenvolvimento
+tem acesso as conexoes projetadas: isto nao isola segredos do codigo que ele
+executa. Nao imprimir a variavel, gravar conexoes no workspace ou publica-las.
+
+No checkout da propria task, para gerar codigo:
+
+```bash
+python3 /opt/yeshua-private/credentials.py studio --target central --studio-mode codegen
+```
+
+Esse modo e o padrao e funciona sem configuracao SQL, sem ler o JSON protegido
+e sem executar migrations. O comando corrige `MYCONFIG__SOURCE` para o checkout
+da task, em vez do caminho Windows presente nos appsettings versionados.
+O lancador pertence a imagem instalada e usa o diretorio atual; tambem atende
+tasks cuja branch ainda nao contem esse comando, sem trocar a base da tarefa.
+
+Para aplicar migrations, somente com ordem explicita e destino confirmado:
+
+```bash
+python3 /opt/yeshua-private/credentials.py studio --target central --studio-mode database
+```
+
+Esse modo executa o Studio existente com `--database-only`, usando apenas as
+conexoes do aplicativo selecionado e da projecao de autorizacao da Central.
+Falha antes de iniciar o Studio se essas conexoes estiverem ausentes; nao usa
+outro aplicativo nem a conexao somente de leitura do MCP como alternativa.
+O Studio filho nao herda o bundle completo. Acesso de rede requer o
+`AgentDevelopment.AllowNetwork` existente; os privilegios SQL sao os da conexao
+configurada, sem novos usuarios ou GRANTs. O Studio pode criar um banco ausente;
+confirmar tambem a conexao da Central antes da aplicacao.
+
+Destinos: `central`, `clinica`, `aps-adm`, `fiscal`, `memorias` e `presenca`.
+Os exemplos nao executam deploy, nao iniciam a API nem retomam outra task.
+O proximo deploy Shared instala o ajuste usando o mesmo perfil privado; a
+reconstrucao reproduz a configuracao desde que esse perfil seja restaurado.
+
 ## Validacao Local
 
 ```text
@@ -559,4 +607,6 @@ O migrador reutiliza os recursos SQL e `OI_SchemaMigrations` existentes e encerr
 apos a preparacao, sem iniciar HTTP, agentes ou tunel. Sua publicacao fica em
 `/app/migration`; a API permanece em `/app`. O comando pertence ao script
 versionado `infra/Shared/DockerCompose/deploy.sh`, chamado pelo deploy oficial.
-Nao executar DDL pelo startup HTTP nem por tarefas do agente.
+Nao executar DDL pelo startup HTTP. Migrations de aplicativos pelo Studio do
+agente exigem ordem explicita e destino confirmado conforme a secao acima;
+disponibilidade de conexoes nao autoriza sua aplicacao nem substitui o deploy.

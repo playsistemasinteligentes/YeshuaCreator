@@ -85,6 +85,7 @@ services:
       AgentTasks__RuntimeScript: "/app/agent/codex-task.mjs"
       AgentTasks__AllowWorkspaceWrite: "${YESHUA_AGENT_ALLOW_WORKSPACE_WRITE:-false}"
       AgentTasks__AllowDevelopmentNetwork: "${YESHUA_AGENT_ALLOW_DEVELOPMENT_NETWORK:-false}"
+      YESHUA_AGENT_STUDIO_CONNECTIONS_JSON: "${YESHUA_AGENT_STUDIO_CONNECTIONS_JSON:-}"
       AgentTasks__Git__Enabled: "${YESHUA_AGENT_ALLOW_WORKSPACE_WRITE:-false}"
       AgentTasks__Git__PublishPullRequests: "${YESHUA_AGENT_GIT_PUBLISH_PULL_REQUESTS:-false}"
       AgentTasks__Git__Owner: "${YESHUA_AGENT_GIT_OWNER:-playsistemasinteligentes}"

@@ -28,7 +28,7 @@ public sealed class CodexTaskExecutor(IOptions<AgentTaskOptions> options, AgentG
             WorkingDirectory = workspace
         };
         start.ArgumentList.Add(settings.RuntimeScript);
-        CodexProcessEnvironment.Apply(start, settings);
+        CodexProcessEnvironment.Apply(start, settings, studioConnections: item.Mode == "workspace-write");
         var cache = Path.Combine(Path.GetTempPath(), "yeshua-agent", item.TaskId.ToString("N"));
         Directory.CreateDirectory(cache);
         var runtimeDirectory = Path.Combine(cache, "runtime");

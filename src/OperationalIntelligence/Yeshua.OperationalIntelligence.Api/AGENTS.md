@@ -1,5 +1,17 @@
 # Contexto Para Agentes Da Operational Intelligence API
 
+- Studio no agente (2026-12-09): o leitor privado existente deriva somente
+  conexoes SQL de Apps e da autorizacao Central, em memoria, quando
+  AgentDevelopment.Enabled estiver habilitado. Compose repassa a projecao ao
+  processo de desenvolvimento workspace-write; observe, login e Git nao a herdam.
+  `python3 infra/private/credentials.py studio --target <app>` gera codigo sem SQL
+  e fixa Source no checkout atual. `--studio-mode database` usa o Studio existente
+  com --database-only e exige ordem explicita, conexoes completas e destino
+  confirmado, incluindo a projecao Central. Nao abre credentials.json como agent,
+  nao muda ACL, nao cria outro cofre, SQL users, GRANTs ou DDL no startup. A
+  projecao e acessivel ao agente administrativo autorizado; nao imprimir/conservar
+  segredos nem inferir autorizacao de migration por sua mera disponibilidade.
+
 - Login OAuth comum nao depende de datacenter.administrar, mesmo quando o cliente
   pede datacenter:admin. Escopo nao concede direito: somente a Central emite o
   claim global conforme a concessao atual. MCP administrativo exige o claim e,
