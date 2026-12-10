@@ -7,6 +7,33 @@ estado do chamado não é alterado ao iniciar ou encerrar a demonstração.
 
 ## Fluxo e prontidão
 
+Na Ajuda, `Reproduzir problema` prepara a mesma sessão e acompanha a prontidão
+automaticamente, com dois segundos entre consultas sequenciais somente durante
+essa preparação explícita. O prazo é de noventa segundos, comportando os dois
+ciclos normais de confirmação do Worker. Não há botão de verificação manual nem
+alteração do polling dos Workers. Falha ou prazo excedido libera o formulário para
+enviar o chamado sem reprodução; nunca apresenta prontidão presumida.
+
+Após o sinal verde, o usuário escolhe `Gravar minha narração também` e confirma
+`Começar`. A confirmação revalida a prontidão, inclusive após a permissão do
+microfone. O mesmo SessionRecorder, upload e saga de transcrição do relato comum
+são reutilizados. Falha de prontidão após iniciar a voz finaliza e preserva o
+relato, sem iniciar a reprodução técnica indevidamente.
+
+A janela modal fecha ao começar e a navegação na mesma aba permanece disponível.
+O indicador fica no cabeçalho junto da Ajuda e distingue reprodução sem narração,
+com narração ativa ou com narração pausada, mostrando a duração real do gravador.
+Em telas pequenas ocupa uma linha adicional do próprio cabeçalho, com ajuste do
+espaçador para não cobrir a página. Estado de microfone não é persistido nem
+anunciado como retomado após recarga; os limites existentes do navegador continuam.
+
+`Encerrar` no cabeçalho interrompe a admissão de ações e finaliza a voz, abre o
+mesmo rascunho para revisão e acompanha as evidências por até dois minutos enquanto
+a Ajuda estiver aberta. Falha de um encerramento não impede a tentativa do outro.
+Transcrição e pacote podem chegar depois; pendências são exibidas sem simular
+conclusão. O usuário pode reabrir a Ajuda para consultar novamente. Encerrar não
+envia o chamado: somente `Enviar chamado` faz a abertura explícita existente.
+
 Preparar cria um DiagnosticSessionId e uma PolicyRevision, vinculados ao chamado,
 ao aplicativo, tenant e usuário autenticados. A política autoriza apenas metadados
 seguros por dez minutos. O Front comprova sessionStorage e exclusao local por sessao com Web Locks; o Command exige nova

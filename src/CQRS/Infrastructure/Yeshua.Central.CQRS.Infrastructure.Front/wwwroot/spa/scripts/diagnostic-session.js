@@ -1,4 +1,5 @@
-import { readHelpContext } from './help-prompt.js?v=20261117-support03';
+import { readHelpContext } from './help-prompt.js?v=20261210-reproduction01';
+import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 
 const storageKey = 'yeshua.support.diagnostic.v1';
 const identifier = value => /^[a-zA-Z0-9_.-]{1,100}$/.test(String(value ?? '')) ? String(value) : null;
@@ -11,6 +12,15 @@ const id = () => {
 };
 let state = null, queue = [], flight = null, timer = null, expiryTimer = null, lost = false, lossReported = false;
 let tabLease = null, tabClaimGeneration = 0;
+let narration = null;
+
+// Microphone state belongs to this page only. Restoring a diagnostic session
+// must never imply that a microphone resumed after a reload.
+export function updateDiagnosticNarration(sessionId, recording = null) {
+    if (sessionId !== state?.session.id) return;
+    narration = recording ? { ...recording, sessionId } : null;
+    renderIndicator();
+}
 function releaseTab() { tabClaimGeneration++; tabLease?.release(); tabLease = null; }
 async function claimTab(sessionId) {
     if (tabLease?.id === sessionId) return true;
@@ -74,17 +84,20 @@ function scheduleExpiry() {
     expiryTimer = setTimeout(expireLocal, Math.max(0, Math.min(remaining, 2147483647)));
 }
 
-async function post(operation, extra = {}) {
+async function post(operation, extra = {}, options) {
     const data = await diagnosticCommand(operation === 'IniciarDemonstracao' ? 'IniciarDemonstracaoChamado' : operation + 'DiagnosticoChamado',
-        { diagnosticSessionId: state?.session.id, chamadoId: state?.session.chamadoId, ...extra });
+        { diagnosticSessionId: state?.session.id, chamadoId: state?.session.chamadoId, ...extra }, options);
     return { session: JSON.parse(data.sessaoJson), bundle: data.manifestoJson ? JSON.parse(data.manifestoJson) : null };
 }
 
-export async function diagnosticCommand(operation, body) {
+export async function diagnosticCommand(operation, body, options = {}) {
     if (!['IniciarDiagnosticoChamado', 'ConsultarDiagnosticoChamado', 'IniciarDemonstracaoChamado',
         'RegistrarEventosDiagnosticoChamado', 'EncerrarDiagnosticoChamado', 'RegistrarEvidenciasDiagnosticoChamado',
         'ConsultarColetasDiagnosticasChamado', 'ConsultarArtefatoDiagnosticoChamado'].includes(operation)) throw new Error('Operação diagnóstica inválida.');
     const identity = actor(), controller = new AbortController();
+    const abort = () => controller.abort();
+    options.signal?.addEventListener('abort', abort, { once:true });
+    if (options.signal?.aborted) controller.abort();
     let timer;
     const expired = () => new Error('Não foi possível confirmar a coleta no prazo. Tente novamente; o aplicativo continua disponível.');
     const deadline = new Promise((_, reject) => {
@@ -106,7 +119,7 @@ export async function diagnosticCommand(operation, body) {
         return data;
     };
     try { return await Promise.race([request(), deadline]); }
-    finally { clearTimeout(timer); controller.abort(); }
+    finally { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); controller.abort(); }
 
 }
 
@@ -123,7 +136,7 @@ export async function saveDiagnosticSnapshot(snapshot, imageReviewed = false) {
     changed(); return state;
 }
 
-export async function prepareDiagnostic(chamadoId) {
+export async function prepareDiagnostic(chamadoId, options) {
     if (state && ['Recording', 'Draining'].includes(state.session.status)) throw new Error('Encerre a coleta atual antes de iniciar outra.');
     const sessionId = id();
     if (!await claimTab(sessionId)) throw new Error('Este navegador não confirmou o isolamento da coleta entre abas. Use um navegador com Web Locks em contexto seguro; o chamado por texto continua disponível.');
@@ -131,18 +144,20 @@ export async function prepareDiagnostic(chamadoId) {
     sessionStorage.setItem(storageKey + '.probe', sessionId);
     if (sessionStorage.getItem(storageKey + '.probe') !== sessionId) throw new Error('O armazenamento desta aba está indisponível.');
     sessionStorage.removeItem(storageKey + '.probe');
-    const result = await post('Iniciar', { chamadoId, diagnosticSessionId: sessionId });
-    const { loadInstalledVersion } = await import('./release-footer.js?v=20261117-support03');
-    const frontVersion = await loadInstalledVersion();
-    state = { actor: actor(), session: result.session, bundle: result.bundle, frontVersion, tabReady:true }; queue = []; lost = false; lossReported = false; changed();
-    return checkDiagnostic();
+    const result = await post('Iniciar', { chamadoId, diagnosticSessionId: sessionId }, options);
+    state = { actor: actor(), session: result.session, bundle: result.bundle, frontVersion:null, tabReady:true }; queue = []; lost = false; lossReported = false; changed();
+    // Optional release metadata must not keep an otherwise ready collection waiting.
+    void loadInstalledVersion().then(version => {
+        if (state?.session.id === sessionId) { state.frontVersion = version; changed(); }
+    });
+    return checkDiagnostic(options);
 }
 
-export async function checkDiagnostic() {
+export async function checkDiagnostic(options) {
     if (!diagnosticState()) return null;
     const sessionId = state.session.id;
     let result;
-    try { result = await post('Consultar'); }
+    try { result = await post('Consultar', {}, options); }
     catch (error) {
         if (state?.session.id === sessionId) {
             if (['Preparing','Ready'].includes(state.session.status)) state.session.status = 'Preparing';
@@ -329,27 +344,43 @@ export async function flushDiagnosticEvents() {
     return flight;
 }
 
+export function refreshDiagnosticIndicator() { renderIndicator(); }
+
 function renderIndicator() {
-    if (typeof document === 'undefined' || !document.body) return;
-    let indicator = document.getElementById('yeshua-diagnostic-indicator');
-    if (!state) { indicator?.remove(); return; }
-    if (!indicator) {
-        indicator = document.createElement('aside'); indicator.id = 'yeshua-diagnostic-indicator';
-        indicator.setAttribute('role', 'status');
-        indicator.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:1000;padding:12px;background:#173b54;color:white;max-width:340px;border-radius:8px';
-        const text = document.createElement('span'); indicator.append(text);
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Abrir coleta';
-        button.style.cssText = 'display:block;text-decoration:underline;margin-top:6px';
-        button.onclick = async () => { const { openHelpPanel } = await import('./help-panel.js?v=20261117-support03'); await openHelpPanel(); };
-        indicator.append(button); document.body.append(indicator);
+    if (typeof document === 'undefined') return;
+    const indicator = document.getElementById('yeshua-diagnostic-indicator');
+    if (!indicator) return;
+    const status = state?.session.status;
+    const visible = Boolean(state && ['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status));
+    indicator.hidden = !visible;
+    document.documentElement.classList.toggle('yeshua-has-diagnostic', visible);
+    if (!visible) return;
+    if (!indicator.children.length) {
+        indicator.innerHTML = `<button type="button" class="support-diagnostic-summary"><i aria-hidden="true"></i><span aria-live="polite"></span><time></time></button><button type="button" class="support-diagnostic-end">Encerrar</button>`;
+        indicator.querySelector('.support-diagnostic-summary').onclick = async () => {
+            const { openHelpPanel } = await import('./help-panel.js?v=20261210-reproduction01'); await openHelpPanel();
+        };
+        indicator.querySelector('.support-diagnostic-end').onclick = async () => {
+            const { finishReproduction } = await import('./help-panel.js?v=20261210-reproduction01'); await finishReproduction();
+        };
     }
-    const labels = { Preparing: 'Preparando coleta. Aguarde a prontidão.', Ready: 'Prontidão confirmada. Inicie a demonstração pela Ajuda.',
-        Recording: 'Coleta ativa. Pode reproduzir o problema.', Stopping: 'Encerramento sem confirmação. Consulte ou tente encerrar novamente.', Draining: 'Demonstração encerrada. Drenando operações iniciadas.',
-        Consolidating: 'Consolidando evidências.', EvidenceReady: 'Pacote de evidências disponível na Ajuda.', Expired: 'Coleta expirada.' };
-    indicator.firstElementChild.textContent = (!state.tabReady ? 'Verificando isolamento desta aba.' : lost && state.session.status === 'Recording'
-        ? 'Coleta parcial. A captura D2 está sem confirmação.' : labels[state.session.status] || 'Coleta indisponível.') +
-        ` Aplicativo: ${state.session.application}.` +
-        (lost ? ' Captura parcial: há evidências sem confirmação; consulte a Ajuda.' : '');
+    const voice = narration?.sessionId === state.session.id ? narration : null;
+    const recording = voice?.state === 'recording';
+    const labels = { Preparing: 'Preparando coleta…', Ready: 'Pronto para reproduzir', Recording: recording ? 'Em reprodução com narração' : voice?.state === 'paused' ? 'Em reprodução · narração pausada' : 'Em reprodução sem narração',
+        Stopping: 'Encerramento pendente', Draining: 'Concluindo reprodução…', Consolidating: 'Reunindo evidências…' };
+    const label = !state.tabReady ? 'Verificando esta aba…' : lost && status === 'Recording' ? 'Em reprodução · coleta parcial' : labels[status];
+    const summary = indicator.querySelector('.support-diagnostic-summary');
+    if (summary.querySelector('span').textContent !== label) summary.querySelector('span').textContent = label;
+    summary.setAttribute('aria-label', `${label}. Aplicativo ${state.session.application}. Abrir ajuda.`);
+    summary.title = `${label} · ${state.session.application}`;
+    summary.querySelector('i').className = `fa-solid ${recording ? 'fa-microphone' : status === 'Recording' ? 'fa-circle-play' : 'fa-hourglass-half'}`;
+    const time = summary.querySelector('time');
+    time.hidden = !voice?.active;
+    const elapsed = Math.max(0, Math.floor(voice?.elapsed || 0));
+    time.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+    const end = indicator.querySelector('.support-diagnostic-end');
+    end.hidden = !state.tabReady || !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
+    end.disabled = false;
 }
 
 if (typeof window !== 'undefined') {

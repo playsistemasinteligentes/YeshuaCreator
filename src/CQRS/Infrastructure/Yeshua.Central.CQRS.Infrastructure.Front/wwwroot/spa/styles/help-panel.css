@@ -30,3 +30,26 @@
 .support-diagnostic input[type=checkbox]{width:auto;margin-right:8px}
 .support-diagnostic [data-evidence=review]{padding:12px;border:1px solid #b8cbc1;border-radius:6px}
 .support-diagnostic [data-evidence=bundle] li{margin-bottom:6px}
+.support-reproduction-stage{padding:12px 0}
+.support-reproduction-stage>i{display:block;font-size:28px;color:var(--y-brand,#185a43);margin-bottom:12px}
+.support-reproduction-stage h3{margin-top:0}
+.support-body .support-narration-choice{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
+.support-body .support-narration-choice input{width:18px;height:18px;margin:0;accent-color:var(--y-brand,#185a43)}
+.support-diagnostic details{margin-top:14px}
+.support-diagnostic summary{cursor:pointer;font-weight:600;color:var(--y-brand,#185a43)}
+.yeshua-diagnostic-header{display:flex;align-items:center;gap:6px;min-width:0;padding-left:8px;border-left:1px solid #ffffff40;color:#fff}
+.yeshua-diagnostic-header[hidden]{display:none!important}
+.yeshua-diagnostic-header button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 9px;border:1px solid #ffffff60;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.yeshua-diagnostic-header button:hover{background:#ffffff18}
+.yeshua-diagnostic-header .support-diagnostic-summary{border-color:transparent;text-align:left}
+.yeshua-diagnostic-header .support-diagnostic-summary span{max-width:190px;line-height:1.25}
+.yeshua-diagnostic-header i{width:16px;text-align:center;flex:none}
+.yeshua-diagnostic-header time{font-size:12px;font-variant-numeric:tabular-nums}
+.yeshua-diagnostic-header time[hidden],.yeshua-diagnostic-header button[hidden]{display:none!important}
+@media(max-width:1100px){
+    html.yeshua-has-diagnostic{--y-header-height:calc(var(--y-announcement-height) + var(--y-navigation-height) + 48px)}
+    .yeshua-diagnostic-header{position:absolute;left:12px;right:12px;bottom:4px;height:40px;padding:0;border-left:0;justify-content:space-between}
+    .yeshua-diagnostic-header .support-diagnostic-summary{justify-content:flex-start;padding-left:0;min-width:0}
+    .yeshua-diagnostic-header .support-diagnostic-summary span{max-width:none;font-size:12px}
+    .yeshua-diagnostic-header button{min-height:40px}
+}
