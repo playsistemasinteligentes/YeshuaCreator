@@ -26,9 +26,11 @@ Validação e matriz: docs/operational/evidencias/issue-89/homologacao-20261209/
 Builds Studio/API/Worker/Front passaram; revisão offline das migrations passou;
 testes Central, Engine, Node e Chromium estão documentados com falhas iniciais
 da fixture e skips. Em 10/12 o PR #105 foi confirmado aberto/draft no head
-`b46a6c0de3a26ea45e59fe628233d4dcdaaaa941`, sem checks. A publicação pelo
+`a0e844ab9aa0a2615521914bfeaf2f3b1ceebb81`, sem checks. A publicação pelo
 aplicativo das alterações posteriores àquele head ainda requer verificação.
 Após o deploy Shared informado, o banco mantém as
 migrations pendentes; o lançador instalado retornou permissão negada ao agent.
 A natureza de homologação, os destinos efetivos do Studio e o escopo do teste
 integrado continuam por confirmar. Evidências: `retomada-20261210/VALIDATION.md`.
+Na revisão seguinte passaram 180 testes .NET (3 skips), 30 Node e 19 verificações
+Chromium; cadeia real segue pendente. Ver `revisao-pr105-20261210/VALIDATION.md`.
