@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: Central and legacy credentials need no exchange (Central)
+ok 1 - Central and legacy credentials need no exchange (Central)
+  ---
+  duration_ms: 13.189736
+  type: 'test'
+  ...
+# Subtest: Central and legacy credentials need no exchange (undefined)
+ok 2 - Central and legacy credentials need no exchange (undefined)
+  ---
+  duration_ms: 1.786448
+  type: 'test'
+  ...
+# Subtest: Central services use an isolated credential from Clinica
+ok 3 - Central services use an isolated credential from Clinica
+  ---
+  duration_ms: 74.006904
+  type: 'test'
+  ...
+# Subtest: Central services use an isolated credential from Memorias
+ok 4 - Central services use an isolated credential from Memorias
+  ---
+  duration_ms: 2.499687
+  type: 'test'
+  ...
+# Subtest: Central services use an isolated credential from Fiscal
+ok 5 - Central services use an isolated credential from Fiscal
+  ---
+  duration_ms: 2.676727
+  type: 'test'
+  ...
+# Subtest: Central services use an isolated credential from APS.ADM
+ok 6 - Central services use an isolated credential from APS.ADM
+  ---
+  duration_ms: 2.605845
+  type: 'test'
+  ...
+# Subtest: concurrent requests share one session exchange
+ok 7 - concurrent requests share one session exchange
+  ---
+  duration_ms: 3.020047
+  type: 'test'
+  ...
+# Subtest: changing identity while the exchange is pending cannot return the previous credential
+ok 8 - changing identity while the exchange is pending cannot return the previous credential
+  ---
+  duration_ms: 7.443669
+  type: 'test'
+  ...
+# Subtest: rejects mismatched or expired Central credentials {"tenantId":3}
+ok 9 - rejects mismatched or expired Central credentials {"tenantId":3}
+  ---
+  duration_ms: 8.809215
+  type: 'test'
+  ...
+# Subtest: rejects mismatched or expired Central credentials {"nameid":"8"}
+ok 10 - rejects mismatched or expired Central credentials {"nameid":"8"}
+  ---
+  duration_ms: 2.819052
+  type: 'test'
+  ...
+# Subtest: rejects mismatched or expired Central credentials {"tokenOrigin":"Application"}
+ok 11 - rejects mismatched or expired Central credentials {"tokenOrigin":"Application"}
+  ---
+  duration_ms: 3.615055
+  type: 'test'
+  ...
+# Subtest: rejects mismatched or expired Central credentials {"application":"Clinica"}
+ok 12 - rejects mismatched or expired Central credentials {"application":"Clinica"}
+  ---
+  duration_ms: 27.837859
+  type: 'test'
+  ...
+# Subtest: rejects mismatched or expired Central credentials {"exp":1}
+ok 13 - rejects mismatched or expired Central credentials {"exp":1}
+  ---
+  duration_ms: 2.347052
+  type: 'test'
+  ...
+# Subtest: a missing response credential is rejected
+ok 14 - a missing response credential is rejected
+  ---
+  duration_ms: 1.746955
+  type: 'test'
+  ...
+# Subtest: failed exchanges can be retried without discarding the application session
+ok 15 - failed exchanges can be retried without discarding the application session
+  ---
+  duration_ms: 1.75999
+  type: 'test'
+  ...
+# Subtest: expired cached credentials are exchanged again
+ok 16 - expired cached credentials are exchanged again
+  ---
+  duration_ms: 3.129922
+  type: 'test'
+  ...
+# Subtest: authorization failures do not weaken the server policy or replace credentials
+ok 17 - authorization failures do not weaken the server policy or replace credentials
+  ---
+  duration_ms: 1.697232
+  type: 'test'
+  ...
+# Subtest: logout and malformed sessions fail before any request
+ok 18 - logout and malformed sessions fail before any request
+  ---
+  duration_ms: 1.55092
+  type: 'test'
+  ...
+# Subtest: explicit resumption refreshes newly purchased rights even before token expiration
+ok 19 - explicit resumption refreshes newly purchased rights even before token expiration
+  ---
+  duration_ms: 109.642524
+  type: 'test'
+  ...
+# Subtest: commercial renewal is shared by concurrent requests and preserves the application scope
+ok 20 - commercial renewal is shared by concurrent requests and preserves the application scope
+  ---
+  duration_ms: 12.646685
+  type: 'test'
+  ...
+# Subtest: a short remaining entitlement does not trigger central renewal on every operation
+ok 21 - a short remaining entitlement does not trigger central renewal on every operation
+  ---
+  duration_ms: 12.807734
+  type: 'test'
+  ...
+# Subtest: temporary renewal failure preserves the still valid token without repeated requests
+ok 22 - temporary renewal failure preserves the still valid token without repeated requests
+  ---
+  duration_ms: 11.963762
+  type: 'test'
+  ...
+# Subtest: ordinary requests with a long lived token have no extra financial HTTP calls
+ok 23 - ordinary requests with a long lived token have no extra financial HTTP calls
+  ---
+  duration_ms: 22.299139
+  type: 'test'
+  ...
+# Subtest: help identifies the actual application, screen, tenant and investigation time
+ok 24 - help identifies the actual application, screen, tenant and investigation time
+  ---
+  duration_ms: 7.138501
+  type: 'test'
+  ...
+# Subtest: URL parameters and fragments never enter the copied location
+ok 25 - URL parameters and fragments never enter the copied location
+  ---
+  duration_ms: 5.538549
+  type: 'test'
+  ...
+# Subtest: context is an allowlist and excludes record contents, credentials and arbitrary payloads
+ok 26 - context is an allowlist and excludes record contents, credentials and arbitrary payloads
+  ---
+  duration_ms: 0.653848
+  type: 'test'
+  ...
+# Subtest: CRUD context includes technical entity, action and supported record identity only
+ok 27 - CRUD context includes technical entity, action and supported record identity only
+  ---
+  duration_ms: 1.949864
+  type: 'test'
+  ...
+# Subtest: missing context remains usable without fabricating identities or API access
+ok 28 - missing context remains usable without fabricating identities or API access
+  ---
+  duration_ms: 0.372124
+  type: 'test'
+  ...
+# Subtest: help includes the operational service and MCP links without promising a connection or private tools
+ok 29 - help includes the operational service and MCP links without promising a connection or private tools
+  ---
+  duration_ms: 1.896695
+  type: 'test'
+  ...
+# Subtest: navigation labels cannot introduce extra context lines
+ok 30 - navigation labels cannot introduce extra context lines
+  ---
+  duration_ms: 0.483281
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 958.629127

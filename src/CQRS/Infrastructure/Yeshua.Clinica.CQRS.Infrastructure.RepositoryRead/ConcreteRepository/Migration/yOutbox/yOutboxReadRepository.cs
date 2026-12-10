@@ -350,6 +350,30 @@ namespace Read.Repository
                 return result == 1;
         }
 
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
         public yOutboxDTO FirstById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -566,6 +590,30 @@ namespace Read.Repository
                 return result;
         }
 
+        public yOutboxDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yOutboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public yOutboxDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yOutboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public yOutboxDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yOutboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
         public IEnumerable<yOutboxDTO> GetAllById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -777,6 +825,30 @@ namespace Read.Repository
         public IEnumerable<yOutboxDTO> GetAllByOperationalEntityId(string value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByOperationalEntityIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yOutboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yOutboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yOutboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yOutboxDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
 
                 var result = _unitOfWork.Query<yOutboxDTO>(query.Query,query.Parameters).ToList();
                 return result;

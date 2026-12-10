@@ -48,6 +48,9 @@ namespace IRepository.Write
         void UpdateChanged(int id, DateTime value);
         void UpdateUserId(int id, int value);
         void UpdateOperationalEntityId(int id, string value);
+        void UpdateDiagnosticSessionId(int id, string value);
+        void UpdateDiagnosticPolicyRevision(int id, string value);
+        void UpdateDiagnosticStartedAtUtc(int id, DateTime value);
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesWriteMigration

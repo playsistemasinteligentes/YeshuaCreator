@@ -4,6 +4,7 @@ namespace Command.Patterns.Queue;
 
 public sealed class QueueMessage
 {
+    [System.Text.Json.Serialization.JsonConstructor]
     public QueueMessage(string type, object payload)
     {
         Type = type;
@@ -20,6 +21,7 @@ public sealed class QueueMessage
         OperationId = identity.OperationId;
         ExecutionId = identity.ExecutionId;
         CausationId = identity.CausationId;
+        Diagnostic = DiagnosticExecution.Propagate(identity.Diagnostic);
     }
 
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -38,8 +40,10 @@ public sealed class QueueMessage
     public string? ExecutionId { get; init; }
     public string? CausationId { get; init; }
 
+    public DiagnosticRequest? Diagnostic { get; init; }
+
     public OperationalExecutionIdentity OperationalIdentity =>
-        new(RootOperationId, OperationId, ExecutionId, CausationId);
+        new(RootOperationId, OperationId, ExecutionId, CausationId, Diagnostic);
 
     // quem originou
     public string? Source { get; init; }

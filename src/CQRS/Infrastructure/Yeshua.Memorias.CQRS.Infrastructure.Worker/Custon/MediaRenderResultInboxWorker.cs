@@ -50,9 +50,11 @@ public sealed class MediaRenderResultInboxWorker
 
         _context.SetTenantId(saga.tenantid);
         _context.SetUserId(saga.userid);
+        using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_context,
+            DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc), saga.tenantid, saga.userid);
         using var execution = _context.BeginOperationalExecution(
             new OperationalExecutionIdentity(step.rootoperationid, step.operationid,
-                step.executionid, step.causationid), "Memorias.RenderResult");
+                step.executionid, step.causationid, global::Dominio.Operational.DiagnosticRequest.FromFields(step.diagnosticsessionid, step.diagnosticpolicyrevision, step.diagnosticstartedatutc)), "Memorias.RenderResult");
 
         _outboxService.AddInboxEvent(
             command.Status,

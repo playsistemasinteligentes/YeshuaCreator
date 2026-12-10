@@ -1,0 +1,195 @@
+[
+  {
+    "name": "central-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+      "--filter",
+      "FullyQualifiedName~SupportDiagnostic|FullyQualifiedName~HelpSupportTests",
+      "--logger",
+      "trx;LogFileName=central-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/continuation",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 5,
+    "testCounters": {
+      "total": "40",
+      "executed": "38",
+      "passed": "38",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "outcomes": {
+      "Passed": 38,
+      "NotExecuted": 2
+    }
+  },
+  {
+    "name": "shared-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/Yeshua.CQRS.Infrastructure.Shared.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~DiagnosticPolicyUpdaterTests|FullyQualifiedName~DiagnosticPropagationTests|FullyQualifiedName~OperationalEvidencePublisherTests|FullyQualifiedName~OperationalMetricsTests|FullyQualifiedName~DiagnosticHttpEdgeTests",
+      "--logger",
+      "trx;LogFileName=shared-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/continuation",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "48",
+      "executed": "48",
+      "passed": "48",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "outcomes": {
+      "Passed": 48
+    }
+  },
+  {
+    "name": "application-regression",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Tests.Application/Yeshua.CQRS.Tests.Application.csproj",
+      "--filter",
+      "FullyQualifiedName~Operational|FullyQualifiedName~SagaUsageRights|FullyQualifiedName~WorkerCycle",
+      "--logger",
+      "trx;LogFileName=application-regression.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/continuation",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "56",
+      "executed": "56",
+      "passed": "56",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "outcomes": {
+      "Passed": 56
+    }
+  },
+  {
+    "name": "engine-regression",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~OperationalEvidenceGenerationTests|FullyQualifiedName~SagaQueueGenerationTests|FullyQualifiedName~RuntimeIdentityGenerationTests|FullyQualifiedName~InternalEntityGenerationTests",
+      "--logger",
+      "trx;LogFileName=engine-regression.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/continuation",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "36",
+      "executed": "36",
+      "passed": "36",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "outcomes": {
+      "Passed": 36
+    }
+  },
+  {
+    "name": "central-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Yeshua.Central.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "central-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "central-front-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  }
+]

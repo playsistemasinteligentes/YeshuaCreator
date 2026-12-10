@@ -46,6 +46,9 @@
     string? FailureOrigin { get; set; }
     bool? FailureRetryable { get; set; }
     string? FailureCode { get; set; }
+    string? DiagnosticSessionId { get; set; }
+    string? DiagnosticPolicyRevision { get; set; }
+    DateTime? DiagnosticStartedAtUtc { get; set; }
     
                     bool isValidInsert();
                     bool isValidUpdate();

@@ -42,6 +42,9 @@
     public DateTime? Changed { get; set; }
     public int? UserId { get; set; }
     public string OperationalEntityId { get; set; }
+    public string? DiagnosticSessionId { get; set; }
+    public string? DiagnosticPolicyRevision { get; set; }
+    public DateTime? DiagnosticStartedAtUtc { get; set; }
     private List<string> _erroMensagem = new List<string>();
  internal ySagaEntity(int? id, string correlationid, string type, int status, string? keycurrentstep, DateTime createdat, DateTime? completedat, string? entitytype, string? entityid, DateTime? nextexecutionat, DateTime? lockedat, string? lockedby ){
  Id = id; 
@@ -63,6 +66,9 @@
  Deleted = false; 
  Changed = DateTime.Now; 
  OperationalEntityId = Guid.NewGuid().ToString("N"); 
+ DiagnosticSessionId = null;
+ DiagnosticPolicyRevision = null;
+ DiagnosticStartedAtUtc = null;
 }
 public bool isValidData()
 {

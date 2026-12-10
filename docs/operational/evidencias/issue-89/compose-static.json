@@ -1,0 +1,68 @@
+{
+  "parser": "yaml@2.8.1",
+  "checks": "YAML syntax and unique keys only; Docker CLI unavailable; no daemon or deploy",
+  "results": [
+    {
+      "application": "Central",
+      "path": "infra/Central/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "central-front",
+        "central-api",
+        "central-worker",
+        "central-migration"
+      ]
+    },
+    {
+      "application": "Clinica",
+      "path": "infra/Clinica/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "clinica-api",
+        "clinica-worker",
+        "clinica-migration"
+      ]
+    },
+    {
+      "application": "APS.ADM",
+      "path": "infra/APS.ADM/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "aps-adm-api",
+        "aps-adm-worker",
+        "aps-adm-migration"
+      ]
+    },
+    {
+      "application": "Fiscal",
+      "path": "infra/Fiscal/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "fiscal-api",
+        "fiscal-worker",
+        "fiscal-migration"
+      ]
+    },
+    {
+      "application": "Memorias",
+      "path": "infra/Memorias/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "memorias-api",
+        "memorias-worker",
+        "memorias-migration",
+        "memorias-media-renderer"
+      ]
+    },
+    {
+      "application": "Presenca",
+      "path": "infra/Presenca/DockerCompose/docker-compose.yml",
+      "parsed": true,
+      "services": [
+        "presenca-api",
+        "presenca-worker",
+        "presenca-migration"
+      ]
+    }
+  ]
+}

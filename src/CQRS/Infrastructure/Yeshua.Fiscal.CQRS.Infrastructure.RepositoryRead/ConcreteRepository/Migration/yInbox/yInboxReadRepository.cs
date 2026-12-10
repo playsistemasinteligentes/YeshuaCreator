@@ -326,6 +326,30 @@ namespace Read.Repository
                 return result == 1;
         }
 
+        public bool ExistsByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
+        public bool ExistsByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.ExistsByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
         public yInboxDTO FirstById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -518,6 +542,30 @@ namespace Read.Repository
                 return result;
         }
 
+        public yInboxDTO FirstByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yInboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public yInboxDTO FirstByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yInboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
+        public yInboxDTO FirstByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.QueryFirstOrDefault<yInboxDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
         public IEnumerable<yInboxDTO> GetAllById(int value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByIdQuery(value , TakeOffTenantID);
@@ -705,6 +753,30 @@ namespace Read.Repository
         public IEnumerable<yInboxDTO> GetAllByOperationalEntityId(string value , bool TakeOffTenantID = false)
         {
             var query = _query.FirstByOperationalEntityIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yInboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yInboxDTO> GetAllByDiagnosticSessionId(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticSessionIdQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yInboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yInboxDTO> GetAllByDiagnosticPolicyRevision(string value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticPolicyRevisionQuery(value , TakeOffTenantID);
+
+                var result = _unitOfWork.Query<yInboxDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<yInboxDTO> GetAllByDiagnosticStartedAtUtc(DateTime value , bool TakeOffTenantID = false)
+        {
+            var query = _query.FirstByDiagnosticStartedAtUtcQuery(value , TakeOffTenantID);
 
                 var result = _unitOfWork.Query<yInboxDTO>(query.Query,query.Parameters).ToList();
                 return result;

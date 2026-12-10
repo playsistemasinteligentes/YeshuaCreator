@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="12a79e75-59ca-48c4-aa00-1c3b17848bcc" name="@36ee216ccea5 2026-12-09 09:51:33" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T09:51:33.3898188+00:00" queuing="2026-12-09T09:51:33.3898189+00:00" start="2026-12-09T09:51:32.2983839+00:00" finish="2026-12-09T09:51:33.4008551+00:00" />
+  <TestSettings name="default" id="13302fef-93e4-4729-aa16-5e6addad4558">
+    <Deployment runDeploymentRoot="_36ee216ccea5_2026-12-09_09_51_33" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3b609b6e-a5b4-4a9f-b39a-f5bd7fe6f90c" testId="fc69e42c-186c-3af7-b988-34125c9b1adf" testName="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" computerName="36ee216ccea5" duration="00:00:00.0444906" startTime="2026-12-09T09:51:33.0861103+00:00" endTime="2026-12-09T09:51:33.1607207+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3b609b6e-a5b4-4a9f-b39a-f5bd7fe6f90c">
+      <Output>
+        <StdOut>TestContext Messages:
+-- M000006: tabelas diagnosticas e suas FKs standard
+ CREATE TABLE [SessaoDiagnosticaChamado] ([Id] VARCHAR(32)  PRIMARY KEY  , [ChamadoId] VARCHAR(32)   NOT NULL, [EstadoJson] VARCHAR(MAX)   NULL, [TenantID] INT   NULL, [Deleted] BIT   NULL, [Changed] DATETIME   NULL, [UserId] INT   NULL, [OperationalEntityId] VARCHAR(32)   NOT NULL);
+ CREATE TABLE [PacoteEvidenciaDiagnostica] ([Id] VARCHAR(32)  PRIMARY KEY  , [ManifestoJson] VARCHAR(MAX)   NULL, [TenantID] INT   NULL, [Deleted] BIT   NULL, [Changed] DATETIME   NULL, [UserId] INT   NULL, [OperationalEntityId] VARCHAR(32)   NOT NULL);
+
+IF OBJECT_ID(N'SessaoDiagnosticaChamado', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yTenant', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_SessaoDiagnosticaChamado_yTenant_TenantID')
+BEGIN
+    ALTER TABLE [SessaoDiagnosticaChamado]
+    ADD CONSTRAINT [FK_SessaoDiagnosticaChamado_yTenant_TenantID]
+    FOREIGN KEY([TenantID])
+    REFERENCES [yTenant]([Id]);
+END;
+
+IF OBJECT_ID(N'SessaoDiagnosticaChamado', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yUser', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_SessaoDiagnosticaChamado_yUser_UserId')
+BEGIN
+    ALTER TABLE [SessaoDiagnosticaChamado]
+    ADD CONSTRAINT [FK_SessaoDiagnosticaChamado_yUser_UserId]
+    FOREIGN KEY([UserId])
+    REFERENCES [yUser]([Id]);
+END;
+
+IF OBJECT_ID(N'PacoteEvidenciaDiagnostica', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yTenant', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_PacoteEvidenciaDiagnostica_yTenant_TenantID')
+BEGIN
+    ALTER TABLE [PacoteEvidenciaDiagnostica]
+    ADD CONSTRAINT [FK_PacoteEvidenciaDiagnostica_yTenant_TenantID]
+    FOREIGN KEY([TenantID])
+    REFERENCES [yTenant]([Id]);
+END;
+
+IF OBJECT_ID(N'PacoteEvidenciaDiagnostica', N'U') IS NOT NULL
+   AND OBJECT_ID(N'yUser', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_PacoteEvidenciaDiagnostica_yUser_UserId')
+BEGIN
+    ALTER TABLE [PacoteEvidenciaDiagnostica]
+    ADD CONSTRAINT [FK_PacoteEvidenciaDiagnostica_yUser_UserId]
+    FOREIGN KEY([UserId])
+    REFERENCES [yUser]([Id]);
+END;
+-- M000007: sem SQL de schema
+-- S000010: colunas opcionais de identidade
+     ALTER TABLE [ySaga] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [ySaga] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [ySaga] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [ySagaStep] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [ySagaStep] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [ySagaStep] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [yInbox] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [yInbox] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [yInbox] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;
+     ALTER TABLE [yOutbox] ADD [DiagnosticSessionId]  VARCHAR(32)   NULL;   ALTER TABLE [yOutbox] ADD [DiagnosticPolicyRevision]  VARCHAR(32)   NULL;   ALTER TABLE [yOutbox] ADD [DiagnosticStartedAtUtc]  DATETIME   NULL;</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/engine/yeshua.engine.tests/bin/debug/net8.0/yeshua.engine.tests.dll" id="fc69e42c-186c-3af7-b988-34125c9b1adf">
+      <Execution id="3b609b6e-a5b4-4a9f-b39a-f5bd7fe6f90c" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Engine/Yeshua.Engine.Tests/bin/Debug/net8.0/Yeshua.Engine.Tests.dll" adapterTypeName="executor://mstestadapter/v2" className="TestMigration.SupportDiagnosticMigrationTests" name="Central_support_migrations_generate_only_additive_tables_nullable_columns_and_scoped_foreign_keys" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="fc69e42c-186c-3af7-b988-34125c9b1adf" executionId="3b609b6e-a5b4-4a9f-b39a-f5bd7fe6f90c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

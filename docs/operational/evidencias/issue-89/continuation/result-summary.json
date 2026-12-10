@@ -1,0 +1,129 @@
+{
+  "collectedAtUtc": "2026-12-04T22:10:29.719991+00:00",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "baseHead": "6ecbcccfbbe9999419d890ad9812193fc44cfdb9",
+  "incrementPublication": "not yet verified; application publishes after turn",
+  "dotnet": {
+    "passed": 178,
+    "failed": 0,
+    "skipped": 2,
+    "suites": {
+      "central-tests": {
+        "Passed": 38,
+        "NotExecuted": 2
+      },
+      "shared-tests": {
+        "Passed": 48
+      },
+      "application-regression": {
+        "Passed": 56
+      },
+      "engine-regression": {
+        "Passed": 36
+      }
+    }
+  },
+  "builds": {
+    "central-api-build": 0,
+    "central-worker-build": 0,
+    "central-front-build": 0
+  },
+  "front": {
+    "nodePassed": 30,
+    "nodeFailed": 0,
+    "diagnosticBrowserPassed": 19,
+    "diagnosticBrowserFailed": 0,
+    "regressionScriptsPassed": 4,
+    "liveBrowser": "skipped: approved deployment/tenant/actor/scenario unavailable",
+    "runs": [
+      {
+        "name": "front-unit",
+        "command": [
+          "node",
+          "--experimental-default-type=module",
+          "--test",
+          "tests/Front/help-prompt.test.mjs",
+          "tests/Front/authentication-context.test.mjs",
+          "tests/Front/commercial-session.test.mjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-diagnostic",
+        "command": [
+          "node",
+          "tests/Front/Central/diagnostic-session.cjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-help-prompt",
+        "command": [
+          "node",
+          "tests/Front/Central/help-prompt.cjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-help-panel",
+        "command": [
+          "node",
+          "tests/Front/Central/help-panel.cjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-help-shell-cache",
+        "command": [
+          "node",
+          "tests/Front/Central/help-shell-cache.cjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-help-panel-clinica",
+        "command": [
+          "node",
+          "tests/Front/Central/help-panel.cjs"
+        ],
+        "exitCode": 0
+      },
+      {
+        "name": "front-live",
+        "command": [
+          "node",
+          "tests/Front/Central/diagnostic-session-live.cjs"
+        ],
+        "exitCode": 0,
+        "status": "skipped: approval/scope not provided"
+      }
+    ]
+  },
+  "realEvidence": [
+    "Concrete HTTP client scoped GET Loki/Tempo search with random empty session: passed; no log/span insertion",
+    "MCP Central SQL system metadata: diagnostic tables/columns absent, VIEW DEFINITION=1",
+    "MCP health structured mcp/loki/tempo/prometheus healthy",
+    "Final SQL metadata at 21:30 UTC: two diagnostic table IDs null and standard diagnostic column count zero; definition visibility confirmed."
+  ],
+  "notProven": [
+    "integrated Front/API/Worker/SQL/broker/exporter/Collector/Loki/Tempo chain of this revision",
+    "real migration/activation",
+    "real audio/transcription artifacts",
+    "increment publication or new SHA"
+  ],
+  "pullRequest": {
+    "html_url": "https://github.com/playsistemasinteligentes/YeshuaCreator/pull/105",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "updated_at": "2026-12-04T12:43:00Z",
+    "headSha": "6ecbcccfbbe9999419d890ad9812193fc44cfdb9",
+    "headRef": "codex/task-f8731e06221442f4849a652323d7c4b5",
+    "baseSha": "7a72df35a8a7de62bf702ecee0252d8f01cd608b"
+  },
+  "acceptance": "partial; Refs #89 and Refs #38; do not close",
+  "intermediateFailures": "initial-*.txt/trx preserved, fixed; final selected suites pass",
+  "sourceHashManifest": "tested-source-hashes.json"
+}

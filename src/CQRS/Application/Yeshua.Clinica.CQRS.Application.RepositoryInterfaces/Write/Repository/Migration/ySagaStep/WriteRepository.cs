@@ -47,6 +47,9 @@ namespace IRepository.Write
         void UpdateFailureOrigin(int id, string value);
         void UpdateFailureRetryable(int id, bool value);
         void UpdateFailureCode(int id, string value);
+        void UpdateDiagnosticSessionId(int id, string value);
+        void UpdateDiagnosticPolicyRevision(int id, string value);
+        void UpdateDiagnosticStartedAtUtc(int id, DateTime value);
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesWriteMigration

@@ -27,6 +27,7 @@ services:
     environment:
       <<: *runtime-environment
       ASPNETCORE_URLS: "http://0.0.0.0:7214"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
     expose: ["7214"]
 
   presenca-worker:
@@ -40,6 +41,7 @@ services:
     environment:
       <<: *runtime-environment
       ASPNETCORE_URLS: "http://0.0.0.0:7215"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
       OperationalControl__Enabled: "true"
       OperationalControl__ApplicationApiBaseUrl: "http://presenca-api:7214"
       OperationalControl__RefreshSeconds: "5"

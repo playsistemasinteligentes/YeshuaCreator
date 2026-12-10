@@ -1,0 +1,80 @@
+{
+  "mode": "--export-api-contract; offline, no Swagger/SQL service",
+  "operations": {
+    "RegistrarEvidenciasDiagnosticoChamado": {
+      "path": "/yapi/Central/SuporteRegistrarEvidenciasDiagnosticoChamadoUseCase",
+      "operationId": "Central.Central.Suporte.RegistrarEvidenciasDiagnosticoChamado",
+      "requiresAuthentication": true,
+      "request": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RegistrarEvidenciasDiagnosticoChamadoInputCommand_00d3f6f3"
+            }
+          }
+        }
+      },
+      "response": {
+        "description": "OK",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RegistrarEvidenciasDiagnosticoChamadoOutputCommand_a6d1f6a5"
+            }
+          }
+        }
+      }
+    },
+    "ConsultarColetasDiagnosticasChamado": {
+      "path": "/yapi/Central/SuporteConsultarColetasDiagnosticasChamadoUseCase",
+      "operationId": "Central.Central.Suporte.ConsultarColetasDiagnosticasChamado",
+      "requiresAuthentication": true,
+      "request": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConsultarColetasDiagnosticasChamadoInputCommand_57629558"
+            }
+          }
+        }
+      },
+      "response": {
+        "description": "OK",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConsultarColetasDiagnosticasChamadoOutputCommand_5a78cd06"
+            }
+          }
+        }
+      }
+    },
+    "ConsultarArtefatoDiagnosticoChamado": {
+      "path": "/yapi/Central/SuporteConsultarArtefatoDiagnosticoChamadoUseCase",
+      "operationId": "Central.Central.Suporte.ConsultarArtefatoDiagnosticoChamado",
+      "requiresAuthentication": true,
+      "request": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConsultarArtefatoDiagnosticoChamadoInputCommand_dd4ea34c"
+            }
+          }
+        }
+      },
+      "response": {
+        "description": "OK",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConsultarArtefatoDiagnosticoChamadoOutputCommand_19b61626"
+            }
+          }
+        }
+      }
+    }
+  }
+}

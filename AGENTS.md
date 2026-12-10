@@ -39,6 +39,65 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Continuidade #89 em 10/12/2026: apos deploy Shared informado pelo operador,
+  o alias Central mantem YESHUA_CENTRAL/29f1f197bc1d, ledger S000009/M000005
+  e schema D2 ausente. O lancador instalado existe mas agent recebe EACCES
+  (arquivo 0600 de outro usuario); configuracao privada esta presente e nao foi
+  exibida. Homologacao do destino e escopo do teste real nao foram confirmados.
+  Nenhuma migration, escrita SQL, deploy ou merge. Consulta GET real vazia a
+  Loki/Tempo passou, sem provar ingestao. Detalhes em docs/operational/evidencias/
+  issue-89/retomada-20261210/VALIDATION.md. #38 continua pendente.
+
+- Continuidade #89 em 09/12/2026, 15:41 UTC: operador confirmou
+  YESHUA_CENTRAL no servidor 29f1f197bc1d como destino pretendido; a natureza
+  homologacao ainda nao foi expressamente confirmada. MCP permite somente
+  SELECT, conexoes do Studio ausentes no workspace e arquivo privado inacessivel;
+  nenhuma migration foi executada. Ledger completo inclui S000007, schema D2
+  ausente. Escopo de teste (app/tenant/ator/chamado/fluxo) nao informado.
+  Detalhes e preflight em docs/operational/evidencias/issue-89/
+  homologacao-20261209/VALIDATION.md. #38 segue pendente.
+
+- Issue #89 em 04/12/2026: a Ajuda cria sessao D2 vinculada ao chamado/ator/app.
+  Engine/Shared propagam sessao, revisao e inicio de cadeia; header nao autoriza.
+  Prontidao exige API, Worker com confirmacao assinada da revisao e pipeline.
+  Atualizacao single-flight sob demanda usa concessoes de ate 5 s, com cache,
+  timeout e cotas; polling padrao 30 s/minimo 5 s permanece. Sem sessao nao ha
+  nova rede/captura. Front compartilhado guarda por aba e registra somente
+  contexto seguro, HTTP e visibilidade. Saga normal consolida manifesto limitado
+  Loki/Tempo, sem payloads ou copias de audio/transcricao; NeverCapture prevalece.
+  Decisoes/limites: docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md. Validacao
+  local nao comprova migration/ativacao real. #38 segue inconclusiva: acesso
+  privado aos originais/chunks negado, sem contorno ou correcao especulativa.
+
+- Retomada integral #89 em 04/12/2026: cliente Loki/Tempo limita headers+corpo
+  a 5 s e consultas a 15 s/2 MB por resposta; revalida app/sessao/revisao/ator,
+  spans e tuplas causais. HttpStarted/RequestEventId mostram chamadas sem termino;
+  manifestos v1 Complete sao Partial ate prova causal. Transicoes diagnosticas
+  Saga/Inbox/Outbox incluem TraceId ativo, preservando captura de baseline.
+  Front usa Web Locks somente na coleta para impedir copia de sessionStorage
+  entre abas; sem essa capacidade/contexto seguro nao promete prontidao.
+  Snapshot estrutural omite valores/pixels; imagem SVG derivada exige previa,
+  aprovacao, hash e acesso privado de 7 dias, sem copia de bytes persistida.
+  M000007 acrescenta Commands de evidencia/historico/artefato; narracao revisada
+  atualiza a referencia mesmo depois do pacote. Classificacao e observacao,
+  nunca inferencia de causa. Saga aguarda 15 s de ingestao apos drenagem, sem
+  alongar D2 ou alterar polling. Alias Central/YESHUA_CENTRAL foi consultado
+  somente em metadata: VIEW DEFINITION=1, schema diagnostico ainda ausente.
+  Sem migration, deploy, merge, escrita SQL ou envio ao broker. Aceite integral
+  e cadeia real ainda pendentes; matriz vigente em
+  docs/operational/evidencias/issue-89/continuation/VALIDATION.md. #38 preservada.
+
+- Continuidade #89 em 09/12/2026: operador autorizou compilar e aplicar as
+  migrations somente no banco Central de homologacao, depois de confirmar destino
+  e ambiente. Nao aplicar em producao/ambiente incerto, nem fazer merge/deploy.
+  Alias Central observado aponta YESHUA_CENTRAL, sem evidencia independente de
+  homologacao; schema diagnostico ausente, nada aplicado. Studio database-only
+  pode criar banco e projetar autorizacao; conferir destinos e ledger antes de
+  executar. SQL gerado offline e teste de composicao real do Worker revisados.
+  Provas SQL/broker/Worker/Front/Loki/Tempo de ponta a ponta aguardam destino e
+  escopo autorizados. Evidencias: docs/operational/evidencias/issue-89/
+  homologacao-20261209/VALIDATION.md. #38 permanece pendente de acesso privado.
+
 - Encaminhamento de negocio: resolver a base da Central pelo mesmo catalogo
   revisado de aplicativos (em producao /apps/central/). Issuer OAuth identifica
   a autoridade de login, nao a base de rotas de negocio.
@@ -2941,11 +3000,12 @@ aplicativos sem misturar registries, rotas, sagas ou dependencias.
   privado por HMAC-SHA256 da raiz JWT, com proposito Central.Support.Upload.v1;
   nao e o token JWT nem a chave de upload da Clinica. Rebuild preserva o acesso
   usando o mesmo arquivo privado e o storage persistido.
-- Evolucao solicitada para versoes futuras, ainda nao implementada: relato
-  contextual com voz e acoes da interface sincronizadas por tempo. Capturar
-  identificadores de tela/botao/campo e resultado da acao; depois permitir
-  capturas de tela selecionadas. O usuario revisa o conjunto antes do envio;
-  nao gravar senhas ou valores sensiveis de campos por captura automatica.
+- A evolucao do relato contextual e acompanhada na issue #89: a linha do tempo
+  guarda acoes e resultados seguros e o pacote referencia a narracao revisada.
+  Snapshot e imagem derivada sanitizados, classificacao e navegacao pertencem ao
+  Front compartilhado; nao capturar valores sensiveis por leitura automatica.
+  Implementacao local nao comprova homologacao de voz/filas/pipeline reais.
+  Matriz vigente: docs/operational/evidencias/issue-89/continuation/VALIDATION.md.
 
 ## Reconciliacao de conteudo do PR #81 em 2026-12-01
 

@@ -2,6 +2,7 @@ using Dominio.Interfaces;
 using Dominio.Operational;
 using Shared.Operational;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace Shered.Logger
 {
@@ -75,7 +76,7 @@ namespace Shered.Logger
 
             try
             {
-                return _policy.Evaluate(
+                var decision = _policy.Evaluate(
                     component,
                     operation,
                     entity,
@@ -84,6 +85,9 @@ namespace Shered.Logger
                     operationId,
                     tenantId,
                     userId);
+                if (decision.Enabled && decision.DiagnosticDepth >= OperationalDepth.D2 && decision.DiagnosticSessionId is { } diagnosticSessionId)
+                    DiagnosticExecution.MarkApplied(diagnosticSessionId);
+                return decision;
             }
             catch
             {
@@ -495,6 +499,7 @@ namespace Shered.Logger
                     telemetry.DiagnosticDepth,
                     transition.TechnicalOutcome,
                     transition.BusinessOutcome,
+                    TraceId: telemetry.DiagnosticSessionId is null ? null : Activity.Current?.TraceId.ToHexString(),
                     RootOperationId: transition.ExecutionIdentity.RootOperationId,
                     OperationId: transition.ExecutionIdentity.OperationId,
                     ExecutionId: transition.ExecutionIdentity.ExecutionId,
@@ -769,6 +774,7 @@ namespace Shered.Logger
                 telemetry.DiagnosticDepth,
                 snapshot.TechnicalOutcome,
                 snapshot.BusinessOutcome,
+                TraceId: telemetry.DiagnosticSessionId is null ? null : Activity.Current?.TraceId.ToHexString(),
                 RootOperationId: snapshot.RootOperationId,
                 OperationId: snapshot.OperationId,
                 ExecutionId: snapshot.ExecutionId,

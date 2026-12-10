@@ -276,6 +276,9 @@ namespace Command.Patterns
                 foreach (var sagaDto in sagas)
                 {
                     string sagaId = string.Empty;
+                    using var diagnosticRecord = global::Command.Patterns.Command.DiagnosticRecordScope.Begin(_executionContext,
+                        DiagnosticRequest.FromFields(sagaDto.diagnosticsessionid, sagaDto.diagnosticpolicyrevision, sagaDto.diagnosticstartedatutc),
+                        sagaDto.tenantid, sagaDto.userid);
                     var recordTelemetry = _logger.Evaluate(
                         "SagaWorkerRecord",
                         "Execute",
@@ -288,7 +291,8 @@ namespace Command.Patterns
                         sagaDto.rootoperationid,
                         sagaDto.operationid,
                         sagaDto.executionid,
-                        sagaDto.causationid);
+                        sagaDto.causationid,
+                        DiagnosticRequest.FromFields(sagaDto.diagnosticsessionid, sagaDto.diagnosticpolicyrevision, sagaDto.diagnosticstartedatutc));
                     using var recordExecution = recordTelemetry.Enabled
                         ? _executionContext.BeginOperationalExecution(
                             parentIdentity,
@@ -377,7 +381,7 @@ namespace Command.Patterns
                         failed++;
                         recordActivity?.SetStatus(ActivityStatusCode.Error, ex.Message);
                         OperationalActivity.RecordException(recordActivity, ex);
-                        Console.WriteLine($"Erro na saga {sagaId}: {ex.Message}");
+                        // Structured worker outcome and authorized trace evidence report this failure.
                     }
                     finally
                     {

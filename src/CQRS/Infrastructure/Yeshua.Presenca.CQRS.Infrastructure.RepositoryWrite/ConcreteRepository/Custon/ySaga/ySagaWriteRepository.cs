@@ -113,6 +113,9 @@ namespace Input.Repository.ySaga
             entity.OperationId = saga.OperationId;
             entity.ExecutionId = saga.ExecutionId;
             entity.CausationId = saga.CausationId;
+            entity.DiagnosticSessionId = saga.Diagnostic?.SessionId;
+            entity.DiagnosticPolicyRevision = saga.Diagnostic?.PolicyRevision;
+            entity.DiagnosticStartedAtUtc = saga.Diagnostic?.StartedAtUtc.UtcDateTime;
             return entity;
         }
 
@@ -142,6 +145,9 @@ namespace Input.Repository.ySaga
             entity.OperationId = step.OperationId;
             entity.ExecutionId = step.ExecutionId;
             entity.CausationId = step.CausationId;
+            entity.DiagnosticSessionId = step.Diagnostic?.SessionId;
+            entity.DiagnosticPolicyRevision = step.Diagnostic?.PolicyRevision;
+            entity.DiagnosticStartedAtUtc = step.Diagnostic?.StartedAtUtc.UtcDateTime;
             entity.FailureNature = step.FailureNature?.ToString();
             entity.FailureTransience = step.FailureTransience?.ToString();
             entity.FailureOrigin = step.FailureOrigin?.ToString();

@@ -1,4 +1,5 @@
-﻿import { crudState } from './crudState.js';
+﻿import { diagnosticFetch as fetch, diagnosticCaptureEnabled, recordDiagnosticAction, recordDiagnosticVisual } from './diagnostic-session.js?v=20261204-diag02';
+import { crudState } from './crudState.js';
 import { Actions } from './crudEnumerator.js';
 import { showAlert } from './alerts.js';
 import { showConfirm } from './menssagensConfirm.js';
@@ -32,6 +33,7 @@ export function buildCrud() {
 
     // Botões CRUD
     document.getElementById('btn-search')?.addEventListener('click', () => {
+        recordDiagnosticAction('Read');
         crudSearch();
         if (areaPesquisa.classList.contains('hidden')) {
             areaPesquisa.classList.remove('hidden');
@@ -39,6 +41,7 @@ export function buildCrud() {
     });
 
     document.getElementById('btn-save')?.addEventListener('click', async event => {
+        recordDiagnosticAction('Save');
         const button = event.currentTarget;
         if (button.disabled) return;
         button.disabled = true;
@@ -46,6 +49,7 @@ export function buildCrud() {
     });
 
     document.getElementById('btn-new')?.addEventListener('click', () => {
+        recordDiagnosticAction('New');
         setStateCreate();
     });
 
@@ -836,6 +840,7 @@ function buildTabsDesktop(tabsMap) {
         fields.forEach(field => tabContent.appendChild(createFieldInput(field)));
 
         btn.addEventListener('click', () => {
+            if (diagnosticCaptureEnabled()) recordDiagnosticAction('DeclaredAction', { tab: tabName, actionName: 'TabChanged' });
             tabsContent.querySelectorAll('.tab-pane').forEach((p, i) => p.style.display = i === index ? 'grid' : 'none');
             tabsButtons.querySelectorAll('button').forEach(b => b.classList.remove('bg-blue-500', 'text-white'));
             btn.classList.add('bg-blue-500', 'text-white');
@@ -876,6 +881,7 @@ function buildAccordionMobile(tabsMap) {
         fields.forEach(field => pane.appendChild(createFieldInput(field)));
 
         btn.addEventListener('click', () => {
+            if (diagnosticCaptureEnabled()) recordDiagnosticAction('DeclaredAction', { tab: tabName, actionName: 'TabChanged' });
             const isOpen = pane.style.maxHeight !== '0px';
 
             // Fecha todos
@@ -978,6 +984,7 @@ function renderEntityTabs(formGroup) {
         pane.style.display = index === 0 ? 'block' : 'none';
 
         button.addEventListener('click', async () => {
+            if (diagnosticCaptureEnabled()) recordDiagnosticAction('DeclaredAction', { tab: tab.title || tab.id, actionName: 'TabChanged' });
             content.querySelectorAll('.entity-tab-pane').forEach(item => item.style.display = 'none');
             buttons.querySelectorAll('button').forEach(item => item.classList.remove('bg-blue-500', 'text-white'));
             button.classList.add('bg-blue-500', 'text-white');
@@ -1242,6 +1249,7 @@ async function crudUpdate() {
     }
 }
 async function editRecord(item) {
+    const diagnosticActionId = diagnosticCaptureEnabled() ? recordDiagnosticAction(canCapability('update') ? 'Edit' : 'Detail', { entity: crudState.metadata?.entityName, recordId: item.id }) : undefined;
     crudState.currentAction = Actions.UPDATE;
 
     const token = localStorage.getItem('token');
@@ -1261,7 +1269,7 @@ async function editRecord(item) {
     try {
         if (!beforeRequest()) return;
         const response = await fetch(url, {
-            method: "POST",
+            method: "POST", diagnosticActionId,
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
@@ -1310,6 +1318,7 @@ async function editRecord(item) {
 
         runCrudExtension('afterFillForm', createExtensionPayload({ record: fullRecord }));
         scrollToCadastro();
+        if (diagnosticCaptureEnabled()) recordDiagnosticVisual(document.getElementById('form-container'), { entity: crudState.metadata?.entityName, recordId: item.id, causationEventId: diagnosticActionId });
 
     } catch (error) {
         erroRequestResponse(error);
@@ -1323,6 +1332,7 @@ function scrollToCadastro() {
     crudContainer.scrollIntoView({ behavior: 'smooth', block: 'end' });
 }
 async function deleteRecord(item) {
+    if (diagnosticCaptureEnabled()) recordDiagnosticAction('Delete', { entity: crudState.metadata?.entityName, recordId: item.id });
     if (!canCapability('delete')) return;
 
     startProcess({ async: true, withProgress: false });

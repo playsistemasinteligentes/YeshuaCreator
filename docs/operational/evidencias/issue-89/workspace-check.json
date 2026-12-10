@@ -1,0 +1,7 @@
+{
+  "worktrees": "worktree /workspace/tasks/f8731e06221442f4849a652323d7c4b5\nHEAD 786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e\nbranch refs/heads/codex/task-f8731e06221442f4849a652323d7c4b5",
+  "branches": "* codex/task-f8731e06221442f4849a652323d7c4b5\n  main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/main",
+  "recentCommits": "786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e chore: versao global 1.0.40\n91922c91f4ed509605e7db5a7ca0d7a9c974cae0 Merge pull request #99 from playsistemasinteligentes/codex/native-api-contracts-20261203\n000cd0552c3215114b9e0ae527f85d5f68a9be24 docs: define issue and pull request workflow\n95839d0b3524f40b44f4da6bf0846eb54aa711c0 Generate native Engine API contracts for MCP without Swagger\ne4b0e2c7e96a3e46966d408c9b378099571bfc1f chore: versao global 1.0.39",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "head": "786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e"
+}

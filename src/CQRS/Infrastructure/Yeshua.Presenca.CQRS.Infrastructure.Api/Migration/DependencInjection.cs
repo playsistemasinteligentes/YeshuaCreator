@@ -44,6 +44,9 @@ public static void MapDependencInjection(WebApplicationBuilder builder)
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
                     builder.Services.AddSingleton<Dominio.Interfaces.IOperationalTelemetryPolicy>(sp =>
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
+                    builder.Services.AddSingleton<Aplication.Interfaces.Services.IDiagnosticPolicyInstaller>(sp =>
+                        sp.GetRequiredService<OperationalLoggingPolicyState>());
+                    builder.Services.AddYeshuaDiagnosticUpdates(httpEdge: true);
                     builder.Services.AddSingleton<Dominio.Interfaces.IDomainTrackingPolicy>(sp =>
                         sp.GetRequiredService<OperationalLoggingPolicyState>());
 

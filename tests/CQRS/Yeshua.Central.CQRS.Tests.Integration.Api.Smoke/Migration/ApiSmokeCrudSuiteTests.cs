@@ -109,6 +109,9 @@ public sealed class ApiSmokeCrudSuiteTests
             var step18 = new Saga.TranscreverAudioSuporte.TranscreverAudioSuporteSagaApiSmokeTests();
             await step18.TranscreverAudioSuporte_saga_should_run_with_real_api_and_infrastructure();
 
+            var step19 = new Saga.ConsolidarEvidenciaDiagnostica.ConsolidarEvidenciaDiagnosticaSagaApiSmokeTests();
+            await step19.ConsolidarEvidenciaDiagnostica_saga_should_run_with_real_api_and_infrastructure();
+
         }
         catch (Exception ex)
         {

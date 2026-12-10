@@ -28,6 +28,9 @@ services:
         YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7214"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
+      YeshuaModules__Authentication__SourceModule: "Central"
+      YeshuaModules__Authentication__SharedKey: "${YESHUA_MODULE_SHARED_KEY:-}"
       ASPNETCORE_ENVIRONMENT: "Production"
       YeshuaProcessing__Scope: "production"
       AgentOAuth__ProfileJson: "${YESHUA_CENTRAL_AGENT_OAUTH_JSON:-}"
@@ -60,6 +63,9 @@ services:
         YESHUA_BUSINESS_CATALOG_IMAGE: "${YESHUA_BUSINESS_CATALOG_IMAGE:-yeshua-business-catalog:latest}"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:7215"
+      OperationalControl__DiagnosticAuthorityBaseUrl: "http://central-api:7214"
+      YeshuaModules__Authentication__SourceModule: "Central"
+      YeshuaModules__Authentication__SharedKey: "${YESHUA_MODULE_SHARED_KEY:-}"
       ASPNETCORE_ENVIRONMENT: "Production"
       YeshuaProcessing__Scope: "production"
       UploadTokens__SigningKey: "${CENTRAL_UPLOAD_SIGNING_KEY:?Configure credentials.json}"

@@ -20,6 +20,21 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
 
         return new StringBuilder(
             $$"""
+            // <operational-spec>
+            // standard: OPERATIONAL_SUPPORT_ADOPTION_STANDARD
+            // gates: G7
+            // depths: D2
+            // severities: Information,Warning,Error
+            // modes: notApplicable
+            // dataClassification: SafeMetadata,IdentifierOnly,NeverCapture
+            // identities: Application,TenantId,UserId,DiagnosticSessionId,PolicyRevision,TraceId,RootOperationId,OperationId,ExecutionId
+            // technicalOutcomes: Success,Failure
+            // businessOutcomes: notApplicable
+            // evidence: docs/operational/evidencias/issue-89/VALIDATION.md
+            // </operational-spec>
+
+            using Aplication.Interfaces.Services;
+            using Dominio.Operational;
             using Dominio.Interfaces;
             using Dominio.Entitys;
             using System.Collections.Concurrent;
@@ -37,6 +52,11 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                 string Source)
             {
                 public IReadOnlyList<DiagnosticPolicyAuditEntry> DiagnosticAudit { get; init; } = [];
+                internal IReadOnlyList<DiagnosticTarget> BaselineTargets { get; init; } = [];
+                internal IReadOnlyDictionary<string, DiagnosticTarget[]> SessionTargets { get; init; } =
+                    new Dictionary<string, DiagnosticTarget[]>(StringComparer.OrdinalIgnoreCase);
+                internal DateTimeOffset? NextExpirationUtc { get; init; }
+
             }
 
             public sealed record DiagnosticPolicyAuditEntry(
@@ -45,7 +65,10 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                 DateTimeOffset OccurredAtUtc,
                 string RequestedBy,
                 string ApprovedBy,
-                string Justification);
+                string Justification)
+            {
+                public bool ScopedToSession { get; init; }
+            }
 
             public sealed record OperationalLoggingPolicyUpdate(
                 string DefaultLevel,
@@ -64,6 +87,8 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                 public string? Field { get; init; }
                 public string? OperationId { get; init; }
                 public string? DiagnosticSessionId { get; init; }
+                public string? PolicyRevision { get; init; }
+                public bool RequireExplicitSession { get; init; }
                 public string? RequestedBy { get; init; }
                 public string? ApprovedBy { get; init; }
                 public string? Justification { get; init; }
@@ -96,12 +121,22 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
             {
                 OperationalLoggingPolicy Current { get; }
                 OperationalLoggingDecision Evaluate(OperationalLoggingContext context);
+                OperationalLoggingPolicy ForSynchronization(bool verifiedWorker)
+                {
+                    var policy = Current;
+                    return verifiedWorker ? policy : policy with
+                    {
+                        Targets = policy.Targets.Where(target => !target.RequireExplicitSession).ToArray(),
+                        DiagnosticAudit = policy.DiagnosticAudit.Where(entry => !entry.ScopedToSession).ToArray()
+                    };
+                }
             }
 
             public sealed class OperationalLoggingPolicyState :
                 IOperationalLoggingPolicyAccessor,
                 IOperationalTelemetryPolicy,
-                IDomainTrackingPolicy
+                IDomainTrackingPolicy,
+                IDiagnosticPolicyInstaller
             {
                 private OperationalLoggingPolicy _current;
                 private readonly ConcurrentDictionary<string, int> _diagnosticCaptureCounts =
@@ -122,6 +157,41 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
 
                 public OperationalLoggingPolicy Current => RefreshExpiredTargets();
 
+                private readonly ConcurrentDictionary<string, DateTimeOffset> _diagnosticCaptureExpirations = new();
+                private readonly object _diagnosticUpdateLock = new();
+                public bool IsReady(DiagnosticLease lease)
+                {
+                    if (_diagnosticCaptureCounts.TryGetValue(lease.Request.SessionId, out var used) && used >= lease.MaximumCaptures)
+                        return false;
+                    return Current.Targets.Any(target => target.RequireExplicitSession &&
+                        target.DiagnosticSessionId == lease.Request.SessionId && target.PolicyRevision == lease.Request.PolicyRevision &&
+                        target.ExpiresAtUtc > DateTimeOffset.UtcNow);
+                }
+                public void Install(DiagnosticLease lease)
+                {
+                    lock (_diagnosticUpdateLock)
+                    {
+                        var current = Current;
+                        if (current.Targets.Any(target => target.RequireExplicitSession &&
+                            target.DiagnosticSessionId == lease.Request.SessionId && target.PolicyRevision == lease.Request.PolicyRevision &&
+                            target.TenantId == lease.TenantId && target.UserId == lease.UserId &&
+                            target.MaximumCaptures == lease.MaximumCaptures && target.ExpiresAtUtc == lease.ExpiresAtUtc)) return;
+                        _diagnosticCaptureExpirations[lease.Request.SessionId] = lease.ExpiresAtUtc;
+                        var targets = current.Targets.Where(target => target.DiagnosticSessionId != lease.Request.SessionId).ToList();
+                        targets.Add(new DiagnosticTarget(null, null, null, null, "Information", "D2", lease.ExpiresAtUtc)
+                        {
+                            DiagnosticSessionId = lease.Request.SessionId, PolicyRevision = lease.Request.PolicyRevision,
+                            RequireExplicitSession = true, TenantId = lease.TenantId, UserId = lease.UserId,
+                            StartsAtUtc = lease.Request.StartedAtUtc, MaximumCaptures = lease.MaximumCaptures,
+                            AuthorizedFields = ["Status", "Phase", "Type", "Size", "Presence", "Validation"],
+                            RequestedBy = $"Central:{lease.UserId}", ApprovedBy = "Central.SafeMetadataPolicy",
+                            Justification = "Coleta voluntaria de metadados seguros vinculada a chamado."
+                        });
+                        ApplyLocal(new OperationalLoggingPolicyUpdate(current.DefaultLevel, current.DefaultDepth, targets));
+                    }
+                }
+
+
                 public void Replace(OperationalLoggingPolicy policy)
                 {
                     if (!string.Equals(
@@ -137,8 +207,22 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                             $"Policy for '{policy.Application}/{policy.Environment}' cannot replace policy for '{Current.Application}/{Current.Environment}'.");
                     }
 
-                    Interlocked.Exchange(ref _current, policy);
-                    RemoveInactiveCaptureCounters(policy);
+                    var compiled = Compile(policy);
+                    Interlocked.Exchange(ref _current, compiled);
+                    RemoveInactiveCaptureCounters(compiled);
+                }
+
+                private static OperationalLoggingPolicy Compile(OperationalLoggingPolicy policy)
+                {
+                    return policy with
+                    {
+                        BaselineTargets = policy.Targets.Where(target => !target.RequireExplicitSession).ToArray(),
+                        SessionTargets = policy.Targets.Where(target => target.RequireExplicitSession && target.DiagnosticSessionId is not null)
+                            .GroupBy(target => target.DiagnosticSessionId!, StringComparer.OrdinalIgnoreCase)
+                            .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.OrdinalIgnoreCase),
+                        NextExpirationUtc = policy.Targets.Select(target => target.ExpiresAtUtc).Where(expiry => expiry.HasValue)
+                            .DefaultIfEmpty(null).Min()
+                    };
                 }
 
                 public OperationalLoggingPolicy ApplyLocal(OperationalLoggingPolicyUpdate update)
@@ -221,13 +305,28 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                 bool useDefault,
                 bool consumeDiagnosticCapture)
             {
+                var activeDiagnostic = DiagnosticExecution.Current;
+                tenantId ??= activeDiagnostic?.TenantId;
+                userId ??= activeDiagnostic?.UserId;
                 DiagnosticTarget? target = null;
-                if (policy.Targets.Count > 0)
+                DiagnosticTarget[]? scopedTargets = null;
+                if (activeDiagnostic is not null)
+                    policy.SessionTargets.TryGetValue(activeDiagnostic.Request.SessionId, out scopedTargets);
+                if (policy.BaselineTargets.Count > 0 || scopedTargets is not null)
                 {
                     var now = DateTimeOffset.UtcNow;
                     var highestSpecificity = -1;
-                    foreach (var candidate in policy.Targets)
+                    for (var group = 0; group < (scopedTargets is null ? 1 : 2); group++)
                     {
+                      IReadOnlyList<DiagnosticTarget> candidates = group == 0 ? policy.BaselineTargets : scopedTargets!;
+                      foreach (var candidate in candidates)
+                      {
+                        if (candidate.RequireExplicitSession &&
+                            (activeDiagnostic is not { } diagnostic ||
+                             diagnostic.Request.SessionId != candidate.DiagnosticSessionId ||
+                             diagnostic.Request.PolicyRevision != candidate.PolicyRevision ||
+                             diagnostic.LeaseUntilUtc <= now || diagnostic.ExpiresAtUtc <= now))
+                            continue;
                         if ((candidate.ExpiresAtUtc is not null && candidate.ExpiresAtUtc <= now) ||
                             (candidate.StartsAtUtc is not null && candidate.StartsAtUtc > now) ||
                             !Matches(candidate.Component, component) ||
@@ -248,6 +347,7 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
 
                         highestSpecificity = specificity;
                         target = candidate;
+                    }
                     }
                 }
 
@@ -293,8 +393,8 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                         decision.Depth,
                         decision.MatchedTarget?.DiagnosticSessionId,
                         decision.MatchedTarget?.AuthorizedFields,
-                        null,
-                        null);
+                        DiagnosticExecution.Current?.TenantId,
+                        DiagnosticExecution.Current?.UserId);
                 }
 
                 OperationalTelemetryDecision IOperationalTelemetryPolicy.Evaluate(
@@ -316,8 +416,8 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                         decision.Depth,
                         decision.MatchedTarget?.DiagnosticSessionId,
                         decision.MatchedTarget?.AuthorizedFields,
-                        null,
-                        null);
+                        DiagnosticExecution.Current?.TenantId,
+                        DiagnosticExecution.Current?.UserId);
                 }
 
                 OperationalTelemetryDecision IOperationalTelemetryPolicy.Evaluate(
@@ -341,8 +441,8 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                         decision.Depth,
                         decision.MatchedTarget?.DiagnosticSessionId,
                         decision.MatchedTarget?.AuthorizedFields,
-                        null,
-                        null);
+                        DiagnosticExecution.Current?.TenantId,
+                        DiagnosticExecution.Current?.UserId);
                 }
 
                 OperationalTelemetryDecision IOperationalTelemetryPolicy.Evaluate(
@@ -440,8 +540,12 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                             }
                         }
 
-                        if (!active)
+                        if (!active && (!_diagnosticCaptureExpirations.TryGetValue(sessionId, out var retainedUntil) ||
+                            retainedUntil <= DateTimeOffset.UtcNow))
+                        {
                             _diagnosticCaptureCounts.TryRemove(sessionId, out _);
+                            _diagnosticCaptureExpirations.TryRemove(sessionId, out _);
+                        }
                     }
                 }
 
@@ -562,7 +666,7 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                             now,
                             target.RequestedBy!,
                             target.ApprovedBy!,
-                            target.Justification!));
+                            target.Justification!) { ScopedToSession = target.RequireExplicitSession });
                     }
 
                     foreach (var target in current.Targets)
@@ -582,7 +686,7 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                             now,
                             target.RequestedBy ?? "unknown",
                             target.ApprovedBy ?? "unknown",
-                            target.Justification ?? "not informed"));
+                            target.Justification ?? "not informed") { ScopedToSession = target.RequireExplicitSession });
                     }
 
                     if (audit.Count > 200)
@@ -592,10 +696,18 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
 
                 private OperationalLoggingPolicy RefreshExpiredTargets()
                 {
+                    var current = Volatile.Read(ref _current);
+                    if (current.NextExpirationUtc is null || current.NextExpirationUtc > DateTimeOffset.UtcNow) return current;
+                    return RemoveExpiredTargets();
+                }
+
+                private OperationalLoggingPolicy RemoveExpiredTargets()
+                {
                     while (true)
                     {
                         var current = Volatile.Read(ref _current);
                         var now = DateTimeOffset.UtcNow;
+                        if (current.NextExpirationUtc is null || current.NextExpirationUtc > now) return current;
                         var expired = current.Targets
                             .Where(target => target.ExpiresAtUtc is not null && target.ExpiresAtUtc <= now)
                             .ToArray();
@@ -624,16 +736,16 @@ public sealed class SourceCodeInfrastructureOperationalControlStateMigration : S
                                 now,
                                 target.RequestedBy ?? "unknown",
                                 target.ApprovedBy ?? "unknown",
-                                target.Justification ?? "not informed"));
+                                target.Justification ?? "not informed") { ScopedToSession = target.RequireExplicitSession });
                         }
 
                         if (audit.Count > 200)
                             audit.RemoveRange(0, audit.Count - 200);
-                        var updated = current with
+                        var updated = Compile(current with
                         {
                             Targets = active,
                             DiagnosticAudit = audit.ToArray()
-                        };
+                        });
                         if (ReferenceEquals(
                                 Interlocked.CompareExchange(ref _current, updated, current),
                                 current))
@@ -786,7 +898,23 @@ public sealed class SourceCodeInfrastructureOperationalControlSynchronizerMigrat
     {
         return new StringBuilder(
             """
+            // <operational-spec>
+            // standard: OPERATIONAL_SUPPORT_ADOPTION_STANDARD
+            // gates: G7
+            // depths: D2
+            // severities: Information,Warning,Error
+            // modes: notApplicable
+            // dataClassification: SafeMetadata,IdentifierOnly,NeverCapture
+            // identities: Application,TenantId,UserId,DiagnosticSessionId,PolicyRevision,TraceId,RootOperationId,OperationId,ExecutionId
+            // technicalOutcomes: Success,Failure
+            // businessOutcomes: notApplicable
+            // evidence: docs/operational/evidencias/issue-89/VALIDATION.md
+            // </operational-spec>
+
             using Shared.Operational;
+            using Aplication.Interfaces.Services;
+            using Dominio.Operational;
+            using Shared.ModuleTransport;
             using System.Net;
             using System.Net.Http.Json;
             using System.Text.Json.Serialization;
@@ -801,12 +929,22 @@ public sealed class SourceCodeInfrastructureOperationalControlSynchronizerMigrat
                 private readonly TimeSpan _refreshInterval;
                 private readonly bool _enabled;
                 private bool _applicationApiAvailable = true;
+                private readonly bool _diagnosticCapable;
+                private readonly bool _diagnosticExportReady;
+                private readonly IDiagnosticPolicyUpdater _diagnosticUpdater;
+                private readonly TimeProvider _clock;
+                private string _diagnosticAcknowledgements = "";
 
                 public OperationalPolicySynchronizer(
                     OperationalLoggingPolicyState state,
-                    IConfiguration configuration)
+                    IConfiguration configuration,
+                    YeshuaModuleAuthenticationSettings authentication, TimeProvider clock, IDiagnosticPolicyUpdater diagnosticUpdater,
+                    OperationalTelemetryExportSettings exportSettings)
                 {
                     _state = state;
+                    _diagnosticUpdater = diagnosticUpdater;
+                    _diagnosticExportReady = exportSettings.Mode == OperationalTelemetryExportMode.Otlp && exportSettings.OtlpEndpoint is not null;
+                    _clock = clock;
                     _endpoint = configuration["OperationalControl:ApplicationApiBaseUrl"] is { Length: > 0 } baseUrl
                         ? $"{baseUrl.TrimEnd('/')}/yapi/operational/logging-policy"
                         : "http://localhost:7214/yapi/operational/logging-policy";
@@ -817,7 +955,13 @@ public sealed class SourceCodeInfrastructureOperationalControlSynchronizerMigrat
                         int.TryParse(configuration["OperationalControl:RefreshSeconds"], out var seconds)
                             ? Math.Max(5, seconds)
                             : 30);
-                    _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                    _diagnosticCapable = authentication.CanSign &&
+                        !string.IsNullOrWhiteSpace(configuration["OperationalControl:DiagnosticAuthorityBaseUrl"]);
+                    _httpClient = _diagnosticCapable
+                        ? new HttpClient(new YeshuaModuleAuthenticationHandler(authentication, clock)
+                            { InnerHandler = new HttpClientHandler { AllowAutoRedirect = false } })
+                            { Timeout = TimeSpan.FromSeconds(5) }
+                        : new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
                 }
 
                 protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -836,7 +980,17 @@ public sealed class SourceCodeInfrastructureOperationalControlSynchronizerMigrat
                 {
                     try
                     {
-                        using var response = await _httpClient.GetAsync(_endpoint, cancellationToken);
+                        using var request = new HttpRequestMessage(HttpMethod.Get, _endpoint);
+                        if (_diagnosticCapable && _diagnosticAcknowledgements.Length > 0)
+                            request.Content = new StringContent(_diagnosticAcknowledgements);
+                        if (_diagnosticCapable)
+                        {
+                            request.Headers.Add(YeshuaModuleAuthenticationHeaders.MessageId, Guid.NewGuid().ToString("N"));
+                            request.Headers.Add(DiagnosticHeaders.Worker, "v1");
+                            request.Options.Set(YeshuaModuleAuthenticationHeaders.SignaturePath,
+                                "/yapi/operational/logging-policy");
+                        }
+                        using var response = await _httpClient.SendAsync(request, cancellationToken);
 
                         if (!response.IsSuccessStatusCode)
                         {
@@ -855,6 +1009,21 @@ public sealed class SourceCodeInfrastructureOperationalControlSynchronizerMigrat
                         }
 
                         _state.Replace(policy);
+                        if (_diagnosticCapable && _diagnosticExportReady)
+                        {
+                            var acknowledgements = new List<string>();
+                            foreach (var target in policy.Targets.Where(target => target.RequireExplicitSession).Take(8))
+                            {
+                                if (target.DiagnosticSessionId is null || target.PolicyRevision is null ||
+                                    target.TenantId is null || target.UserId is null || target.StartsAtUtc is null) continue;
+                                var lease = await _diagnosticUpdater.EnsureAsync(
+                                    new DiagnosticRequest(target.DiagnosticSessionId, target.PolicyRevision, target.StartsAtUtc.Value),
+                                    target.TenantId.Value, target.UserId.Value, true, cancellationToken);
+                                if (lease is not null)
+                                    acknowledgements.Add($"{target.DiagnosticSessionId}.{target.PolicyRevision}.{_clock.GetUtcNow().ToUnixTimeSeconds()}");
+                            }
+                            _diagnosticAcknowledgements = string.Join(",", acknowledgements);
+                        }
                         MarkApplicationApiAvailable();
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

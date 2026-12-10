@@ -59,6 +59,9 @@ namespace Command.Receivers.Write
                  yinbox.OperationId = hasExecutionIdentity ? executionIdentity.OperationId : c.OperationId;
                  yinbox.ExecutionId = hasExecutionIdentity ? executionIdentity.ExecutionId : c.ExecutionId;
                  yinbox.CausationId = hasExecutionIdentity ? executionIdentity.CausationId : c.CausationId;
+                 yinbox.DiagnosticSessionId = c.DiagnosticSessionId;
+                 yinbox.DiagnosticPolicyRevision = c.DiagnosticPolicyRevision;
+                 yinbox.DiagnosticStartedAtUtc = c.DiagnosticStartedAtUtc;
                  System.Diagnostics.Activity.Current?.SetTag("yeshua.operational_entity_id", yinbox.OperationalEntityId);
                  var domainResult = yInboxDomainBehavior.Apply(yinbox, context);
                  if (!domainResult.IsValid)

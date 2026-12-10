@@ -1,0 +1,1 @@
+Passed 19 browser diagnostic checks; 15 sanitized events.

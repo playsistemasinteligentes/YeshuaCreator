@@ -48,6 +48,9 @@
             public const ulong Changed = 1UL << 25;
             public const ulong UserId = 1UL << 26;
             public const ulong OperationalEntityId = 1UL << 27;
+            public const ulong DiagnosticSessionId = 1UL << 28;
+            public const ulong DiagnosticPolicyRevision = 1UL << 29;
+            public const ulong DiagnosticStartedAtUtc = 1UL << 30;
         }
 
         public static class yOutboxOperationalFields
@@ -80,6 +83,9 @@
             public const Dominio.Operational.OperationalDataClassification Changed = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification UserId = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification OperationalEntityId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticSessionId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticPolicyRevision = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification DiagnosticStartedAtUtc = Dominio.Operational.OperationalDataClassification.Internal;
         }
 
         public partial class yOutboxDecorator : IyOutboxEntity
@@ -482,6 +488,48 @@
                                         }
                                     }
     public string OperationalEntityId => _inner.OperationalEntityId;
+
+                                    public string? DiagnosticSessionId
+                                    {
+                                        get => _inner.DiagnosticSessionId;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticSessionId != value)
+                                            {
+                                                _inner.DiagnosticSessionId = value;
+                                                if ((_trackingMask & yOutboxTrackingFields.DiagnosticSessionId) != 0UL)
+                                                    _logger.DomainValueChanged("yOutbox", "DiagnosticSessionId", _trackingTraceId, _trackingOperation, _trackingRecordId, value, yOutboxOperationalFields.DiagnosticSessionId, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public string? DiagnosticPolicyRevision
+                                    {
+                                        get => _inner.DiagnosticPolicyRevision;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticPolicyRevision != value)
+                                            {
+                                                _inner.DiagnosticPolicyRevision = value;
+                                                if ((_trackingMask & yOutboxTrackingFields.DiagnosticPolicyRevision) != 0UL)
+                                                    _logger.DomainValueChanged("yOutbox", "DiagnosticPolicyRevision", _trackingTraceId, _trackingOperation, _trackingRecordId, value, yOutboxOperationalFields.DiagnosticPolicyRevision, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
+
+                                    public DateTime? DiagnosticStartedAtUtc
+                                    {
+                                        get => _inner.DiagnosticStartedAtUtc;
+                                        set
+                                        {
+                                            if (_inner.DiagnosticStartedAtUtc != value)
+                                            {
+                                                _inner.DiagnosticStartedAtUtc = value;
+                                                if ((_trackingMask & yOutboxTrackingFields.DiagnosticStartedAtUtc) != 0UL)
+                                                    _logger.DomainValueChanged("yOutbox", "DiagnosticStartedAtUtc", _trackingTraceId, _trackingOperation, _trackingRecordId, value, yOutboxOperationalFields.DiagnosticStartedAtUtc, _trackingExecutionIdentity);
+                                            }
+                                        }
+                                    }
 
                         public bool isValidInsert() => _inner.isValidInsert();
                         public bool isValidUpdate() => _inner.isValidUpdate();

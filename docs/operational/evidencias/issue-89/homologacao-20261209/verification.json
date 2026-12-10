@@ -1,0 +1,92 @@
+[
+  {
+    "name": "studio-central-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/Studio/Yeshua.Studio.Central/Yeshua.Studio.Central.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 17.75,
+    "errors": [],
+    "warnings": 902
+  },
+  {
+    "name": "central-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Yeshua.Central.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 47.81,
+    "errors": [],
+    "warnings": 260
+  },
+  {
+    "name": "central-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 11.31,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "central-front-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 4.01,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "engine-migration-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~Diagnostic_identity_is_an_additive_nullable_migration_and_polling_keeps_its_cadence|FullyQualifiedName~InternalEntityGenerationTests|FullyQualifiedName~CentralWalletMigrationTests",
+      "--logger",
+      "trx;LogFileName=engine-migration-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 12.52,
+    "errors": [],
+    "warnings": 18
+  },
+  {
+    "name": "central-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+      "--filter",
+      "FullyQualifiedName~SupportDiagnostic|FullyQualifiedName~HelpSupportTests",
+      "--logger",
+      "trx;LogFileName=central-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89/homologacao-20261209",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 21.98,
+    "errors": [],
+    "warnings": 4
+  }
+]

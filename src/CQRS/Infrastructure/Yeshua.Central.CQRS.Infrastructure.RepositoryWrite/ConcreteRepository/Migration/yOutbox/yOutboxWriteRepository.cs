@@ -181,6 +181,21 @@ namespace Input.Repository.yOutbox
             var query = _query.UpdateOperationalEntityId(id, value);
              _UnitOfWork.Execute(query.Query, query.Parameters);
         }
+        public void UpdateDiagnosticSessionId(int id, string value)
+        {
+            var query = _query.UpdateDiagnosticSessionId(id, value);
+             _UnitOfWork.Execute(query.Query, query.Parameters);
+        }
+        public void UpdateDiagnosticPolicyRevision(int id, string value)
+        {
+            var query = _query.UpdateDiagnosticPolicyRevision(id, value);
+             _UnitOfWork.Execute(query.Query, query.Parameters);
+        }
+        public void UpdateDiagnosticStartedAtUtc(int id, DateTime value)
+        {
+            var query = _query.UpdateDiagnosticStartedAtUtc(id, value);
+             _UnitOfWork.Execute(query.Query, query.Parameters);
+        }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeInfraestructureWriteConcreteRepositoryMigration

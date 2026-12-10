@@ -1,0 +1,1 @@
+{"passed":true,"application":"Memorias","centralExchanges":0,"applicationSessionPreserved":true,"textTicket":true,"audioToReviewedText":true,"preservesRetry":true,"noAutomaticSubmit":true,"versionInHelpOnly":true,"widths":[1440,390,320],"jsErrors":0}

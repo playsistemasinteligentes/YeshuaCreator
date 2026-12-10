@@ -1,0 +1,8 @@
+browserType.launch: 
+╔══════════════════════════════════════════════════════╗
+║ Host system is missing dependencies to run browsers. ║
+║ Missing libraries:                                   ║
+║     libavahi-common.so.3                             ║
+║     libavahi-client.so.3                             ║
+╚══════════════════════════════════════════════════════╝
+    at main (/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/Front/Central/help-prompt.cjs:33:34)

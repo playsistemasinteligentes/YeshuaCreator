@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3e14cd05-5e8d-422b-95ec-f80121e177f8" name="@36ee216ccea5 2026-12-09 09:53:00" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T09:53:00.9407634+00:00" queuing="2026-12-09T09:53:00.9407635+00:00" start="2026-12-09T09:52:58.3878878+00:00" finish="2026-12-09T09:53:00.9548934+00:00" />
+  <TestSettings name="default" id="36159584-6414-4fba-8a7b-504d9af8f13c">
+    <Deployment runDeploymentRoot="_36ee216ccea5_2026-12-09_09_53_00" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="39aa50f8-029c-41fd-8d53-125a853dd8c2" testId="bfd3464b-4954-b4db-1a21-f86de9831918" testName="Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker" computerName="36ee216ccea5" duration="00:00:00.4773038" startTime="2026-12-09T09:53:00.0507163+00:00" endTime="2026-12-09T09:53:00.5595576+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="39aa50f8-029c-41fd-8d53-125a853dd8c2">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : YeshuaProcessing:Scope nao foi configurado.</Message>
+          <StackTrace>   at Worker.Custon.WorkerExecutionContext.GetRequiredProcessingScope(IConfiguration configuration) in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs:line 72
+   at Worker.Custon.WorkerExecutionContext..ctor(IConfiguration configuration, IDiagnosticPolicyUpdater diagnosticPolicyUpdater) in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs:line 23
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.&lt;&gt;c__DisplayClass2_0.&lt;RealizeService&gt;b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Migrations.DependencInjection.&lt;&gt;c.&lt;MapDependencInjection&gt;b__0_5(IServiceProvider sp) in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs:line 61
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitDisposeCache(ServiceCallSite transientCallSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.&lt;&gt;c__DisplayClass2_0.&lt;RealizeService&gt;b__0(ServiceProviderEngineScope scope)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+   at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+   at Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker() in /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticWorkerCompositionTests.cs:line 24
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker" storage="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/cqrs/yeshua.central.cqrs.tests.integration.api.smoke/bin/debug/net8.0/yeshua.central.cqrs.tests.integration.api.smoke.dll" id="bfd3464b-4954-b4db-1a21-f86de9831918">
+      <Execution id="39aa50f8-029c-41fd-8d53-125a853dd8c2" />
+      <TestMethod codeBase="/workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/bin/Debug/net8.0/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests" name="Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="bfd3464b-4954-b4db-1a21-f86de9831918" executionId="39aa50f8-029c-41fd-8d53-125a853dd8c2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.17]   Discovering: Yeshua.Central.CQRS.Tests.Integration.Api.Smoke
+[xUnit.net 00:00:00.39]   Discovered:  Yeshua.Central.CQRS.Tests.Integration.Api.Smoke
+[xUnit.net 00:00:00.48]   Starting:    Yeshua.Central.CQRS.Tests.Integration.Api.Smoke
+[xUnit.net 00:00:01.04]       System.InvalidOperationException : YeshuaProcessing:Scope nao foi configurado.
+[xUnit.net 00:00:01.04]       Stack Trace:
+[xUnit.net 00:00:01.04]         /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs(72,0): at Worker.Custon.WorkerExecutionContext.GetRequiredProcessingScope(IConfiguration configuration)
+[xUnit.net 00:00:01.04]         /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/WorkerExecutionContext.cs(23,0): at Worker.Custon.WorkerExecutionContext..ctor(IConfiguration configuration, IDiagnosticPolicyUpdater diagnosticPolicyUpdater)
+[xUnit.net 00:00:01.04]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.04]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.&lt;&gt;c__DisplayClass2_0.&lt;RealizeService&gt;b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:01.05]         /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Migration/DependencInjection.cs(61,0): at Migrations.DependencInjection.&lt;&gt;c.&lt;MapDependencInjection&gt;b__0_5(IServiceProvider sp)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitCache(ServiceCallSite callSite, RuntimeResolverContext context, ServiceProviderEngineScope serviceProviderEngine, RuntimeResolverLock lockType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitScopeCache(ServiceCallSite callSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitConstructor(ConstructorCallSite constructorCallSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitDisposeCache(ServiceCallSite transientCallSite, RuntimeResolverContext context)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.DynamicServiceProviderEngine.&lt;&gt;c__DisplayClass2_0.&lt;RealizeService&gt;b__0(ServiceProviderEngineScope scope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProvider.GetService(ServiceIdentifier serviceIdentifier, ServiceProviderEngineScope serviceProviderEngineScope)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService(IServiceProvider provider, Type serviceType)
+[xUnit.net 00:00:01.05]            at Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService[T](IServiceProvider provider)
+[xUnit.net 00:00:01.05]         /workspace/tasks/f8731e06221442f4849a652323d7c4b5/tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Custon/Support/SupportDiagnosticWorkerCompositionTests.cs(24,0): at Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker()
+[xUnit.net 00:00:01.05]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+[xUnit.net 00:00:01.05]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.08]   Finished:    Yeshua.Central.CQRS.Tests.Integration.Api.Smoke
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="36ee216ccea5" outcome="Error" timestamp="2026-12-09T09:53:00.5642363+00:00">
+        <Text>[xUnit.net 00:00:01.04]     Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support.SupportDiagnosticWorkerCompositionTests.Actual_worker_registration_resolves_consolidation_saga_without_connecting_to_sql_or_broker [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

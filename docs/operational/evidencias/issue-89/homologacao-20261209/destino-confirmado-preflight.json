@@ -1,0 +1,224 @@
+{
+  "purpose": "Preflight read-only, no business records",
+  "results": [
+    {
+      "name": "identity",
+      "connection": "Central",
+      "executedAtUtc": "2026-12-09T15:41:15.2059818+00:00",
+      "elapsedMilliseconds": 9,
+      "rowCount": 1,
+      "truncated": false,
+      "columns": [
+        {
+          "name": "DatabaseName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "ServerName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "MachineName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "CanViewDefinition",
+          "dataType": "int"
+        },
+        {
+          "name": "CanAlter",
+          "dataType": "int"
+        },
+        {
+          "name": "SessionTable",
+          "dataType": "int"
+        },
+        {
+          "name": "BundleTable",
+          "dataType": "int"
+        }
+      ],
+      "rows": [
+        {
+          "DatabaseName": "YESHUA_CENTRAL",
+          "ServerName": "29f1f197bc1d",
+          "MachineName": "29f1f197bc1d",
+          "CanViewDefinition": 1,
+          "CanAlter": 1,
+          "SessionTable": null,
+          "BundleTable": null
+        }
+      ],
+      "warnings": [
+        "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+      ]
+    },
+    {
+      "name": "ledger",
+      "connection": "Central",
+      "executedAtUtc": "2026-12-09T15:41:15.2504154+00:00",
+      "elapsedMilliseconds": 48,
+      "rowCount": 13,
+      "truncated": false,
+      "columns": [
+        {
+          "name": "ID",
+          "dataType": "int"
+        },
+        {
+          "name": "Migration",
+          "dataType": "varchar"
+        }
+      ],
+      "rows": [
+        {
+          "ID": -9,
+          "Migration": "S000009"
+        },
+        {
+          "ID": -8,
+          "Migration": "S000008"
+        },
+        {
+          "ID": -7,
+          "Migration": "S000007"
+        },
+        {
+          "ID": -5,
+          "Migration": "S000005"
+        },
+        {
+          "ID": -4,
+          "Migration": "S000004"
+        },
+        {
+          "ID": -3,
+          "Migration": "S000003"
+        },
+        {
+          "ID": -2,
+          "Migration": "S000002"
+        },
+        {
+          "ID": -1,
+          "Migration": "S000001"
+        },
+        {
+          "ID": 1,
+          "Migration": "M000001"
+        },
+        {
+          "ID": 2,
+          "Migration": "M000002"
+        },
+        {
+          "ID": 3,
+          "Migration": "M000003"
+        },
+        {
+          "ID": 4,
+          "Migration": "M000004"
+        },
+        {
+          "ID": 5,
+          "Migration": "M000005"
+        }
+      ],
+      "warnings": [
+        "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+      ]
+    },
+    {
+      "name": "diagnostic-columns",
+      "connection": "Central",
+      "executedAtUtc": "2026-12-09T15:41:15.2728004+00:00",
+      "elapsedMilliseconds": 75,
+      "rowCount": 0,
+      "truncated": false,
+      "columns": [
+        {
+          "name": "TableName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "ColumnName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "TypeName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "IsNullable",
+          "dataType": "bit"
+        }
+      ],
+      "rows": [],
+      "warnings": [
+        "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+      ]
+    },
+    {
+      "name": "tables",
+      "connection": "Central",
+      "executedAtUtc": "2026-12-09T15:41:15.2196911+00:00",
+      "elapsedMilliseconds": 9,
+      "rowCount": 7,
+      "truncated": false,
+      "columns": [
+        {
+          "name": "TableName",
+          "dataType": "nvarchar"
+        },
+        {
+          "name": "ColumnCount",
+          "dataType": "int"
+        },
+        {
+          "name": "KeyColumnCount",
+          "dataType": "int"
+        }
+      ],
+      "rows": [
+        {
+          "TableName": "MigrationVersion",
+          "ColumnCount": 3,
+          "KeyColumnCount": 1
+        },
+        {
+          "TableName": "yInbox",
+          "ColumnCount": 25,
+          "KeyColumnCount": 3
+        },
+        {
+          "TableName": "yOutbox",
+          "ColumnCount": 28,
+          "KeyColumnCount": 3
+        },
+        {
+          "TableName": "ySaga",
+          "ColumnCount": 22,
+          "KeyColumnCount": 3
+        },
+        {
+          "TableName": "ySagaStep",
+          "ColumnCount": 26,
+          "KeyColumnCount": 3
+        },
+        {
+          "TableName": "yTenant",
+          "ColumnCount": 7,
+          "KeyColumnCount": 2
+        },
+        {
+          "TableName": "yUser",
+          "ColumnCount": 8,
+          "KeyColumnCount": 2
+        }
+      ],
+      "warnings": [
+        "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+      ]
+    }
+  ]
+}

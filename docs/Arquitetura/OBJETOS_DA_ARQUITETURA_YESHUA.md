@@ -735,3 +735,14 @@ rotas `/yapi` são anexadas à mesma base usada pelo getMenu na emissão/refresh
 seleciona app/origem/prefixo localmente e entrega, sem resolver permissões, abrir
 sessão ou consultar estado por operação. Não há cadastro paralelo de rotas nem
 URL fornecida pelo agente. [Evidências](../Central/evidencias/issue-76-prefix-loader/VALIDATION.md).
+
+## Sessao diagnostica do chamado
+
+A sessao e um vinculo temporario de coleta D2 ao chamado, aplicativo, tenant e
+usuario; nao e sessao de login nem autorizacao de negocio. DiagnosticRequest
+propaga identidade/revisao/inicio; DiagnosticLease comprova autorizacao temporaria
+para captura. O atualizador Shared instala a politica gerada usando os contratos
+e autenticacao de modulos existentes. A Engine persiste esse vinculo nas bordas
+assincronas. Manifesto e sessao sao entidades internas da DSL da Central; a
+consolidacao e Command/saga normal. Nao ha outro runner, banco ou pipeline de logs.
+Contrato, custo e limites em `docs/operational/SUPPORT_DIAGNOSTIC_SESSION.md`.

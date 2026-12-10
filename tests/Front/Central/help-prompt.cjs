@@ -30,7 +30,7 @@ async function main() {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     let browser;
     try {
-        browser = await chromium.launch({channel:'msedge',headless:true});
+        browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL==='default'?undefined:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true});
         const context = await browser.newContext({viewport:{width:1440,height:1000}});
         await context.addInitScript(token => {
             localStorage.setItem('token',token);localStorage.setItem('SECRET_PRIVATE_KEY','SECRET_STORAGE');

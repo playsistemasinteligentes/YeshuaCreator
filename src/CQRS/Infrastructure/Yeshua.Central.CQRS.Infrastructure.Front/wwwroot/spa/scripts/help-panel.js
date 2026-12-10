@@ -1,3 +1,5 @@
+import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261204-diag02';
+import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic } from './diagnostic-session.js?v=20261204-diag02';
 import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261117-support03';
 import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 import { getAuthenticationApi, getAuthenticationToken } from './application-context.js';
@@ -18,7 +20,7 @@ const wait = milliseconds => new Promise(resolve => setTimeout(resolve, millisec
 export async function openHelpPanel() {
     const context = readHelpContext();
     if (panel && panel.actor !== actorKey(context)) {
-        panel.recorder?.dispose(); panel.dialog.remove(); panel = null;
+        panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose(); panel.dialog.remove(); panel = null;
     }
     if (!panel) panel = createPanel(context);
     else if (!panel.prepared && !panel.field('support-subject').value && !panel.field('support-description').value) panel.context = context;
@@ -42,6 +44,12 @@ function createPanel(context) {
         <section id="support-ticket" class="support-body" role="tabpanel" aria-labelledby="support-tab-ticket">
             <p>Descreva sua dúvida ou o que aconteceu. Você também pode gravar um relato e revisar a transcrição antes de enviar.</p>
             <p class="support-context" id="support-context"></p>
+            <section aria-label="Coleta diagnóstica" class="support-diagnostic">
+                <p>Você pode coletar metadados técnicos enquanto reproduz o problema nesta aba. Senhas, conteúdo de registros, DOM, áudio e imagens não são capturados automaticamente.</p>
+                <div class="support-actions"><button type="button" id="support-diagnostic-prepare">Iniciar coleta diagnóstica</button><button type="button" id="support-diagnostic-check" hidden>Verificar coleta</button><button type="button" id="support-diagnostic-start" hidden>Iniciar demonstração</button><button type="button" id="support-diagnostic-stop" hidden>Encerrar demonstração</button></div>
+                <p id="support-diagnostic-status" role="status" aria-live="polite"></p>
+                <ul id="support-diagnostic-layers"></ul><section id="support-diagnostic-evidence"></section>
+            </section>
             <form id="support-ticket-form">
                 <label for="support-subject">Assunto</label><input id="support-subject" maxlength="200" required autocomplete="off" placeholder="Um resumo do que você precisa">
                 <label for="support-description">Descrição</label><textarea id="support-description" maxlength="20000" required rows="7" placeholder="O que você estava fazendo? O que aconteceu e o que esperava?"></textarea>
@@ -62,7 +70,8 @@ function createPanel(context) {
             <div class="support-about"><p>Play Sistemas Inteligentes · Yeshua</p><p id="support-version" class="support-version" role="status">Consultando versão…</p><p id="support-about-application"></p></div>
         </section>`;
     document.body.append(dialog);
-    const p = { dialog, context, actor: actorKey(context), id: newId(), prepared: false, opened: false, busy: false, transcribing: false, sequence: 0, recorder: null,
+    const diagnostic = diagnosticState();
+    const p = { dialog, context, actor: actorKey(context), id: diagnostic?.session.chamadoId || newId(), prepared: Boolean(diagnostic), opened: false, busy: false, transcribing: false, sequence: 0, recorder: null,
         field: id => dialog.querySelector(`#${id}`) };
     p.field('support-audio-https').hidden = isSecureContext;
     if (!isSecureContext) p.field('support-record').setAttribute('aria-describedby', 'support-audio-https');
@@ -93,14 +102,14 @@ function createPanel(context) {
             selectTab(tabs[next]); tabs[next].focus();
         });
     });
-    function canClose() { return !p.recorder?.active && !p.busy; }
+    function canClose() { return !p.busy && (!p.recorder?.active || diagnosticState()?.session.status === 'Recording'); }
     dialog.querySelector('.support-close').onclick = () => {
-        if (canClose()) { p.sequence++; p.transcribing = false; dialog.close(); }
+        if (canClose()) { if (!p.recorder?.active) { p.sequence++; p.transcribing = false; } dialog.close(); }
         else p.message('Pare a gravação e aguarde o envio antes de fechar a ajuda.');
     };
     dialog.addEventListener('cancel', event => {
         if (!canClose()) { event.preventDefault(); p.message('Pare a gravação e aguarde o envio antes de fechar a ajuda.'); }
-        else { p.sequence++; p.transcribing = false; }
+        else if (!p.recorder?.active) { p.sequence++; p.transcribing = false; }
     });
     p.field('support-copy').onclick = async () => {
         const copied = await copyText(p.field('support-prompt').value);
@@ -108,6 +117,47 @@ function createPanel(context) {
         if (!copied) { p.field('support-prompt').focus(); p.field('support-prompt').select(); }
     };
     loadInstalledVersion().then(version => { p.field('support-version').textContent = version ? `Versão ${version}` : 'Versão indisponível'; });
+    function refreshDiagnostic() {
+        if (p.actor !== actorKey(readHelpContext())) {
+            p.sequence++; p.recorder?.dispose(); p.unsubscribeDiagnostic?.(); p.evidence?.dispose();
+            p.dialog.close(); p.dialog.remove(); if (panel === p) panel = null; return;
+        }
+        const d = diagnosticState(); const status = d?.session.status;
+        p.field('support-diagnostic-prepare').disabled = ['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
+        p.field('support-diagnostic-check').hidden = !d;
+        p.field('support-diagnostic-start').hidden = status !== 'Ready' || !d?.tabReady;
+        p.field('support-diagnostic-stop').hidden = !d?.tabReady || !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
+        const labels = { Preparing:'Preparando: verifique as camadas pendentes antes da demonstração.', Ready:'Prontidão confirmada. Clique em Iniciar demonstração.', Recording:'Coleta ativa. Pode reproduzir o problema. Feche a Ajuda para navegar; a coleta continua nesta aba.', Stopping:'Encerramento ainda não confirmado. Tente novamente.', Draining:'Demonstração encerrada. Operações iniciadas estão drenando por até 30 segundos. O chamado continua aberto para edição.', Consolidating:'Consolidando evidências.', EvidenceReady:'Pacote de evidências disponível.', Expired:'Sessão expirada.' };
+        p.field('support-diagnostic-status').textContent = d && !d.tabReady ? 'Verificando isolamento desta aba antes de admitir ações.' : d?.partial && status === 'Recording' ? 'Coleta parcial: uma camada de captura perdeu a confirmação. O aplicativo continua disponível.' : labels[status] || '';
+        const layers = p.field('support-diagnostic-layers'); layers.replaceChildren();
+        for (const layer of d?.session.readiness || []) {
+            const li = document.createElement('li'); li.textContent = `${layer.layer}: ${layer.ready ? 'pronto' : 'sem confirmação'} — ${layer.evidence}`; layers.append(li);
+        }
+        p.evidence?.render(d?.bundle, d?.session);
+    }
+    async function diagnosticAction(action) {
+        if (p.busy) return;
+        try { p.busy = true; updateControls(p); await action(); }
+        catch (error) { p.message(error.message, true); }
+        finally { p.busy = false; refreshDiagnostic(); updateControls(p); }
+    }
+    p.field('support-diagnostic-prepare').onclick = () => void diagnosticAction(async () => { await prepare(p); await prepareDiagnostic(p.id); });
+    p.field('support-diagnostic-check').onclick = () => void diagnosticAction(checkDiagnostic);
+    p.field('support-diagnostic-start').onclick = () => void diagnosticAction(startDiagnostic);
+    p.field('support-diagnostic-stop').onclick = () => void diagnosticAction(async () => {
+        const ending = stopDiagnostic();
+        if (p.recorder?.active) void p.recorder.stop().catch(() => p.message('A coleta foi encerrada; confira o estado do relato de voz.', true));
+        await ending;
+    });
+    p.evidence = mountDiagnosticEvidence(p.field('support-diagnostic-evidence'), p.id, p.message, async chamadoId => {
+        const result = await post(p, '/Central/SuporteConsultarChamadoSuporteUseCase', { chamadoId });
+        if (result.chamadoId !== chamadoId) throw new Error('Chamado não confirmado.');
+        // Explicit private read in the ticket UI; never sent to diagnostic capture.
+        const text = document.createElement('textarea'); text.readOnly = true;
+        text.setAttribute('aria-label', 'Relato revisado do chamado'); text.value = result.descricao || '';
+        p.field('support-diagnostic-evidence').append(text);
+    });
+    p.unsubscribeDiagnostic = onDiagnosticChange(refreshDiagnostic); refreshDiagnostic();
     p.field('support-ticket-form').addEventListener('submit', event => { event.preventDefault(); void submit(p); });
     p.field('support-record').onclick = () => void startRecording(p);
     p.field('support-stop').onclick = async () => {
@@ -122,6 +172,9 @@ function createPanel(context) {
     };
     p.field('support-refresh').onclick = () => void readTranscription(p);
     p.field('support-new').onclick = () => {
+        if (['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) {
+            p.message('Encerre a coleta e aguarde o pacote antes de iniciar outro chamado.'); return;
+        }
         p.sequence++; p.recorder?.dispose(); p.recorder = null; p.id = newId(); p.prepared = false; p.opened = false; p.transcribing = false; p.lastTranscript = null;
         p.context = readHelpContext(); p.field('support-ticket-form').reset(); p.field('support-audio-status').textContent = ''; p.message(''); p.refreshContext(); updateControls(p);
     };
@@ -142,6 +195,7 @@ async function post(p, endpoint, body, multipart = false) {
         body: multipart ? body : JSON.stringify(body)
     }).catch(() => { throw new Error('Não foi possível concluir. Seu texto foi preservado; tente novamente.'); });
     const result = await response.json().catch(() => null);
+    assertActor(p);
     if (!response.ok || !result) throw new Error(response.status === 401 ? 'Sua sessão expirou. Entre novamente.' : 'Não foi possível concluir. Seu texto foi preservado; tente novamente.');
     return result.data ?? result.Data ?? result;
 }
@@ -169,7 +223,11 @@ async function submit(p) {
             chamadoId: p.id, assunto: p.field('support-subject').value.trim(), descricao: p.field('support-description').value.trim()
         });
         if (!result.aberto || result.chamadoId !== p.id) throw new Error('O servidor ainda não confirmou a abertura. Tente novamente.');
-        p.opened = true; p.message(`Chamado ${result.chamadoId.toUpperCase()} aberto. Seu texto e o contexto da tela foram registrados.`);
+        p.opened = true;
+        if (diagnosticState()?.session.chamadoId === p.id) {
+            try { await checkDiagnostic(); } catch { p.message('Chamado enviado; a atualização das evidências ainda não foi confirmada.'); }
+        }
+        p.message(`Chamado ${result.chamadoId.toUpperCase()} aberto. Seu texto e o contexto da tela foram registrados.`);
     } catch (error) { p.message(error.message, true); }
     finally { p.busy = false; updateControls(p); }
 }
@@ -265,3 +323,12 @@ async function readTranscription(p) {
     } catch (error) { if (sequence === p.sequence) p.message(error.message, true); }
     finally { if (sequence === p.sequence) { p.transcribing = false; updateControls(p); } }
 }
+
+// Another tab can change the active actor while this dialog contains a private artifact.
+window.addEventListener('storage', event => {
+    if (event.key !== 'token' || !panel || panel.actor === actorKey(readHelpContext())) return;
+    diagnosticState();
+    if (!panel) return;
+    panel.sequence++; panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose();
+    panel.dialog.close(); panel.dialog.remove(); panel = null;
+});

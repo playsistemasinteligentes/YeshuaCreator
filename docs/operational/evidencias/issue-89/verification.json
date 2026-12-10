@@ -1,0 +1,338 @@
+[
+  {
+    "name": "central-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke/Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.csproj",
+      "--filter",
+      "FullyQualifiedName~SupportDiagnosticTests|FullyQualifiedName~HelpSupportTests",
+      "--logger",
+      "trx;LogFileName=central-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 18,
+    "testCounters": {
+      "total": "19",
+      "executed": "19",
+      "passed": "19",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "shared-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/Yeshua.CQRS.Infrastructure.Shared.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~DiagnosticPolicyUpdaterTests|FullyQualifiedName~DiagnosticPropagationTests|FullyQualifiedName~OperationalEvidencePublisherTests|FullyQualifiedName~OperationalMetricsTests",
+      "--logger",
+      "trx;LogFileName=shared-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "43",
+      "executed": "43",
+      "passed": "43",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "http-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Infrastructure.Shared.Tests/Yeshua.CQRS.Infrastructure.Shared.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~DiagnosticHttpEdgeTests",
+      "--logger",
+      "trx;LogFileName=http-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "4",
+      "executed": "4",
+      "passed": "4",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "application-regression",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/CQRS/Yeshua.CQRS.Tests.Application/Yeshua.CQRS.Tests.Application.csproj",
+      "--filter",
+      "FullyQualifiedName~Operational|FullyQualifiedName~SagaUsageRights|FullyQualifiedName~WorkerCycle",
+      "--logger",
+      "trx;LogFileName=application-regression.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0,
+    "testCounters": {
+      "total": "56",
+      "executed": "56",
+      "passed": "56",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "engine-diagnostic-tests",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Engine/Yeshua.Engine.Tests/Yeshua.Engine.Tests.csproj",
+      "--filter",
+      "FullyQualifiedName~OperationalEvidenceGenerationTests|FullyQualifiedName~SagaQueueGenerationTests|FullyQualifiedName~RuntimeIdentityGenerationTests|FullyQualifiedName~InternalEntityGenerationTests",
+      "--logger",
+      "trx;LogFileName=engine-diagnostic-tests.trx",
+      "--results-directory",
+      "/workspace/tasks/f8731e06221442f4849a652323d7c4b5/docs/operational/evidencias/issue-89",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 334,
+    "testCounters": {
+      "total": "36",
+      "executed": "36",
+      "passed": "36",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    }
+  },
+  {
+    "name": "central-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Yeshua.Central.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "central-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/Yeshua.Central.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "clinica-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Yeshua.Clinica.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "clinica-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Worker/Yeshua.Clinica.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "aps-adm-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Yeshua.APS.ADM.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "aps-adm-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Worker/Yeshua.APS.ADM.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "fiscal-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Yeshua.Fiscal.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "fiscal-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Worker/Yeshua.Fiscal.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "memorias-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Yeshua.Memorias.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "memorias-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Worker/Yeshua.Memorias.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "presenca-api-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Yeshua.Presenca.CQRS.Infrastructure.Api.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "presenca-worker-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Worker/Yeshua.Presenca.CQRS.Infrastructure.Worker.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "name": "central-front-build",
+    "command": [
+      "dotnet",
+      "build",
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/Yeshua.Central.CQRS.Infrastructure.Front.csproj",
+      "--nologo"
+    ],
+    "exitCode": 0,
+    "errors": [],
+    "warnings": 0
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "connection": "Central",
+  "executedAtUtc": "2026-12-09T09:51:43.7122528+00:00",
+  "elapsedMilliseconds": 145,
+  "rowCount": 1,
+  "truncated": false,
+  "columns": [
+    {
+      "name": "DatabaseName",
+      "dataType": "nvarchar"
+    },
+    {
+      "name": "ServerName",
+      "dataType": "nvarchar"
+    },
+    {
+      "name": "MachineName",
+      "dataType": "nvarchar"
+    },
+    {
+      "name": "CanViewDefinition",
+      "dataType": "int"
+    },
+    {
+      "name": "SessionTable",
+      "dataType": "int"
+    },
+    {
+      "name": "BundleTable",
+      "dataType": "int"
+    },
+    {
+      "name": "StandardDiagnosticColumnCount",
+      "dataType": "int"
+    }
+  ],
+  "rows": [
+    {
+      "DatabaseName": "YESHUA_CENTRAL",
+      "ServerName": "29f1f197bc1d",
+      "MachineName": "29f1f197bc1d",
+      "CanViewDefinition": 1,
+      "SessionTable": null,
+      "BundleTable": null,
+      "StandardDiagnosticColumnCount": 0
+    }
+  ],
+  "warnings": [
+    "TECHNICAL_DEBT_CRITICAL: MCP database/source access still needs a formal authorization model before broader exposure."
+  ]
+}

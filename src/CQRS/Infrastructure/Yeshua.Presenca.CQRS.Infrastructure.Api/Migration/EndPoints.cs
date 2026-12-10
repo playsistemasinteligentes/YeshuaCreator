@@ -50,10 +50,11 @@ public sealed record YeshuaModuleEventIngress(
     string? RootOperationId,
     string? OperationId,
     string? ExecutionId,
-    string? CausationId);
+    string? CausationId, Dominio.Operational.DiagnosticRequest? Diagnostic = null);
 
 public static void MapEndpoints(this WebApplication app)
 {
+app.MapYeshuaDiagnosticReadiness(requiresWorker: true);
 app.MapGet("/yapi/operational/identity", ([FromServices] IRuntimeIdentityProvider identityProvider) =>
     Results.Ok(identityProvider.Current))
     .AllowAnonymous();
@@ -188,6 +189,9 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "Changed", title = "Changed", classification = "Internal" },
                     new { name = "UserId", title = "User ID", classification = "Internal" },
                     new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
+                    new { name = "DiagnosticSessionId", title = "Sessao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticPolicyRevision", title = "Revisao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticStartedAtUtc", title = "Inicio da cadeia diagnostica", classification = "Internal" },
                 }
             },
             new
@@ -234,6 +238,9 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "Changed", title = "Changed", classification = "Internal" },
                     new { name = "UserId", title = "User ID", classification = "Internal" },
                     new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
+                    new { name = "DiagnosticSessionId", title = "Sessao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticPolicyRevision", title = "Revisao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticStartedAtUtc", title = "Inicio da cadeia diagnostica", classification = "Internal" },
                 }
             },
             new
@@ -301,6 +308,9 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "Changed", title = "Changed", classification = "Internal" },
                     new { name = "UserId", title = "User ID", classification = "Internal" },
                     new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
+                    new { name = "DiagnosticSessionId", title = "Sessao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticPolicyRevision", title = "Revisao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticStartedAtUtc", title = "Inicio da cadeia diagnostica", classification = "Internal" },
                 }
             },
             new
@@ -335,6 +345,9 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "FailureOrigin", title = "Origem da falha", classification = "Internal" },
                     new { name = "FailureRetryable", title = "Falha permite retry", classification = "Internal" },
                     new { name = "FailureCode", title = "Codigo estavel da falha", classification = "Internal" },
+                    new { name = "DiagnosticSessionId", title = "Sessao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticPolicyRevision", title = "Revisao diagnostica", classification = "Internal" },
+                    new { name = "DiagnosticStartedAtUtc", title = "Inicio da cadeia diagnostica", classification = "Internal" },
                 }
             },
             new
@@ -489,8 +502,8 @@ app.MapGet("/yapi/operational/telemetry", ([FromServices] Dominio.Interfaces.ILo
     Results.Ok(logger.Snapshot()))
     .AllowAnonymous();
 
-app.MapGet("/yapi/operational/logging-policy", ([FromServices] Yeshua.Generated.OperationalControl.IOperationalLoggingPolicyAccessor policyAccessor) =>
-    Results.Ok(policyAccessor.Current))
+app.MapGet("/yapi/operational/logging-policy", ([FromServices] Yeshua.Generated.OperationalControl.IOperationalLoggingPolicyAccessor policyAccessor, HttpContext http) =>
+    Results.Ok(policyAccessor.ForSynchronization(DiagnosticWorkerReadiness.IsVerifiedWorkerRequest(http))))
     .AllowAnonymous();
 
 app.MapGet("/yapi/health/live", ([FromServices] IRuntimeIdentityProvider identityProvider) =>
@@ -577,7 +590,7 @@ app.MapPost("/yapi/Presenca/Inbox/YeshuaModuleEvent", async (
         envelope.RootOperationId,
         envelope.OperationId,
         envelope.ExecutionId,
-        envelope.CausationId);
+        envelope.CausationId, envelope.Diagnostic);
     using var executionScope = string.IsNullOrWhiteSpace(parentIdentity.RootOperationId)
         ? executionContext.BeginOperationalExecution("Inbox.YeshuaModuleEvent")
         : executionContext.BeginOperationalExecution(parentIdentity, "Inbox.YeshuaModuleEvent");
@@ -1257,8 +1270,8 @@ app.MapDelete("/yapi/yUserGrant/DeleteyUserGrant", async ([FromServices] Command
 app.MapPost("/yapi/yFileUpload/ReadyFileUpload", async ([FromServices] Command.Receivers.Read.yFileUploadReadReceiver receiver, [FromBody] Command.Read.yFileUploadReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yFileUploadEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yFileUploadEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yFileUploadDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yFileUploadDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1266,8 +1279,8 @@ app.MapPost("/yapi/yFileUpload/ReadyFileUpload", async ([FromServices] Command.R
 app.MapPost("/yapi/ySaga/ReadySaga", async ([FromServices] Command.Receivers.Read.ySagaReadReceiver receiver, [FromBody] Command.Read.ySagaReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.ySagaEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.ySagaEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.ySagaDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.ySagaDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1275,8 +1288,8 @@ app.MapPost("/yapi/ySaga/ReadySaga", async ([FromServices] Command.Receivers.Rea
 app.MapPost("/yapi/ySagaStep/ReadySagaStep", async ([FromServices] Command.Receivers.Read.ySagaStepReadReceiver receiver, [FromBody] Command.Read.ySagaStepReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.ySagaStepEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.ySagaStepEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.ySagaStepDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.ySagaStepDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1284,8 +1297,8 @@ app.MapPost("/yapi/ySagaStep/ReadySagaStep", async ([FromServices] Command.Recei
 app.MapPost("/yapi/yOutbox/ReadyOutbox", async ([FromServices] Command.Receivers.Read.yOutboxReadReceiver receiver, [FromBody] Command.Read.yOutboxReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yOutboxEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yOutboxEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yOutboxDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yOutboxDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1293,8 +1306,8 @@ app.MapPost("/yapi/yOutbox/ReadyOutbox", async ([FromServices] Command.Receivers
 app.MapPost("/yapi/yInbox/ReadyInbox", async ([FromServices] Command.Receivers.Read.yInboxReadReceiver receiver, [FromBody] Command.Read.yInboxReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yInboxEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yInboxEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yInboxDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yInboxDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1302,8 +1315,8 @@ app.MapPost("/yapi/yInbox/ReadyInbox", async ([FromServices] Command.Receivers.R
 app.MapPost("/yapi/yToken/ReadyToken", async ([FromServices] Command.Receivers.Read.yTokenReadReceiver receiver, [FromBody] Command.Read.yTokenReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yTokenEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yTokenEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTokenDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTokenDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1311,8 +1324,8 @@ app.MapPost("/yapi/yToken/ReadyToken", async ([FromServices] Command.Receivers.R
 app.MapPost("/yapi/yTenantApplication/ReadyTenantApplication", async ([FromServices] Command.Receivers.Read.yTenantApplicationReadReceiver receiver, [FromBody] Command.Read.yTenantApplicationReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yTenantApplicationEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yTenantApplicationEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantApplicationDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantApplicationDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1320,8 +1333,8 @@ app.MapPost("/yapi/yTenantApplication/ReadyTenantApplication", async ([FromServi
 app.MapPost("/yapi/yTenant/ReadyTenant", async ([FromServices] Command.Receivers.Read.yTenantReadReceiver receiver, [FromBody] Command.Read.yTenantReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yTenantEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yTenantEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1329,8 +1342,8 @@ app.MapPost("/yapi/yTenant/ReadyTenant", async ([FromServices] Command.Receivers
 app.MapPost("/yapi/yUser/ReadyUser", async ([FromServices] Command.Receivers.Read.yUserReadReceiver receiver, [FromBody] Command.Read.yUserReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yUserEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yUserEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1338,8 +1351,8 @@ app.MapPost("/yapi/yUser/ReadyUser", async ([FromServices] Command.Receivers.Rea
 app.MapPost("/yapi/yConfigArcteture/ReadyConfigArcteture", async ([FromServices] Command.Receivers.Read.yConfigArctetureReadReceiver receiver, [FromBody] Command.Read.yConfigArctetureReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yConfigArctetureEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yConfigArctetureEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yConfigArctetureDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yConfigArctetureDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1347,8 +1360,8 @@ app.MapPost("/yapi/yConfigArcteture/ReadyConfigArcteture", async ([FromServices]
 app.MapPost("/yapi/yConfigNotification/ReadyConfigNotification", async ([FromServices] Command.Receivers.Read.yConfigNotificationReadReceiver receiver, [FromBody] Command.Read.yConfigNotificationReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yConfigNotificationEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yConfigNotificationEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yConfigNotificationDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yConfigNotificationDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1356,8 +1369,8 @@ app.MapPost("/yapi/yConfigNotification/ReadyConfigNotification", async ([FromSer
 app.MapPost("/yapi/yPerfil/ReadyPerfil", async ([FromServices] Command.Receivers.Read.yPerfilReadReceiver receiver, [FromBody] Command.Read.yPerfilReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yPerfilEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yPerfilEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yPerfilDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yPerfilDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1365,8 +1378,8 @@ app.MapPost("/yapi/yPerfil/ReadyPerfil", async ([FromServices] Command.Receivers
 app.MapPost("/yapi/yModule/ReadyModule", async ([FromServices] Command.Receivers.Read.yModuleReadReceiver receiver, [FromBody] Command.Read.yModuleReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yModuleEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yModuleEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yModuleDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yModuleDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1374,8 +1387,8 @@ app.MapPost("/yapi/yModule/ReadyModule", async ([FromServices] Command.Receivers
 app.MapPost("/yapi/yTenantModule/ReadyTenantModule", async ([FromServices] Command.Receivers.Read.yTenantModuleReadReceiver receiver, [FromBody] Command.Read.yTenantModuleReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yTenantModuleEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yTenantModuleEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantModuleDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yTenantModuleDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1383,8 +1396,8 @@ app.MapPost("/yapi/yTenantModule/ReadyTenantModule", async ([FromServices] Comma
 app.MapPost("/yapi/yUserModule/ReadyUserModule", async ([FromServices] Command.Receivers.Read.yUserModuleReadReceiver receiver, [FromBody] Command.Read.yUserModuleReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yUserModuleEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yUserModuleEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserModuleDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserModuleDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1392,8 +1405,8 @@ app.MapPost("/yapi/yUserModule/ReadyUserModule", async ([FromServices] Command.R
 app.MapPost("/yapi/yGrant/ReadyGrant", async ([FromServices] Command.Receivers.Read.yGrantReadReceiver receiver, [FromBody] Command.Read.yGrantReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yGrantEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yGrantEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yGrantDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yGrantDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1401,8 +1414,8 @@ app.MapPost("/yapi/yGrant/ReadyGrant", async ([FromServices] Command.Receivers.R
 app.MapPost("/yapi/yPerfilGrant/ReadyPerfilGrant", async ([FromServices] Command.Receivers.Read.yPerfilGrantReadReceiver receiver, [FromBody] Command.Read.yPerfilGrantReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yPerfilGrantEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yPerfilGrantEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yPerfilGrantDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yPerfilGrantDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1410,8 +1423,8 @@ app.MapPost("/yapi/yPerfilGrant/ReadyPerfilGrant", async ([FromServices] Command
 app.MapPost("/yapi/yUserGrant/ReadyUserGrant", async ([FromServices] Command.Receivers.Read.yUserGrantReadReceiver receiver, [FromBody] Command.Read.yUserGrantReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yUserGrantEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yUserGrantEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserGrantDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yUserGrantDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1419,8 +1432,8 @@ app.MapPost("/yapi/yUserGrant/ReadyUserGrant", async ([FromServices] Command.Rec
 app.MapPost("/yapi/yOutbox/ReadyOutboxProximaPendente", async ([FromServices] Command.Receivers.Read.yOutboxReadQueryProximaPendenteReceiver receiver, [FromBody] Command.Read.yOutboxProximaPendenteCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
-}).Produces<State<Dominio.Entitys.yOutboxEntity>>(StatusCodes.Status200OK)
-.Produces<State<Dominio.Entitys.yOutboxEntity>>(StatusCodes.Status400BadRequest)
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yOutboxStandardDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.yOutboxStandardDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 

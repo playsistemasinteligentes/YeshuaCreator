@@ -42,6 +42,9 @@ namespace IQuery.Write
         QueryModel UpdateFailureOrigin(int id, string value);
         QueryModel UpdateFailureRetryable(int id, bool value);
         QueryModel UpdateFailureCode(int id, string value);
+        QueryModel UpdateDiagnosticSessionId(int id, string value);
+        QueryModel UpdateDiagnosticPolicyRevision(int id, string value);
+        QueryModel UpdateDiagnosticStartedAtUtc(int id, DateTime value);
         public QueryModel DeleteySagaStepQuery(IySagaStepEntity ySagaStep);
     }
 }

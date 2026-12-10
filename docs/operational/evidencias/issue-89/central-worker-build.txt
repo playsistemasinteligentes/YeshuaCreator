@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Yeshua.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.CQRS.Domain/bin/Debug/net8.0/Yeshua.CQRS.Domain.dll
+  Yeshua.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.CQRS.Application.Command.dll
+  Yeshua.Central.CQRS.Domain -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Domain/Yeshua.Central.CQRS.Domain/bin/Debug/net8.0/Yeshua.Central.CQRS.Domain.dll
+  Yeshua.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.CQRS.Infrastructure.Shared.dll
+  Yeshua.Central.CQRS.Application.RepositoryInterfaces -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Central.CQRS.Application.RepositoryInterfaces/bin/Debug/net8.0/Yeshua.Central.CQRS.Application.RepositoryInterfaces.dll
+  Yeshua.Central.CQRS.Application.Command -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Application/Yeshua.Central.CQRS.Application.Command/bin/Debug/net8.0/Yeshua.Central.CQRS.Application.Command.dll
+  Yeshua.Central.CQRS.Infrastructure.Shared -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Shared/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.Shared.dll
+  Yeshua.Central.CQRS.Infrastructure.RepositoryWrite -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.RepositoryWrite.dll
+  Yeshua.Central.CQRS.Infrastructure.RepositoryRead -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.RepositoryRead/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.RepositoryRead.dll
+  Yeshua.Central.CQRS.Infrastructure.Worker -> /workspace/tasks/f8731e06221442f4849a652323d7c4b5/src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Worker/bin/Debug/net8.0/Yeshua.Central.CQRS.Infrastructure.Worker.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.12

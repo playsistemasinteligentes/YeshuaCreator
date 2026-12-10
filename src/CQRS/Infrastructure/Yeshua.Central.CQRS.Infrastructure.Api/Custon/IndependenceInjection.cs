@@ -14,6 +14,10 @@ public static class DependenceInjectionCuston
 {
     public static void MapDependenceInjection(WebApplicationBuilder builder)
     {
+        builder.Services.AddScoped<RepositoryInterfaces.Diagnostics.ISupportDiagnosticStore, Central.Repository.Diagnostics.SupportDiagnosticStore>();
+        builder.Services.AddScoped<Command.Diagnostics.SupportDiagnosticWorkflow>();
+        builder.Services.AddSingleton<Central.BusinessMcp.TrustedBusinessCatalog>(_ => Central.BusinessMcp.PublishedBusinessCatalog.Load());
+        builder.Services.AddSingleton<RepositoryInterfaces.Diagnostics.ISupportDiagnosticProbe, Central.Diagnostics.SupportDiagnosticProbe>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository, Central.Repository.Security.DatacenterAccessReadRepository>();
         builder.Services.AddKeyedScoped<IUnitOfWork>("Central.Datacenter.Write", (sp, _) =>

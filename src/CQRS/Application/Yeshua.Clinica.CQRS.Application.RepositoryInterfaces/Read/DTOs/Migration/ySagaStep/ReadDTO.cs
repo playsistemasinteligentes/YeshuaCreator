@@ -44,6 +44,9 @@ namespace Repositorio.Outputs
     public string failureorigin { get; set; } = string.Empty;
     public bool failureretryable { get; set; }
     public string failurecode { get; set; } = string.Empty;
+    public string diagnosticsessionid { get; set; } = string.Empty;
+    public string diagnosticpolicyrevision { get; set; } = string.Empty;
+    public DateTime diagnosticstartedatutc { get; set; }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesReadDTOsMigration

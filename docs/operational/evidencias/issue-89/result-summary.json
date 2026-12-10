@@ -1,0 +1,108 @@
+{
+  "_operationalSpecification": {
+    "standard": "OPERATIONAL_SUPPORT_ADOPTION_STANDARD",
+    "gates": [
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7"
+    ],
+    "depths": [
+      "D2"
+    ],
+    "severities": [
+      "Information",
+      "Warning",
+      "Error"
+    ],
+    "modes": "notApplicable",
+    "dataClassification": [
+      "SafeMetadata",
+      "IdentifierOnly"
+    ],
+    "identities": [
+      "Application",
+      "TenantId",
+      "UserId",
+      "DiagnosticSessionId",
+      "PolicyRevision",
+      "TraceId",
+      "RootOperationId",
+      "OperationId",
+      "ExecutionId"
+    ],
+    "technicalOutcomes": [
+      "Success",
+      "Failure"
+    ],
+    "businessOutcomes": "notApplicable",
+    "evidence": "VALIDATION.md"
+  },
+  "completedAtUtc": "2026-12-04T12:41:14.020286+00:00",
+  "branch": "codex/task-f8731e06221442f4849a652323d7c4b5",
+  "baseSha": "786a1f0c4e4011b5db4bd58c6e6a5bc587f80d5e",
+  "newPublishedSha": null,
+  "dotNetTests": {
+    "passed": 158,
+    "failed": 0,
+    "skipped": 0
+  },
+  "nodeUnitTests": {
+    "passed": 30,
+    "failed": 0
+  },
+  "chromiumDiagnosticChecks": {
+    "passed": 12,
+    "failed": 0
+  },
+  "otherBrowserRegressions": {
+    "passed": 4,
+    "failed": 0,
+    "scenarios": [
+      "shared help in five applications",
+      "Memorias voice/text and preview",
+      "Clinica isolated Central credential exchange",
+      "legacy cache, reload, ETag and 304"
+    ]
+  },
+  "hostBuilds": {
+    "passed": 13,
+    "failed": 0,
+    "warnings": "See verification.json; builds are not warning-free"
+  },
+  "codeGeneration": {
+    "studios": 6,
+    "existingCustomFilesUnchanged": 12184,
+    "sqlExecuted": false
+  },
+  "composeValidation": "Six YAML files parsed with unique keys; Docker CLI unavailable; not docker compose config",
+  "sourceChecks": {
+    "diffCheckExitCode": 0,
+    "existingApiEntryPointsUnchanged": [
+      "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api/Program.cs",
+      "src/CQRS/Infrastructure/Yeshua.Clinica.CQRS.Infrastructure.Api/Program.cs",
+      "src/CQRS/Infrastructure/Yeshua.APS.ADM.CQRS.Infrastructure.Api/Program.cs",
+      "src/CQRS/Infrastructure/Yeshua.Fiscal.CQRS.Infrastructure.Api/Program.cs",
+      "src/CQRS/Infrastructure/Yeshua.Memorias.CQRS.Infrastructure.Api/Program.cs",
+      "src/CQRS/Infrastructure/Yeshua.Presenca.CQRS.Infrastructure.Api/Program.cs"
+    ]
+  },
+  "issue38": {
+    "reference": "Refs #38",
+    "status": "Inconclusive; private file metadata access denied errno 13",
+    "audioExported": false,
+    "causeProven": false
+  },
+  "issue89": {
+    "reference": "Refs #89",
+    "status": "Initial acceptance criteria implemented and verified locally",
+    "limits": [
+      "No real SQL/broker/pipeline integration exercised",
+      "No production migration, deploy or merge",
+      "Enriched images/snapshot/automatic classification remain future scope"
+    ]
+  },
+  "intermediateFailures": "Recorded and corrected; see initial-failures and VALIDATION.md",
+  "publication": "Not verified after this turn; application owns commit/push/draft PR"
+}
