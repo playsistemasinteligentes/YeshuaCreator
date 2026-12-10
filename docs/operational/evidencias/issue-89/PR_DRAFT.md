@@ -25,6 +25,10 @@ ou divulgar áudio.
 Validação e matriz: docs/operational/evidencias/issue-89/homologacao-20261209/VALIDATION.md.
 Builds Studio/API/Worker/Front passaram; revisão offline das migrations passou;
 testes Central, Engine, Node e Chromium estão documentados com falhas iniciais
-da fixture e skips. O PR #105 estava aberto/draft no head remoto
-`8d50ba246eaafa30bbb96d7c9cffa66d99ac1bec`, sem checks publicados. A publicação
-pelo aplicativo das alterações posteriores àquele head ainda requer verificação.
+da fixture e skips. Em 10/12 o PR #105 foi confirmado aberto/draft no head
+`b46a6c0de3a26ea45e59fe628233d4dcdaaaa941`, sem checks. A publicação pelo
+aplicativo das alterações posteriores àquele head ainda requer verificação.
+Após o deploy Shared informado, o banco mantém as
+migrations pendentes; o lançador instalado retornou permissão negada ao agent.
+A natureza de homologação, os destinos efetivos do Studio e o escopo do teste
+integrado continuam por confirmar. Evidências: `retomada-20261210/VALIDATION.md`.

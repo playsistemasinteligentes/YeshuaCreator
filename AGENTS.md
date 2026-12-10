@@ -16,6 +16,15 @@
 Este arquivo e a memoria viva do projeto YeshuaCreator / Engenharia Yeshua.
 Refinar este documento sempre que uma decisao arquitetural importante ficar mais clara.
 
+- Continuidade #89 em 10/12/2026: apos deploy Shared informado pelo operador,
+  o alias Central mantem YESHUA_CENTRAL/29f1f197bc1d, ledger S000009/M000005
+  e schema D2 ausente. O lancador instalado existe mas agent recebe EACCES
+  (arquivo 0600 de outro usuario); configuracao privada esta presente e nao foi
+  exibida. Homologacao do destino e escopo do teste real nao foram confirmados.
+  Nenhuma migration, escrita SQL, deploy ou merge. Consulta GET real vazia a
+  Loki/Tempo passou, sem provar ingestao. Detalhes em docs/operational/evidencias/
+  issue-89/retomada-20261210/VALIDATION.md. #38 continua pendente.
+
 - Continuidade #89 em 09/12/2026, 15:41 UTC: operador confirmou
   YESHUA_CENTRAL no servidor 29f1f197bc1d como destino pretendido; a natureza
   homologacao ainda nao foi expressamente confirmada. MCP permite somente
