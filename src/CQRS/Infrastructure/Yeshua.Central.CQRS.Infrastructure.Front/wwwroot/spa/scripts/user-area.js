@@ -1,7 +1,9 @@
-import { bindHelpPrompt } from './help-prompt.js?v=20261117-support03';
+import { bindHelpPrompt } from './help-prompt.js?v=20261210-reproduction01';
+import { refreshDiagnosticIndicator } from './diagnostic-session.js?v=20261210-reproduction01';
 
 export function bindUserArea() {
     bindHelpPrompt();
+    refreshDiagnosticIndicator();
     const toggle = document.getElementById('user-menu-toggle');
     const panel = document.getElementById('user-menu-panel');
     if (!toggle || !panel) return;

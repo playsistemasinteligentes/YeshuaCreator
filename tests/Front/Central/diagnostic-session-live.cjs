@@ -36,26 +36,26 @@ const required = name => { const value = process.env[name]; if (!value) throw ne
             const response = await fetch(environments.urlApi + '/operational/identity'); if (!response.ok) throw new Error('Identity unavailable'); return response.json();
         });
         assert.equal(identity.application, application); assert.equal(identity.commitSha, required('YESHUA_DIAGNOSTIC_EXPECTED_COMMIT'));
-        const moduleUrl = new URL('scripts/diagnostic-session.js?v=20261204-diag02', front).href;
+        const moduleUrl = new URL('scripts/diagnostic-session.js?v=20261210-reproduction01', front).href;
         await page.evaluate(async url => { window.liveDiagnostic = await import(url); }, moduleUrl);
         await page.click('#help-prompt-copy'); await page.click('#support-diagnostic-prepare');
         await page.waitForFunction(() => window.liveDiagnostic.diagnosticState());
         const until = Date.now()+120000;
         while (await page.evaluate(() => liveDiagnostic.diagnosticState()?.session.status) !== 'Ready') {
             assert(Date.now()<until, 'Readiness not confirmed in observation window; existing polling was not changed.');
-            await page.waitForTimeout(2000); await page.click('#support-diagnostic-check');
+            await page.waitForTimeout(2000);
         }
         await page.click('#support-diagnostic-start'); await page.waitForFunction(() => liveDiagnostic.diagnosticState()?.session.status === 'Recording');
-        await page.click('.support-close');
+        assert.equal(await page.locator('#help-panel-dialog').evaluate(dialog=>dialog.open),false);
         // This action only reads and displays an explicitly approved existing record.
         await page.locator(`tr[data-id="${record}"] button[title="Detalhar"]`).click();
         await page.waitForFunction(() => liveDiagnostic.diagnosticState()?.snapshotDraft);
         await page.evaluate(() => liveDiagnostic.flushDiagnosticEvents());
-        await page.click('#help-prompt-copy'); await page.click('#support-diagnostic-stop');
+        await page.click('.support-diagnostic-end');
         const end = Date.now()+120000;
         while (await page.evaluate(() => liveDiagnostic.diagnosticState()?.session.status) !== 'EvidenceReady') {
             assert(Date.now()<end, 'Evidence not consolidated by existing worker in observation window.');
-            await page.waitForTimeout(2000); await page.click('#support-diagnostic-check');
+            await page.waitForTimeout(2000);
         }
         const result = await page.evaluate(() => {
             const d=liveDiagnostic.diagnosticState(); return { sessionId:d.session.id, chamadoId:d.session.chamadoId,

@@ -1,4 +1,4 @@
-import { diagnosticState, diagnosticCommand, flushDiagnosticEvents, saveDiagnosticSnapshot } from './diagnostic-session.js?v=20261204-diag02';
+import { diagnosticState, diagnosticCommand, flushDiagnosticEvents, saveDiagnosticSnapshot } from './diagnostic-session.js?v=20261210-reproduction01';
 
 // The optional image contains only this explicit structural model. No source image,
 // DOM serialization, form value, user text or screen pixel can enter the renderer.

@@ -1,6 +1,6 @@
-import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261204-diag02';
-import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic } from './diagnostic-session.js?v=20261204-diag02';
-import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261117-support03';
+import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261210-reproduction01';
+import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic, updateDiagnosticNarration } from './diagnostic-session.js?v=20261210-reproduction01';
+import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261210-reproduction01';
 import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 import { getAuthenticationApi, getAuthenticationToken } from './application-context.js';
 import { SessionRecorder, AudioBufferStore } from './components/recording/session-recorder.js?v=20261028-stream01';
@@ -16,6 +16,9 @@ const newId = () => {
     return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
 };
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+// The existing Worker confirmation can take two normal 30-second cycles.
+const preparationTimeout = 90000;
+const evidenceTimeout = 120000;
 
 export async function openHelpPanel() {
     const context = readHelpContext();
@@ -26,8 +29,9 @@ export async function openHelpPanel() {
     else if (!panel.prepared && !panel.field('support-subject').value && !panel.field('support-description').value) panel.context = context;
     panel.refreshContext(); updateControls(panel);
     if (!panel.dialog.open) panel.dialog.showModal();
-    panel.field('support-subject').focus();
+    panel.field(panel.phase === 'ready' ? 'support-diagnostic-start' : 'support-subject').focus();
     await restoreRecording(panel);
+    if (['Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) watchEvidence(panel);
 }
 
 function createPanel(context) {
@@ -45,10 +49,12 @@ function createPanel(context) {
             <p>Descreva sua dúvida ou o que aconteceu. Você também pode gravar um relato e revisar a transcrição antes de enviar.</p>
             <p class="support-context" id="support-context"></p>
             <section aria-label="Coleta diagnóstica" class="support-diagnostic">
-                <p>Você pode coletar metadados técnicos enquanto reproduz o problema nesta aba. Senhas, conteúdo de registros, DOM, áudio e imagens não são capturados automaticamente.</p>
-                <div class="support-actions"><button type="button" id="support-diagnostic-prepare">Iniciar coleta diagnóstica</button><button type="button" id="support-diagnostic-check" hidden>Verificar coleta</button><button type="button" id="support-diagnostic-start" hidden>Iniciar demonstração</button><button type="button" id="support-diagnostic-stop" hidden>Encerrar demonstração</button></div>
+                <div id="support-reproduction-intro"><p>Quer mostrar o que acontece? Reproduza o problema com coleta de evidências e, se quiser, narração de voz.</p><button type="button" id="support-diagnostic-prepare">Reproduzir problema</button></div>
+                <div id="support-reproduction-wait" class="support-reproduction-stage" hidden><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><h3>Preparando coleta…</h3><p>Aguarde o sinal do servidor para começar.</p></div>
+                <div id="support-reproduction-ready" class="support-reproduction-stage" hidden><i class="fa-solid fa-circle-check" aria-hidden="true"></i><h3>Tudo pronto para reproduzir</h3><p>A coleta foi confirmada. Escolha se deseja narrar e clique em Começar.</p><label class="support-narration-choice"><input type="checkbox" id="support-diagnostic-narration">Gravar minha narração também</label><button type="button" id="support-diagnostic-start" class="support-primary">Começar</button></div>
+                <div class="support-actions"><button type="button" id="support-diagnostic-stop" hidden>Encerrar reprodução</button></div>
                 <p id="support-diagnostic-status" role="status" aria-live="polite"></p>
-                <ul id="support-diagnostic-layers"></ul><section id="support-diagnostic-evidence"></section>
+                <details id="support-diagnostic-details" hidden><summary>Detalhes da coleta</summary><ul id="support-diagnostic-layers"></ul></details><details id="support-evidence-details" hidden><summary>Evidências da reprodução</summary><section id="support-diagnostic-evidence"></section></details>
             </section>
             <form id="support-ticket-form">
                 <label for="support-subject">Assunto</label><input id="support-subject" maxlength="200" required autocomplete="off" placeholder="Um resumo do que você precisa">
@@ -72,6 +78,7 @@ function createPanel(context) {
     document.body.append(dialog);
     const diagnostic = diagnosticState();
     const p = { dialog, context, actor: actorKey(context), id: diagnostic?.session.chamadoId || newId(), prepared: Boolean(diagnostic), opened: false, busy: false, transcribing: false, sequence: 0, recorder: null,
+        phase: diagnostic?.session.status === 'Ready' ? 'ready' : '', preparation: null, finishing: null, evidenceWatch: null,
         field: id => dialog.querySelector(`#${id}`) };
     p.field('support-audio-https').hidden = isSecureContext;
     if (!isSecureContext) p.field('support-record').setAttribute('aria-describedby', 'support-audio-https');
@@ -94,6 +101,7 @@ function createPanel(context) {
             p.field(item.getAttribute('aria-controls')).hidden = !selected;
         });
     }
+    p.selectTicket = () => selectTab(p.field('support-tab-ticket'));
     tabs.forEach((tab, index) => {
         tab.addEventListener('click', () => selectTab(tab));
         tab.addEventListener('keydown', event => {
@@ -122,33 +130,37 @@ function createPanel(context) {
             p.sequence++; p.recorder?.dispose(); p.unsubscribeDiagnostic?.(); p.evidence?.dispose();
             p.dialog.close(); p.dialog.remove(); if (panel === p) panel = null; return;
         }
-        const d = diagnosticState(); const status = d?.session.status;
-        p.field('support-diagnostic-prepare').disabled = ['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
-        p.field('support-diagnostic-check').hidden = !d;
-        p.field('support-diagnostic-start').hidden = status !== 'Ready' || !d?.tabReady;
+        const diagnostic = diagnosticState();
+        const d = diagnostic?.session.chamadoId === p.id ? diagnostic : null; const status = d?.session.status;
+        if (status !== 'Ready' && p.phase === 'ready') p.phase = '';
+        const preparing = p.phase === 'preparing', confirming = p.phase === 'ready' && status === 'Ready', starting = p.phase === 'starting';
+        p.field('support-reproduction-intro').hidden = preparing || confirming || starting || ['Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
+        p.field('support-diagnostic-prepare').disabled = p.busy || Boolean(p.preparation) || p.opened || ['Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
+        p.field('support-reproduction-wait').hidden = !preparing && !starting;
+        p.field('support-reproduction-ready').hidden = !confirming;
+        p.field('support-diagnostic-start').disabled = p.busy || !d?.tabReady;
+        p.field('support-diagnostic-narration').disabled = !isSecureContext || p.busy || p.recorder?.active || p.recorder?.pending || p.transcribing;
         p.field('support-diagnostic-stop').hidden = !d?.tabReady || !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
-        const labels = { Preparing:'Preparando: verifique as camadas pendentes antes da demonstração.', Ready:'Prontidão confirmada. Clique em Iniciar demonstração.', Recording:'Coleta ativa. Pode reproduzir o problema. Feche a Ajuda para navegar; a coleta continua nesta aba.', Stopping:'Encerramento ainda não confirmado. Tente novamente.', Draining:'Demonstração encerrada. Operações iniciadas estão drenando por até 30 segundos. O chamado continua aberto para edição.', Consolidating:'Consolidando evidências.', EvidenceReady:'Pacote de evidências disponível.', Expired:'Sessão expirada.' };
+        p.field('support-diagnostic-stop').disabled = Boolean(p.finishing);
+        p.field('support-diagnostic-stop').textContent = ['Preparing', 'Ready'].includes(status) ? 'Cancelar preparação' : 'Encerrar reprodução';
+        p.field('support-ticket-form').hidden = preparing || confirming || starting;
+        dialog.querySelector('.support-tabs').hidden = preparing || confirming || starting;
+        p.field('support-diagnostic-details').hidden = !d;
+        p.field('support-evidence-details').hidden = !d || preparing || confirming || starting;
+        const labels = { Preparing: p.preparation ? 'Aguardando a confirmação das camadas necessárias.' : 'Preparação pendente. Clique em Reproduzir problema para verificar novamente.', Ready:'Prontidão confirmada. Confirme para começar.', Recording:'Reprodução ativa. Você pode fechar a Ajuda e navegar nesta aba. Use Encerrar no cabeçalho quando terminar.', Stopping:'Encerramento ainda não confirmado. Tente encerrar novamente.', Draining:'Reprodução encerrada. Reunindo as evidências das operações iniciadas; você já pode revisar seu relato.', Consolidating:'Reunindo as evidências do chamado.', EvidenceReady:'Reprodução concluída. Revise o relato e as evidências antes de enviar.', Expired:'O tempo da coleta terminou. Seu relato foi preservado.' };
         p.field('support-diagnostic-status').textContent = d && !d.tabReady ? 'Verificando isolamento desta aba antes de admitir ações.' : d?.partial && status === 'Recording' ? 'Coleta parcial: uma camada de captura perdeu a confirmação. O aplicativo continua disponível.' : labels[status] || '';
         const layers = p.field('support-diagnostic-layers'); layers.replaceChildren();
         for (const layer of d?.session.readiness || []) {
             const li = document.createElement('li'); li.textContent = `${layer.layer}: ${layer.ready ? 'pronto' : 'sem confirmação'} — ${layer.evidence}`; layers.append(li);
         }
         p.evidence?.render(d?.bundle, d?.session);
+        updateControls(p);
+        if (status === 'Expired' && p.recorder?.captureActive && !p.finishing) void finishReproduction();
     }
-    async function diagnosticAction(action) {
-        if (p.busy) return;
-        try { p.busy = true; updateControls(p); await action(); }
-        catch (error) { p.message(error.message, true); }
-        finally { p.busy = false; refreshDiagnostic(); updateControls(p); }
-    }
-    p.field('support-diagnostic-prepare').onclick = () => void diagnosticAction(async () => { await prepare(p); await prepareDiagnostic(p.id); });
-    p.field('support-diagnostic-check').onclick = () => void diagnosticAction(checkDiagnostic);
-    p.field('support-diagnostic-start').onclick = () => void diagnosticAction(startDiagnostic);
-    p.field('support-diagnostic-stop').onclick = () => void diagnosticAction(async () => {
-        const ending = stopDiagnostic();
-        if (p.recorder?.active) void p.recorder.stop().catch(() => p.message('A coleta foi encerrada; confira o estado do relato de voz.', true));
-        await ending;
-    });
+    p.refreshDiagnostic = refreshDiagnostic;
+    p.field('support-diagnostic-prepare').onclick = () => void prepareReproduction(p);
+    p.field('support-diagnostic-start').onclick = () => void beginReproduction(p);
+    p.field('support-diagnostic-stop').onclick = () => void finishReproduction();
     p.evidence = mountDiagnosticEvidence(p.field('support-diagnostic-evidence'), p.id, p.message, async chamadoId => {
         const result = await post(p, '/Central/SuporteConsultarChamadoSuporteUseCase', { chamadoId });
         if (result.chamadoId !== chamadoId) throw new Error('Chamado não confirmado.');
@@ -175,24 +187,151 @@ function createPanel(context) {
         if (['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) {
             p.message('Encerre a coleta e aguarde o pacote antes de iniciar outro chamado.'); return;
         }
-        p.sequence++; p.recorder?.dispose(); p.recorder = null; p.id = newId(); p.prepared = false; p.opened = false; p.transcribing = false; p.lastTranscript = null;
-        p.context = readHelpContext(); p.field('support-ticket-form').reset(); p.field('support-audio-status').textContent = ''; p.message(''); p.refreshContext(); updateControls(p);
+        p.sequence++; p.recorder?.dispose(); p.recorder = null; p.id = newId(); p.prepared = false; p.opened = false; p.transcribing = false; p.lastTranscript = null; p.phase = '';
+        p.field('support-heading').textContent = 'Ajuda';
+        p.context = readHelpContext(); p.field('support-ticket-form').reset(); p.field('support-audio-status').textContent = ''; p.message(''); p.refreshContext(); p.refreshDiagnostic();
     };
     p.refreshContext(); updateControls(p);
     return p;
+}
+
+async function prepareReproduction(p) {
+    if (p.preparation || p.busy || p.opened || p.recorder?.active || p.transcribing) return;
+    const run = { cancelled: false, controller: new AbortController(), done: null };
+    p.preparation = run; p.phase = 'preparing'; p.message(''); p.selectTicket(); p.refreshDiagnostic();
+    const deadline = Date.now() + preparationTimeout;
+    const timeout = setTimeout(() => run.controller.abort(), preparationTimeout);
+    run.done = (async () => {
+        try {
+            await prepare(p, run.controller.signal);
+            if (run.cancelled || panel !== p) return;
+            const current = diagnosticState();
+            if (current?.session.chamadoId === p.id && ['Preparing', 'Ready'].includes(current.session.status))
+                await checkDiagnostic({ signal: run.controller.signal });
+            else await prepareDiagnostic(p.id, { signal: run.controller.signal });
+            while (!run.cancelled && panel === p) {
+                assertActor(p);
+                if (run.controller.signal.aborted || Date.now() >= deadline) throw new Error('PREPARATION_TIMEOUT');
+                const d = diagnosticState();
+                if (d?.session.status === 'Ready' && d.tabReady) {
+                    p.phase = 'ready'; p.refreshDiagnostic();
+                    if (p.dialog.open) p.field('support-diagnostic-start').focus();
+                    return;
+                }
+                if (d?.session.status !== 'Preparing') throw new Error('A preparação foi interrompida. Seu chamado foi preservado.');
+                await wait(Math.min(2000, Math.max(0, deadline - Date.now())));
+                if (!run.cancelled && !run.controller.signal.aborted) await checkDiagnostic({ signal: run.controller.signal });
+            }
+        } catch (error) {
+            if (!run.cancelled && panel === p) {
+                p.phase = '';
+                const pending = diagnosticState()?.session.readiness?.filter(layer => !layer.ready).map(layer => layer.layer).join(', ');
+                p.message(run.controller.signal.aborted || error.message === 'PREPARATION_TIMEOUT'
+                    ? `A coleta não ficou pronta no prazo${pending ? `: falta confirmação de ${pending}` : ''}. Você pode tentar novamente ou enviar o chamado sem reprodução.`
+                    : error.message, true);
+            }
+        } finally {
+            clearTimeout(timeout);
+            if (p.preparation === run) p.preparation = null;
+            if (panel === p) p.refreshDiagnostic();
+        }
+    })();
+    await run.done;
+}
+
+async function beginReproduction(p) {
+    if (p.busy || p.preparation || p.phase !== 'ready') return;
+    let startedAudio = false;
+    p.busy = true; p.phase = 'starting'; p.message(''); p.refreshDiagnostic();
+    try {
+        assertActor(p);
+        if (readHelpContext().application !== diagnosticState()?.session.application)
+            throw new Error('Volte ao aplicativo da coleta antes de começar a reprodução.');
+        if (p.field('support-diagnostic-narration').checked) {
+            if (!isSecureContext) throw new Error('Abra a página em HTTPS para incluir a narração.');
+            // Same recorder, upload and transcription saga as the ordinary help narrative.
+            await createRecorder(p).start(); startedAudio = true;
+        }
+        // Reconfirm after the microphone prompt, which may have remained open for a while.
+        await startDiagnostic();
+        assertActor(p); p.phase = ''; p.dialog.close();
+    } catch (error) {
+        if (startedAudio) {
+            try { await p.recorder.stop(); } catch { /* Recorder retains pending chunks for recovery. */ }
+        }
+        p.phase = diagnosticState()?.session.status === 'Ready' ? 'ready' : '';
+        p.message(`${error.message}${startedAudio ? ' O relato já gravado foi preservado para revisão.' : ''}`, true);
+    } finally {
+        p.busy = false; if (panel === p) p.refreshDiagnostic();
+    }
+}
+
+export async function finishReproduction() {
+    if (!panel) await openHelpPanel();
+    const p = panel;
+    if (!p || p.finishing) return p?.finishing;
+    const preparation = p.preparation;
+    if (preparation) { preparation.cancelled = true; preparation.controller.abort(); }
+    p.phase = 'review'; p.busy = true; p.selectTicket();
+    p.field('support-heading').textContent = 'Revisar chamado';
+    if (!p.dialog.open) p.dialog.showModal();
+    p.message('Concluindo a reprodução. O chamado ainda não foi enviado.');
+    const work = (async () => {
+        try {
+            if (preparation) await preparation.done;
+            assertActor(p);
+            const status = diagnosticState()?.session.status;
+            // stopDiagnostic stops admitting actions synchronously. Audio finalization
+            // proceeds even when the technical stop cannot be confirmed, and vice versa.
+            const ending = ['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status) ? stopDiagnostic() : Promise.resolve();
+            const audio = p.recorder?.active ? p.recorder.stop() : Promise.resolve();
+            const outcomes = await Promise.allSettled([ending, audio]);
+            if (panel !== p) return;
+            if (outcomes.some(result => result.status === 'rejected'))
+                p.message('Uma parte do encerramento ficou sem confirmação. Seu relato foi preservado; confira a coleta e o áudio antes de enviar.', true);
+            else p.message('Reprodução encerrada. Revise o relato e acompanhe as evidências abaixo; o chamado ainda não foi enviado.');
+            if (p.recorder?.state === 'completed' && !p.transcribing) void readTranscription(p);
+            watchEvidence(p);
+        } catch (error) { if (panel === p) p.message(error.message, true); }
+        finally { p.busy = false; p.finishing = null; if (panel === p) p.refreshDiagnostic(); }
+    })();
+    p.finishing = work; p.refreshDiagnostic();
+    return work;
+}
+
+function watchEvidence(p) {
+    if (p.evidenceWatch || !['Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) return;
+    const sessionId = diagnosticState().session.id;
+    const watch = { sessionId };
+    p.evidenceWatch = watch;
+    void (async () => {
+        const until = Date.now() + evidenceTimeout;
+        try {
+            while (panel === p && p.dialog.open && diagnosticState()?.session.id === sessionId && Date.now() < until) {
+                if (diagnosticState().session.status === 'EvidenceReady') return;
+                await wait(2000);
+                if (panel !== p || !p.dialog.open || diagnosticState()?.session.id !== sessionId) return;
+                await checkDiagnostic();
+            }
+            if (panel === p && p.dialog.open && diagnosticState()?.session.id === sessionId && diagnosticState().session.status !== 'EvidenceReady')
+                p.message('As evidências continuam em preparação. Seu relato está disponível; reabra a Ajuda para acompanhar.');
+        } catch { if (panel === p) p.message('Não foi possível atualizar as evidências agora. Seu relato foi preservado; reabra a Ajuda para consultar novamente.', true); }
+        finally { if (p.evidenceWatch === watch) p.evidenceWatch = null; }
+    })();
 }
 
 function assertActor(p) {
     if (actorKey(readHelpContext()) !== p.actor || !localStorage.getItem('token')) throw new Error('Sua sessão mudou. Entre novamente e abra a ajuda.');
 }
 
-async function post(p, endpoint, body, multipart = false) {
+async function post(p, endpoint, body, multipart = false, signal) {
     assertActor(p);
     const token = await getAuthenticationToken();
+    if (signal?.aborted) throw new Error('A preparação foi interrompida.');
     assertActor(p);
     const response = await fetch(`${getAuthenticationApi()}${endpoint}`, {
         method: 'POST', headers: { Authorization: `Bearer ${token}`, ...(multipart ? {} : { 'Content-Type': 'application/json' }) },
-        body: multipart ? body : JSON.stringify(body)
+        body: multipart ? body : JSON.stringify(body), signal
     }).catch(() => { throw new Error('Não foi possível concluir. Seu texto foi preservado; tente novamente.'); });
     const result = await response.json().catch(() => null);
     assertActor(p);
@@ -206,15 +345,25 @@ function requestContext(p) {
         rota: c.route ? '#' + c.route : '', caminho: c.path, fusoHorario: c.timeZone, momentoClienteUtc: c.timestampUtc };
 }
 
-async function prepare(p) {
+async function prepare(p, signal) {
     if (p.prepared) return;
-    const result = await post(p, '/Central/SuportePrepararChamadoSuporteUseCase', requestContext(p));
+    const request = post(p, '/Central/SuportePrepararChamadoSuporteUseCase', requestContext(p), false, signal);
+    let abort;
+    const cancelled = signal ? new Promise((_, reject) => {
+        abort = () => reject(new Error('A preparação foi interrompida.'));
+        signal.addEventListener('abort', abort, { once:true });
+        if (signal.aborted) abort();
+    }) : null;
+    let result;
+    try { result = await (cancelled ? Promise.race([request, cancelled]) : request); }
+    finally { if (abort) signal.removeEventListener('abort', abort); }
     if (result.chamadoId !== p.id) throw new Error('O servidor não confirmou o rascunho. Tente novamente.');
     p.prepared = true;
 }
 
 async function submit(p) {
-    if (p.busy || p.transcribing || p.recorder?.active || p.recorder?.pending || p.opened) return;
+    if (p.busy || p.preparation || p.transcribing || p.recorder?.active || p.recorder?.pending || p.opened ||
+        diagnosticState()?.session.chamadoId === p.id && (['Recording', 'Stopping'].includes(diagnosticState().session.status) || ['preparing', 'ready', 'starting'].includes(p.phase))) return;
     if (p.field('support-description').value.length > 20000) { p.message('Reduza a descrição para até 20.000 caracteres antes de enviar.', true); return; }
     p.busy = true; p.message(''); updateControls(p);
     try {
@@ -234,7 +383,9 @@ async function submit(p) {
 
 function updateControls(p) {
     const capturing = Boolean(p.recorder?.captureActive), active = Boolean(p.recorder?.active), pending = Boolean(p.recorder?.pending);
-    p.field('support-submit').disabled = p.busy || active || pending || p.transcribing || p.opened;
+    const d = diagnosticState();
+    const reproducing = d?.session.chamadoId === p.id && (['Recording', 'Stopping'].includes(d.session.status) || ['preparing', 'ready', 'starting'].includes(p.phase));
+    p.field('support-submit').disabled = p.busy || Boolean(p.preparation) || reproducing || active || pending || p.transcribing || p.opened;
     p.field('support-description').readOnly = active || p.transcribing || p.opened;
     p.field('support-subject').readOnly = p.opened;
     p.field('support-record').hidden = capturing || pending || p.opened;
@@ -271,6 +422,8 @@ function createRecorder(p) {
                 const minutes = String(Math.floor(state.elapsed / 60)).padStart(2, '0'), seconds = String(state.elapsed % 60).padStart(2, '0');
                 const labels = { starting: 'Preparando microfone…', recording: `Gravando · ${minutes}:${seconds}`, paused: 'Gravação pausada. Aguardando os envios pendentes.', stopping: 'Concluindo gravação…', uploading: 'Enviando áudio…', completed: 'Áudio enviado. Aguardando transcrição…', error: state.error || 'O áudio ficou pendente. Tente reenviar.' };
                 p.field('support-audio-status').textContent = state.error || labels[state.state] || '';
+                const diagnostic = diagnosticState();
+                if (diagnostic?.session.chamadoId === p.id) updateDiagnosticNarration(diagnostic.session.id, { state: state.state, elapsed: state.elapsed, active: p.recorder?.active === true });
                 updateControls(p);
                 if (state.state === 'completed' && !p.transcribing) void readTranscription(p);
             }
