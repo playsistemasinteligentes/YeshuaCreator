@@ -114,7 +114,10 @@ RUN chmod +x \
 COPY --from=build --chown=agent:agent /app/publish /app/
 COPY --from=build --chown=agent:agent /app/migration /app/migration/
 COPY --chown=agent:agent infra/Shared/DockerCompose/operational-intelligence/agent/ /app/agent/
-COPY infra/private/credentials.py /opt/yeshua-private/credentials.py
+COPY --chown=root:agent --chmod=0640 infra/private/credentials.py /opt/yeshua-private/credentials.py
+# The deploy checkout uses umask 077; never inherit its source file mode.
+RUN chmod 0755 /opt/yeshua-private \
+    && gosu agent python3 /opt/yeshua-private/credentials.py studio --help > /dev/null
 
 ENV ASPNETCORE_URLS="http://0.0.0.0:5728;http://127.0.0.1:5729"
 EXPOSE 5728

@@ -557,6 +557,11 @@ e sem executar migrations. O comando corrige `MYCONFIG__SOURCE` para o checkout
 da task, em vez do caminho Windows presente nos appsettings versionados.
 O lancador pertence a imagem instalada e usa o diretorio atual; tambem atende
 tasks cuja branch ainda nao contem esse comando, sem trocar a base da tarefa.
+O codigo do lancador e instalado como `root:agent 0640`, com diretorio `0755`.
+O Python precisa le-lo; o agente nao precisa ser dono nem ter escrita no arquivo.
+O Dockerfile fixa essas permissoes independentemente do `umask 077` do checkout
+e testa `studio --help` como `agent` durante o build, sem ler credenciais ou SQL.
+Isso nao altera as permissoes do arquivo privado `credentials.json`.
 
 Para aplicar migrations, somente com ordem explicita e destino confirmado:
 
