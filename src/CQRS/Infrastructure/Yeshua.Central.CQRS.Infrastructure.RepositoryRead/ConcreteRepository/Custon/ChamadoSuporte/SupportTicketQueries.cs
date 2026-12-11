@@ -4,6 +4,31 @@ namespace Read.Repository;
 
 public partial class ChamadoSuporteReadRepository
 {
+    public int ContarAbertosDoUsuario()
+        => _unitOfWork.ExecuteScalar<int>(@"SELECT COUNT(*) FROM ChamadoSuporte
+            WHERE TenantID=@TenantID AND UserId=@UserId AND Status=1 AND Deleted=0;",
+            new { TenantID = _executionContext.TenantID, UserId = _executionContext.UserId });
+
+    public IReadOnlyList<SupportTicketSummary> ListarAbertosDoUsuario(int pagina, int tamanhoPagina)
+        => _unitOfWork.Query<SupportTicketSummary>(@"
+            WITH pagina AS (
+                SELECT Id,Assunto,Aplicativo,TituloTela,AbertoEmUtc FROM ChamadoSuporte
+                WHERE TenantID=@TenantID AND UserId=@UserId AND Status=1 AND Deleted=0
+                ORDER BY AbertoEmUtc DESC,Id DESC OFFSET @Offset ROWS FETCH NEXT @Size ROWS ONLY
+            )
+            SELECT t.Id AS ChamadoId,t.Assunto,t.Aplicativo,t.TituloTela,t.AbertoEmUtc,
+                d.Id AS ColetaId,JSON_VALUE(d.EstadoJson,'$.status') AS ColetaEstado,
+                JSON_VALUE(b.ManifestoJson,'$.completeness') AS ColetaCompletude
+            FROM pagina t
+            OUTER APPLY (SELECT TOP(1) Id,EstadoJson FROM SessaoDiagnosticaChamado
+                WHERE ChamadoId=t.Id AND TenantID=@TenantID AND UserId=@UserId AND Deleted=0
+                ORDER BY TRY_CONVERT(datetimeoffset,JSON_VALUE(EstadoJson,'$.startedAtUtc')) DESC,Id DESC) d
+            LEFT JOIN PacoteEvidenciaDiagnostica b ON b.Id=d.Id
+                AND b.TenantID=@TenantID AND b.UserId=@UserId AND b.Deleted=0
+            ORDER BY t.AbertoEmUtc DESC,t.Id DESC;",
+            new { TenantID = _executionContext.TenantID, UserId = _executionContext.UserId,
+                Offset = checked((pagina - 1) * tamanhoPagina), Size = tamanhoPagina }).ToArray();
+
     public SupportTicketData? BuscarDoUsuario(string id)
         => _unitOfWork.Query<SupportTicketData>(@"
             SELECT t.Id,t.Aplicativo,t.Modulo,t.Tela,t.TituloTela,t.Rota,t.Caminho,t.Versao,

@@ -10,6 +10,8 @@ const jwt = user => 'fixture.' + Buffer.from(JSON.stringify({ tenantId: 2, namei
 let server, browser, ready = false, failTelemetry = false, session, held, holdNext = false;
 const events = [], business = [], controls = [], results = [];
 let imageApprovals = 0, stallDiagnosticCheck = false, openedTickets = 0, audioUploads = 0, stallVersion = false, stallLoginExchange = false;
+const openedTicketData = new Map(), historyRequests = [];
+let pendingTranscriptReads = 0;
 function check(name, action) { action(); results.push({ name, passed: true }); }
 (async () => {
     server = http.createServer(async (req, res) => {
@@ -24,9 +26,9 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
             window.yeshuaActiveApplication={application:'Central',title:'Central'};window.yeshuaHelpModule={application:'Central',name:'Administracao'};
             window.yeshuaFront={crud:{state:{metadata:{entityName:'Sessoes',entityDescription:'Sessões',formFields:[{id:'Prontuario',classification:'NeverCapture'},{id:'status',classification:'SafeMetadata'},{id:'id',classification:'IdentifierOnly'},{id:'senha',classification:'NeverCapture'}]},currentAction:'Search',currentRecord:{id:9,prontuario:'SECRET_RECORD'}}}};</script>
             <script type="module">
-            import * as diagnostic from '/spa/scripts/diagnostic-session.js?v=20261210-reproduction01';
+            import * as diagnostic from '/spa/scripts/diagnostic-session.js?v=20261211-help-history01';
             import {apiFetch} from '/spa/scripts/ServicesGlobal/apiFetch.js';
-            import {openHelpPanel} from '/spa/scripts/help-panel.js?v=20261210-reproduction01';
+            import {openHelpPanel} from '/spa/scripts/help-panel.js?v=20261211-help-history01';
             import {handleRouting} from '/spa/scripts/router.js';
             window.diagnostic=diagnostic;window.apiFetch=apiFetch;
             document.getElementById('help').onclick=openHelpPanel;
@@ -57,8 +59,18 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
                 if (holdNext) { holdNext = false; held = finish; } else finish(); return;
             }
             controls.push(endpoint);
-            if (endpoint.includes('AbrirChamadoSuporte')) { openedTickets++; return reply({chamadoId:body.chamadoId,aberto:true}); }
-            if (endpoint.includes('ConsultarChamadoSuporte')) return reply({chamadoId:body.chamadoId,aberto:false,transcricaoStatus:audioUploads?'completed':'none',transcricao:'Narração preservada para revisão.',sagaId:71});
+            if (endpoint.includes('AbrirChamadoSuporte')) { openedTickets++; openedTicketData.set(body.chamadoId,{...body,aplicativo:'Central'});return reply({chamadoId:body.chamadoId,aberto:true}); }
+            if (endpoint.includes('ListarMeusChamadosSuporte')) {
+                historyRequests.push(body);
+                const created=[...openedTicketData.values()].reverse().map(t=>({...t,abertoEmUtc:'2026-12-11T11:00:00Z',evidenciasStatus:'Em preparação'}));
+                const items=created.concat(Array.from({length:23},(_,i)=>({chamadoId:(i+1).toString(16).padStart(32,'0'),assunto:`Chamado anterior ${i+1}`,aplicativo:'Clinica',abertoEmUtc:'2026-12-10T11:00:00Z',evidenciasStatus:i?'Concluídas':'Parciais'})));
+                return reply({chamadosJson:JSON.stringify(items.slice((body.pagina-1)*body.tamanhoPagina,body.pagina*body.tamanhoPagina)),pagina:body.pagina,tamanhoPagina:body.tamanhoPagina,total:items.length});
+            }
+            if (endpoint.includes('ConsultarChamadoSuporte')) {
+                if(openedTicketData.has(body.chamadoId)) return reply({...openedTicketData.get(body.chamadoId),aberto:true});
+                const pending=pendingTranscriptReads>0;if(pending)pendingTranscriptReads--;
+                return reply({chamadoId:body.chamadoId,aberto:false,transcricaoStatus:pending?'pending':audioUploads?'completed':'none',transcricao:'Narração preservada para revisão.',sagaId:71});
+            }
             if (endpoint.includes('ConsultarColetasDiagnosticasChamado')) return reply({ coletasJson: JSON.stringify([{id:session.id,chamadoId:session.chamadoId,application:'Central',status:session.status,startedAtUtc:session.startedAtUtc}]) });
             if (endpoint.includes('RegistrarEvidenciasDiagnosticoChamado')) {
                 const snapshot=JSON.parse(body.snapshotJson); session.snapshots ||= []; session.artifacts ||= [];
@@ -102,7 +114,7 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
         assert.equal(business.length, 1); assert.equal(controls.length, 0); assert.equal(business[0].session, undefined);
     });
     const previewHash=await page.evaluate(async()=>{
-        const {renderSnapshotImage}=await import('/spa/scripts/diagnostic-evidence.js?v=20261210-reproduction01');
+        const {renderSnapshotImage}=await import('/spa/scripts/diagnostic-evidence.js?v=20261211-help-history01');
         const svg=renderSnapshotImage({application:'Central',screen:'Sessoes',view:'Form',visible:false,fields:[]});
         return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(svg))),b=>b.toString(16).padStart(2,'0')).join('');
     });
@@ -191,15 +203,50 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     await page.waitForFunction(() => diagnostic.diagnosticState()?.session.status === 'Draining');
     assert(await page.locator('#help-panel-dialog').evaluate(d=>d.open));
     assert.equal(openedTickets,0);
-    await page.click('#support-evidence-details > summary');
+    assert(await page.locator('#yeshua-diagnostic-indicator').isHidden());
+    assert(await page.locator('#support-diagnostic-section').isHidden());
+    assert(await page.locator('#support-submit').isEnabled());
+    assert.equal(await page.getByRole('button',{name:/Pausar reprodução/}).count(),0);
+    const checksBefore=controls.filter(c=>c.includes('ConsultarDiagnosticoChamado')).length;
+    await page.waitForTimeout(2200);
+    assert.equal(controls.filter(c=>c.includes('ConsultarDiagnosticoChamado')).length,checksBefore);
+    results.push({name:'finishing without voice opens the ticket form, clears the header and requires no evidence polling or extra stop',passed:true});
     assert(Array.isArray(session.stopReceipt.pendingEventIds));
     held(); held = null; await page.evaluate(async () => { await window.pendingBusiness; await diagnostic.flushDiagnosticEvents(); });
-    await page.click('[data-evidence="list"]');
-    await page.locator('[data-evidence="sessions"] button').first().click();
-    await page.locator('[data-evidence="bundle"] h4').waitFor();
-    await page.locator('[data-evidence="bundle"] li button').filter({hasText:'HTTP 200'}).first().click();
+    const firstId=session.chamadoId;
+    await page.fill('#support-subject','Primeiro chamado');await page.fill('#support-description','Relato revisado.');
+    await page.click('#support-submit');
+    await page.waitForFunction(()=>document.querySelector('#support-new').hidden===false);
+    assert.equal(openedTickets,1);assert.equal(session.status,'Draining');
+    assert.match(await page.locator('#support-message').textContent(),/aberto/);
+    await page.waitForTimeout(2200);assert.match(await page.locator('#support-message').textContent(),/aberto/);
+    assert(await page.locator('#yeshua-diagnostic-indicator').isHidden());
+    await page.click('#support-tab-history');
+    await page.waitForFunction(()=>document.querySelector('#support-history-list').children.length===10);
+    assert.match(await page.locator('#support-history-list li').first().textContent(),/Primeiro chamado.*Em preparação/s);
+    await page.click('#support-history-next');await page.waitForFunction(()=>document.querySelector('#support-history-page').textContent==='Página 2 de 3');
+    assert.equal(await page.locator('#support-history-list li').count(),10);
+    await page.click('#support-history-next');await page.waitForFunction(()=>document.querySelector('#support-history-page').textContent==='Página 3 de 3');
+    assert.equal(await page.locator('#support-history-list li').count(),4);assert(await page.locator('#support-history-next').isDisabled());
+    await page.click('#support-history-previous');await page.waitForFunction(()=>document.querySelector('#support-history-page').textContent==='Página 2 de 3');
+    await page.click('#support-history-previous');await page.waitForFunction(()=>document.querySelector('#support-history-page').textContent==='Página 1 de 3');
+    assert(historyRequests.every(r=>r.tamanhoPagina===10&&!('tenantId'in r)&&!('userId'in r)));
+    await page.locator('#support-history-list li > button').first().click();
+    await page.locator('#support-history-detail').waitFor({state:'visible'});
+    await page.click('#support-history-evidence [data-evidence="list"]');
+    await page.locator('#support-history-evidence [data-evidence="sessions"] button').first().click();
+    await page.locator('#support-history-evidence [data-evidence="bundle"] h4').waitFor();
+    await page.locator('#support-history-evidence [data-evidence="bundle"] li button').filter({hasText:'HTTP 200'}).first().click();
     assert.match(await page.locator('[data-correlation]').textContent(),/Loki: confirmado.*Tempo: confirmado/);
     check('ticket navigation opens session evidence and per-request Loki/Tempo correlation',()=>assert.equal(imageApprovals,1));
+    await page.click('#support-history-new');
+    assert.equal(await page.inputValue('#support-subject'),'');assert.equal(await page.inputValue('#support-description'),'');
+    assert(await page.locator('#support-submit').isEnabled());assert(await page.locator('#support-new').isHidden());
+    await page.fill('#support-subject','Segundo chamado');await page.fill('#support-description','Outro relato.');await page.click('#support-submit');
+    await page.waitForFunction(()=>document.querySelector('#support-new').hidden===false);
+    assert.equal(openedTickets,2);assert.equal(openedTicketData.get(firstId).descricao,'Relato revisado.');
+    assert.equal(session.status,'Draining');assert.equal(openedTicketData.size,2);
+    results.push({name:'opened tickets are paged with evidence status and a new independent ticket opens while the previous collection is draining',passed:true});
     const count = events.length;
     await page.evaluate(async () => { diagnostic.recordDiagnosticAction('Detail'); await apiFetch('/apps/central/yapi/Sessoes/ReadSessoes', { method: 'POST' }); await diagnostic.flushDiagnosticEvents(); });
     check('draining keeps the admitted request and does not admit new actions or requests', () => {
@@ -243,6 +290,8 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     session.status='EvidenceReady';await timeoutPage.evaluate(()=>diagnostic.checkDiagnostic());
     await timeoutPage.clock.install();stallDiagnosticCheck=true;await timeoutPage.click('#support-diagnostic-prepare');
     await timeoutPage.waitForFunction(()=>document.querySelector('#support-reproduction-wait').hidden===false);
+    const checkDeadline=Date.now()+10000;while(stallDiagnosticCheck&&Date.now()<checkDeadline)await new Promise(resolve=>setTimeout(resolve,10));
+    assert.equal(stallDiagnosticCheck,false,'the diagnostic check must be in flight before advancing its deadline');
     await timeoutPage.clock.runFor(10001);await timeoutPage.waitForFunction(()=>document.querySelector('#support-message').textContent.includes('no prazo'));
     assert.equal(await timeoutPage.evaluate(()=>diagnostic.diagnosticState()?.session.status),'Preparing');
     assert(await timeoutPage.locator('#support-diagnostic-start').isHidden());
@@ -270,9 +319,15 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     assert(indicatorBox.x>=0&&indicatorBox.x+indicatorBox.width<=375);
     assert.equal(await voicePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await voicePage.screenshot({path:path.join(path.dirname(output),'reproduction-header-mobile.png')});
+    const ticketsBeforeVoice=openedTickets;pendingTranscriptReads=1;
     await voicePage.click('.support-diagnostic-end');
+    await voicePage.locator('#yeshua-diagnostic-indicator').waitFor({state:'hidden'});
+    await voicePage.waitForFunction(()=>document.querySelector('#support-audio-status').textContent.includes('Transcrevendo'));
+    assert(await voicePage.locator('#support-submit').isDisabled());
     await voicePage.waitForFunction(()=>document.querySelector('#support-description').value.includes('Narração preservada'));
-    assert.equal(audioUploads,1);assert.equal(await voicePage.evaluate(()=>window.microphoneStops),1);assert.equal(openedTickets,0);
+    assert.equal(audioUploads,1);assert.equal(await voicePage.evaluate(()=>window.microphoneStops),1);assert.equal(openedTickets,ticketsBeforeVoice);
+    assert(await voicePage.locator('#support-submit').isEnabled());
+    const submitBox=await voicePage.locator('#support-submit').boundingBox();assert(submitBox.y>=0&&submitBox.y+submitBox.height<=812);
     assert(await voicePage.locator('#help-panel-dialog').evaluate(d=>d.open));
     results.push({name:'optional narration survives modal close and SPA navigation, appears in the mobile header, and stops into the same unsent ticket',passed:true});
     await voiceContext.close();
@@ -286,7 +341,7 @@ function check(name, action) { action(); results.push({ name, passed: true }); }
     await deadlinePage.waitForFunction(()=>document.querySelector('#support-message').textContent.includes('não ficou pronta no prazo'));
     assert(await deadlinePage.locator('#support-submit').isEnabled());
     assert(await deadlinePage.locator('#support-diagnostic-start').isHidden());
-    assert.equal(openedTickets,0);await deadlineContext.close();
+    assert.equal(openedTickets,ticketsBeforeVoice);await deadlineContext.close();
     results.push({name:'a Worker that never confirms reaches the preparation deadline and releases ordinary ticket submission',passed:true});
 
     ready=true;

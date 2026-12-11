@@ -3941,6 +3941,29 @@ return Results.Problem(ex.Message);
 .RequireAuthorization();
 
 
+app.MapPost("/yapi/Central/SuporteListarMeusChamadosSuporteUseCase", async ([FromServices] Command.Receivers.UseCase.ListarMeusChamadosSuporteHandler receiver, [FromBody] Command.UseCase.ListarMeusChamadosSuporteInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Central.Central.Suporte.ListarMeusChamadosSuporte")
+.WithDescription("Lista os chamados abertos pelo usuario autenticado no seu tenant, com paginacao e situacao da ultima coleta de evidencias. Nao recebe identidade do cliente nem devolve audio ou conteudo dos diagnosticos.")
+.Produces<Command.UseCase.ListarMeusChamadosSuporteOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
 {
 try

@@ -360,6 +360,7 @@ builder.Services.AddTransient<Command.Receivers.UseCase.PrepararChamadoSuporteHa
 builder.Services.AddTransient<Command.Receivers.UseCase.AbrirChamadoSuporteHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarChamadoSuporteHandler>();
+builder.Services.AddTransient<Command.Receivers.UseCase.ListarMeusChamadosSuporteHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarChamadoSuporteHandler>();
 

@@ -27,12 +27,28 @@ Em telas pequenas ocupa uma linha adicional do próprio cabeçalho, com ajuste d
 espaçador para não cobrir a página. Estado de microfone não é persistido nem
 anunciado como retomado após recarga; os limites existentes do navegador continuam.
 
-`Encerrar` no cabeçalho interrompe a admissão de ações e finaliza a voz, abre o
-mesmo rascunho para revisão e acompanha as evidências por até dois minutos enquanto
-a Ajuda estiver aberta. Falha de um encerramento não impede a tentativa do outro.
-Transcrição e pacote podem chegar depois; pendências são exibidas sem simular
-conclusão. O usuário pode reabrir a Ajuda para consultar novamente. Encerrar não
-envia o chamado: somente `Enviar chamado` faz a abertura explícita existente.
+`Finalizar reprodução` no cabeçalho interrompe a admissão de ações e finaliza a
+voz em uma única ação, abrindo imediatamente o mesmo rascunho para revisão. O
+indicador do cabeçalho e a seção de preparação desaparecem, sem apresentar a
+consolidação do servidor como uma pendência do usuário. Não há novo controle de
+pausa. Falha de um encerramento não impede a tentativa do outro e preserva o relato.
+Somente o envio do áudio e sua transcrição precisam terminar para a revisão e o
+envio normal; a saga existente consolida as evidências independentemente da tela.
+Não há polling automático das evidências no formulário. O botão de envio permanece
+visível no rodapé da área rolável. Finalizar não envia: somente `Enviar chamado`
+confirma a abertura. Depois do protocolo, `Novo chamado` limpa o formulário e cria
+outro identificador sem aguardar as evidências do anterior.
+
+A aba `Meus chamados` consulta `ListarMeusChamadosSuporte`, declarado na DSL da
+Central em M000008 (somente contrato, sem novas tabelas). A consulta é paginada no
+servidor, dez itens por página na interface e limite de cinquenta por requisição.
+Conta e lista somente chamados abertos, filtrados por tenant e usuário do contexto;
+não aceita identidade fornecida pelo navegador. A ordenação usa data de abertura e
+identificador. A lista projeta apenas protocolo, assunto, aplicativo, tela, data e
+estado da última coleta; não carrega descrições, áudios ou manifestos. A abertura
+de um item reutiliza as consultas privadas existentes para relato e evidências.
+O acompanhamento fica nessa aba, por consulta explícita, sem worker adicional,
+alteração de retenção ou retomada automática de reprodução.
 
 Preparar cria um DiagnosticSessionId e uma PolicyRevision, vinculados ao chamado,
 ao aplicativo, tenant e usuário autenticados. A política autoriza apenas metadados

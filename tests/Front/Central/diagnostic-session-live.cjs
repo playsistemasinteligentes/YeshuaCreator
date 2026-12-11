@@ -36,7 +36,7 @@ const required = name => { const value = process.env[name]; if (!value) throw ne
             const response = await fetch(environments.urlApi + '/operational/identity'); if (!response.ok) throw new Error('Identity unavailable'); return response.json();
         });
         assert.equal(identity.application, application); assert.equal(identity.commitSha, required('YESHUA_DIAGNOSTIC_EXPECTED_COMMIT'));
-        const moduleUrl = new URL('scripts/diagnostic-session.js?v=20261210-reproduction01', front).href;
+        const moduleUrl = new URL('scripts/diagnostic-session.js?v=20261211-help-history01', front).href;
         await page.evaluate(async url => { window.liveDiagnostic = await import(url); }, moduleUrl);
         await page.click('#help-prompt-copy'); await page.click('#support-diagnostic-prepare');
         await page.waitForFunction(() => window.liveDiagnostic.diagnosticState());
