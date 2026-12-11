@@ -14,6 +14,48 @@ namespace Yeshua.Central.CQRS.Tests.Integration.Api.Smoke.Custon.Support;
 public sealed class HelpSupportTests
 {
     [Fact]
+    public async Task My_ticket_history_is_bounded_and_reports_evidence_without_attachment_payloads()
+    {
+        var context = new Context();
+        var listCalls = 0;
+        var read = Fake<IChamadoSuporteReadRepository>((name, args) => {
+            if (name == "ContarAbertosDoUsuario") return 23;
+            Assert.Equal("ListarAbertosDoUsuario", name);
+            Assert.Equal(3, args![0]); Assert.Equal(10, args[1]); listCalls++;
+            return new List<SupportTicketSummary> {
+                new() { ChamadoId = "one", Assunto = "Pendente", ColetaId = "capture", ColetaEstado = "Consolidating" },
+                new() { ChamadoId = "two", Assunto = "Pronto", ColetaId = "ready", ColetaCompletude = "Complete" },
+                new() { ChamadoId = "three", Assunto = "Texto" }
+            };
+        });
+        var handler = new ListarMeusChamadosSuporteHandler(new Shered.Logger.Logger(), context, read);
+        var result = await handler.ExecuteAsync(new ListarMeusChamadosSuporteInputCommand { Pagina = 8, TamanhoPagina = 10 });
+        Assert.Equal(200, result.StatusCode); Assert.Equal(3, result.Data.Pagina);
+        Assert.Equal(23, result.Data.Total); Assert.Equal(1, listCalls);
+        using var document = JsonDocument.Parse(result.Data.ChamadosJson);
+        Assert.Equal("Em preparação", document.RootElement[0].GetProperty("evidenciasStatus").GetString());
+        Assert.Equal("Concluídas", document.RootElement[1].GetProperty("evidenciasStatus").GetString());
+        Assert.Equal("Sem coleta", document.RootElement[2].GetProperty("evidenciasStatus").GetString());
+        Assert.False(document.RootElement[0].TryGetProperty("descricao", out _));
+        Assert.False(document.RootElement[0].TryGetProperty("manifestoJson", out _));
+    }
+
+    [Theory]
+    [InlineData(0, 10, 2, 7)]
+    [InlineData(1, 0, 2, 7)]
+    [InlineData(1, 51, 2, 7)]
+    [InlineData(1, 10, 0, 7)]
+    [InlineData(1, 10, 2, 0)]
+    public async Task Invalid_history_queries_do_not_access_the_repository(int page, int size, int tenant, int user)
+    {
+        var context = new Context(); context.SetTenantId(tenant); context.SetUserId(user);
+        var read = Fake<IChamadoSuporteReadRepository>((_, _) => throw new InvalidOperationException("Unexpected I/O"));
+        var handler = new ListarMeusChamadosSuporteHandler(new Shered.Logger.Logger(), context, read);
+        var result = await handler.ExecuteAsync(new ListarMeusChamadosSuporteInputCommand { Pagina = page, TamanhoPagina = size });
+        Assert.Equal(400, result.StatusCode);
+    }
+
+    [Fact]
     public async Task Preparing_does_not_submit_and_opening_is_idempotent_with_reviewed_text()
     {
         var fixture = new Fixture();

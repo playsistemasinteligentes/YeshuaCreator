@@ -1,4 +1,4 @@
-import { diagnosticState, diagnosticCommand, flushDiagnosticEvents, saveDiagnosticSnapshot } from './diagnostic-session.js?v=20261210-reproduction01';
+import { diagnosticState, diagnosticCommand, flushDiagnosticEvents, saveDiagnosticSnapshot } from './diagnostic-session.js?v=20261211-help-history01';
 
 // The optional image contains only this explicit structural model. No source image,
 // DOM serialization, form value, user text or screen pixel can enter the renderer.
@@ -11,7 +11,7 @@ export function renderSnapshotImage(snapshot) {
         rows.map((row, i) => `<text x="16" y="${i * 24 + 24}" fill="black" font-family="monospace" font-size="14">${escape(row)}</text>`).join('') + '</svg>';
 }
 
-export function mountDiagnosticEvidence(container, ticketId, message, readNarration) {
+export function mountDiagnosticEvidence(container, ticketId, message, readNarration, options = {}) {
     container.innerHTML = `<h3>Evidências do chamado</h3>
         <p>Snapshots registram estrutura e visibilidade. Imagens usam somente esse conteúdo sanitizado, com revisão e acesso privado por sete dias.</p>
         <button type="button" data-evidence="preview">Revisar imagem sanitizada</button>
@@ -25,6 +25,8 @@ export function mountDiagnosticEvidence(container, ticketId, message, readNarrat
         <ul data-evidence="sessions"></ul><section data-evidence="bundle"></section>`;
     const field = name => container.querySelector(`[data-evidence="${name}"]`);
     field('ticket').value = ticketId;
+    field('ticket').readOnly = options.readOnly === true;
+    field('preview').hidden = options.readOnly === true;
     let preview = null, objectUrl = null, generation = 0, busy = false, disposed = false;
     const closePreview = () => { preview = null; field('review').hidden = true; field('consent').checked = false; field('consent').disabled = true; field('approve').disabled = true;
         field('image').removeAttribute('src'); if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; };

@@ -1,6 +1,6 @@
-import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261210-reproduction01';
-import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic, updateDiagnosticNarration } from './diagnostic-session.js?v=20261210-reproduction01';
-import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261210-reproduction01';
+import { mountDiagnosticEvidence } from './diagnostic-evidence.js?v=20261211-help-history01';
+import { diagnosticState, onDiagnosticChange, prepareDiagnostic, checkDiagnostic, startDiagnostic, stopDiagnostic, updateDiagnosticNarration } from './diagnostic-session.js?v=20261211-help-history01';
+import { buildHelpPrompt, readHelpContext, copyText } from './help-prompt.js?v=20261211-help-history01';
 import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 import { getAuthenticationApi, getAuthenticationToken } from './application-context.js';
 import { SessionRecorder, AudioBufferStore } from './components/recording/session-recorder.js?v=20261028-stream01';
@@ -18,12 +18,11 @@ const newId = () => {
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 // The existing Worker confirmation can take two normal 30-second cycles.
 const preparationTimeout = 90000;
-const evidenceTimeout = 120000;
 
 export async function openHelpPanel() {
     const context = readHelpContext();
     if (panel && panel.actor !== actorKey(context)) {
-        panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose(); panel.dialog.remove(); panel = null;
+        panel.recorder?.dispose(); panel.unsubscribeDiagnostic?.(); panel.evidence?.dispose(); panel.historyEvidence?.dispose(); panel.dialog.remove(); panel = null;
     }
     if (!panel) panel = createPanel(context);
     else if (!panel.prepared && !panel.field('support-subject').value && !panel.field('support-description').value) panel.context = context;
@@ -31,7 +30,6 @@ export async function openHelpPanel() {
     if (!panel.dialog.open) panel.dialog.showModal();
     panel.field(panel.phase === 'ready' ? 'support-diagnostic-start' : 'support-subject').focus();
     await restoreRecording(panel);
-    if (['Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) watchEvidence(panel);
 }
 
 function createPanel(context) {
@@ -42,17 +40,18 @@ function createPanel(context) {
         <header class="support-heading"><div><h2 id="support-heading">Ajuda</h2><p>Como podemos ajudar?</p></div><button type="button" class="support-close" aria-label="Fechar ajuda">×</button></header>
         <div class="support-tabs" role="tablist" aria-label="Opções de ajuda">
             <button type="button" role="tab" id="support-tab-ticket" aria-selected="true" aria-controls="support-ticket">Chamado</button>
+            <button type="button" role="tab" id="support-tab-history" aria-selected="false" aria-controls="support-history" tabindex="-1">Meus chamados</button>
             <button type="button" role="tab" id="support-tab-ai" aria-selected="false" aria-controls="support-ai" tabindex="-1">Ajuda com IA</button>
             <button type="button" role="tab" id="support-tab-about" aria-selected="false" aria-controls="support-about" tabindex="-1">Sobre</button>
         </div>
         <section id="support-ticket" class="support-body" role="tabpanel" aria-labelledby="support-tab-ticket">
             <p>Descreva sua dúvida ou o que aconteceu. Você também pode gravar um relato e revisar a transcrição antes de enviar.</p>
             <p class="support-context" id="support-context"></p>
-            <section aria-label="Coleta diagnóstica" class="support-diagnostic">
+            <section id="support-diagnostic-section" aria-label="Coleta diagnóstica" class="support-diagnostic">
                 <div id="support-reproduction-intro"><p>Quer mostrar o que acontece? Reproduza o problema com coleta de evidências e, se quiser, narração de voz.</p><button type="button" id="support-diagnostic-prepare">Reproduzir problema</button></div>
                 <div id="support-reproduction-wait" class="support-reproduction-stage" hidden><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><h3>Preparando coleta…</h3><p>Aguarde o sinal do servidor para começar.</p></div>
                 <div id="support-reproduction-ready" class="support-reproduction-stage" hidden><i class="fa-solid fa-circle-check" aria-hidden="true"></i><h3>Tudo pronto para reproduzir</h3><p>A coleta foi confirmada. Escolha se deseja narrar e clique em Começar.</p><label class="support-narration-choice"><input type="checkbox" id="support-diagnostic-narration">Gravar minha narração também</label><button type="button" id="support-diagnostic-start" class="support-primary">Começar</button></div>
-                <div class="support-actions"><button type="button" id="support-diagnostic-stop" hidden>Encerrar reprodução</button></div>
+                <div class="support-actions"><button type="button" id="support-diagnostic-stop" hidden>Finalizar reprodução</button></div>
                 <p id="support-diagnostic-status" role="status" aria-live="polite"></p>
                 <details id="support-diagnostic-details" hidden><summary>Detalhes da coleta</summary><ul id="support-diagnostic-layers"></ul></details><details id="support-evidence-details" hidden><summary>Evidências da reprodução</summary><section id="support-diagnostic-evidence"></section></details>
             </section>
@@ -63,9 +62,16 @@ function createPanel(context) {
                 <div class="support-actions"><button type="button" id="support-record">Gravar relato</button><button type="button" id="support-stop" hidden>Parar gravação</button><button type="button" id="support-resend" hidden>Reenviar áudio</button><button type="button" id="support-refresh" hidden>Consultar transcrição</button></div>
                 <p id="support-audio-https" class="support-context support-audio-https" hidden>A gravação de voz precisa de HTTPS. Você pode enviar o chamado por texto ou <a id="support-open-https" target="_blank" rel="noopener noreferrer">Abrir em HTTPS para gravar</a> em outra aba.</p>
                 <div id="support-audio-status" class="support-recording-status" role="status" aria-live="polite"></div>
-                <div class="support-actions"><button type="submit" id="support-submit" class="support-primary">Enviar chamado</button><button type="button" id="support-new" hidden>Novo chamado</button></div>
+                <div class="support-actions support-ticket-actions"><button type="submit" id="support-submit" class="support-primary">Enviar chamado</button><button type="button" id="support-new" hidden>Novo chamado</button></div>
             </form>
             <div id="support-message" class="support-message" role="status" aria-live="polite" hidden></div>
+        </section>
+        <section id="support-history" class="support-body" role="tabpanel" aria-labelledby="support-tab-history" hidden>
+            <div class="support-history-heading"><h3>Meus chamados</h3><button type="button" id="support-history-new">Novo chamado</button><button type="button" id="support-history-refresh">Atualizar</button></div>
+            <p id="support-history-status" role="status" aria-live="polite"></p>
+            <ul id="support-history-list" class="support-history-list"></ul>
+            <nav class="support-actions support-ticket-actions" aria-label="Páginas dos chamados"><button type="button" id="support-history-previous" disabled>Anterior</button><span id="support-history-page"></span><button type="button" id="support-history-next" disabled>Próxima</button></nav>
+            <section id="support-history-detail" hidden><h3 id="support-history-subject"></h3><p id="support-history-metadata"></p><p id="support-history-description" class="support-history-description"></p><section id="support-history-evidence"></section></section>
         </section>
         <section id="support-ai" class="support-body" role="tabpanel" aria-labelledby="support-tab-ai" hidden>
             <p>Copie o contexto desta tela e cole na sua conversa com a IA. Acrescente sua dúvida ao texto.</p>
@@ -78,7 +84,8 @@ function createPanel(context) {
     document.body.append(dialog);
     const diagnostic = diagnosticState();
     const p = { dialog, context, actor: actorKey(context), id: diagnostic?.session.chamadoId || newId(), prepared: Boolean(diagnostic), opened: false, busy: false, transcribing: false, sequence: 0, recorder: null,
-        phase: diagnostic?.session.status === 'Ready' ? 'ready' : '', preparation: null, finishing: null, evidenceWatch: null,
+        phase: diagnostic?.session.status === 'Ready' ? 'ready' : diagnostic && !['Preparing', 'Recording'].includes(diagnostic.session.status) ? 'review' : '', preparation: null, finishing: null,
+        historyPage: 1, historySequence: 0, historyDetailSequence: 0,
         field: id => dialog.querySelector(`#${id}`) };
     p.field('support-audio-https').hidden = isSecureContext;
     if (!isSecureContext) p.field('support-record').setAttribute('aria-describedby', 'support-audio-https');
@@ -100,6 +107,7 @@ function createPanel(context) {
             const selected = item === tab; item.setAttribute('aria-selected', String(selected)); item.tabIndex = selected ? 0 : -1;
             p.field(item.getAttribute('aria-controls')).hidden = !selected;
         });
+        if (tab.id === 'support-tab-history') void loadTicketHistory(p, p.historyPage);
     }
     p.selectTicket = () => selectTab(p.field('support-tab-ticket'));
     tabs.forEach((tab, index) => {
@@ -127,27 +135,28 @@ function createPanel(context) {
     loadInstalledVersion().then(version => { p.field('support-version').textContent = version ? `Versão ${version}` : 'Versão indisponível'; });
     function refreshDiagnostic() {
         if (p.actor !== actorKey(readHelpContext())) {
-            p.sequence++; p.recorder?.dispose(); p.unsubscribeDiagnostic?.(); p.evidence?.dispose();
+            p.sequence++; p.recorder?.dispose(); p.unsubscribeDiagnostic?.(); p.evidence?.dispose(); p.historyEvidence?.dispose();
             p.dialog.close(); p.dialog.remove(); if (panel === p) panel = null; return;
         }
         const diagnostic = diagnosticState();
         const d = diagnostic?.session.chamadoId === p.id ? diagnostic : null; const status = d?.session.status;
         if (status !== 'Ready' && p.phase === 'ready') p.phase = '';
         const preparing = p.phase === 'preparing', confirming = p.phase === 'ready' && status === 'Ready', starting = p.phase === 'starting';
-        p.field('support-reproduction-intro').hidden = preparing || confirming || starting || ['Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
-        p.field('support-diagnostic-prepare').disabled = p.busy || Boolean(p.preparation) || p.opened || ['Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status);
+        p.field('support-diagnostic-section').hidden = p.opened || p.phase === 'review';
+        p.field('support-reproduction-intro').hidden = preparing || confirming || starting || ['Recording', 'Stopping'].includes(status);
+        p.field('support-diagnostic-prepare').disabled = p.busy || Boolean(p.preparation) || p.opened || ['Recording', 'Stopping'].includes(status);
         p.field('support-reproduction-wait').hidden = !preparing && !starting;
         p.field('support-reproduction-ready').hidden = !confirming;
         p.field('support-diagnostic-start').disabled = p.busy || !d?.tabReady;
         p.field('support-diagnostic-narration').disabled = !isSecureContext || p.busy || p.recorder?.active || p.recorder?.pending || p.transcribing;
         p.field('support-diagnostic-stop').hidden = !d?.tabReady || !['Preparing', 'Ready', 'Recording', 'Stopping'].includes(status);
         p.field('support-diagnostic-stop').disabled = Boolean(p.finishing);
-        p.field('support-diagnostic-stop').textContent = ['Preparing', 'Ready'].includes(status) ? 'Cancelar preparação' : 'Encerrar reprodução';
+        p.field('support-diagnostic-stop').textContent = ['Preparing', 'Ready'].includes(status) ? 'Cancelar preparação' : 'Finalizar reprodução';
         p.field('support-ticket-form').hidden = preparing || confirming || starting;
         dialog.querySelector('.support-tabs').hidden = preparing || confirming || starting;
         p.field('support-diagnostic-details').hidden = !d;
         p.field('support-evidence-details').hidden = !d || preparing || confirming || starting;
-        const labels = { Preparing: p.preparation ? 'Aguardando a confirmação das camadas necessárias.' : 'Preparação pendente. Clique em Reproduzir problema para verificar novamente.', Ready:'Prontidão confirmada. Confirme para começar.', Recording:'Reprodução ativa. Você pode fechar a Ajuda e navegar nesta aba. Use Encerrar no cabeçalho quando terminar.', Stopping:'Encerramento ainda não confirmado. Tente encerrar novamente.', Draining:'Reprodução encerrada. Reunindo as evidências das operações iniciadas; você já pode revisar seu relato.', Consolidating:'Reunindo as evidências do chamado.', EvidenceReady:'Reprodução concluída. Revise o relato e as evidências antes de enviar.', Expired:'O tempo da coleta terminou. Seu relato foi preservado.' };
+        const labels = { Preparing: p.preparation ? 'Aguardando a confirmação das camadas necessárias.' : 'Preparação pendente. Clique em Reproduzir problema para verificar novamente.', Ready:'Prontidão confirmada. Confirme para começar.', Recording:'Reprodução ativa. Você pode fechar a Ajuda e navegar nesta aba. Use Finalizar reprodução no cabeçalho quando terminar.', Stopping:'Encerramento ainda não confirmado. Seu relato pode ser enviado.', Expired:'O tempo da coleta terminou. Seu relato foi preservado.' };
         p.field('support-diagnostic-status').textContent = d && !d.tabReady ? 'Verificando isolamento desta aba antes de admitir ações.' : d?.partial && status === 'Recording' ? 'Coleta parcial: uma camada de captura perdeu a confirmação. O aplicativo continua disponível.' : labels[status] || '';
         const layers = p.field('support-diagnostic-layers'); layers.replaceChildren();
         for (const layer of d?.session.readiness || []) {
@@ -184,12 +193,19 @@ function createPanel(context) {
     };
     p.field('support-refresh').onclick = () => void readTranscription(p);
     p.field('support-new').onclick = () => {
-        if (['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) {
-            p.message('Encerre a coleta e aguarde o pacote antes de iniciar outro chamado.'); return;
-        }
+        if (p.busy || p.recorder?.active || p.transcribing) return;
         p.sequence++; p.recorder?.dispose(); p.recorder = null; p.id = newId(); p.prepared = false; p.opened = false; p.transcribing = false; p.lastTranscript = null; p.phase = '';
+        p.field('support-diagnostic-evidence').querySelector('[data-evidence="ticket"]').value = p.id;
         p.field('support-heading').textContent = 'Ajuda';
         p.context = readHelpContext(); p.field('support-ticket-form').reset(); p.field('support-audio-status').textContent = ''; p.message(''); p.refreshContext(); p.refreshDiagnostic();
+        p.selectTicket(); p.field('support-subject').focus();
+    };
+    p.field('support-history-refresh').onclick = () => void loadTicketHistory(p, p.historyPage);
+    p.field('support-history-previous').onclick = () => void loadTicketHistory(p, p.historyPage - 1);
+    p.field('support-history-next').onclick = () => void loadTicketHistory(p, p.historyPage + 1);
+    p.field('support-history-new').onclick = () => {
+        if (p.opened) p.field('support-new').click();
+        else { p.selectTicket(); p.field('support-subject').focus(); }
     };
     p.refreshContext(); updateControls(p);
     return p;
@@ -270,11 +286,13 @@ export async function finishReproduction() {
     if (!panel) await openHelpPanel();
     const p = panel;
     if (!p || p.finishing) return p?.finishing;
+    const reproduced = ['Recording', 'Stopping', 'Draining', 'Consolidating', 'EvidenceReady', 'Expired'].includes(diagnosticState()?.session.status);
     const preparation = p.preparation;
     if (preparation) { preparation.cancelled = true; preparation.controller.abort(); }
-    p.phase = 'review'; p.busy = true; p.selectTicket();
-    p.field('support-heading').textContent = 'Revisar chamado';
+    p.phase = reproduced ? 'review' : ''; p.busy = true; p.selectTicket();
+    p.field('support-heading').textContent = reproduced ? 'Revisar chamado' : 'Ajuda';
     if (!p.dialog.open) p.dialog.showModal();
+    p.field('support-subject').focus();
     p.message('Concluindo a reprodução. O chamado ainda não foi enviado.');
     const work = (async () => {
         try {
@@ -288,36 +306,14 @@ export async function finishReproduction() {
             const outcomes = await Promise.allSettled([ending, audio]);
             if (panel !== p) return;
             if (outcomes.some(result => result.status === 'rejected'))
-                p.message('Uma parte do encerramento ficou sem confirmação. Seu relato foi preservado; confira a coleta e o áudio antes de enviar.', true);
-            else p.message('Reprodução encerrada. Revise o relato e acompanhe as evidências abaixo; o chamado ainda não foi enviado.');
+                p.message('Uma parte do encerramento ficou sem confirmação. Seu relato foi preservado; confira o áudio antes de enviar.', true);
+            else p.message(reproduced ? 'Reprodução finalizada. Preencha o assunto e revise o relato para enviar o chamado.' : 'Preparação cancelada. Você pode enviar o chamado por texto ou preparar outra reprodução.');
             if (p.recorder?.state === 'completed' && !p.transcribing) void readTranscription(p);
-            watchEvidence(p);
         } catch (error) { if (panel === p) p.message(error.message, true); }
         finally { p.busy = false; p.finishing = null; if (panel === p) p.refreshDiagnostic(); }
     })();
     p.finishing = work; p.refreshDiagnostic();
     return work;
-}
-
-function watchEvidence(p) {
-    if (p.evidenceWatch || !['Draining', 'Consolidating'].includes(diagnosticState()?.session.status)) return;
-    const sessionId = diagnosticState().session.id;
-    const watch = { sessionId };
-    p.evidenceWatch = watch;
-    void (async () => {
-        const until = Date.now() + evidenceTimeout;
-        try {
-            while (panel === p && p.dialog.open && diagnosticState()?.session.id === sessionId && Date.now() < until) {
-                if (diagnosticState().session.status === 'EvidenceReady') return;
-                await wait(2000);
-                if (panel !== p || !p.dialog.open || diagnosticState()?.session.id !== sessionId) return;
-                await checkDiagnostic();
-            }
-            if (panel === p && p.dialog.open && diagnosticState()?.session.id === sessionId && diagnosticState().session.status !== 'EvidenceReady')
-                p.message('As evidências continuam em preparação. Seu relato está disponível; reabra a Ajuda para acompanhar.');
-        } catch { if (panel === p) p.message('Não foi possível atualizar as evidências agora. Seu relato foi preservado; reabra a Ajuda para consultar novamente.', true); }
-        finally { if (p.evidenceWatch === watch) p.evidenceWatch = null; }
-    })();
 }
 
 function assertActor(p) {
@@ -363,7 +359,7 @@ async function prepare(p, signal) {
 
 async function submit(p) {
     if (p.busy || p.preparation || p.transcribing || p.recorder?.active || p.recorder?.pending || p.opened ||
-        diagnosticState()?.session.chamadoId === p.id && (['Recording', 'Stopping'].includes(diagnosticState().session.status) || ['preparing', 'ready', 'starting'].includes(p.phase))) return;
+        diagnosticState()?.session.chamadoId === p.id && (diagnosticState().session.status === 'Recording' || ['preparing', 'ready', 'starting'].includes(p.phase))) return;
     if (p.field('support-description').value.length > 20000) { p.message('Reduza a descrição para até 20.000 caracteres antes de enviar.', true); return; }
     p.busy = true; p.message(''); updateControls(p);
     try {
@@ -374,8 +370,10 @@ async function submit(p) {
         if (!result.aberto || result.chamadoId !== p.id) throw new Error('O servidor ainda não confirmou a abertura. Tente novamente.');
         p.opened = true;
         if (diagnosticState()?.session.chamadoId === p.id) {
-            try { await checkDiagnostic(); } catch { p.message('Chamado enviado; a atualização das evidências ainda não foi confirmada.'); }
+            // Refresh the existing private references without delaying the protocol or replacing it with collection progress.
+            void checkDiagnostic().catch(() => {});
         }
+        p.refreshDiagnostic();
         p.message(`Chamado ${result.chamadoId.toUpperCase()} aberto. Seu texto e o contexto da tela foram registrados.`);
     } catch (error) { p.message(error.message, true); }
     finally { p.busy = false; updateControls(p); }
@@ -384,7 +382,7 @@ async function submit(p) {
 function updateControls(p) {
     const capturing = Boolean(p.recorder?.captureActive), active = Boolean(p.recorder?.active), pending = Boolean(p.recorder?.pending);
     const d = diagnosticState();
-    const reproducing = d?.session.chamadoId === p.id && (['Recording', 'Stopping'].includes(d.session.status) || ['preparing', 'ready', 'starting'].includes(p.phase));
+    const reproducing = d?.session.chamadoId === p.id && (d.session.status === 'Recording' || ['preparing', 'ready', 'starting'].includes(p.phase));
     p.field('support-submit').disabled = p.busy || Boolean(p.preparation) || reproducing || active || pending || p.transcribing || p.opened;
     p.field('support-description').readOnly = active || p.transcribing || p.opened;
     p.field('support-subject').readOnly = p.opened;
@@ -395,6 +393,59 @@ function updateControls(p) {
     p.field('support-refresh').hidden = !p.prepared || p.opened || capturing || pending;
     p.field('support-refresh').disabled = p.busy || p.transcribing;
     p.field('support-new').hidden = !p.opened;
+}
+
+async function loadTicketHistory(p, page = 1) {
+    const sequence = ++p.historySequence;
+    const status = p.field('support-history-status'); status.textContent = 'Consultando seus chamados…';
+    for (const name of ['previous', 'next', 'refresh']) p.field(`support-history-${name}`).disabled = true;
+    try {
+        const result = await post(p, '/Central/SuporteListarMeusChamadosSuporteUseCase', { pagina: page, tamanhoPagina: 10 });
+        if (panel !== p || sequence !== p.historySequence) return;
+        const items = JSON.parse(result.chamadosJson);
+        p.historyPage = result.pagina;
+        const list = p.field('support-history-list'); list.replaceChildren();
+        for (const item of items) {
+            const li = document.createElement('li'), button = document.createElement('button'), metadata = document.createElement('p');
+            button.type = 'button'; button.textContent = item.assunto;
+            button.onclick = () => void showTicketHistoryDetail(p, item.chamadoId);
+            const date = new Date(item.abertoEmUtc).toLocaleString('pt-BR');
+            metadata.textContent = `${item.aplicativo} · ${date}`;
+            const evidence = document.createElement('span'); evidence.className = 'support-evidence-status';
+            evidence.textContent = `Evidências: ${item.evidenciasStatus}`;
+            const protocol = document.createElement('small'); protocol.textContent = `Protocolo ${item.chamadoId.toUpperCase()}`;
+            li.append(button, protocol, metadata, evidence); list.append(li);
+        }
+        const pages = Math.max(1, Math.ceil(result.total / result.tamanhoPagina));
+        p.field('support-history-page').textContent = `Página ${result.pagina} de ${pages}`;
+        status.textContent = result.total ? `${result.total} ${result.total === 1 ? 'chamado aberto' : 'chamados abertos'}.` : 'Você ainda não abriu chamados.';
+        p.field('support-history-previous').disabled = result.pagina <= 1;
+        p.field('support-history-next').disabled = result.pagina >= pages;
+    } catch {
+        if (panel === p && sequence === p.historySequence) status.textContent = 'Não foi possível consultar seus chamados. Tente Atualizar; o rascunho foi preservado.';
+    } finally {
+        if (panel === p && sequence === p.historySequence) p.field('support-history-refresh').disabled = false;
+    }
+}
+
+async function showTicketHistoryDetail(p, chamadoId) {
+    const sequence = ++p.historyDetailSequence;
+    try {
+        const result = await post(p, '/Central/SuporteConsultarChamadoSuporteUseCase', { chamadoId });
+        if (panel !== p || sequence !== p.historyDetailSequence) return;
+        if (result.chamadoId !== chamadoId || !result.aberto) throw new Error('Chamado não confirmado.');
+        p.field('support-history-subject').textContent = result.assunto;
+        p.field('support-history-metadata').textContent = `${result.aplicativo} · Protocolo ${chamadoId.toUpperCase()}`;
+        p.field('support-history-description').textContent = result.descricao;
+        p.field('support-history-detail').hidden = false;
+        p.historyEvidence?.dispose();
+        p.historyEvidence = mountDiagnosticEvidence(p.field('support-history-evidence'), chamadoId,
+            text => { p.field('support-history-status').textContent = text; },
+            async () => { p.field('support-history-description').scrollIntoView({ block: 'nearest' }); }, { readOnly: true });
+        p.field('support-history-detail').scrollIntoView({ block: 'nearest' });
+    } catch {
+        if (panel === p && sequence === p.historyDetailSequence) p.field('support-history-status').textContent = 'Não foi possível abrir esse chamado. Tente novamente.';
+    }
 }
 
 async function startRecording(p) {

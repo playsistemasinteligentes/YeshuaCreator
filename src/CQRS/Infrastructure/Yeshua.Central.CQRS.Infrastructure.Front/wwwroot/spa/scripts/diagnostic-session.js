@@ -1,4 +1,4 @@
-import { readHelpContext } from './help-prompt.js?v=20261210-reproduction01';
+import { readHelpContext } from './help-prompt.js?v=20261211-help-history01';
 import { loadInstalledVersion } from './release-footer.js?v=20261117-support03';
 
 const storageKey = 'yeshua.support.diagnostic.v1';
@@ -137,7 +137,11 @@ export async function saveDiagnosticSnapshot(snapshot, imageReviewed = false) {
 }
 
 export async function prepareDiagnostic(chamadoId, options) {
-    if (state && ['Recording', 'Draining'].includes(state.session.status)) throw new Error('Encerre a coleta atual antes de iniciar outra.');
+    if (state && ['Recording', 'Stopping'].includes(state.session.status)) throw new Error('Encerre a coleta atual antes de iniciar outra.');
+    // A completed reproduction does not hold the next ticket hostage to server consolidation.
+    // Deliver its queued client evidence before replacing the active session.
+    if (state) await flushDiagnosticEvents();
+    if (queue.length) throw new Error('Não foi possível enviar as últimas ações da reprodução anterior. Tente novamente; o chamado por texto continua disponível.');
     const sessionId = id();
     if (!await claimTab(sessionId)) throw new Error('Este navegador não confirmou o isolamento da coleta entre abas. Use um navegador com Web Locks em contexto seguro; o chamado por texto continua disponível.');
     // Confirm this tab can retain its session before asking the user to reproduce.
@@ -351,17 +355,17 @@ function renderIndicator() {
     const indicator = document.getElementById('yeshua-diagnostic-indicator');
     if (!indicator) return;
     const status = state?.session.status;
-    const visible = Boolean(state && ['Preparing', 'Ready', 'Recording', 'Stopping', 'Draining', 'Consolidating'].includes(status));
+    const visible = Boolean(state && ['Preparing', 'Ready', 'Recording'].includes(status));
     indicator.hidden = !visible;
     document.documentElement.classList.toggle('yeshua-has-diagnostic', visible);
     if (!visible) return;
     if (!indicator.children.length) {
-        indicator.innerHTML = `<button type="button" class="support-diagnostic-summary"><i aria-hidden="true"></i><span aria-live="polite"></span><time></time></button><button type="button" class="support-diagnostic-end">Encerrar</button>`;
+        indicator.innerHTML = `<button type="button" class="support-diagnostic-summary"><i aria-hidden="true"></i><span aria-live="polite"></span><time></time></button><button type="button" class="support-diagnostic-end">Finalizar reprodução</button>`;
         indicator.querySelector('.support-diagnostic-summary').onclick = async () => {
-            const { openHelpPanel } = await import('./help-panel.js?v=20261210-reproduction01'); await openHelpPanel();
+            const { openHelpPanel } = await import('./help-panel.js?v=20261211-help-history01'); await openHelpPanel();
         };
         indicator.querySelector('.support-diagnostic-end').onclick = async () => {
-            const { finishReproduction } = await import('./help-panel.js?v=20261210-reproduction01'); await finishReproduction();
+            const { finishReproduction } = await import('./help-panel.js?v=20261211-help-history01'); await finishReproduction();
         };
     }
     const voice = narration?.sessionId === state.session.id ? narration : null;

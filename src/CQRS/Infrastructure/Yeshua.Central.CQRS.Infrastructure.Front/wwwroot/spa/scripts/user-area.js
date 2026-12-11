@@ -1,5 +1,5 @@
-import { bindHelpPrompt } from './help-prompt.js?v=20261210-reproduction01';
-import { refreshDiagnosticIndicator } from './diagnostic-session.js?v=20261210-reproduction01';
+import { bindHelpPrompt } from './help-prompt.js?v=20261211-help-history01';
+import { refreshDiagnosticIndicator } from './diagnostic-session.js?v=20261211-help-history01';
 
 export function bindUserArea() {
     bindHelpPrompt();

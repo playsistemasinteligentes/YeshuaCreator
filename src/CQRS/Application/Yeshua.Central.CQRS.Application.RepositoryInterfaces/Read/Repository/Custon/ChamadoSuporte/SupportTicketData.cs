@@ -26,4 +26,18 @@ public sealed class SupportTicketData
 public partial interface IChamadoSuporteReadRepository
 {
     SupportTicketData? BuscarDoUsuario(string id);
+    int ContarAbertosDoUsuario();
+    IReadOnlyList<SupportTicketSummary> ListarAbertosDoUsuario(int pagina, int tamanhoPagina);
+}
+
+public sealed class SupportTicketSummary
+{
+    public string ChamadoId { get; set; } = "";
+    public string Assunto { get; set; } = "";
+    public string Aplicativo { get; set; } = "";
+    public string TituloTela { get; set; } = "";
+    public DateTime AbertoEmUtc { get; set; }
+    public string? ColetaId { get; set; }
+    public string? ColetaEstado { get; set; }
+    public string? ColetaCompletude { get; set; }
 }

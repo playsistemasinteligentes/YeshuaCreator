@@ -1,4 +1,4 @@
-﻿import { diagnosticFetch as fetch } from '../diagnostic-session.js?v=20261210-reproduction01';
+﻿import { diagnosticFetch as fetch } from '../diagnostic-session.js?v=20261211-help-history01';
 let isRefreshing = false;
 let refreshQueue = [];
 let commercialRenewal = null;

@@ -1,4 +1,4 @@
-import { handleRouting } from './router.js?v=20261210-reproduction01';
+import { handleRouting } from './router.js?v=20261211-help-history01';
 import { initFkModal } from './components/fk-modal.js';
 import { initializeApplicationContext } from './application-context.js';
 import './pages/operational-control.js?v=20261004-logs-panel01';

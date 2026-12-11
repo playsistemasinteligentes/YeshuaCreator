@@ -1,5 +1,15 @@
 # Contexto Do Projeto Yeshua
 
+- Ajuda em 2026-12-11: manter um unico controle Finalizar reproducao, sem novo
+  botao de pausa. Finalizar abre o rascunho e remove o indicador do cabecalho;
+  somente audio/transcricao bloqueiam a revisao/envio, nao a consolidacao das
+  evidencias pela saga existente. Novo chamado usa outro identificador sem
+  aguardar o diagnostico anterior. Meus chamados lista paginada no servidor,
+  somente abertos pelo tenant/usuario do contexto, com metadados e situacao da
+  ultima coleta. Relato e evidencias detalhados reutilizam as consultas privadas.
+  Nao criar worker, tabela, cofre ou autorizacao paralela. M000008 declara somente
+  o contrato da consulta. Sem deploy sem ordem explicita.
+
 - Studio no agente (2026-12-09): conexoes SQL dos aplicativos e da projecao
   Central sao derivadas do credentials.json pelo loader privado existente e
   entregues somente a tasks workspace-write com desenvolvimento habilitado.
