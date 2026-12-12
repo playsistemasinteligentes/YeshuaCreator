@@ -2,8 +2,9 @@ import { apiFetch, getApiErrorMessage, refreshCommercialSession } from '/spa/scr
 import { SessionRecorder } from '/spa/scripts/components/recording/session-recorder.js?v=20261028-clinica04';
 import { localSaoPaulo, instanteSaoPaulo, escolhasDaPrevia } from './calendario-consultas.js?v=20261116-recorrencia02';
 import { ClinicSetup } from './configuracao.js?v=20261028-config01';
+import { adicoesResumo, camposDaSugestao, modelosCompativeis, gerenciarModelosResumo } from './modelos-resumo.js?v=20261211-resumo-templates01';
 
-const assets='/Custon/Apps/Clinica/pages',version='20261116-recorrencia02';
+const assets='/Custon/Apps/Clinica/pages',version='20261211-resumo-templates01';
 const fields=['prontuario','queixaPrincipal','registroDocumental','objetivosCurtoPrazo','objetivosLongoPrazo','exerciciosTarefasSugeridas','encaminhamentoOutrosProfissionais','frequenciaSugeridaSessooes','informacoesRelevantesFuturasConsultas'];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([k,v])=>[k[0].toLowerCase()+k.slice(1),normalize(v)])):value;
@@ -109,6 +110,9 @@ class ClinicPanel{
         on('reenviar',()=>this.recorder.recover(this.recorder.pending.id));
         this.el('finalidade').addEventListener('change',()=>this.show('consent-label',this.el('finalidade').value==='consulta'),{signal:this.controller.signal});
         this.el('audios').addEventListener('click',e=>{const b=e.target.closest('[data-adopt],[data-retry]');if(b)this.run(()=>b.dataset.adopt?this.adopt(Number(b.dataset.adopt)):this.retry(Number(b.dataset.retry),Number(b.dataset.step)));},{signal:this.controller.signal});
+        this.el('template-resumo').addEventListener('change',()=>this.run(()=>this.selectSummaryTemplate(this.el('template-resumo').value)),{signal:this.controller.signal});
+        on('gerenciar-templates',()=>gerenciarModelosResumo({request:(name,body)=>this.request(name,body),selected:this.current?.modeloResumoEfetivoId||'essencial',signal:this.controller.signal,
+            onSave:async model=>{await this.loadSummaryTemplates();if(model.ativo)await this.selectSummaryTemplate(model.id);}}));
     }
     async initialize(){this.el('data').value=day();await this.load(0);}
     async load(id){
@@ -118,7 +122,7 @@ class ClinicPanel{
         if(this.data?.profissionalId!==data.profissionalId)this.servicos=null;
         this.data=data;this.current=data.atual[0]||null;this.correcting=false;this.dirty=false;this.edits=0;this.incorporarSagaId=0;
         this.text('profissional',data.profissionalNome+' · Agenda e continuidade do cuidado');this.renderAgenda();this.renderPatient();this.show('vazio',!this.current);this.show('consulta',Boolean(this.current));
-        if(this.current){fields.forEach(f=>this.el(f).value=this.current[f]||'');this.el('revisado').checked=false;this.el('motivo').value='';this.renderHistory();this.renderAudios();await this.setupRecorder();this.setMode(this.isFinal()||this.current.atendimentoEncerradoEm?'fechar':this.current.atendimentoIniciadoEm?'atender':'preparar');}this.controls();
+        if(this.current){fields.forEach(f=>this.el(f).value=this.current[f]||'');this.el('revisado').checked=false;this.el('motivo').value='';this.renderHistory();this.renderAudios();await this.setupRecorder();await this.loadSummaryTemplates();this.setMode(this.isFinal()||this.current.atendimentoEncerradoEm?'fechar':this.current.atendimentoIniciadoEm?'atender':'preparar');}this.controls();
     }
     renderAgenda(){
         const list=this.data.agenda.filter(x=>day(new Date(x.dataInicio))===this.el('data').value),pending=this.data.agenda.filter(x=>x.pendente);
@@ -152,6 +156,7 @@ class ClinicPanel{
         this.el('agendar-confirmar').disabled=this.busy||!this.scheduledService;
         this.updateRecurrence();
         const s=this.current;if(!s)return;const started=Boolean(s.atendimentoIniciadoEm)||s.statusAgendamento===2,ended=Boolean(s.atendimentoEncerradoEm)||s.statusAgendamento===2,final=this.isFinal(),capturing=Boolean(this.recorder?.active),pending=Boolean(this.recorder?.pending),editable=(started&&!final)||this.correcting;
+        for(const id of ['template-resumo','gerenciar-templates'])this.el(id).disabled=this.busy||final||capturing||pending||!this.summaryCatalog;
         for(const id of ['iniciar','cancelar','falta','editar-agenda'])this.el(id).disabled=this.busy||started||final||![0,1].includes(s.statusAgendamento);
         this.host.querySelectorAll('[data-field]').forEach(input=>input.disabled=!editable||this.busy);this.el('salvar').disabled=this.busy||!editable||this.correcting;this.el('encerrar').disabled=this.busy||!started||ended||final||capturing||pending;this.el('gravar').disabled=this.busy||!started||ended||final||capturing||pending;
         this.el('finalidade').disabled=capturing||pending;this.el('consent').disabled=capturing||pending;this.el('finalizar').disabled=this.busy||(!ended&&!this.correcting)||capturing||pending||(final&&!this.correcting);this.text('finalizar',this.correcting?'Salvar correção revisada':'Finalizar registro');this.show('corrigir',final&&!this.correcting);this.show('correcao-box',this.correcting);
@@ -316,6 +321,23 @@ class ClinicPanel{
         this.renderScheduleService(false);this.text('agendar-servico-status',clear?'Você poderá escolher o serviço em cada agendamento.':'Serviço habitual definido para sua agenda.');
     }
     isSimple(){return this.current?.modeloConsulta===2;}
+    async loadSummaryTemplates(){
+        const sessionId=this.current?.id;if(!sessionId)return;this.summaryCatalog=null;
+        try{const catalog=await this.request('ConsultarModelosResumo',{});if(this.disposed||this.current?.id!==sessionId)return;
+            this.summaryCatalog=catalog;const selected=this.current.modeloResumoId||'',inherited=this.current.modeloResumoPadraoId||'essencial';
+            const name=catalog.modelos.find(m=>m.id===inherited)?.nome||'template indisponível';
+            const input=this.el('template-resumo');input.innerHTML=`<option value="">Usar padrão do serviço — ${escape(name)}</option>`+modelosCompativeis(catalog,this.current.modeloConsulta).map(m=>`<option value="${escape(m.id)}">${escape(m.nome)}</option>`).join('');
+            if(selected&&![...input.options].some(o=>o.value===selected))input.add(new Option('Template atual indisponível · selecione outro',selected));
+            input.value=selected;this.text('template-status','A escolha vale para os próximos áudios. Sugestões anteriores conservam o template utilizado.');
+        }catch(error){this.text('template-status',error.message);this.feedback(error.message,true);}finally{this.controls();}
+    }
+    async selectSummaryTemplate(id){
+        this.requireAudioDone();if(this.isFinal())throw new Error('O registro está concluído.');
+        try{await this.save();const result=await this.request('SelecionarModeloResumoConsulta',{sessaoId:this.current.id,versao:this.current.versao,modeloResumoId:id});
+            this.current.versao=result.versao;this.current.modeloResumoId=result.modeloResumoId||'';this.current.modeloResumoEfetivoId=result.modeloResumoEfetivoId;
+            this.el('template-resumo').value=this.current.modeloResumoId;this.renderPatient();this.text('template-status','Template escolhido para os próximos áudios.');
+        }catch(error){this.el('template-resumo').value=this.current.modeloResumoId||'';throw error;}
+    }
     renderModel(){
         const simple=this.isSimple(),s=this.current;
         this.text('modelo',`${s.servicoNome||'Consulta anterior'} · ${modelName(s.modeloConsulta)} · versão ${s.versaoModeloConsulta||1}`);
@@ -365,7 +387,8 @@ class ClinicPanel{
         audios.forEach((a,index)=>{
             let row=container.querySelector(`[data-saga="${a.sagaId}"]`);
             if(!row){row=document.createElement('article');row.className='cli-audio-item';row.dataset.saga=a.sagaId;}
-            const markup=`<div class="cli-row cli-between"><strong>Áudio #${a.sagaId} · ${escape(a.status)}</strong><span class="cli-source">${escape(date(a.data))} · ${escape(time(a.data))}</span></div>${a.transcricao?`<details data-detail="transcricao"><summary>Ver transcrição</summary><pre>${escape(a.transcricao)}</pre></details>`:'<p class="cli-muted">Aguardando transcrição…</p>'}${a.prontuario?`<details data-detail="resumo"><summary>Revisar sugestão de resumo</summary><h3>Prontuário</h3><pre>${escape(a.prontuario)}</pre><h3>Queixa principal</h3><pre>${escape(a.queixaPrincipal)}</pre><h3>Registro documental</h3><pre>${escape(a.registroDocumental)}</pre></details><button data-adopt="${a.sagaId}" ${this.isFinal()?'disabled':''}>Acrescentar ao rascunho</button>`:''}${a.stepFalhouId?`<p class="cli-alert">O processamento falhou. Seu registro manual permanece disponível.</p><button data-retry="${a.sagaId}" data-step="${a.stepFalhouId}">Tentar processamento novamente</button>`:''}`;
+            const summary=camposDaSugestao(a),hasText=summary.some(f=>f.texto),available=a.modeloResumoId?summary.length>0:Boolean(a.prontuario);
+            const markup=`<div class="cli-row cli-between"><strong>Áudio #${a.sagaId} · ${escape(a.status)}</strong><span class="cli-source">${escape(date(a.data))} · ${escape(time(a.data))}</span></div>${a.transcricao?`<details data-detail="transcricao"><summary>Ver transcrição</summary><pre>${escape(a.transcricao)}</pre></details>`:'<p class="cli-muted">Aguardando transcrição…</p>'}${available?`<details data-detail="resumo"><summary>Revisar sugestão de resumo${a.modeloResumoNome?' · '+escape(a.modeloResumoNome):''}</summary>${summary.map(f=>`<h3>${escape(f.titulo)}</h3><pre>${escape(f.texto||'Não relatado na transcrição.')}</pre>`).join('')}</details><button data-adopt="${a.sagaId}" ${this.isFinal()||!hasText?'disabled':''}>Acrescentar ao rascunho</button>`:''}${a.stepFalhouId?`<p class="cli-alert">O processamento falhou. Seu registro manual permanece disponível.</p><button data-retry="${a.sagaId}" data-step="${a.stepFalhouId}">Tentar processamento novamente</button>`:''}`;
             const usageWait=a.stepAguardandoCreditoId?`<p class="cli-alert">Áudio recebido. A transcrição aguarda créditos ou um período contratado. Retome antes da limpeza dos arquivos temporários.</p><a href="/spa/?app=Central#central-financeiro" target="_blank" rel="noopener">Contratar na Central</a> <button data-retry="${a.sagaId}" data-step="${a.stepAguardandoCreditoId}">Retomar transcrição</button>`:'';
             const combinedMarkup=markup+usageWait;
             if(row.audioMarkup!==combinedMarkup){
@@ -377,9 +400,9 @@ class ClinicPanel{
         });
     }
     async adopt(id){
-        if(this.isFinal())throw new Error('O registro está concluído.');await this.save();const audio=this.data.audios.find(a=>a.sagaId===id);if(!audio?.prontuario)throw new Error('Resumo ainda não disponível.');
+        if(this.isFinal())throw new Error('O registro está concluído.');await this.save();const audio=this.data.audios.find(a=>a.sagaId===id);if(!audio)throw new Error('Resumo ainda não disponível.');
         if((this.current.sugestoesIncorporadas||'').includes(`saga:${id};`))throw new Error('Esta sugestão já foi incorporada.');
-        const additions=this.isSimple()?{prontuario:[audio.prontuario,audio.queixaPrincipal?'Queixa principal: '+audio.queixaPrincipal:'',audio.registroDocumental?'Registro documental: '+audio.registroDocumental:''].filter(Boolean).join('\n\n')}:{prontuario:audio.prontuario,queixaPrincipal:audio.queixaPrincipal,registroDocumental:audio.registroDocumental};
+        const additions=adicoesResumo(audio,this.current.modeloConsulta);
         for(const [key,addition] of Object.entries(additions)){const input=this.el(key);if(addition&&((input.value?input.value+'\n\n':'')+addition).length>input.maxLength)throw new Error('O resumo excede o espaço disponível. Copie apenas os trechos desejados.');}
         for(const [key,addition] of Object.entries(additions))if(addition)this.el(key).value+=(this.el(key).value?'\n\n':'')+addition;
         this.incorporarSagaId=id;this.dirty=true;this.edits++;await this.save();this.current.sugestoesIncorporadas+=`\nsaga:${id};`;this.feedback('Sugestão acrescentada ao rascunho. Revise antes de finalizar.');

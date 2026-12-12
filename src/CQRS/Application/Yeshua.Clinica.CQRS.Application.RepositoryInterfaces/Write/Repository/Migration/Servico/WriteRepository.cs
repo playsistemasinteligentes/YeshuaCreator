@@ -31,6 +31,7 @@ namespace IRepository.Write
         void UpdateUserId(int id, int value);
         void UpdateOperationalEntityId(int id, string value);
         void UpdateModeloConsulta(int id, int value);
+        void UpdateModeloResumoId(int id, string value);
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesWriteMigration

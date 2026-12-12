@@ -3,6 +3,7 @@ using Command.Patterns.OutBox;
 using Dominio.Patterns.Saga;
 using IRepository.Read;
 using System.Text.Json;
+using Clinica.Modelos;
 namespace Command.Receivers;
 public partial class AudioTranscriptRequestedHandler
 {
@@ -33,5 +34,11 @@ public partial class AudioTranscriptRequestedHandler
             saga.Id, step.Id);
     }
     partial void CustomApplyResponse(SagaBase saga, SagaStepBase step, string payload)
-        => step.SetPayload(JsonSerializer.Serialize(new { text = SessionInsightContract.ReadTranscript(payload) }));
+    {
+        var configuration = ModelosResumo.LerConfiguracao(saga.Steps.Single(s => s.Key == Dominio.Saga.PsychologySessionInsightSaga.STEP_2).Payload);
+        step.SetPayload(configuration is null
+            ? JsonSerializer.Serialize(new { text = SessionInsightContract.ReadTranscript(payload) })
+            : JsonSerializer.Serialize(new { text = SessionInsightContract.ReadTranscript(payload),
+                summaryConfiguration = JsonSerializer.SerializeToElement(configuration, ModelosResumoJson.Default.ConfiguracaoResumo) }));
+    }
 }

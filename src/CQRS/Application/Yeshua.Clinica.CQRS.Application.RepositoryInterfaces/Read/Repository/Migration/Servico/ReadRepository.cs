@@ -35,6 +35,7 @@ namespace IRepository.Read
         public bool ExistsByUserId(int value );
         public bool ExistsByOperationalEntityId(string value );
         public bool ExistsByModeloConsulta(int value );
+        public bool ExistsByModeloResumoId(string value );
         public ServicoDTO FirstById(int value );
         public ServicoDTO FirstByGrupoServicoId(int value );
         public ServicoDTO FirstByNome(string value );
@@ -45,6 +46,7 @@ namespace IRepository.Read
         public ServicoDTO FirstByUserId(int value );
         public ServicoDTO FirstByOperationalEntityId(string value );
         public ServicoDTO FirstByModeloConsulta(int value );
+        public ServicoDTO FirstByModeloResumoId(string value );
         public IEnumerable<ServicoDTO> GetAllById(int value );
         public IEnumerable<ServicoDTO> GetAllByGrupoServicoId(int value );
         public IEnumerable<ServicoDTO> GetAllByNome(string value );
@@ -55,6 +57,7 @@ namespace IRepository.Read
         public IEnumerable<ServicoDTO> GetAllByUserId(int value );
         public IEnumerable<ServicoDTO> GetAllByOperationalEntityId(string value );
         public IEnumerable<ServicoDTO> GetAllByModeloConsulta(int value );
+        public IEnumerable<ServicoDTO> GetAllByModeloResumoId(string value );
         public DataPagination<ServicoStandardDTO> GetServicoGeral(ICommandRead command );
     }
 }

@@ -59,6 +59,7 @@ namespace IQuery.Write
         QueryModel UpdateModeloConsulta(int id, int value);
         QueryModel UpdateVersaoModeloConsulta(int id, int value);
         QueryModel UpdateRecorrenciaId(int id, string value);
+        QueryModel UpdateModeloResumoId(int id, string value);
         public QueryModel DeleteSesoesQuery(ISesoesEntity Sesoes);
     }
 }

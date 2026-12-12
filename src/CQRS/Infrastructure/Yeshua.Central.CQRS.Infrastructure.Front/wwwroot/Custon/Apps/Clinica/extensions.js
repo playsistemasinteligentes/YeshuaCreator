@@ -1,7 +1,7 @@
 window.yeshuaExtensions = window.yeshuaExtensions || {};
 window.yeshuaExtensions.pages = window.yeshuaExtensions.pages || {};
 window.yeshuaExtensions.pages['clinica-atendimentos'] = async () => {
-    const page = await import('/Custon/Apps/Clinica/pages/atendimentos.js?v=20261116-recorrencia02');
+    const page = await import('/Custon/Apps/Clinica/pages/atendimentos.js?v=20261211-resumo-templates01');
     await page.renderClinicaAtendimentos();
 };
 window.yeshuaExtensions.dashboard = window.yeshuaExtensions.pages['clinica-atendimentos'];
@@ -30,6 +30,8 @@ window.yeshuaExtensions.crud.afterLoadCrud = ({metadata}) => {
 window.yeshuaExtensions.crud.afterRenderForm = ({metadata}) => {
     if(metadata.entityName==='Servico'){
         const model=document.getElementById('insert-modeloconsulta');if(model)model.value='1';
+        const templates=()=>import('/Custon/Apps/Clinica/pages/modelos-resumo.js?v=20261211-resumo-templates01').then(m=>m.prepararTemplateServico());
+        templates();if(model)model.addEventListener('change',templates);
     }
     if(metadata.entityName==='Paciente'){
         const birth=document.getElementById('insert-datanascimento');
@@ -42,5 +44,6 @@ window.yeshuaExtensions.crud.afterRenderForm = ({metadata}) => {
 window.yeshuaExtensions.crud.afterFillForm = ({metadata}) => {
     if(metadata.entityName==='Servico'){
         const model=document.getElementById('insert-modeloconsulta');if(model&&!model.value)model.value='1';
+        import('/Custon/Apps/Clinica/pages/modelos-resumo.js?v=20261211-resumo-templates01').then(m=>m.prepararTemplateServico());
     }
 };

@@ -1,11 +1,13 @@
 using Clinica.Atendimentos;
 using System.Text.Json;
+using Clinica.Modelos;
 namespace Read.Repository;
 public partial class SesoesReadRepository
 {
     private object PainelParameters(int id = 0) => new { Id = id, Tenant = _executionContext.TenantID, Actor = _executionContext.UserId, Scope = _executionContext.ProcessingScope };
     private const string OwnedSession = @" FROM Sesoes s JOIN Profissional f ON f.Id=s.ProfissionalId AND f.TenantID=s.TenantID AND f.Deleted=0
         JOIN Paciente p ON p.Id=s.PacienteId AND p.TenantID=s.TenantID AND p.Deleted=0
+        LEFT JOIN Servico vResumo ON vResumo.Id=s.ServicoId AND vResumo.TenantID=s.TenantID AND vResumo.Deleted=0
         WHERE s.TenantID=@Tenant AND s.Deleted=0 AND f.UsuarioAcessoId=@Actor ";
     private const string SessionFields = @"SELECT s.Id,s.PacienteId,p.Nome Paciente,
         ISNULL(CONVERT(varchar(33),p.DataNascimento,126),'') DataNascimento,
@@ -20,7 +22,9 @@ public partial class SesoesReadRepository
         ISNULL(s.FrequenciaSugeridaSessooes,'') FrequenciaSugeridaSessooes,
         ISNULL(s.InformacoesRelevantesFuturasConsultas,'') InformacoesRelevantesFuturasConsultas,ISNULL(s.SugestoesIncorporadas,'') SugestoesIncorporadas,
         ISNULL(s.ServicoId,0) ServicoId,ISNULL(s.ServicoNome,'') ServicoNome,
-        ISNULL(NULLIF(s.ModeloConsulta,0),1) ModeloConsulta,ISNULL(NULLIF(s.VersaoModeloConsulta,0),1) VersaoModeloConsulta ";
+        ISNULL(NULLIF(s.ModeloConsulta,0),1) ModeloConsulta,ISNULL(NULLIF(s.VersaoModeloConsulta,0),1) VersaoModeloConsulta,
+        ISNULL(s.ModeloResumoId,'') ModeloResumoId,COALESCE(NULLIF(vResumo.ModeloResumoId,''),'essencial') ModeloResumoPadraoId,
+        COALESCE(NULLIF(s.ModeloResumoId,''),NULLIF(vResumo.ModeloResumoId,''),'essencial') ModeloResumoEfetivoId ";
     public RegistroAtendimentoInfo ExigirAtendimento(int sessaoId) =>
         _unitOfWork.Query<RegistroAtendimentoInfo>(SessionFields+OwnedSession+" AND s.Id=@Id",PainelParameters(sessaoId)).SingleOrDefault()
         ?? throw new AtendimentoException("Atendimento indisponível para este profissional.",403);
@@ -71,9 +75,20 @@ public partial class SesoesReadRepository
         foreach(var row in rows)
         {
             string text="",pront="",queixa="",registro="";
+            var suggestions = new List<SugestaoCampoResumoInfo>();
+            ConfiguracaoResumo? configuration = null;
+            var invalidConfiguration = false;
+            try { configuration = ModelosResumo.LerConfiguracao(row.Transcricao); } catch (Exception e) when (e is JsonException or ArgumentException) { invalidConfiguration = true; }
             try { if(!string.IsNullOrWhiteSpace(row.Transcricao)) { using var d=JsonDocument.Parse(row.Transcricao);var e=Result(d.RootElement);if(e.TryGetProperty("text",out var v))text=v.GetString()??""; } } catch(JsonException) { }
-            try { if(!string.IsNullOrWhiteSpace(row.Resumo)) { using var d=JsonDocument.Parse(row.Resumo);var e=Result(d.RootElement);if(e.TryGetProperty("fields",out var fields))foreach(var f in fields.EnumerateArray()) { var v=f.GetProperty("value").GetString()??"";switch(f.GetProperty("key").GetString()){case "Prontuario":pront=v;break;case "QueixaPrincipal":queixa=v;break;case "RegistroDocumental":registro=v;break;} } } } catch(JsonException) { }
-            result.Audios.Add(new(row.SagaId,row.Data,row.StepAguardandoCreditoId>0?"Aguardando créditos":row.Status==2?"Concluído":row.Status==3?"Falha":"Processando",text,pront,queixa,registro,row.StepFalhouId,row.StepAguardandoCreditoId));
+            try { if(!string.IsNullOrWhiteSpace(row.Resumo)) { using var d=JsonDocument.Parse(row.Resumo);var e=Result(d.RootElement);if(e.TryGetProperty("fields",out var fields))foreach(var f in fields.EnumerateArray()) {
+                var v=f.GetProperty("value").GetString()??""; var key=f.GetProperty("key").GetString()??"";
+                if (invalidConfiguration || !ModelosResumo.Campos.TryGetValue(key,out var field) || v.Length>field.Limit ||
+                    (configuration is not null ? !configuration.Fields.Any(x=>x.Key==key) : key is not ("Prontuario" or "QueixaPrincipal" or "RegistroDocumental"))) continue;
+                suggestions.Add(new(key,field.Title,v));
+                switch(key){case "Prontuario":pront=v;break;case "QueixaPrincipal":queixa=v;break;case "RegistroDocumental":registro=v;break;}
+            } } } catch(JsonException) { }
+            result.Audios.Add(new(row.SagaId,row.Data,row.StepAguardandoCreditoId>0?"Aguardando créditos":row.Status==2?"Concluído":row.Status==3?"Falha":"Processando",text,pront,queixa,registro,row.StepFalhouId,row.StepAguardandoCreditoId,
+                configuration?.ModeloId??"",configuration?.Nome??"",suggestions));
         }
         return result;
     }

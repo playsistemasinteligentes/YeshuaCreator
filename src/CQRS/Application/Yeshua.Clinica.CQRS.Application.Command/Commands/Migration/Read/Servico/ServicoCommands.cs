@@ -23,6 +23,7 @@ namespace Command.Read
         public int? UserId { get; set; }
         public string? OperationalEntityId { get; set; }
         public int? ModeloConsulta { get; set; }
+        public string? ModeloResumoId { get; set; }
  public Pagination Paginacao { get; set; }
  public string OperationalEntity => "Servico";
  public string? OperationalRecordId => OperationalEntityId;

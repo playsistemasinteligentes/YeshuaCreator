@@ -261,6 +261,11 @@ namespace Input.Repository.Sesoes
             var query = _query.UpdateRecorrenciaId(id, value);
              _UnitOfWork.Execute(query.Query, query.Parameters);
         }
+        public void UpdateModeloResumoId(int id, string value)
+        {
+            var query = _query.UpdateModeloResumoId(id, value);
+             _UnitOfWork.Execute(query.Query, query.Parameters);
+        }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeInfraestructureWriteConcreteRepositoryMigration

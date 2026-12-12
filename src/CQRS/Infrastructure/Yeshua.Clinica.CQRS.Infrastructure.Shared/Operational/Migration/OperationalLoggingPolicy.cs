@@ -490,6 +490,7 @@ private OperationalLoggingDecision Evaluate(
                         "PlanoRecorrenciaConsulta" => GetPlanoRecorrenciaConsultaMask(policy, operation, recordId),
                         "yUsageRight" => GetyUsageRightMask(policy, operation, recordId),
                         "yUsageConsumption" => GetyUsageConsumptionMask(policy, operation, recordId),
+                        "ModeloResumo" => GetModeloResumoMask(policy, operation, recordId),
                         "yFileUpload" => GetyFileUploadMask(policy, operation, recordId),
                         "ySaga" => GetySagaMask(policy, operation, recordId),
                         "ySagaStep" => GetySagaStepMask(policy, operation, recordId),
@@ -669,6 +670,8 @@ private OperationalLoggingDecision Evaluate(
                         mask |= ServicoTrackingFields.OperationalEntityId;
                     if (DomainFieldTracked(policy, "Servico", operation, recordId, "ModeloConsulta"))
                         mask |= ServicoTrackingFields.ModeloConsulta;
+                    if (DomainFieldTracked(policy, "Servico", operation, recordId, "ModeloResumoId"))
+                        mask |= ServicoTrackingFields.ModeloResumoId;
                     return mask;
                 }
 
@@ -838,6 +841,8 @@ private OperationalLoggingDecision Evaluate(
                         mask |= SesoesTrackingFields.VersaoModeloConsulta;
                     if (DomainFieldTracked(policy, "Sesoes", operation, recordId, "RecorrenciaId"))
                         mask |= SesoesTrackingFields.RecorrenciaId;
+                    if (DomainFieldTracked(policy, "Sesoes", operation, recordId, "ModeloResumoId"))
+                        mask |= SesoesTrackingFields.ModeloResumoId;
                     return mask;
                 }
 
@@ -1024,6 +1029,33 @@ private OperationalLoggingDecision Evaluate(
                         mask |= yUsageConsumptionTrackingFields.UserId;
                     if (DomainFieldTracked(policy, "yUsageConsumption", operation, recordId, "OperationalEntityId"))
                         mask |= yUsageConsumptionTrackingFields.OperationalEntityId;
+                    return mask;
+                }
+
+                private ulong GetModeloResumoMask(
+                    OperationalLoggingPolicy policy,
+                    string? operation,
+                    string? recordId)
+                {
+                    ulong mask = 0UL;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "Id"))
+                        mask |= ModeloResumoTrackingFields.Id;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "Nome"))
+                        mask |= ModeloResumoTrackingFields.Nome;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "ConfiguracaoJson"))
+                        mask |= ModeloResumoTrackingFields.ConfiguracaoJson;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "Ativo"))
+                        mask |= ModeloResumoTrackingFields.Ativo;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "TenantID"))
+                        mask |= ModeloResumoTrackingFields.TenantID;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "Deleted"))
+                        mask |= ModeloResumoTrackingFields.Deleted;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "Changed"))
+                        mask |= ModeloResumoTrackingFields.Changed;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "UserId"))
+                        mask |= ModeloResumoTrackingFields.UserId;
+                    if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "OperationalEntityId"))
+                        mask |= ModeloResumoTrackingFields.OperationalEntityId;
                     return mask;
                 }
 

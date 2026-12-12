@@ -2,6 +2,7 @@ using Command.Patterns.OutBox;
 using Dominio.Patterns.Saga;
 using IRepository.Read;
 using IRepository.Write;
+using Clinica.Modelos;
 namespace Command.Receivers;
 public partial class ReportEndProntuaryRequestedHandler
 {
@@ -24,6 +25,20 @@ public partial class ReportEndProntuaryRequestedHandler
     {
         var sessionId = SessionId(saga);
         var text = SessionInsightContract.ReadTranscript(saga.Steps.First(s => s.Key == Dominio.Saga.PsychologySessionInsightSaga.STEP_1).Payload);
+        var configuration = ModelosResumo.LerConfiguracao(saga.Steps.Single(s => s.Key == Dominio.Saga.PsychologySessionInsightSaga.STEP_1).Payload)
+            ?? ModelosResumo.LerConfiguracao(step.Payload);
+        if (configuration is not null)
+        {
+            _outbox.AddOutBoxEvent("session.summarize", new {
+                sessaoId = sessionId, contractVersion = 2, modeloConsulta = configuration.ModeloConsulta,
+                context = new { transcricao = text },
+                template = new { id = configuration.ModeloId, name = configuration.Nome, generalInstruction = configuration.OrientacaoGeral },
+                fields = configuration.Fields.Select(f => new { key = f.Key, maxLength = f.MaxLength, instruction = f.Instruction }).ToArray()
+            }, "Sesoes", sessionId.ToString(), $"{step.CorrelationId}:{step.ExecutionCount}", step.CorrelationId, 1,
+                new { Exchange = "ai.tasks", Queue = "text.summarize.outbox", RoutingKey = "text.summarize", TaskName = "app.tasks.summarize_session" },
+                saga.Id, step.Id);
+            return;
+        }
         _outbox.AddOutBoxEvent("session.summarize", new
         {
             sessaoId = sessionId, contractVersion = 1, context = new { transcricao = text },
@@ -39,6 +54,7 @@ public partial class ReportEndProntuaryRequestedHandler
     }
     partial void CustomApplyResponse(SagaBase saga, SagaStepBase step, string payload)
     {
-        _ = SessionInsightContract.ReadSummary(payload); // Validated suggestion remains in the step payload for explicit human adoption.
+        var configuration = ModelosResumo.LerConfiguracao(saga.Steps.Single(s => s.Key == Dominio.Saga.PsychologySessionInsightSaga.STEP_1).Payload);
+        _ = SessionInsightContract.ReadSummary(payload, configuration); // Human adoption remains explicit.
     }
 }

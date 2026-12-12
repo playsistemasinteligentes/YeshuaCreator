@@ -63,8 +63,9 @@
     public int? ModeloConsulta { get; set; }
     public int? VersaoModeloConsulta { get; set; }
     public string? RecorrenciaId { get; set; }
+    public string? ModeloResumoId { get; set; }
     private List<string> _erroMensagem = new List<string>();
- internal SesoesEntity(int? pacienteid, DateTime datainicio, DateTime datafim, int? statusagendamento, int? statusprontuario, string? prontuario, string? queixaprincipal, string? registrodocumental, string? sintomasrelatados, int? mudancasdesdeultimasessaao, string? comportamentoobservado, string? estadoemocionalgeral, string? discursopensamentos, string? usomedicacao, string? tecnicasutilizadas, string? questionamentosreflexoesabordadas, string? exerciciostarefassugeridas, string? diagnoosticohipotesediagnoostica, string? objetivoscurtoprazo, string? objetivoslongoprazo, string? frequenciasugeridasessooes, string? encaminhamentooutrosprofissionais, string? informacoesrelevantesfuturasconsultas, string? feedbackpacientesobreprocessoterapeeutico, int? id, int? servicoid, int? movimentacaofinanceiraid, int? profissionalid, DateTime? atendimentoiniciadoem, DateTime? atendimentoencerradoem, DateTime? registrofinalizadoem, int? registrofinalizadoporuserid, string? sugestoesincorporadas, string? serviconome, int? modeloconsulta, int? versaomodeloconsulta, string? recorrenciaid ){
+ internal SesoesEntity(int? pacienteid, DateTime datainicio, DateTime datafim, int? statusagendamento, int? statusprontuario, string? prontuario, string? queixaprincipal, string? registrodocumental, string? sintomasrelatados, int? mudancasdesdeultimasessaao, string? comportamentoobservado, string? estadoemocionalgeral, string? discursopensamentos, string? usomedicacao, string? tecnicasutilizadas, string? questionamentosreflexoesabordadas, string? exerciciostarefassugeridas, string? diagnoosticohipotesediagnoostica, string? objetivoscurtoprazo, string? objetivoslongoprazo, string? frequenciasugeridasessooes, string? encaminhamentooutrosprofissionais, string? informacoesrelevantesfuturasconsultas, string? feedbackpacientesobreprocessoterapeeutico, int? id, int? servicoid, int? movimentacaofinanceiraid, int? profissionalid, DateTime? atendimentoiniciadoem, DateTime? atendimentoencerradoem, DateTime? registrofinalizadoem, int? registrofinalizadoporuserid, string? sugestoesincorporadas, string? serviconome, int? modeloconsulta, int? versaomodeloconsulta, string? recorrenciaid, string? modeloresumoid ){
  PacienteId = pacienteid; 
  DataInicio = (datainicio < (new DateTime(1800, 1, 1))) ? DateTime.Now : datainicio; 
  DataFim = (datafim < (new DateTime(1800, 1, 1))) ? DateTime.Now : datafim; 
@@ -101,7 +102,8 @@
  ServicoNome = serviconome; 
  ModeloConsulta = modeloconsulta; 
  VersaoModeloConsulta = versaomodeloconsulta; 
- RecorrenciaId = recorrenciaid;
+ RecorrenciaId = recorrenciaid; 
+ ModeloResumoId = modeloresumoid; 
  Deleted = false; 
  Changed = DateTime.Now; 
  OperationalEntityId = Guid.NewGuid().ToString("N"); 

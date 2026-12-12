@@ -23,6 +23,7 @@ namespace Command.Write
         public int? UserId { get; set; }
         public string OperationalEntityId { get; set; }
         public int? ModeloConsulta { get; set; }
+        public string? ModeloResumoId { get; set; }
  public string OperationalEntity => "Servico";
  public string? OperationalRecordId => OperationalEntityId;
     }

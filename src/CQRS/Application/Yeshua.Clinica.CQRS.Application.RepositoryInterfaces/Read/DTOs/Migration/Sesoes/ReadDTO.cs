@@ -61,6 +61,7 @@ namespace Repositorio.Outputs
     public int modeloconsulta { get; set; }
     public int versaomodeloconsulta { get; set; }
     public string recorrenciaid { get; set; } = string.Empty;
+    public string modeloresumoid { get; set; } = string.Empty;
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesReadDTOsMigration

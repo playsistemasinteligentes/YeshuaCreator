@@ -197,6 +197,14 @@ namespace Read.Repository
                 return result == 1;
         }
 
+        public bool ExistsByModeloResumoId(string value )
+        {
+            var query = _query.ExistsByModeloResumoIdQuery(value );
+
+                var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
+                return result == 1;
+        }
+
         public ServicoDTO FirstById(int value )
         {
             var query = _query.FirstByIdQuery(value );
@@ -277,6 +285,14 @@ namespace Read.Repository
                 return result;
         }
 
+        public ServicoDTO FirstByModeloResumoId(string value )
+        {
+            var query = _query.FirstByModeloResumoIdQuery(value );
+
+                var result = _unitOfWork.QueryFirstOrDefault<ServicoDTO>(query.Query, query.Parameters);
+                return result;
+        }
+
         public IEnumerable<ServicoDTO> GetAllById(int value )
         {
             var query = _query.FirstByIdQuery(value );
@@ -352,6 +368,14 @@ namespace Read.Repository
         public IEnumerable<ServicoDTO> GetAllByModeloConsulta(int value )
         {
             var query = _query.FirstByModeloConsultaQuery(value );
+
+                var result = _unitOfWork.Query<ServicoDTO>(query.Query,query.Parameters).ToList();
+                return result;
+        }
+
+        public IEnumerable<ServicoDTO> GetAllByModeloResumoId(string value )
+        {
+            var query = _query.FirstByModeloResumoIdQuery(value );
 
                 var result = _unitOfWork.Query<ServicoDTO>(query.Query,query.Parameters).ToList();
                 return result;
