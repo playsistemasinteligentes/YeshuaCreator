@@ -15,7 +15,9 @@ M000012. A API não contém exemplos fixos nem mistura IDs de código com IDs do
    salvar uma cópia de um padrão. A cópia recebe novo ID positivo e pertence à
    clínica. Alterar o padrão por migration não altera cópias.
 4. Grave e envie normalmente. O ID escolhido acompanha o envio recuperável,
-   incluindo reenvio depois de fechar a página. Para gravações antigas sem esse
+   incluindo reenvio depois de fechar a página. Um envio parado permite escolher
+   explicitamente outro template antes de reenviar; a troca não altera pedidos
+   já aceitos pela saga. Para gravações antigas sem esse
    metadado, o servidor resolve o padrão disponível ao concluir o upload.
 5. Atualize os resultados, revise e use **Acrescentar ao rascunho**. Só os campos
    solicitados recebem acréscimos; anotações existentes são preservadas e o

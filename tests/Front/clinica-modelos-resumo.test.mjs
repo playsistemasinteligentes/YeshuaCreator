@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const base=new URL('../../src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/Custon/Apps/Clinica/pages/',import.meta.url);
@@ -48,4 +48,13 @@ test('default is resolved to a database id before recording and remains distinct
     panel.el('template-resumo').value='';assert.equal(panel.selectedSummaryTemplateId(),1);
     panel.el('template-resumo').value='3';assert.equal(panel.selectedSummaryTemplateId(),3);
     panel.current.templateResumoPadraoId=99;panel.el('template-resumo').value='';assert.throws(()=>panel.selectedSummaryTemplateId(),/disponível/);
+});
+
+test('pending audio can explicitly change an unavailable template without changing the consultation',async()=>{
+    const panel=fixture();let persisted;
+    panel.summaryCatalog={modelos:[{id:3,ativo:true,campos:[{chave:'Prontuario'}]}]};
+    panel.recorder={active:false,pending:{id:'pending-audio',requestMetadata:{templateResumoId:99}},store:{put:async value=>{persisted=structuredClone(value);}}};
+    await panel.selectSummaryTemplate('3');assert.equal(persisted.id,'pending-audio');assert.equal(persisted.requestMetadata.templateResumoId,3);
+    assert.equal(panel.recorder.pending.requestMetadata.templateResumoId,3);assert.equal(panel.current.versao,4);
+    panel.recorder.active=true;await assert.rejects(panel.selectSummaryTemplate('3'),/conclusão do envio/);
 });

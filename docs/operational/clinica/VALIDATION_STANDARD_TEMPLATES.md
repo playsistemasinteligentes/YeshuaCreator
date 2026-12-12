@@ -6,7 +6,8 @@
 - Clínica: 142 aprovados e quatro testes de infraestrutura/provedor ignorados.
 - Após os ajustes finais: 22 testes focados aprovados, incluindo SQL real,
   rollback, snapshot e retentativas da saga.
-- Front/gravação/recorrência: 39 aprovados.
+- Front/gravação/recorrência: 40 aprovados. Inclui a escolha explícita de outro
+  template em áudio pendente, mantendo o estado da consulta.
 - Editor em Edge/Chromium: desktop 1280×900 e celular 390×844, seleção e cópia
   de padrão, preenchimento do dataset de FK utilizado pelo CRUD real e rodapé
   de salvar visível.
