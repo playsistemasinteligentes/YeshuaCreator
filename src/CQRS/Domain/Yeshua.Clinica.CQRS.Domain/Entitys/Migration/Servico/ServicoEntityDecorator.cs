@@ -30,7 +30,7 @@
             public const ulong UserId = 1UL << 7;
             public const ulong OperationalEntityId = 1UL << 8;
             public const ulong ModeloConsulta = 1UL << 9;
-            public const ulong ModeloResumoId = 1UL << 10;
+            public const ulong TemplateResumoId = 1UL << 10;
         }
 
         public static class ServicoOperationalFields
@@ -45,7 +45,7 @@
             public const Dominio.Operational.OperationalDataClassification UserId = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification OperationalEntityId = Dominio.Operational.OperationalDataClassification.Internal;
             public const Dominio.Operational.OperationalDataClassification ModeloConsulta = Dominio.Operational.OperationalDataClassification.Internal;
-            public const Dominio.Operational.OperationalDataClassification ModeloResumoId = Dominio.Operational.OperationalDataClassification.Internal;
+            public const Dominio.Operational.OperationalDataClassification TemplateResumoId = Dominio.Operational.OperationalDataClassification.Internal;
         }
 
         public partial class ServicoDecorator : IServicoEntity
@@ -210,16 +210,16 @@
                                         }
                                     }
 
-                                    public string? ModeloResumoId
+                                    public int? TemplateResumoId
                                     {
-                                        get => _inner.ModeloResumoId;
+                                        get => _inner.TemplateResumoId;
                                         set
                                         {
-                                            if (_inner.ModeloResumoId != value)
+                                            if (_inner.TemplateResumoId != value)
                                             {
-                                                _inner.ModeloResumoId = value;
-                                                if ((_trackingMask & ServicoTrackingFields.ModeloResumoId) != 0UL)
-                                                    _logger.DomainValueChanged("Servico", "ModeloResumoId", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ServicoOperationalFields.ModeloResumoId, _trackingExecutionIdentity);
+                                                _inner.TemplateResumoId = value;
+                                                if ((_trackingMask & ServicoTrackingFields.TemplateResumoId) != 0UL)
+                                                    _logger.DomainValueChanged("Servico", "TemplateResumoId", _trackingTraceId, _trackingOperation, _trackingRecordId, value, ServicoOperationalFields.TemplateResumoId, _trackingExecutionIdentity);
                                             }
                                         }
                                     }

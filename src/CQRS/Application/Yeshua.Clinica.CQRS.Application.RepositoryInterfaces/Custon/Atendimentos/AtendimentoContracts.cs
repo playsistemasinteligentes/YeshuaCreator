@@ -1,4 +1,4 @@
-namespace Clinica.Atendimentos;
+﻿namespace Clinica.Atendimentos;
 public sealed record ConsultaPainelInput(string Data = "", int SessaoId = 0);
 public sealed record AgendaInput(int PacienteId = 0, string DataInicio = "", string DataFim = "", int ServicoId = 0, int ModeloConsulta = 0, int VersaoModeloConsulta = 0);
 public sealed record VersaoInput(int SessaoId = 0, int Versao = 0);
@@ -35,7 +35,7 @@ public sealed record RegistroAtendimentoInfo(int Id = 0, int PacienteId = 0, str
     string ObjetivosLongoPrazo = "", string ExerciciosTarefasSugeridas = "", string EncaminhamentoOutrosProfissionais = "",
     string FrequenciaSugeridaSessooes = "", string InformacoesRelevantesFuturasConsultas = "", string SugestoesIncorporadas = "",
     int ServicoId = 0, string ServicoNome = "", int ModeloConsulta = 1, int VersaoModeloConsulta = 1,
-    string ModeloResumoId = "", string ModeloResumoPadraoId = "", string ModeloResumoEfetivoId = "");
+    int TemplateResumoPadraoId = 0);
 public sealed record AudioAtendimentoInfo(int SagaId = 0, string Data = "", string Status = "", string Transcricao = "",
     string Prontuario = "", string QueixaPrincipal = "", string RegistroDocumental = "", int StepFalhouId = 0, int StepAguardandoCreditoId = 0,
     string ModeloResumoId = "", string ModeloResumoNome = "", List<SugestaoCampoResumoInfo>? CamposResumo = null);

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -24,6 +24,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<API.Migrations.YeshuaAuthorizationOperationFilter>();
     options.OperationFilter<API.Migrations.BusinessCatalogSwaggerFilter>();
     options.SwaggerDoc("v1", new OpenApiInfo { Title = builder.Environment.ApplicationName, Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -131,4 +132,5 @@ if (args.Length == 2 && args[0] == "--export-openapi")
     document.SerializeAsV3(new Microsoft.OpenApi.Writers.OpenApiJsonWriter(output));
     return;
 }
+
 app.Run();

@@ -23,6 +23,19 @@ namespace Dominio
         public string ViewSourceName { get; private set; } = string.Empty;
         public bool IsFromView => !string.IsNullOrWhiteSpace(ViewSourceName);
         public bool IsGlobal { get; private set; }
+        public bool IsSharedConfiguration { get; private set; }
+        public Entity SharedConfiguration()
+        {
+            if (IsGlobal) throw new InvalidOperationException("Configuração compartilhada deve pertencer a um tenant.");
+            IsSharedConfiguration = true;
+            if (create && !AddColumns.Any(c => c.Name == "StandardKey"))
+            {
+                AddColumn("StandardKey", "Chave do padrão").Varchar(100).DefaultValue("#null")
+                    .Immutable().EditFront(false).VisivelFront(false);
+                AddColumns.Last().IsBackEndField = true;
+            }
+            return this;
+        }
         public EntityUseCaseOwner? InternalOwner { get; private set; }
         public bool IsInternal => InternalOwner is not null;
         public bool IsExcludedFromAgents { get; private set; }
@@ -98,6 +111,8 @@ namespace Dominio
                 ExcludeFromAgents();
             if (entity.IsGlobal)
                 Global();
+            if (entity.IsSharedConfiguration)
+                SharedConfiguration();
             if (entity.InternalOwner is { } owner)
                 InternalToUseCase(owner.Group, owner.SubGroup, owner.Command);
 

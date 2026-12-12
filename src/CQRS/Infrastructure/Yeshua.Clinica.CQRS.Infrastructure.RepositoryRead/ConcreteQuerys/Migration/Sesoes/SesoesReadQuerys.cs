@@ -118,8 +118,6 @@ if (Command.VersaoModeloConsulta.HasValue) dict["VersaoModeloConsulta"] = Comman
 if (Command.VersaoModeloConsulta.HasValue) whereClauses.Add($"[VersaoModeloConsulta] = @VersaoModeloConsulta");
 if (!string.IsNullOrEmpty(Command.RecorrenciaId)) dict["RecorrenciaId"] = $"%{Command.RecorrenciaId}%";
 if (!string.IsNullOrEmpty(Command.RecorrenciaId)) whereClauses.Add($"[RecorrenciaId] like @RecorrenciaId");
-if (!string.IsNullOrEmpty(Command.ModeloResumoId)) dict["ModeloResumoId"] = $"%{Command.ModeloResumoId}%";
-if (!string.IsNullOrEmpty(Command.ModeloResumoId)) whereClauses.Add($"[ModeloResumoId] like @ModeloResumoId");
             if (whereClauses.Any()) 
                  this.Query += $" WHERE {string.Join(" AND ", whereClauses)}"; 
             int page = Command.Paginacao?.Page ?? 1;
@@ -1070,23 +1068,6 @@ if (!string.IsNullOrEmpty(Command.ModeloResumoId)) whereClauses.Add($"[ModeloRes
             this.Parameters = parameters;
             return new QueryModel(this.Query, parameters);
         }
-        public QueryModel ExistsByModeloResumoIdQuery(string value )
-        {
-            var whereClauses = new List<string>();
-            dynamic parameters = new ExpandoObject();
-            var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT 1 FROM [Sesoes] ";
- dict["TenantID"] = _executionContext.TenantID;
- whereClauses.Add($"[TenantID] = @TenantID");
- dict["Deleted"] = 0;
- whereClauses.Add($"[Deleted] = @Deleted");
-                      dict["ModeloResumoId"] = value; //04
-                      whereClauses.Add($" [ModeloResumoId] = @ModeloResumoId ");//04
-            if (whereClauses.Any()) 
-            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})"; 
-            this.Parameters = parameters;
-            return new QueryModel(this.Query, parameters);
-        }
         public QueryModel FirstByPacienteIdQuery(int value )
         {
             var whereClauses = new List<string>();
@@ -1813,23 +1794,6 @@ if (!string.IsNullOrEmpty(Command.ModeloResumoId)) whereClauses.Add($"[ModeloRes
  whereClauses.Add($"[Deleted] = @Deleted");
                       dict["RecorrenciaId"] = value; //06
                       whereClauses.Add($" [RecorrenciaId] = @RecorrenciaId ");//06
-            if (whereClauses.Any()) 
-            this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})"; 
-            this.Parameters = parameters;
-            return new QueryModel(this.Query, parameters);
-        }
-        public QueryModel FirstByModeloResumoIdQuery(string value )
-        {
-            var whereClauses = new List<string>();
-            dynamic parameters = new ExpandoObject();
-            var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [PacienteId], [DataInicio], [DataFim], [StatusAgendamento], [StatusProntuario], [Prontuario], [QueixaPrincipal], [RegistroDocumental], [SintomasRelatados], [MudancasDesdeUltimaSessaao], [ComportamentoObservado], [EstadoEmocionalGeral], [DiscursoPensamentos], [UsoMedicacao], [TecnicasUtilizadas], [QuestionamentosReflexoesAbordadas], [ExerciciosTarefasSugeridas], [DiagnoosticoHipoteseDiagnoostica], [ObjetivosCurtoPrazo], [ObjetivosLongoPrazo], [FrequenciaSugeridaSessooes], [EncaminhamentoOutrosProfissionais], [InformacoesRelevantesFuturasConsultas], [FeedbackPacienteSobreProcessoTerapeeutico], [Id], [ServicoId], [MovimentacaoFinanceiraId], [ProfissionalId], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [AtendimentoIniciadoEm], [AtendimentoEncerradoEm], [VersaoAtendimento], [RegistroFinalizadoEm], [RegistroFinalizadoPorUserId], [SugestoesIncorporadas], [ServicoNome], [ModeloConsulta], [VersaoModeloConsulta], [RecorrenciaId], [ModeloResumoId] FROM [Sesoes] ";
- dict["TenantID"] = _executionContext.TenantID;
- whereClauses.Add($"[TenantID] = @TenantID");
- dict["Deleted"] = 0;
- whereClauses.Add($"[Deleted] = @Deleted");
-                      dict["ModeloResumoId"] = value; //06
-                      whereClauses.Add($" [ModeloResumoId] = @ModeloResumoId ");//06
             if (whereClauses.Any()) 
             this.Query += $" WHERE ({string.Join(" AND ", whereClauses)})"; 
             this.Parameters = parameters;

@@ -41,83 +41,86 @@ public sealed class ApiSeedCrudSuiteTests
         var step3 = new GrupoServico.GrupoServicoCrudApiSeedTests();
         await step3.ExecuteAsync();
 
-        var step4 = new Servico.ServicoCrudApiSeedTests();
+        var step4 = new Paciente.PacienteCrudApiSeedTests();
         await step4.ExecuteAsync();
 
-        var step5 = new Paciente.PacienteCrudApiSeedTests();
+        var step5 = new PlanoConta.PlanoContaCrudApiSeedTests();
         await step5.ExecuteAsync();
 
-        var step6 = new MovimentacaoFinanceira.MovimentacaoFinanceiraCrudApiSeedTests();
+        var step6 = new MovimentoFinanceiro.MovimentoFinanceiroCrudApiSeedTests();
         await step6.ExecuteAsync();
 
-        var step7 = new PlanoConta.PlanoContaCrudApiSeedTests();
+        var step7 = new TemplateResumo.TemplateResumoCrudApiSeedTests();
         await step7.ExecuteAsync();
 
-        var step8 = new MovimentoFinanceiro.MovimentoFinanceiroCrudApiSeedTests();
+        var step8 = new yFileUpload.yFileUploadCrudApiSeedTests();
         await step8.ExecuteAsync();
 
-        var step9 = new yFileUpload.yFileUploadCrudApiSeedTests();
+        var step9 = new ySaga.ySagaCrudApiSeedTests();
         await step9.ExecuteAsync();
 
-        var step10 = new ySaga.ySagaCrudApiSeedTests();
+        var step10 = new ySagaStep.ySagaStepCrudApiSeedTests();
         await step10.ExecuteAsync();
 
-        var step11 = new ySagaStep.ySagaStepCrudApiSeedTests();
+        var step11 = new yOutbox.yOutboxCrudApiSeedTests();
         await step11.ExecuteAsync();
 
-        var step12 = new yOutbox.yOutboxCrudApiSeedTests();
+        var step12 = new yInbox.yInboxCrudApiSeedTests();
         await step12.ExecuteAsync();
 
-        var step13 = new yInbox.yInboxCrudApiSeedTests();
+        var step13 = new yToken.yTokenCrudApiSeedTests();
         await step13.ExecuteAsync();
 
-        var step14 = new yToken.yTokenCrudApiSeedTests();
+        var step14 = new yTenantApplication.yTenantApplicationCrudApiSeedTests();
         await step14.ExecuteAsync();
 
-        var step15 = new yTenantApplication.yTenantApplicationCrudApiSeedTests();
+        var step15 = new yUser.yUserCrudApiSeedTests();
         await step15.ExecuteAsync();
 
-        var step16 = new yUser.yUserCrudApiSeedTests();
+        var step16 = new yConfigArcteture.yConfigArctetureCrudApiSeedTests();
         await step16.ExecuteAsync();
 
-        var step17 = new yConfigArcteture.yConfigArctetureCrudApiSeedTests();
+        var step17 = new yConfigNotification.yConfigNotificationCrudApiSeedTests();
         await step17.ExecuteAsync();
 
-        var step18 = new yConfigNotification.yConfigNotificationCrudApiSeedTests();
+        var step18 = new yPerfil.yPerfilCrudApiSeedTests();
         await step18.ExecuteAsync();
 
-        var step19 = new yPerfil.yPerfilCrudApiSeedTests();
+        var step19 = new yModule.yModuleCrudApiSeedTests();
         await step19.ExecuteAsync();
 
-        var step20 = new yModule.yModuleCrudApiSeedTests();
+        var step20 = new yTenantModule.yTenantModuleCrudApiSeedTests();
         await step20.ExecuteAsync();
 
-        var step21 = new yTenantModule.yTenantModuleCrudApiSeedTests();
+        var step21 = new yUserModule.yUserModuleCrudApiSeedTests();
         await step21.ExecuteAsync();
 
-        var step22 = new yUserModule.yUserModuleCrudApiSeedTests();
+        var step22 = new yGrant.yGrantCrudApiSeedTests();
         await step22.ExecuteAsync();
 
-        var step23 = new yGrant.yGrantCrudApiSeedTests();
+        var step23 = new yPerfilGrant.yPerfilGrantCrudApiSeedTests();
         await step23.ExecuteAsync();
 
-        var step24 = new yPerfilGrant.yPerfilGrantCrudApiSeedTests();
+        var step24 = new yUserGrant.yUserGrantCrudApiSeedTests();
         await step24.ExecuteAsync();
 
-        var step25 = new yUserGrant.yUserGrantCrudApiSeedTests();
+        var step25 = new Servico.ServicoCrudApiSeedTests();
         await step25.ExecuteAsync();
 
-        var step26 = new Profissional.ProfissionalCrudApiSeedTests();
+        var step26 = new MovimentacaoFinanceira.MovimentacaoFinanceiraCrudApiSeedTests();
         await step26.ExecuteAsync();
 
-        var step27 = new DisponibilidadeAgenda.DisponibilidadeAgendaCrudApiSeedTests();
+        var step27 = new Profissional.ProfissionalCrudApiSeedTests();
         await step27.ExecuteAsync();
 
-        var step28 = new Sesoes.SesoesCrudApiSeedTests();
+        var step28 = new DisponibilidadeAgenda.DisponibilidadeAgendaCrudApiSeedTests();
         await step28.ExecuteAsync();
 
-        var step29 = new RevisaoRegistroSessao.RevisaoRegistroSessaoCrudApiSeedTests();
+        var step29 = new Sesoes.SesoesCrudApiSeedTests();
         await step29.ExecuteAsync();
+
+        var step30 = new RevisaoRegistroSessao.RevisaoRegistroSessaoCrudApiSeedTests();
+        await step30.ExecuteAsync();
 
     }
 }

@@ -64,9 +64,7 @@ public partial record RegistroAtendimentoInfo : ICommand
     public string ServicoNome { get; set; } = string.Empty;
     public int ModeloConsulta { get; set; }
     public int VersaoModeloConsulta { get; set; }
-    public string ModeloResumoId { get; set; } = string.Empty;
-    public string ModeloResumoPadraoId { get; set; } = string.Empty;
-    public string ModeloResumoEfetivoId { get; set; } = string.Empty;
+    public int TemplateResumoPadraoId { get; set; }
 }
 
 public partial record AudioAtendimentoInfo : ICommand
@@ -171,11 +169,12 @@ public partial record CampoResumoModeloInfo : ICommand
 
 public partial record ModeloResumoInfo : ICommand
 {
-    public string Id { get; set; } = string.Empty;
+    public int Id { get; set; }
     public string Nome { get; set; } = string.Empty;
     public string OrientacaoGeral { get; set; } = string.Empty;
     public List<CampoResumoModeloInfo> Campos { get; set; } = default!;
     public bool Sistema { get; set; }
+    public bool Padrao { get; set; }
     public bool Ativo { get; set; }
 }
 

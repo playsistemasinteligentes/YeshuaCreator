@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Seed.Migration.Sesoes;
 
-[SeedTestOrder(28)]
+[SeedTestOrder(29)]
 public partial class SesoesCrudApiSeedTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/Sesoes/PostSesoes";
@@ -92,7 +92,6 @@ public partial class SesoesCrudApiSeedTests : ApiIntegrationTestBase
             ["ModeloConsulta"] = 1,
             ["VersaoModeloConsulta"] = 1,
             ["RecorrenciaId"] = ApiTestData.Text("Sesoes RecorrenciaId", 32),
-            ["ModeloResumoId"] = ApiTestData.Text("Sesoes ModeloResumoId", 32),
         };
     }
 
@@ -145,7 +144,6 @@ public partial class SesoesCrudApiSeedTests : ApiIntegrationTestBase
         payload["ModeloConsulta"] = 2;
         payload["VersaoModeloConsulta"] = 2;
         payload["RecorrenciaId"] = ApiTestData.Text("Sesoes RecorrenciaId Update", 32);
-        payload["ModeloResumoId"] = ApiTestData.Text("Sesoes ModeloResumoId Update", 32);
         return payload;
     }
 

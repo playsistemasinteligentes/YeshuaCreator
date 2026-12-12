@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const base=new URL('../../src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/Custon/Apps/Clinica/pages/',import.meta.url);
@@ -20,7 +20,7 @@ test('simple consultation rejects hidden fields; legacy summaries keep their exi
 function fixture(){
     const nodes=new Map();const panel=Object.create(ClinicPanel.prototype);
     panel.el=key=>{if(!nodes.has(key))nodes.set(key,{value:'',maxLength:1000});return nodes.get(key);};
-    panel.current={id:9,versao:4,modeloConsulta:1,sugestoesIncorporadas:'',modeloResumoId:'',modeloResumoPadraoId:'essencial'};
+    panel.current={id:9,versao:4,modeloConsulta:1,sugestoesIncorporadas:'',templateResumoPadraoId:1};
     panel.data={audios:[{sagaId:7,modeloResumoId:'detalhado',camposResumo:[{chave:'ObjetivosCurtoPrazo',texto:'Objetivo relatado'},{chave:'InformacoesRelevantesFuturasConsultas',texto:'Retomar assunto'}]}]};
     panel.save=async()=>{};panel.renderPatient=()=>{};panel.feedback=()=>{};panel.edits=0;return panel;
 }
@@ -35,8 +35,17 @@ test('capacity failure does not partially alter any field',async()=>{
     const panel=fixture();panel.el('informacoesRelevantesFuturasConsultas').maxLength=2;
     await assert.rejects(panel.adopt(7),/excede/);assert.equal(panel.el('objetivosCurtoPrazo').value,'');
 });
-test('changing or inheriting a template uses the consultation version without replacing notes',async()=>{
-    const panel=fixture();let request;panel.request=async(name,body)=>{request={name,body};return {versao:5,modeloResumoId:body.modeloResumoId,modeloResumoEfetivoId:body.modeloResumoId||'essencial'};};
-    await panel.selectSummaryTemplate('objetivo');assert.equal(request.name,'SelecionarModeloResumoConsulta');assert.equal(request.body.versao,4);assert.equal(panel.current.versao,5);
-    await panel.selectSummaryTemplate('');assert.equal(request.body.versao,5);assert.equal(panel.current.modeloResumoEfetivoId,'essencial');
+test('choosing a template remains local until audio submission and does not write consultation state',async()=>{
+    const panel=fixture();panel.summaryCatalog={modelos:[{id:3,ativo:true}]};
+    panel.request=async()=>{throw new Error('No request expected');};
+    await panel.selectSummaryTemplate('3');assert.equal(panel.summaryChoice,3);assert.equal(panel.current.versao,4);
+    await panel.selectSummaryTemplate('');assert.equal(panel.summaryChoice,null);assert.equal(panel.current.templateResumoPadraoId,1);
+    await assert.rejects(panel.selectSummaryTemplate('99'),/disponível/);
+});
+
+test('default is resolved to a database id before recording and remains distinct from a local override',()=>{
+    const panel=fixture();panel.summaryCatalog={modelos:[{id:1,ativo:true,sistema:true,padrao:true,campos:[{chave:'Prontuario'}]},{id:3,ativo:true,campos:[{chave:'Prontuario'}]}]};
+    panel.el('template-resumo').value='';assert.equal(panel.selectedSummaryTemplateId(),1);
+    panel.el('template-resumo').value='3';assert.equal(panel.selectedSummaryTemplateId(),3);
+    panel.current.templateResumoPadraoId=99;panel.el('template-resumo').value='';assert.throws(()=>panel.selectedSummaryTemplateId(),/disponível/);
 });

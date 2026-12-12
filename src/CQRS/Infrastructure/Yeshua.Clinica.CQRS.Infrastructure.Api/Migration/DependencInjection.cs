@@ -152,6 +152,7 @@ builder.Services.AddTransient<Command.Receivers.Read.ServicoReadReceiver>();
 builder.Services.AddTransient<Command.Receivers.Read.ServicoReadFKGrupoServicoIdReceiver>();
 builder.Services.AddTransient<Command.Receivers.Read.ServicoReadFKTenantIDReceiver>();
 builder.Services.AddTransient<Command.Receivers.Read.ServicoReadFKUserIdReceiver>();
+builder.Services.AddTransient<Command.Receivers.Read.ServicoReadFKTemplateResumoIdReceiver>();
 builder.Services.AddTransient<Command.Receivers.Read.ServicoReadQueryGeralReceiver>();
 
 builder.Services.AddTransient<IRepository.Write.IPacienteWriteRepository, Input.Repository.Paciente.PacienteWriteRepository>();
@@ -247,6 +248,17 @@ builder.Services.AddTransient<IRepository.Read.IyUsageConsumptionReadRepository,
 
 builder.Services.AddTransient<IRepository.Write.IModeloResumoWriteRepository, Input.Repository.ModeloResumo.ModeloResumoWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IModeloResumoReadRepository, Read.Repository.ModeloResumoReadRepository>();
+
+builder.Services.AddTransient<IRepository.Write.ITemplateResumoWriteRepository, Input.Repository.TemplateResumo.TemplateResumoWriteRepository>();
+builder.Services.AddTransient<IRepository.Read.ITemplateResumoReadRepository, Read.Repository.TemplateResumoReadRepository>();
+builder.Services.AddTransient<IQuery.Read.ITemplateResumoQueryRead, Query.Read.TemplateResumoQueryRead>();
+builder.Services.AddTransient<IQuery.Write.ITemplateResumoQueryWrite, Query.Write.TemplateResumoQueryWrite>();
+builder.Services.AddTransient<Command.Receivers.Write.InsertTemplateResumoReceiver>();
+builder.Services.AddTransient<Command.Receivers.Write.UpdateTemplateResumoReceiver>();
+builder.Services.AddTransient<Command.Receivers.Write.DeleteTemplateResumoReceiver>();
+builder.Services.AddTransient<Command.Receivers.Read.TemplateResumoReadReceiver>();
+builder.Services.AddTransient<Command.Receivers.Read.TemplateResumoReadFKTenantIDReceiver>();
+builder.Services.AddTransient<Command.Receivers.Read.TemplateResumoReadFKUserIdReceiver>();
 
 builder.Services.AddTransient<IRepository.Write.IyFileUploadWriteRepository, Input.Repository.yFileUpload.yFileUploadWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyFileUploadReadRepository, Read.Repository.yFileUploadReadRepository>();

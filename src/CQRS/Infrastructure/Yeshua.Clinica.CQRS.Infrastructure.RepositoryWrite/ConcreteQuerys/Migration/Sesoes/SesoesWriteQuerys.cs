@@ -75,7 +75,7 @@ namespace Query.Write
                 ModeloConsulta = Sesoes.ModeloConsulta,
                 VersaoModeloConsulta = Sesoes.VersaoModeloConsulta,
                 RecorrenciaId = Sesoes.RecorrenciaId,
-                ModeloResumoId = Sesoes.ModeloResumoId,
+                ModeloResumoId = (string)null,
             };
             return new QueryModel(this.Query, this.Parameters);
         }
@@ -539,16 +539,6 @@ namespace Query.Write
             this.Parameters = new
             {
                 RecorrenciaId = value,
-                Id = id,
-            };
-            return new QueryModel(this.Query, this.Parameters);
-        }
-        public QueryModel UpdateModeloResumoId(int id, string value)
-        {
-            this.Query = $@" UPDATE [Sesoes] SET [ModeloResumoId] = @ModeloResumoId WHERE [Id] = @Id ";
-            this.Parameters = new
-            {
-                ModeloResumoId = value,
                 Id = id,
             };
             return new QueryModel(this.Query, this.Parameters);

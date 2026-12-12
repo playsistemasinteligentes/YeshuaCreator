@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using RepositoryInterfaces.Patterns.Command;
@@ -63,6 +63,12 @@ public static class EndpointsCuston
                 return Results.BadRequest("Esperado multipart/form-data");
 
             var form = await context.Request.ReadFormAsync();
+            int? chosenTemplate=null;
+            if (form.TryGetValue("templateResumoId",out var chosen) && !string.IsNullOrWhiteSpace(chosen))
+            {
+                if (!int.TryParse(chosen,out var chosenId) || chosenId<=0) return Results.BadRequest("Template de resumo inválido.");
+                chosenTemplate=chosenId;
+            }
             var command = new Command.UseCase.SendFileInputCommand
             {
                 token = form["token"],
@@ -70,7 +76,8 @@ public static class EndpointsCuston
                 IsFinalChunk = bool.Parse(form["isFinalChunk"]),
                 FileName = form["fileName"],
                 ContentType = form["contentType"],
-                FileStream = form.Files["fileStream"]
+                FileStream = form.Files["fileStream"],
+                TemplateResumoId = chosenTemplate
             };
             var result = await receiver.ExecuteAsync(command);
             return result.StatusCode == 200 ? Results.Ok(result.Data) : Results.BadRequest(result);

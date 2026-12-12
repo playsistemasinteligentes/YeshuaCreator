@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Security.Claims;
 using System.Text.Json;
 using Aplication.Interfaces.Services;
@@ -74,14 +74,14 @@ public class SessionInsightFlowTests
     public void Template_survives_transcription_and_summary_retry_without_another_transcription_or_charge()
     {
         var fixture=new Fixture();
-        var snapshot=global::Clinica.Modelos.ModelosResumo.Preparar(global::Clinica.Modelos.ModelosResumo.Exemplos[2],2);
+        var snapshot=global::Clinica.Modelos.ModelosResumo.Preparar(new global::Clinica.Modelos.ModeloResumo(42,"Template cadastrado","Somente fatos relatados",[new("Prontuario","Relato"),new("InformacoesRelevantesFuturasConsultas","Próximos passos")]),2);
         fixture.Saga.Steps.Single(s=>s.Key==PsychologySessionInsightSaga.STEP_2).SetPayload(JsonSerializer.Serialize(new {
             summaryConfiguration=JsonSerializer.SerializeToElement(snapshot,global::Clinica.Modelos.ModelosResumoJson.Default.ConfiguracaoResumo)}));
         fixture.Executor.Execute(fixture.Saga,fixture.Resolver);fixture.Receive(Transcript());
         fixture.Executor.Execute(fixture.Saga,fixture.Resolver);fixture.Executor.Execute(fixture.Saga,fixture.Resolver);
         using var request=JsonDocument.Parse(fixture.Requests.Last());
         Assert.Equal(2,request.RootElement.GetProperty("contractVersion").GetInt32());
-        Assert.Equal("detalhado",request.RootElement.GetProperty("template").GetProperty("id").GetString());
+        Assert.Equal("42",request.RootElement.GetProperty("template").GetProperty("id").GetString());
         Assert.Equal(2,request.RootElement.GetProperty("fields").GetArrayLength());
         fixture.Receive("{\"status\":\"text.summarize.failed\",\"error\":{\"retryable\":true}}");
         fixture.Executor.Execute(fixture.Saga,fixture.Resolver);

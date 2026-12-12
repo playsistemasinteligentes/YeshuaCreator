@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Seed.Migration.RevisaoRegistroSessao;
 
-[SeedTestOrder(29)]
+[SeedTestOrder(30)]
 public partial class RevisaoRegistroSessaoCrudApiSeedTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/RevisaoRegistroSessao/PostRevisaoRegistroSessao";

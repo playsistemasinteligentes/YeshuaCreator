@@ -1,14 +1,22 @@
-# Contexto Do Projeto Yeshua
+﻿# Contexto Do Projeto Yeshua
 
-- Templates de resumo Clinica em 2026-12-11: tres exemplos do sistema e biblioteca
-  por tenant, com padrao no Servico e substituicao/heranca na consulta. M000011
-  declara ModeloResumo interna e referencias opcionais. Finalizar upload congela
-  instrucoes, destinos e limites na saga existente; a transcricao concluida mantem
-  esse snapshot para retentativas de resumo. Contrato v2 no mesmo executor/fila,
-  v1 preservado para sagas antigas. Resumo so acrescentado apos revisao humana;
-  modelo simplificado recebe apenas seus campos. Sem mudanca da Engine ou nova
-  infraestrutura. Runbook: docs/operational/clinica/TEMPLATES_RESUMO.md. Deploy
-  exige ordem explicita e inclui executor Shared, Clinica e Front da Central.
+- Configuracoes standard em 2026-12-12: Engine opt-in SharedConfiguration e
+  StandardRecord instalados pela transacao/ledger de migrations existente.
+  S000011 identifica o tenant reservado por SystemRole=configuration.standard,
+  com identidade positiva alocada na Central e projetada nos aplicativos; nunca
+  inferir ID/nome, usar tenant nulo ou ID negativo. Leituras somente de cadastros
+  opt-in incluem tenant atual e standard; gravacoes/FGs aplicam escopo no SQL,
+  sem consulta de autorizacao ou chamada extra. StandardKey e SystemRole sao
+  backend, padroes so mudam por migration. M000012 Clinica instala TemplateResumo
+  com PK int identity, tres exemplos no banco e FK Servico.TemplateResumoId;
+  converte os registros/referencias anteriores sem apagar historico. Consulta
+  nao persiste escolha; o ID confirmado fica no upload recuperavel e instrucoes
+  congeladas na saga existente. Operacao antiga de selecionar consulta retorna
+  410 e sai do catalogo. Sem lista de templates no codigo, novo executor/worker
+  ou infraestrutura. Corrigida tambem a leitura do adaptador existente no build
+  com umask 077. Documentacao: docs/operational/STANDARD_CONFIGURATION.md e
+  docs/operational/clinica/TEMPLATES_RESUMO.md. Desenvolvimento autorizado;
+  publicacao permanece interrompida ate nova ordem explicita.
 
 - Consolidacao diagnostica em 2026-12-11: a saga da Ajuda registra
   support.diagnostic.collect na Outbox dentro da transacao do worker padrao;

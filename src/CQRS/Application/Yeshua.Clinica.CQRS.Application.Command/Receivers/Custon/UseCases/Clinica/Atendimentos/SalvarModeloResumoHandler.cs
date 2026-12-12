@@ -1,4 +1,4 @@
-using Aplication.Interfaces.Services;
+﻿using Aplication.Interfaces.Services;
 using Clinica.Atendimentos;
 using Clinica.Modelos;
 using Command.UseCase;
@@ -22,7 +22,7 @@ public partial class SalvarModeloResumoHandler
         cancellationToken.ThrowIfCancellationRequested();
         if (command.Campos?.Any(f => f is null) == true)
             return Task.FromResult(ValidationError("Informe campos válidos para o template.", new SalvarModeloResumoOutputCommand()));
-        var request = new ModeloResumo(command.Id ?? "", command.Nome ?? "", command.OrientacaoGeral ?? "",
+        var request = new ModeloResumo(command.Id, command.Nome ?? "", command.OrientacaoGeral ?? "",
             (command.Campos ?? []).Select(f => new CampoResumo(f.Chave ?? "", f.Instrucao ?? "")).ToArray(), false, command.Ativo);
         try { request = ModelosResumo.Validar(request); }
         catch (ArgumentException e) { return Task.FromResult(ValidationError(e.Message, new SalvarModeloResumoOutputCommand())); }

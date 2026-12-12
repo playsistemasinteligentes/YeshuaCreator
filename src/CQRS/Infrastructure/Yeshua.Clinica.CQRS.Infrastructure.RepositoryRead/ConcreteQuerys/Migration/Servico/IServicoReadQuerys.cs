@@ -17,6 +17,7 @@ namespace IQuery.Read
         public QueryModel ServicoGrupoServicoIdQuery(Command.Patterns.Command.SearchFKCommand Command );
         public QueryModel ServicoTenantIDQuery(Command.Patterns.Command.SearchFKCommand Command );
         public QueryModel ServicoUserIdQuery(Command.Patterns.Command.SearchFKCommand Command );
+        public QueryModel ServicoTemplateResumoIdQuery(Command.Patterns.Command.SearchFKCommand Command );
         public QueryModel ExistsByIdQuery(int value );
         public QueryModel ExistsByGrupoServicoIdQuery(int value );
         public QueryModel ExistsByNomeQuery(string value );
@@ -27,7 +28,7 @@ namespace IQuery.Read
         public QueryModel ExistsByUserIdQuery(int value );
         public QueryModel ExistsByOperationalEntityIdQuery(string value );
         public QueryModel ExistsByModeloConsultaQuery(int value );
-        public QueryModel ExistsByModeloResumoIdQuery(string value );
+        public QueryModel ExistsByTemplateResumoIdQuery(int value );
         public QueryModel FirstByIdQuery(int value );
         public QueryModel FirstByGrupoServicoIdQuery(int value );
         public QueryModel FirstByNomeQuery(string value );
@@ -38,7 +39,7 @@ namespace IQuery.Read
         public QueryModel FirstByUserIdQuery(int value );
         public QueryModel FirstByOperationalEntityIdQuery(string value );
         public QueryModel FirstByModeloConsultaQuery(int value );
-        public QueryModel FirstByModeloResumoIdQuery(string value );
+        public QueryModel FirstByTemplateResumoIdQuery(int value );
     public QueryModel ServicoGeralQuery(Command.Read.ServicoGeralCommand Command );
     }
 }

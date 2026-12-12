@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Seed.Migration.Profissional;
 
-[SeedTestOrder(26)]
+[SeedTestOrder(27)]
 public partial class ProfissionalCrudApiSeedTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/Profissional/PostProfissional";

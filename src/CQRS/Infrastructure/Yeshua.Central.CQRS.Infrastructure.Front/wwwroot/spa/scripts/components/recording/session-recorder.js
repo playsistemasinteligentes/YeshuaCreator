@@ -139,6 +139,7 @@ export class SessionRecorder {
             const token = await this.startSession(options);
             if (this.disposed) throw new Error('A página de gravação foi fechada.');
             this.pending = { id: crypto.randomUUID(), actor: this.actor, sessionId: this.sessionId, token,
+                requestMetadata: options.requestMetadata ? structuredClone(options.requestMetadata) : undefined,
                 nextIndex: 0, acknowledged: 0, lastAckIndex: -1, final: false, elapsed: 0, created: new Date().toISOString() };
             await this.store.put(this.pending);
             this.failure = null; this.emergencyChunks = []; this.captureIndex = 0; this.elapsed = 0; this.sagaId = 0; this.backoff = this.retryBase; this.autoPaused = false;
@@ -198,7 +199,7 @@ export class SessionRecorder {
             const chunk = await this.store.next(item);
             if (!chunk) return;
             const final = item.final && chunk.index === item.finalIndex;
-            const result = await this.sendChunk(item.token, chunk.blob, chunk.index, final);
+            const result = await this.sendChunk(item.token, chunk.blob, chunk.index, final, item.requestMetadata);
             if (!result?.success) throw new Error('O servidor não confirmou o recebimento desta parte.');
             if (result.isFinalized) {
                 if (!item.final || !result.sagaId) throw new Error('O servidor não confirmou a conclusão deste áudio.');

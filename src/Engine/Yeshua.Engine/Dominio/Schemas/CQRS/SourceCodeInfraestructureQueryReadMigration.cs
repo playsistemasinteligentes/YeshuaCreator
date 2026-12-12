@@ -1,4 +1,4 @@
-using Dominio.Migration;
+﻿using Dominio.Migration;
 using Dominio.Schemas.CQRS.Abstraction;
 using Migration.Dominio;
 using Migration.Dominio.Schemas.CQRS;
@@ -309,7 +309,7 @@ namespace Dominio.Schemas.CQRS
                             foreach (var prefix in prefixoList)
                             {
                                 sb.AppendLine("");
-                                sb.AppendLine($"            whereClauses.Add(\"{prefix}.TenantID = @TenantID\");");
+                                sb.AppendLine($"            whereClauses.Add(\"{(query.Meta.SelectFields.Any(f => f.Prefix == prefix && f.Column?.Entity?.IsSharedConfiguration == true) ? StandardConfiguration.ReadScope(prefix + ".TenantID") : prefix + ".TenantID = @TenantID")}\");");
                                 sb.AppendLine($"            whereClauses.Add(\"{prefix}.Deleted = @Deleted\");");
                             }
                         }
@@ -322,7 +322,7 @@ namespace Dominio.Schemas.CQRS
                             foreach (var prefix in prefixoList)
                             {
                                 sb.AppendLine("");
-                                sb.AppendLine($"            if (!TakeOffTenantID) whereClauses.Add(\"{prefix}.TenantID = @TenantID\");");
+                                sb.AppendLine($"            if (!TakeOffTenantID) whereClauses.Add(\"{(query.Meta.SelectFields.Any(f => f.Prefix == prefix && f.Column?.Entity?.IsSharedConfiguration == true) ? StandardConfiguration.ReadScope(prefix + ".TenantID") : prefix + ".TenantID = @TenantID")}\");");
                                 sb.AppendLine($"            whereClauses.Add(\"{prefix}.Deleted = @Deleted\");");
                             }
                         }
@@ -406,7 +406,7 @@ namespace Dominio.Schemas.CQRS
                         foreach (var prefix in prefixoList)
                         {
                             sb.AppendLine("");
-                            sb.AppendLine($"            whereClauses.Add(\"{prefix}.TenantID = @TenantID\");");
+                            sb.AppendLine($"            whereClauses.Add(\"{(query.Meta.SelectFields.Any(f => f.Prefix == prefix && f.Column?.Entity?.IsSharedConfiguration == true) ? StandardConfiguration.ReadScope(prefix + ".TenantID") : prefix + ".TenantID = @TenantID")}\");");
                             sb.AppendLine($"            whereClauses.Add(\"{prefix}.Deleted = @Deleted\");");
                         }
                         // Monta WHERE final
@@ -488,12 +488,15 @@ namespace Dominio.Schemas.CQRS
                     throw new InvalidOperationException($"A coluna '{colunm.Entity?.EntityName}.{colunm.Name}' exige filtro, mas nao possui valor padrao para o WHERE.");
 
                 if (whereValue.StartsWith("#", StringComparison.Ordinal))
-                    sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK ? $"if (!TakeOff{colunm.Name}) " : "")} dict[\"{colunm.Name}\"] = {whereValue.Substring(1)};");
+                    sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK && !(sourceEntity ?? _entity).IsSharedConfiguration ? $"if (!TakeOff{colunm.Name}) " : "")} dict[\"{colunm.Name}\"] = {whereValue.Substring(1)};");
 
                 else
-                    sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK ? $"if (!TakeOff{colunm.Name}) " : "")} dict[\"{colunm.Name}\"] = {whereValue};");
+                    sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK && !(sourceEntity ?? _entity).IsSharedConfiguration ? $"if (!TakeOff{colunm.Name}) " : "")} dict[\"{colunm.Name}\"] = {whereValue};");
 
-                sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK ? $"if (!TakeOff{colunm.Name}) " : "")} whereClauses.Add($\"{sqlColumnName} = @{colunm.Name}\");");
+                var predicate = (sourceEntity ?? _entity).IsSharedConfiguration && colunm.Name == "TenantID"
+                    ? StandardConfiguration.ReadScope(sqlColumnName)
+                    : $"{sqlColumnName} = @{colunm.Name}";
+                sb.AppendLine($"{(colunm.WhereCanTakeOff && !suarchFK && !(sourceEntity ?? _entity).IsSharedConfiguration ? $"if (!TakeOff{colunm.Name}) " : "")} whereClauses.Add($\"{predicate}\");");
             }
             else
             {

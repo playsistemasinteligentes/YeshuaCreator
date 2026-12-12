@@ -128,7 +128,7 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine($"                 var context = DomainOperationContext.Create({domainOperation}, DomainEntryPoint.Crud, \"{action}{_entity.EntityName}\", _executionContext.TenantID, _executionContext.UserId, traceId: _executionContext.TraceId, receiverName: nameof({receiverName}), commandName: \"{commandName}\", rootOperationId: executionIdentity.RootOperationId, operationId: executionIdentity.OperationId, executionId: executionIdentity.ExecutionId, causationId: executionIdentity.CausationId);");
                 sb.AppendLine($"                 var {_entity.EntityName.ToLower()} = new {_entity.EntityName}Factory(_logger, _domainTrackingPolicy).Create({factoryCallArguments}, trackingMask: trackingMask);");
                 foreach (var column in _entity.AddColumns.Where(column =>
-                    column.IsValueDefault &&
+                    !column.IsBackEndField && column.IsValueDefault &&
                     string.Equals(column.ValueDefault, "#null", StringComparison.Ordinal)))
                 {
                     var value = column.Name is "RootOperationId" or "OperationId" or "ExecutionId" or "CausationId"

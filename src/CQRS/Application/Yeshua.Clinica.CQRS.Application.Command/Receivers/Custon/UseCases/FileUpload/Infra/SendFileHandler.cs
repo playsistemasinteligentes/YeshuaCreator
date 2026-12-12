@@ -1,4 +1,4 @@
-using Command.Interfaces.Patterns.FileStore;
+﻿using Command.Interfaces.Patterns.FileStore;
 using Command.Receivers.Custon.UseCases.FileUpload.Infra;
 using Command.UseCase;
 using Dominio.Patterns.Saga;
@@ -70,7 +70,7 @@ public partial class SendFileHandler
             }
             var saga = new PsychologySessionInsightSaga();
             saga.Start(sessionId.ToString(), "Sesoes");
-            var summaryConfiguration = _sessions.PrepararResumoConsulta(sessionId);
+            var summaryConfiguration = _sessions.PrepararResumoConsulta(sessionId, command.TemplateResumoId);
             // The unused summary step keeps the snapshot through transcription retries.
             // Once transcribed, the completed transcription step also keeps it for summary retries.
             saga.Steps.Single(s => s.Key == PsychologySessionInsightSaga.STEP_2).SetPayload(JsonSerializer.Serialize(new {

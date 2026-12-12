@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Smoke.Migration.RevisaoRegistroSessao;
 
-[SmokeTestOrder(29)]
+[SmokeTestOrder(30)]
 public partial class RevisaoRegistroSessaoCrudApiSmokeTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/RevisaoRegistroSessao/PostRevisaoRegistroSessao";

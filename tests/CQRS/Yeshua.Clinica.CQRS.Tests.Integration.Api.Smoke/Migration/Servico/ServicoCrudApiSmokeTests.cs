@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Smoke.Migration.Servico;
 
-[SmokeTestOrder(4)]
+[SmokeTestOrder(25)]
 public partial class ServicoCrudApiSmokeTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/Servico/PostServico";
@@ -82,7 +82,7 @@ public partial class ServicoCrudApiSmokeTests : ApiIntegrationTestBase
             ["Nome"] = ApiTestData.Text("Servico Nome", 80),
             ["Valor"] = 10.5m,
             ["ModeloConsulta"] = 1,
-            ["ModeloResumoId"] = ApiTestData.Text("Servico ModeloResumoId", 32),
+            ["TemplateResumoId"] = ApiSmokeTestContext.GetRequiredCreatedId("TemplateResumo", "TemplateResumoId"),
         };
     }
 
@@ -103,7 +103,7 @@ public partial class ServicoCrudApiSmokeTests : ApiIntegrationTestBase
         payload["Nome"] = ApiTestData.Text("Servico Nome Update", 80);
         payload["Valor"] = 20.5m;
         payload["ModeloConsulta"] = 1;
-        payload["ModeloResumoId"] = ApiTestData.Text("Servico ModeloResumoId Update", 32);
+        payload["TemplateResumoId"] = ApiSmokeTestContext.GetRequiredCreatedId("TemplateResumo", "TemplateResumoId");
         return payload;
     }
 

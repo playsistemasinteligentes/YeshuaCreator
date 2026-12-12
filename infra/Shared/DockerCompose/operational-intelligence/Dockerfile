@@ -67,8 +67,9 @@ RUN apt-get update \
 COPY infra/Clinica/DockerCompose/codex-executor/requirements.txt /opt/task-runtime-requirements.txt
 RUN python3 -m venv /opt/task-runtime \
     && /opt/task-runtime/bin/pip install --no-cache-dir -r /opt/task-runtime-requirements.txt
-COPY infra/Clinica/DockerCompose/codex-executor/ /opt/clinica-executor/
-RUN chmod +x /opt/clinica-executor/supervise.sh
+COPY --chmod=0755 infra/Clinica/DockerCompose/codex-executor/ /opt/clinica-executor/
+RUN find /opt/clinica-executor -type f -exec chmod 0644 {} + \
+    && chmod 0755 /opt/clinica-executor/supervise.sh
 
 RUN archive="tunnel-client-${TUNNEL_CLIENT_VERSION}-linux-$(dpkg --print-architecture).zip" \
     && release="https://github.com/openai/tunnel-client/releases/download/${TUNNEL_CLIENT_VERSION}" \
@@ -86,6 +87,7 @@ RUN useradd --create-home --shell /bin/bash agent \
     && chown -R agent:agent /workspace /app
 
 USER agent
+RUN PYTHONPATH=/opt/clinica-executor /opt/task-runtime/bin/python -c "from executor import TASKS; from pathlib import Path; [p.read_text() for p in Path('/opt/clinica-executor').rglob('*.py')]; assert TASKS"
 WORKDIR /app
 
 ENV HOME=/home/agent \

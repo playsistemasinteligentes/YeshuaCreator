@@ -1,10 +1,10 @@
-using Clinica.Modelos;
+﻿using Clinica.Modelos;
 
 namespace IRepository.Read;
 
 public partial interface ISesoesReadRepository
 {
     IReadOnlyList<ModeloResumo> ConsultarModelosResumo();
-    ModeloResumo ExigirModeloResumo(string id);
-    ConfiguracaoResumo PrepararResumoConsulta(int sessaoId);
+    ModeloResumo ExigirModeloResumo(int id);
+    ConfiguracaoResumo PrepararResumoConsulta(int sessaoId, int? templateResumoId = null);
 }

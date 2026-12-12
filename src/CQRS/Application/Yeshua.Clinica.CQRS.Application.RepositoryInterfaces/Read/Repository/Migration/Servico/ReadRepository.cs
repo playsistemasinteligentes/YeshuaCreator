@@ -25,6 +25,7 @@ namespace IRepository.Read
         public IEnumerable<ServicoGrupoServicoIdDTO> getServicoReadFKGrupoServicoId(object command );
         public IEnumerable<ServicoTenantIDDTO> getServicoReadFKTenantID(object command );
         public IEnumerable<ServicoUserIdDTO> getServicoReadFKUserId(object command );
+        public IEnumerable<ServicoTemplateResumoIdDTO> getServicoReadFKTemplateResumoId(object command );
         public bool ExistsById(int value );
         public bool ExistsByGrupoServicoId(int value );
         public bool ExistsByNome(string value );
@@ -35,7 +36,7 @@ namespace IRepository.Read
         public bool ExistsByUserId(int value );
         public bool ExistsByOperationalEntityId(string value );
         public bool ExistsByModeloConsulta(int value );
-        public bool ExistsByModeloResumoId(string value );
+        public bool ExistsByTemplateResumoId(int value );
         public ServicoDTO FirstById(int value );
         public ServicoDTO FirstByGrupoServicoId(int value );
         public ServicoDTO FirstByNome(string value );
@@ -46,7 +47,7 @@ namespace IRepository.Read
         public ServicoDTO FirstByUserId(int value );
         public ServicoDTO FirstByOperationalEntityId(string value );
         public ServicoDTO FirstByModeloConsulta(int value );
-        public ServicoDTO FirstByModeloResumoId(string value );
+        public ServicoDTO FirstByTemplateResumoId(int value );
         public IEnumerable<ServicoDTO> GetAllById(int value );
         public IEnumerable<ServicoDTO> GetAllByGrupoServicoId(int value );
         public IEnumerable<ServicoDTO> GetAllByNome(string value );
@@ -57,7 +58,7 @@ namespace IRepository.Read
         public IEnumerable<ServicoDTO> GetAllByUserId(int value );
         public IEnumerable<ServicoDTO> GetAllByOperationalEntityId(string value );
         public IEnumerable<ServicoDTO> GetAllByModeloConsulta(int value );
-        public IEnumerable<ServicoDTO> GetAllByModeloResumoId(string value );
+        public IEnumerable<ServicoDTO> GetAllByTemplateResumoId(int value );
         public DataPagination<ServicoStandardDTO> GetServicoGeral(ICommandRead command );
     }
 }

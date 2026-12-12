@@ -26,7 +26,7 @@ namespace IQuery.Write
         QueryModel UpdateUserId(int id, int value);
         QueryModel UpdateOperationalEntityId(int id, string value);
         QueryModel UpdateModeloConsulta(int id, int value);
-        QueryModel UpdateModeloResumoId(int id, string value);
+        QueryModel UpdateTemplateResumoId(int id, int value);
         public QueryModel DeleteServicoQuery(IServicoEntity Servico);
     }
 }

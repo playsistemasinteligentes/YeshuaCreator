@@ -147,6 +147,15 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Central.Central.Suporte.ListarMeusChamadosSuporte",
+      "path": "/yapi/Central/SuporteListarMeusChamadosSuporteUseCase",
+      "description": "Lista os chamados abertos pelo usuario autenticado no seu tenant, com paginacao e situacao da ultima coleta de evidencias. Nao recebe identidade do cliente nem devolve audio ou conteudo dos diagnosticos.",
+      "excludedFromAgents": false,
+      "grant": "application:Central",
+      "scope": "application:Central",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Central.Central.Suporte.PrepararChamadoSuporte",
       "path": "/yapi/Central/SuportePrepararChamadoSuporteUseCase",
       "description": "Central.Central.Suporte.PrepararChamadoSuporte",
