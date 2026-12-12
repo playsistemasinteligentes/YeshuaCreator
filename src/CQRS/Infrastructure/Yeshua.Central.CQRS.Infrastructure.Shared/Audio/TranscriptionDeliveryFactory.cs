@@ -26,9 +26,11 @@ public sealed class GroqTranscriptionOptions
 // This factory is consumed only at the Outbox delivery boundary, never by a saga.
 public sealed class TranscriptionDeliveryFactory(
     QueueOutboxDeliveryStrategy queue, OpenAITranscriptionDeliveryStrategy openAI,
-    GroqTranscriptionDeliveryStrategy groq, CentralTranscriptionOptions options) : IOutboxDeliveryFactory
+    GroqTranscriptionDeliveryStrategy groq, CentralTranscriptionOptions options,
+    Central.Diagnostics.SupportDiagnosticDeliveryStrategy diagnostics) : IOutboxDeliveryFactory
 {
-    public string SelectProvider(OutboxDeliveryRequest request) => request.Message.Type == "audio.transcribe"
+    public string SelectProvider(OutboxDeliveryRequest request) => request.Message.Type == "support.diagnostic.collect"
+        ? "SupportDiagnostics" : request.Message.Type == "audio.transcribe"
         ? options.Provider switch
         {
             TranscriptionDeliveryProvider.OpenAI => "OpenAI",
@@ -42,6 +44,7 @@ public sealed class TranscriptionDeliveryFactory(
         "Queue" => queue,
         "OpenAI" => openAI,
         "Groq" => groq,
+        "SupportDiagnostics" => diagnostics,
         _ => throw new OutboxDeliveryException("provider_invalid", "Destino de entrega invalido.", false)
     };
 }

@@ -25,7 +25,8 @@ public sealed class HelpSupportTests
             return new List<SupportTicketSummary> {
                 new() { ChamadoId = "one", Assunto = "Pendente", ColetaId = "capture", ColetaEstado = "Consolidating" },
                 new() { ChamadoId = "two", Assunto = "Pronto", ColetaId = "ready", ColetaCompletude = "Complete" },
-                new() { ChamadoId = "three", Assunto = "Texto" }
+                new() { ChamadoId = "three", Assunto = "Texto" },
+                new() { ChamadoId = "four", Assunto = "Falha na consolidação", ColetaId = "failed", ColetaEstado = "Failed" }
             };
         });
         var handler = new ListarMeusChamadosSuporteHandler(new Shered.Logger.Logger(), context, read);
@@ -36,6 +37,7 @@ public sealed class HelpSupportTests
         Assert.Equal("Em preparação", document.RootElement[0].GetProperty("evidenciasStatus").GetString());
         Assert.Equal("Concluídas", document.RootElement[1].GetProperty("evidenciasStatus").GetString());
         Assert.Equal("Sem coleta", document.RootElement[2].GetProperty("evidenciasStatus").GetString());
+        Assert.Equal("Não concluídas", document.RootElement[3].GetProperty("evidenciasStatus").GetString());
         Assert.False(document.RootElement[0].TryGetProperty("descricao", out _));
         Assert.False(document.RootElement[0].TryGetProperty("manifestoJson", out _));
     }

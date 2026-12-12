@@ -355,7 +355,6 @@ builder.Services.AddTransient<Command.Receivers.UseCase.PrepararChamadoSuporteHa
 builder.Services.AddTransient<Command.Receivers.UseCase.AbrirChamadoSuporteHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarChamadoSuporteHandler>();
-builder.Services.AddTransient<Command.Receivers.UseCase.ListarMeusChamadosSuporteHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarChamadoSuporteHandler>();
 
@@ -395,6 +394,8 @@ builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarColetasDiagnost
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarArtefatoDiagnosticoChamadoHandler>();
 
+builder.Services.AddTransient<Command.Receivers.UseCase.ListarMeusChamadosSuporteHandler>();
+
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.SendFileHandler>();
@@ -431,6 +432,11 @@ return new Command.Interfaces.Patterns.Queue.QueueTopology
                     QueueName = "audio.transcribe.outbox",
                     RoutingKey = "audio.transcribe"
                 },
+                new Command.Interfaces.Patterns.Queue.QueueBindingDefinition
+                {
+                    QueueName = "audio.transcribe.outbox",
+                    RoutingKey = "support.diagnostic.collect"
+                },
             }
         },
         new Command.Interfaces.Patterns.Queue.ExchangeDefinition
@@ -443,6 +449,11 @@ return new Command.Interfaces.Patterns.Queue.QueueTopology
                 {
                     QueueName = "central.audio.transcribed.inbox",
                     RoutingKey = "central.audio.transcribed"
+                },
+                new Command.Interfaces.Patterns.Queue.QueueBindingDefinition
+                {
+                    QueueName = "central.audio.transcribed.inbox",
+                    RoutingKey = "central.diagnostic.collected"
                 },
             }
         },

@@ -85,12 +85,14 @@ public class InboxListenerHandler : ReciverBase<InboxInputCommand, InboxOutputCo
     private static bool IsDeclaredRoute(string queue, string saga, string step) => (queue, saga, step) switch
     {
                 ("central.audio.transcribed.inbox", "TranscreverAudioSuporteSaga", "TranscreverAudioChamado") => true,
+        ("central.audio.transcribed.inbox", "ConsolidarEvidenciaDiagnosticaSaga", "ConsolidarEvidenciaChamado") => true,
 
         _ => false
     };
     private static bool IsDeclaredContract(string contract, string saga, string step) => (contract, saga, step) switch
     {
                 ("central.audio.transcribed", "TranscreverAudioSuporteSaga", "TranscreverAudioChamado") => true,
+        ("central.diagnostic.collected", "ConsolidarEvidenciaDiagnosticaSaga", "ConsolidarEvidenciaChamado") => true,
 
         _ => false
     };

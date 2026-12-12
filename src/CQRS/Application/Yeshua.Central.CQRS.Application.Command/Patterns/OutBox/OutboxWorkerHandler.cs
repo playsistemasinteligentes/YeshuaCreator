@@ -170,6 +170,7 @@ public class yOutBoxWorkerHandler : ReciverBase<yOutboxInputCommand, yOutboxOutp
     private static string ResultContract(string operation) => operation switch
     {
                 "audio.transcribe" => "central.audio.transcribed",
+        "support.diagnostic.collect" => "central.diagnostic.collected",
         _ => ""
     };
     private sealed class ClaimLostException : Exception { }

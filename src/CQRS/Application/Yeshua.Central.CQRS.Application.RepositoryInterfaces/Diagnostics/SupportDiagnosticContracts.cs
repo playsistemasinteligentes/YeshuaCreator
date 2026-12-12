@@ -83,6 +83,10 @@ public sealed record DiagnosticEvidenceSummary(int? LogCount, string[] TraceIds,
     public DiagnosticCorrelation[] TraceCorrelations { get; init; } = [];
 }
 public sealed record DiagnosticCoverage(string EventId, DiagnosticCorrelation? Expected, bool LogConfirmed, bool TraceConfirmed);
+// Only scoped identities/window cross the delivery boundary; no narration or raw logs.
+public sealed record DiagnosticCollectionRequest(string SessionId, string ChamadoId, string PolicyRevision,
+    int TenantId, int UserId, DateTimeOffset FromUtc, DateTimeOffset ToUtc);
+public sealed record DiagnosticCollectionResult(DiagnosticCollectionRequest Request, DiagnosticEvidenceSummary Summary);
 public sealed record DiagnosticStopReceipt(IReadOnlyList<string> PendingEventIds, bool CaptureGap);
 // Explicit structural metadata only: never DOM, field values, text or source pixels.
 public sealed record DiagnosticSnapshotField(string Name, string Classification, bool Visible, bool Enabled);
@@ -130,12 +134,19 @@ public interface ISupportDiagnosticProbe
         string tempoQuery, CancellationToken token);
 }
 
+public interface ISupportDiagnosticCollector
+{
+    Task<DiagnosticCollectionResult> CollectAsync(DiagnosticCollectionRequest request, CancellationToken token);
+}
+
 [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(SupportDiagnosticSession))]
 [JsonSerializable(typeof(List<DiagnosticTimelineEvent>))]
 [JsonSerializable(typeof(DiagnosticEvidenceBundle))]
 [JsonSerializable(typeof(DiagnosticScreenSnapshot))]
 [JsonSerializable(typeof(DiagnosticStopReceipt))]
+[JsonSerializable(typeof(DiagnosticCollectionRequest))]
+[JsonSerializable(typeof(DiagnosticCollectionResult))]
 [JsonSerializable(typeof(DiagnosticArtifactContent))]
 [JsonSerializable(typeof(IReadOnlyList<DiagnosticSessionReference>))]
 public partial class SupportDiagnosticJson : JsonSerializerContext { }

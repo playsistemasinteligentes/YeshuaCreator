@@ -138,7 +138,39 @@ Essa margem permite os dez segundos do tail sampling e os dois segundos de batch
 do Collector existente. Nao estende D2 nem altera polling. A consulta apos a
 drenagem mostra Consolidating enquanto a saga aguarda a ingestao.
 
-A consolidacao usa repositories e o runtime de saga existentes. Consulta Loki por
+A consolidação usa a saga e a Outbox/Inbox existentes da Central. O step
+`ConsolidarEvidenciaChamado` é uma espera declarada na DSL M000006:
+
+1. O worker da saga prepara a sessão e persiste `support.diagnostic.collect`
+   na mesma transação do step. Não abre outra transação nem consulta Loki/Tempo.
+2. A Outbox entrega pelo provedor local `SupportDiagnostics`, fixado no pedido
+   inclusive em recuperação/retry. O pedido contém somente identidades e janela;
+   a leitura da sessão termina antes da consulta externa, sem transação SQL aberta.
+3. O recibo `central.diagnostic.collected` entra pela Inbox existente, atomizado
+   com a confirmação da entrega. O worker padrão libera o step para aplicar
+   manifesto, estado `EvidenceReady` e conclusão da saga na mesma transação.
+
+A fábrica existente resolve a estratégia diagnóstica através do contrato
+`ISupportDiagnosticCollector`; a implementação permanece no workflow da aplicação.
+O vínculo sessão/chamado/revisão/tenant/ator/janela é conferido antes da consulta e
+novamente na aplicação. A Inbox conserva a deduplicação por pedido/step; uma falha
+de persistência desfaz pedido ou manifesto junto do respectivo estado da saga.
+Cancelamento do worker não vira recibo de sucesso. A indisponibilidade de telemetria
+continua produzindo lacunas explícitas e manifesto parcial/inconclusivo, conforme
+as regras existentes; falha terminal da entrega chega ao step como falha.
+
+Os nomes das duas filas existentes são preservados: `audio.transcribe.outbox` e
+`central.audio.transcribed.inbox`. A DSL acrescenta os contratos de diagnóstico às
+mesmas filas, sem outro consumidor, polling, processo ou container. Essa entrega
+local não publica o diagnóstico no executor de áudio; os nomes antigos permanecem
+por compatibilidade. Não há mudança na Engine, no UnitOfWork ou nas tabelas.
+
+Em `Meus chamados`, a falha terminal da saga da última coleta produz
+`Não concluídas`, mesmo quando o JSON antigo permanece `Preparing/Consolidating`.
+O chamado já aberto e seu protocolo continuam válidos. A correção não reprocessa
+automaticamente as coletas antigas que esgotaram tentativas.
+
+O parser existente consulta Loki por
 aplicativo, sessao, tenant, ator e periodo, no maximo 1.000 linhas. Tempo pesquisa
 ate vinte traces e consulta seus spans por ID, inclusive IDs observados no Front
 e em Loki que ainda nao apareceram no indice de busca. Cada resposta tem teto de
@@ -222,6 +254,26 @@ teste, ator/chamado e cenario de fila nao foi presumido.
 
 Testes e matriz vigentes: [retomada integral](evidencias/issue-89/continuation/VALIDATION.md).
 A matriz anterior permanece como historico, com sua declaracao de cobertura corrigida.
+
+## Validação da consolidação por Outbox em 11/12/2026
+
+Foram aprovados 58 testes de suporte, com três testes de infraestrutura ignorados
+por dependerem de destinos explícitos. A suíte nova percorre os handlers reais
+dos workers de Saga, Outbox, Inbox e aplicação, usando persistência simulada
+transacional que rejeita transações aninhadas. Cobre rollback do produtor e do
+manifesto, falha terminal/transitória, retorno repetido, cancelamento, isolamento
+de sessão/revisão/tenant/ator/janela e sessão já consolidada. A composição real
+resolve a estratégia e conserva os quatro workers e as duas filas existentes.
+A API Central compila; a borda de espera e os contratos foram regenerados pelo
+Studio em `--codegen-only`, sem SQL.
+
+A consulta de situação foi executada somente por leitura no banco Central:
+sete chamados do operador retornaram, quatro com saga falha; esses quatro deixam
+de ser apresentados como preparação pendente pela projeção corrigida.
+Isso valida a consulta real, não uma execução completa da coleta em produção.
+Nesta entrega não houve deploy, escrita no banco, migration, publicação no broker
+ou retomada de coletas falhas. O ciclo real com SQL/Loki/Tempo ficará para a
+publicação autorizada; os testes simulados não a substituem.
 
 ## Contratos de consulta de referencia
 

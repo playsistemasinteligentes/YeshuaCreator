@@ -17,17 +17,23 @@ public partial class ChamadoSuporteReadRepository
                 ORDER BY AbertoEmUtc DESC,Id DESC OFFSET @Offset ROWS FETCH NEXT @Size ROWS ONLY
             )
             SELECT t.Id AS ChamadoId,t.Assunto,t.Aplicativo,t.TituloTela,t.AbertoEmUtc,
-                d.Id AS ColetaId,JSON_VALUE(d.EstadoJson,'$.status') AS ColetaEstado,
+                d.Id AS ColetaId,CASE WHEN s.Status=3 THEN 'Failed'
+                    ELSE JSON_VALUE(d.EstadoJson,'$.status') END AS ColetaEstado,
                 JSON_VALUE(b.ManifestoJson,'$.completeness') AS ColetaCompletude
             FROM pagina t
             OUTER APPLY (SELECT TOP(1) Id,EstadoJson FROM SessaoDiagnosticaChamado
                 WHERE ChamadoId=t.Id AND TenantID=@TenantID AND UserId=@UserId AND Deleted=0
                 ORDER BY TRY_CONVERT(datetimeoffset,JSON_VALUE(EstadoJson,'$.startedAtUtc')) DESC,Id DESC) d
+            OUTER APPLY (SELECT TOP(1) Status FROM ySaga
+                WHERE EntityType='SessaoDiagnosticaChamado' AND EntityId=d.Id
+                    AND Type='ConsolidarEvidenciaDiagnosticaSaga' AND TenantID=@TenantID AND UserId=@UserId
+                    AND ProcessingScope=@Scope AND Deleted=0 ORDER BY Id DESC) s
             LEFT JOIN PacoteEvidenciaDiagnostica b ON b.Id=d.Id
                 AND b.TenantID=@TenantID AND b.UserId=@UserId AND b.Deleted=0
             ORDER BY t.AbertoEmUtc DESC,t.Id DESC;",
             new { TenantID = _executionContext.TenantID, UserId = _executionContext.UserId,
-                Offset = checked((pagina - 1) * tamanhoPagina), Size = tamanhoPagina }).ToArray();
+                Offset = checked((pagina - 1) * tamanhoPagina), Size = tamanhoPagina,
+                Scope = _executionContext.ProcessingScope }).ToArray();
 
     public SupportTicketData? BuscarDoUsuario(string id)
         => _unitOfWork.Query<SupportTicketData>(@"
