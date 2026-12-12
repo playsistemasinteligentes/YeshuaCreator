@@ -17,6 +17,11 @@ namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Smoke.Custon.Atendimentos;
 
 public class ModelosResumoTests
 {
+    [Fact] public void New_templates_are_active_by_default_but_explicit_deactivation_is_preserved()
+    {
+        Assert.True(JsonSerializer.Deserialize<SalvarModeloResumoInputCommand>("{}")!.Ativo);
+        Assert.False(JsonSerializer.Deserialize<SalvarModeloResumoInputCommand>("{\"Ativo\":false}")!.Ativo);
+    }
     [Fact] public void Three_examples_cover_distinct_destinations_and_simple_consultations_only_receive_their_fields()
     {
         Assert.Equal(3, ModelosResumo.Exemplos.Count);
