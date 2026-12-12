@@ -1,5 +1,16 @@
 # Contexto Do Projeto Yeshua
 
+- Consolidacao diagnostica em 2026-12-11: a saga da Ajuda registra
+  support.diagnostic.collect na Outbox dentro da transacao do worker padrao;
+  SupportDiagnostics consulta Loki/Tempo fora da transacao e retorna pela Inbox
+  existente, que libera a aplicacao atomica do manifesto/estado/step.
+  Reutiliza as filas e workers da Central, com contratos declarados em M000006;
+  nao altera Engine/UnitOfWork nem cria worker, tabela ou infraestrutura.
+  O pedido fixa provedor, sessao, revisao, tenant, ator e janela. Retornos repetidos
+  ou fora desse vinculo nao regravam o manifesto. Meus chamados considera a falha
+  terminal da saga, sem mostrar Em preparacao indefinidamente. Coletas antigas
+  falhas nao sao retomadas automaticamente. Deploy exige ordem explicita.
+
 - Ajuda em 2026-12-11: manter um unico controle Finalizar reproducao, sem novo
   botao de pausa. Finalizar abre o rascunho e remove o indicador do cabecalho;
   somente audio/transcricao bloqueiam a revisao/envio, nao a consolidacao das

@@ -48,11 +48,11 @@ public sealed class SupportDiagnosticTests
         Assert.Equal("Draining", stopped.Status); Assert.Equal(f.Clock.Now.AddSeconds(30), stopped.DrainUntilUtc);
         Assert.Equal(stopped.DrainUntilUtc!.Value.AddSeconds(15).UtcDateTime,f.ScheduledAt);
         f.Workflow.Stop(f.Id, 2, 7); Assert.Equal(1, f.Rescheduled); Assert.Equal(1, f.Scheduled);
-        await Assert.ThrowsAsync<ArgumentException>(() => f.Workflow.ConsolidateAsync(f.Id, 2, 7, default));
+        await Assert.ThrowsAsync<ArgumentException>(() => f.ConsolidateAsync(f.Id, 2, 7, default));
         f.Clock.Now += TimeSpan.FromSeconds(31);
         Assert.Equal("Consolidating",f.Workflow.Read(f.Id,2,7).Status);
-        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
-        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.ConsolidateAsync(f.Id, 2, 7, default);
         Assert.Equal("EvidenceReady", f.Workflow.Read(f.Id, 2, 7).Status);
         Assert.Equal(1, f.Store.BundleWrites); Assert.Equal(0, f.Ticket.Status);
     }
@@ -128,7 +128,7 @@ public sealed class SupportDiagnosticTests
         f.Append([admitted,f.Event() with { Kind = "Http", Action = "Request", Status = 200, PolicyApplied = true, TraceId = new string('a',32), RootOperationId = "root", OperationId = "operation", ExecutionId = "execution", RequestEventId=admitted.Id },
             f.Event() with { Kind = "Visual", Action = "Result", Visible = false }]);
         f.Workflow.Stop(f.Id, 2, 7,"{\"pendingEventIds\":[],\"captureGap\":false}"); f.Clock.Now += TimeSpan.FromSeconds(31);
-        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.ConsolidateAsync(f.Id, 2, 7, default);
         var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
         Assert.Equal("Complete", bundle.Completeness);
         Assert.Contains("Data.DiagnosticSessionId", bundle.LokiQuery);
@@ -143,7 +143,7 @@ public sealed class SupportDiagnosticTests
     {
         var f = new Fixture(); f.Start(); await f.Ready(); f.Append([f.Event()]);
         f.Probe.FailSummary = true; f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(31);
-        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.ConsolidateAsync(f.Id, 2, 7, default);
         var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
         Assert.Equal("Partial", bundle.Completeness); Assert.NotEmpty(bundle.Gaps); Assert.Equal(0, f.Ticket.Status);
     }
@@ -197,7 +197,7 @@ public sealed class SupportDiagnosticTests
         f.Ticket.Status = 1; f.Ticket.UploadId = 3; f.Ticket.StepStatus = 5;
         f.Ticket.Descricao = "SECRET_REVIEWED_REPORT"; f.Ticket.TranscriptPayload = "SECRET_TRANSCRIPT";
         f.Workflow.Stop(f.Id, 2, 7); f.Clock.Now += TimeSpan.FromSeconds(31);
-        await f.Workflow.ConsolidateAsync(f.Id, 2, 7, default);
+        await f.ConsolidateAsync(f.Id, 2, 7, default);
         var bundle = f.Store.LoadBundle(f.Id, 2, 7)!;
         Assert.Equal(f.TicketId, bundle.Narration!.ChamadoId); Assert.Equal(3, bundle.Narration.UploadId);
         Assert.Equal("NotInspected", bundle.Narration.Integrity); Assert.Null(bundle.Narration.SizeBytes);
@@ -217,7 +217,7 @@ public sealed class SupportDiagnosticTests
             RootOperationId = failure == "wrong-root" ? "another-root" : "root" }]);
         if (failure == "no-log") f.Probe.Summary = new(3,[new string('a',32)],[]) { TraceCorrelations = [new(new string('a',32),"root","operation","execution")] };
         f.Workflow.Stop(f.Id,2,7); f.Clock.Now += TimeSpan.FromSeconds(31);
-        await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        await f.ConsolidateAsync(f.Id,2,7,default);
         var bundle = f.Store.LoadBundle(f.Id,2,7)!;
         Assert.Equal("Partial",bundle.Completeness); Assert.Equal(2,bundle.Coverage.Length);
         Assert.Contains(bundle.Coverage,c => !c.LogConfirmed || !c.TraceConfirmed);
@@ -228,7 +228,7 @@ public sealed class SupportDiagnosticTests
     public async Task Narration_reviewed_after_consolidation_is_refreshed_without_copying_content_or_requerying_telemetry()
     {
         var f = new Fixture(); f.Start(); await f.Ready(); f.Workflow.Stop(f.Id,2,7);
-        f.Clock.Now += TimeSpan.FromSeconds(31); await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        f.Clock.Now += TimeSpan.FromSeconds(31); await f.ConsolidateAsync(f.Id,2,7,default);
         Assert.Null(f.Store.LoadBundle(f.Id,2,7)!.Narration);
         f.Ticket.Status=1; f.Ticket.UploadId=3; f.Ticket.StepStatus=5; f.Ticket.Descricao="SECRET_REVISED";
         f.Probe.FailSummary=true; await f.Workflow.CheckAsync(f.Id,2,7,default);
@@ -270,7 +270,7 @@ public sealed class SupportDiagnosticTests
         var visual=f.Event() with { Kind="Visual",Action="Result",Visible=false,CausationEventId=action.Id };
         f.Append([action,f.Event() with { Kind="Http",Action="Request",Status=200,CausationEventId=action.Id },visual]);
         var snapshot=new DiagnosticScreenSnapshot(Guid.NewGuid().ToString("N"),f.Clock.Now,"Central","Sessoes","Form",false,[],visual.Id);
-        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.ConsolidateAsync(f.Id,2,7,default);
         f.Workflow.Enrich(f.Id,2,7,JsonSerializer.Serialize(snapshot,SupportDiagnosticJson.Default.DiagnosticScreenSnapshot),true);
         var bundle=f.Store.LoadBundle(f.Id,2,7)!;
         Assert.Single(bundle.Snapshots);Assert.Single(bundle.Artifacts);
@@ -286,7 +286,7 @@ public sealed class SupportDiagnosticTests
         f.Append([f.Event() with {Kind="Http",Action="Request",Status=200,PolicyApplied=true,TraceId=correlation.TraceId,
             RootOperationId=correlation.RootOperationId,OperationId=correlation.OperationId,ExecutionId=correlation.ExecutionId}]);
         f.Probe.Summary=new(3,[correlation.TraceId],[]) { LogCorrelations=[correlation,correlation with {ExecutionId="async-execution"}],TraceCorrelations=[correlation] };
-        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.ConsolidateAsync(f.Id,2,7,default);
         var bundle=f.Store.LoadBundle(f.Id,2,7)!;Assert.Equal("Partial",bundle.Completeness);
         Assert.Contains(bundle.Gaps,g=>g.Contains("async-execution"));
         f.Store.SaveBundle(f.Workflow.Read(f.Id,2,7),bundle with { ContractVersion=1,Completeness="Complete",Gaps=[] });
@@ -308,7 +308,7 @@ public sealed class SupportDiagnosticTests
     {
         var f=new Fixture();f.Start();await f.Ready();
         var admitted=f.Event() with {Kind="HttpStarted",Action="Request"};f.Append([admitted]);
-        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        f.Workflow.Stop(f.Id,2,7);f.Clock.Now+=TimeSpan.FromSeconds(31);await f.ConsolidateAsync(f.Id,2,7,default);
         var bundle=f.Store.LoadBundle(f.Id,2,7)!;Assert.Equal("Partial",bundle.Completeness);
         Assert.Contains(bundle.Gaps,g=>g.Contains(admitted.Id) && g.Contains("sem termino"));
     }
@@ -347,7 +347,7 @@ public sealed class SupportDiagnosticTests
         f.Append([f.Event()]);
         var receipt=new DiagnosticStopReceipt([missing],true);
         f.Workflow.Stop(f.Id,2,7,JsonSerializer.Serialize(receipt,SupportDiagnosticJson.Default.DiagnosticStopReceipt));
-        f.Clock.Now+=TimeSpan.FromSeconds(31);await f.Workflow.ConsolidateAsync(f.Id,2,7,default);
+        f.Clock.Now+=TimeSpan.FromSeconds(31);await f.ConsolidateAsync(f.Id,2,7,default);
         var bundle=f.Store.LoadBundle(f.Id,2,7)!;Assert.Equal("Partial",bundle.Completeness);
         Assert.Contains(bundle.Gaps,g=>g.Contains("declarados no encerramento"));Assert.Contains(bundle.Gaps,g=>g.Contains("perda de captura no encerramento"));
     }
@@ -360,10 +360,11 @@ public sealed class SupportDiagnosticTests
         public readonly SupportDiagnosticWorkflow Workflow;
         public int Scheduled, Rescheduled; public DateTime ScheduledAt;
         private readonly object sync = new(); private bool transaction;
+        private readonly IUnitOfWork work;
         public Fixture()
         {
             Ticket.Id = TicketId;
-            var work = Fake<IUnitOfWork>((name, _) => { if (name == "BeginTran") { Monitor.Enter(sync); transaction = true; }
+            work = Fake<IUnitOfWork>((name, _) => { if (name == "BeginTran") { Monitor.Enter(sync); if (transaction) { Monitor.Exit(sync); throw new InvalidOperationException("Nested transaction."); } transaction = true; }
                 if (name is "Commit" or "Rollback") { transaction = false; Monitor.Exit(sync); } return null; });
             var read = Fake<IChamadoSuporteReadRepository>((_, args) => (string)args![0]! == TicketId ? Ticket : null);
             var write = Fake<IySagaWriteRepository>((name, args) => {
@@ -372,6 +373,18 @@ public sealed class SupportDiagnosticTests
             var sagaRead = Fake<IySagaReadRepository>((_, _) => Scheduled == 0 ? null : new ySagaDTO { id = 1 });
             Probe.AssertOutsideTransaction = () => Assert.False(transaction);
             Workflow = new(Store, read, work, Probe, write, sagaRead, Clock);
+        }
+        public async Task ConsolidateAsync(string id, int tenant, int user, CancellationToken token)
+        {
+            DiagnosticCollectionRequest? request;
+            work.BeginTran();
+            try { request = Workflow.PrepareCollectionWithinTransaction(id, tenant, user); work.Commit(); }
+            catch { work.Rollback(); throw; }
+            if (request is null) return;
+            var result = await Workflow.CollectAsync(request, token);
+            work.BeginTran();
+            try { Workflow.ApplyCollectionWithinTransaction(result, id, tenant, user); work.Commit(); }
+            catch { work.Rollback(); throw; }
         }
         public SupportDiagnosticSession Start() => Workflow.Start(Id, TicketId, 2, 7);
         public async Task Ready() { await Workflow.CheckAsync(Id, 2, 7, default); Workflow.Record(Id, 2, 7); }

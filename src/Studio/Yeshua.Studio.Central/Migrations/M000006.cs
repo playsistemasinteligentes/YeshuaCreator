@@ -34,7 +34,12 @@ public sealed class M000006 : MigrationBase
             "RegistrarEventosDiagnosticoChamado", "EncerrarDiagnosticoChamado" })
             commands.AddCommand(name, new DiagnosticoChamadoInput(), new DiagnosticoChamadoOutput()).Authorization(Authorization.User);
         commands.AddCommand("ExecutarDiagnosticoChamado", new ExecucaoDiagnosticoChamadoInput(), new DiagnosticoChamadoOutput()).Internal();
-        commands.AddSaga("ConsolidarEvidenciaDiagnostica").AddStepGroup("evidencia").AddStep("consolidarEvidenciaChamado");
+        // Reuse the Central's existing Outbox/Inbox queues and workers. The local
+        // diagnostic delivery strategy handles this operation without broker I/O.
+        commands.AddSaga("ConsolidarEvidenciaDiagnostica").AddStepGroup("evidencia")
+            .AddStepWait("consolidarEvidenciaChamado")
+                .AddOutBoxPollingWorker("ai.tasks", ExchangeType.topic, "audio.transcribe.outbox", "support.diagnostic.collect")
+                .AddInboxListenerWorker("ai.results", ExchangeType.topic, "central.audio.transcribed.inbox", "central.diagnostic.collected");
     }
 }
 

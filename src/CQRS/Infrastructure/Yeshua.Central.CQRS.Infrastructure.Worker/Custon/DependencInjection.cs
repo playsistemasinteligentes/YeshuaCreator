@@ -12,6 +12,9 @@ public static class CustonDependenceInjection
     {
         builder.Services.AddScoped<RepositoryInterfaces.Diagnostics.ISupportDiagnosticStore, Central.Repository.Diagnostics.SupportDiagnosticStore>();
         builder.Services.AddScoped<Command.Diagnostics.SupportDiagnosticWorkflow>();
+        builder.Services.AddScoped<RepositoryInterfaces.Diagnostics.ISupportDiagnosticCollector>(sp =>
+            sp.GetRequiredService<Command.Diagnostics.SupportDiagnosticWorkflow>());
+        builder.Services.AddScoped<Central.Diagnostics.SupportDiagnosticDeliveryStrategy>();
         builder.Services.AddSingleton<Central.BusinessMcp.TrustedBusinessCatalog>(_ => Central.BusinessMcp.PublishedBusinessCatalog.Load());
         builder.Services.AddSingleton<RepositoryInterfaces.Diagnostics.ISupportDiagnosticProbe, Central.Diagnostics.SupportDiagnosticProbe>();
         builder.Services.AddScoped<RepositoryInterfaces.Security.Central.IDatacenterAccessReadRepository, Central.Repository.Security.DatacenterAccessReadRepository>();
