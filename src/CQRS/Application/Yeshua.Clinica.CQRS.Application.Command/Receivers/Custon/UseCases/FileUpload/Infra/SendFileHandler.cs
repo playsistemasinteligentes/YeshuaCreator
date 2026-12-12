@@ -8,6 +8,7 @@ using IRepository.Write;
 using RepositoryInterfaces.Patterns.Command;
 using RepositoryInterfaces.Patterns.UnitOfWork;
 using System.Text.Json;
+using Clinica.Modelos;
 
 namespace Command.Receivers.UseCase;
 
@@ -69,6 +70,12 @@ public partial class SendFileHandler
             }
             var saga = new PsychologySessionInsightSaga();
             saga.Start(sessionId.ToString(), "Sesoes");
+            var summaryConfiguration = _sessions.PrepararResumoConsulta(sessionId);
+            // The unused summary step keeps the snapshot through transcription retries.
+            // Once transcribed, the completed transcription step also keeps it for summary retries.
+            saga.Steps.Single(s => s.Key == PsychologySessionInsightSaga.STEP_2).SetPayload(JsonSerializer.Serialize(new {
+                summaryConfiguration = JsonSerializer.SerializeToElement(summaryConfiguration, ModelosResumoJson.Default.ConfiguracaoResumo)
+            }));
             // Explicit, persisted upload-to-processing association and idempotency key.
             saga.SetCorrelationId(upload.operationalentityid);
             saga.GetCurrent()!.SetPayload(JsonSerializer.Serialize(new { uploadId = upload.id }));
@@ -81,6 +88,16 @@ public partial class SendFileHandler
             _work.Commit();
             return Success("Audio pronto para processamento.", new SendFileOutputCommand
             { Success = true, ChunkIndex = command.ChunkIndex, IsFinalized = true, SagaId = saga.Id, SagaCorrelationId = saga.CorrelationId.ToString("D") });
+        }
+        catch (global::Clinica.Atendimentos.AtendimentoException e)
+        {
+            _work.Rollback();
+            return new State<SendFileOutputCommand>(e.Status, e.Message, new());
+        }
+        catch (ArgumentException e)
+        {
+            _work.Rollback();
+            return ValidationError(e.Message, new SendFileOutputCommand());
         }
         catch
         {

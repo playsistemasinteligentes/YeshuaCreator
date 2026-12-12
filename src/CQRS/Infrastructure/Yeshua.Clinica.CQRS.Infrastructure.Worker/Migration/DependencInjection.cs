@@ -250,6 +250,9 @@ builder.Services.AddTransient<IRepository.Read.IyUsageRightReadRepository, Read.
 builder.Services.AddTransient<IRepository.Write.IyUsageConsumptionWriteRepository, Input.Repository.yUsageConsumption.yUsageConsumptionWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyUsageConsumptionReadRepository, Read.Repository.yUsageConsumptionReadRepository>();
 
+builder.Services.AddTransient<IRepository.Write.IModeloResumoWriteRepository, Input.Repository.ModeloResumo.ModeloResumoWriteRepository>();
+builder.Services.AddTransient<IRepository.Read.IModeloResumoReadRepository, Read.Repository.ModeloResumoReadRepository>();
+
 builder.Services.AddTransient<IRepository.Write.IyFileUploadWriteRepository, Input.Repository.yFileUpload.yFileUploadWriteRepository>();
 builder.Services.AddTransient<IRepository.Read.IyFileUploadReadRepository, Read.Repository.yFileUploadReadRepository>();
 builder.Services.AddTransient<IQuery.Read.IyFileUploadQueryRead, Query.Read.yFileUploadQueryRead>();
@@ -537,6 +540,14 @@ builder.Services.AddTransient<Command.Receivers.UseCase.ConfirmarRecorrenciaCons
 builder.Services.AddTransient<Command.Receivers.UseCase.ExecutarRecorrenciaConsultasHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ProcessUsageRightsHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.PersistirModeloResumoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarModelosResumoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.SalvarModeloResumoHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.SelecionarModeloResumoConsultaHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 

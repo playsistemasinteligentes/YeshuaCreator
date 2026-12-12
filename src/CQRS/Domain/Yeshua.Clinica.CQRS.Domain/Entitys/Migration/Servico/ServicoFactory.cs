@@ -28,15 +28,15 @@
                                     {
                                         _logger = logger;
                                         _trackingPolicy = trackingPolicy;
-                                    } public IServicoEntity Create(int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta )
+                                    } public IServicoEntity Create(int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta, string? modeloresumoid )
                             {
-                                return Create(null, id, gruposervicoid, nome, valor, modeloconsulta);
+                                return Create(null, id, gruposervicoid, nome, valor, modeloconsulta, modeloresumoid);
                             }
 
                             public IServicoEntity Create(
-                                Dominio.Patterns.Domain.DomainOperationContext? context, int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta, ulong? trackingMask = null )
+                                Dominio.Patterns.Domain.DomainOperationContext? context, int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta, string? modeloresumoid, ulong? trackingMask = null )
                             {
-                            var entity = new ServicoEntity(id, gruposervicoid, nome, valor, modeloconsulta );
+                            var entity = new ServicoEntity(id, gruposervicoid, nome, valor, modeloconsulta, modeloresumoid );
 
 
                             var effectiveTrackingMask = trackingMask ??

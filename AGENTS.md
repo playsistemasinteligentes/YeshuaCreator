@@ -1,5 +1,15 @@
 # Contexto Do Projeto Yeshua
 
+- Templates de resumo Clinica em 2026-12-11: tres exemplos do sistema e biblioteca
+  por tenant, com padrao no Servico e substituicao/heranca na consulta. M000011
+  declara ModeloResumo interna e referencias opcionais. Finalizar upload congela
+  instrucoes, destinos e limites na saga existente; a transcricao concluida mantem
+  esse snapshot para retentativas de resumo. Contrato v2 no mesmo executor/fila,
+  v1 preservado para sagas antigas. Resumo so acrescentado apos revisao humana;
+  modelo simplificado recebe apenas seus campos. Sem mudanca da Engine ou nova
+  infraestrutura. Runbook: docs/operational/clinica/TEMPLATES_RESUMO.md. Deploy
+  exige ordem explicita e inclui executor Shared, Clinica e Front da Central.
+
 - Consolidacao diagnostica em 2026-12-11: a saga da Ajuda registra
   support.diagnostic.collect na Outbox dentro da transacao do worker padrao;
   SupportDiagnostics consulta Loki/Tempo fora da transacao e retorna pela Inbox

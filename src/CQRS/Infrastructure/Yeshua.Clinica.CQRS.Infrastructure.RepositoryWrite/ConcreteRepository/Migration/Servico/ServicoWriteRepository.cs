@@ -96,6 +96,11 @@ namespace Input.Repository.Servico
             var query = _query.UpdateModeloConsulta(id, value);
              _UnitOfWork.Execute(query.Query, query.Parameters);
         }
+        public void UpdateModeloResumoId(int id, string value)
+        {
+            var query = _query.UpdateModeloResumoId(id, value);
+             _UnitOfWork.Execute(query.Query, query.Parameters);
+        }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeInfraestructureWriteConcreteRepositoryMigration

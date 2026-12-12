@@ -114,6 +114,7 @@ namespace Yeshua.Studio.AppClinicas.Domain.Entities
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
         public int? ModeloConsulta { get; set; }
+        public string? ModeloResumoId { get; set; }
 
         public static MyApp.QueryBuilder.Query<Servico> Query() => new MyApp.QueryBuilder.Query<Servico>();
     }
@@ -216,6 +217,7 @@ namespace Yeshua.Studio.AppClinicas.Domain.Entities
         public int? ModeloConsulta { get; set; }
         public int? VersaoModeloConsulta { get; set; }
         public string? RecorrenciaId { get; set; }
+        public string? ModeloResumoId { get; set; }
 
         public static MyApp.QueryBuilder.Query<Sesoes> Query() => new MyApp.QueryBuilder.Query<Sesoes>();
     }
@@ -335,6 +337,23 @@ namespace Yeshua.Studio.AppClinicas.Domain.Entities
         public string OperationalEntityId { get; set; }
 
         public static MyApp.QueryBuilder.Query<yUsageConsumption> Query() => new MyApp.QueryBuilder.Query<yUsageConsumption>();
+    }
+
+    public class ModeloResumo
+    {
+        public string? Id { get; set; }
+        public string Nome { get; set; }
+        public string ConfiguracaoJson { get; set; }
+        public bool Ativo { get; set; }
+        public int? TenantID { get; set; }
+        public yTenant yTenant { get; set; }
+        public bool? Deleted { get; set; }
+        public DateTime? Changed { get; set; }
+        public int? UserId { get; set; }
+        public yUser yUser { get; set; }
+        public string OperationalEntityId { get; set; }
+
+        public static MyApp.QueryBuilder.Query<ModeloResumo> Query() => new MyApp.QueryBuilder.Query<ModeloResumo>();
     }
 
     public class yFileUpload

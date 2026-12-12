@@ -64,6 +64,9 @@ public partial record RegistroAtendimentoInfo : ICommand
     public string ServicoNome { get; set; } = string.Empty;
     public int ModeloConsulta { get; set; }
     public int VersaoModeloConsulta { get; set; }
+    public string ModeloResumoId { get; set; } = string.Empty;
+    public string ModeloResumoPadraoId { get; set; } = string.Empty;
+    public string ModeloResumoEfetivoId { get; set; } = string.Empty;
 }
 
 public partial record AudioAtendimentoInfo : ICommand
@@ -76,6 +79,16 @@ public partial record AudioAtendimentoInfo : ICommand
     public string QueixaPrincipal { get; set; } = string.Empty;
     public string RegistroDocumental { get; set; } = string.Empty;
     public int StepFalhouId { get; set; }
+    public string ModeloResumoId { get; set; } = string.Empty;
+    public string ModeloResumoNome { get; set; } = string.Empty;
+    public List<SugestaoCampoResumoInfo> CamposResumo { get; set; } = default!;
+}
+
+public partial record SugestaoCampoResumoInfo : ICommand
+{
+    public string Chave { get; set; } = string.Empty;
+    public string Titulo { get; set; } = string.Empty;
+    public string Texto { get; set; } = string.Empty;
 }
 
 public partial record ServicoAgendamentoInfo : ICommand
@@ -148,6 +161,29 @@ public partial record ConfirmacaoRecorrenciaInput : ICommand
     public string PlanoId { get; set; } = string.Empty;
     public bool Revisado { get; set; }
     public List<EscolhaRecorrenciaInfo> Ocorrencias { get; set; } = default!;
+}
+
+public partial record CampoResumoModeloInfo : ICommand
+{
+    public string Chave { get; set; } = string.Empty;
+    public string Instrucao { get; set; } = string.Empty;
+}
+
+public partial record ModeloResumoInfo : ICommand
+{
+    public string Id { get; set; } = string.Empty;
+    public string Nome { get; set; } = string.Empty;
+    public string OrientacaoGeral { get; set; } = string.Empty;
+    public List<CampoResumoModeloInfo> Campos { get; set; } = default!;
+    public bool Sistema { get; set; }
+    public bool Ativo { get; set; }
+}
+
+public partial record CampoResumoDisponivelInfo : ICommand
+{
+    public string Chave { get; set; } = string.Empty;
+    public string Titulo { get; set; } = string.Empty;
+    public int MaximoCaracteres { get; set; }
 }
 
 }

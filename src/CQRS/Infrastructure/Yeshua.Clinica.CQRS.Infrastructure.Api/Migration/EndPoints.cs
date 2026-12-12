@@ -260,6 +260,7 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "UserId", title = "User ID", classification = "Internal" },
                     new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
                     new { name = "ModeloConsulta", title = "Modelo da consulta", classification = "Internal" },
+                    new { name = "ModeloResumoId", title = "Template padrão do resumo", classification = "Internal" },
                 }
             },
             new
@@ -311,6 +312,7 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "ModeloConsulta", title = "Modelo da consulta", classification = "Internal" },
                     new { name = "VersaoModeloConsulta", title = "Versão do modelo", classification = "Internal" },
                     new { name = "RecorrenciaId", title = "Série de consultas", classification = "Internal" },
+                    new { name = "ModeloResumoId", title = "Template do resumo", classification = "Internal" },
                 }
             },
             new
@@ -4156,6 +4158,7 @@ app.MapGet("/yapi/getMetaDataServico", (HttpContext context) =>
             new { id = "nome", label = "Nome do Serviço", type = "string", required = true, editable = true, maxLength = 150, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
             new { id = "valor", label = "Valor do Serviço", type = "Decimal", required = true, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
             new { id = "modeloconsulta", label = "Modelo da consulta", type = "enum", required = false, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[]{ new { value = 1, display = "Psicologia completa" }, new { value = 2, display = "Registro simplificado" },}, },
+            new { id = "modeloresumoid", label = "Template padrão do resumo", type = "string", required = false, editable = true, maxLength = 32, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
         },
         relationTabs = Array.Empty<object>(),
         customTabs = Array.Empty<object>(),
@@ -5966,7 +5969,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.ConsultarAtendimentos")
+.WithDescription("Consulta a agenda e os atendimentos do profissional vinculado ao usu\u00E1rio e tenant autenticados. Informe Data e, opcionalmente, SessaoId. N\u00E3o altera registros cl\u00EDnicos.")
+.Produces<Command.UseCase.ConsultarAtendimentosOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosAgendarAtendimentoUseCase", async ([FromServices] Command.Receivers.UseCase.AgendarAtendimentoHandler receiver, [FromBody] Command.UseCase.AgendarAtendimentoInputCommand command) =>
@@ -5987,7 +5993,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.AgendarAtendimento")
+.WithDescription("")
+.Produces<Command.UseCase.AgendarAtendimentoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosIniciarAtendimentoUseCase", async ([FromServices] Command.Receivers.UseCase.IniciarAtendimentoHandler receiver, [FromBody] Command.UseCase.IniciarAtendimentoInputCommand command) =>
@@ -6008,7 +6017,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.IniciarAtendimento")
+.WithDescription("")
+.Produces<Command.UseCase.IniciarAtendimentoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosEncerrarAtendimentoUseCase", async ([FromServices] Command.Receivers.UseCase.EncerrarAtendimentoHandler receiver, [FromBody] Command.UseCase.EncerrarAtendimentoInputCommand command) =>
@@ -6029,7 +6041,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.EncerrarAtendimento")
+.WithDescription("")
+.Produces<Command.UseCase.EncerrarAtendimentoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosCancelarAtendimentoUseCase", async ([FromServices] Command.Receivers.UseCase.CancelarAtendimentoHandler receiver, [FromBody] Command.UseCase.CancelarAtendimentoInputCommand command) =>
@@ -6050,7 +6065,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.CancelarAtendimento")
+.WithDescription("")
+.Produces<Command.UseCase.CancelarAtendimentoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosRegistrarFaltaUseCase", async ([FromServices] Command.Receivers.UseCase.RegistrarFaltaHandler receiver, [FromBody] Command.UseCase.RegistrarFaltaInputCommand command) =>
@@ -6071,7 +6089,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.RegistrarFalta")
+.WithDescription("")
+.Produces<Command.UseCase.RegistrarFaltaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosSalvarRegistroUseCase", async ([FromServices] Command.Receivers.UseCase.SalvarRegistroHandler receiver, [FromBody] Command.UseCase.SalvarRegistroInputCommand command) =>
@@ -6092,7 +6113,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.SalvarRegistro")
+.WithDescription("")
+.Produces<Command.UseCase.SalvarRegistroOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosFinalizarRegistroUseCase", async ([FromServices] Command.Receivers.UseCase.FinalizarRegistroHandler receiver, [FromBody] Command.UseCase.FinalizarRegistroInputCommand command) =>
@@ -6113,7 +6137,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.FinalizarRegistro")
+.WithDescription("")
+.Produces<Command.UseCase.FinalizarRegistroOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosCorrigirRegistroUseCase", async ([FromServices] Command.Receivers.UseCase.CorrigirRegistroHandler receiver, [FromBody] Command.UseCase.CorrigirRegistroInputCommand command) =>
@@ -6134,7 +6161,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.CorrigirRegistro")
+.WithDescription("")
+.Produces<Command.UseCase.CorrigirRegistroOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosVincularProfissionalUseCase", async ([FromServices] Command.Receivers.UseCase.VincularProfissionalHandler receiver, [FromBody] Command.UseCase.VincularProfissionalInputCommand command) =>
@@ -6155,7 +6185,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.VincularProfissional")
+.WithDescription("")
+.Produces<Command.UseCase.VincularProfissionalOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosConsultarServicosAgendamentoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarServicosAgendamentoHandler receiver, [FromBody] Command.UseCase.ConsultarServicosAgendamentoInputCommand command) =>
@@ -6176,7 +6209,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarServicosAgendamentoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosDefinirServicoHabitualUseCase", async ([FromServices] Command.Receivers.UseCase.DefinirServicoHabitualHandler receiver, [FromBody] Command.UseCase.DefinirServicoHabitualInputCommand command) =>
@@ -6197,7 +6233,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.DefinirServicoHabitual")
+.WithDescription("")
+.Produces<Command.UseCase.DefinirServicoHabitualOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/ConfiguracaoAbrirConfiguracaoClinicaUseCase", async ([FromServices] Command.Receivers.UseCase.AbrirConfiguracaoClinicaHandler receiver, [FromBody] Command.UseCase.AbrirConfiguracaoClinicaInputCommand command) =>
@@ -6218,7 +6257,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Configuracao.AbrirConfiguracaoClinica")
+.WithDescription("")
+.Produces<Command.UseCase.AbrirConfiguracaoClinicaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/ConfiguracaoConfirmarEstabelecimentoClinicaUseCase", async ([FromServices] Command.Receivers.UseCase.ConfirmarEstabelecimentoClinicaHandler receiver, [FromBody] Command.UseCase.ConfirmarEstabelecimentoClinicaInputCommand command) =>
@@ -6239,7 +6281,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Configuracao.ConfirmarEstabelecimentoClinica")
+.WithDescription("")
+.Produces<Command.UseCase.ConfirmarEstabelecimentoClinicaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/ConfiguracaoConfirmarProfissionalClinicaUseCase", async ([FromServices] Command.Receivers.UseCase.ConfirmarProfissionalClinicaHandler receiver, [FromBody] Command.UseCase.ConfirmarProfissionalClinicaInputCommand command) =>
@@ -6260,7 +6305,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Configuracao.ConfirmarProfissionalClinica")
+.WithDescription("")
+.Produces<Command.UseCase.ConfirmarProfissionalClinicaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/ConfiguracaoConfirmarServicoClinicaUseCase", async ([FromServices] Command.Receivers.UseCase.ConfirmarServicoClinicaHandler receiver, [FromBody] Command.UseCase.ConfirmarServicoClinicaInputCommand command) =>
@@ -6281,7 +6329,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Configuracao.ConfirmarServicoClinica")
+.WithDescription("")
+.Produces<Command.UseCase.ConfirmarServicoClinicaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosPreverRecorrenciaConsultasUseCase", async ([FromServices] Command.Receivers.UseCase.PreverRecorrenciaConsultasHandler receiver, [FromBody] Command.UseCase.PreverRecorrenciaConsultasInputCommand command) =>
@@ -6302,7 +6353,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas")
+.WithDescription("")
+.Produces<Command.UseCase.PreverRecorrenciaConsultasOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Clinica/AtendimentosConfirmarRecorrenciaConsultasUseCase", async ([FromServices] Command.Receivers.UseCase.ConfirmarRecorrenciaConsultasHandler receiver, [FromBody] Command.UseCase.ConfirmarRecorrenciaConsultasInputCommand command) =>
@@ -6323,7 +6377,82 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas")
+.WithDescription("")
+.Produces<Command.UseCase.ConfirmarRecorrenciaConsultasOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Clinica/AtendimentosConsultarModelosResumoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarModelosResumoHandler receiver, [FromBody] Command.UseCase.ConsultarModelosResumoInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Clinica.Clinica.Atendimentos.ConsultarModelosResumo")
+.WithDescription("Lista tr\u00EAs templates de exemplo e os templates da pr\u00F3pria cl\u00EDnica, com instru\u00E7\u00F5es e campos de destino.")
+.Produces<Command.UseCase.ConsultarModelosResumoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Clinica/AtendimentosSalvarModeloResumoUseCase", async ([FromServices] Command.Receivers.UseCase.SalvarModeloResumoHandler receiver, [FromBody] Command.UseCase.SalvarModeloResumoInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Clinica.Clinica.Atendimentos.SalvarModeloResumo")
+.WithDescription("Cria ou edita um template da cl\u00EDnica. Templates do sistema podem ser usados como base para uma c\u00F3pia.")
+.Produces<Command.UseCase.SalvarModeloResumoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Clinica/AtendimentosSelecionarModeloResumoConsultaUseCase", async ([FromServices] Command.Receivers.UseCase.SelecionarModeloResumoConsultaHandler receiver, [FromBody] Command.UseCase.SelecionarModeloResumoConsultaInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Clinica.Clinica.Atendimentos.SelecionarModeloResumoConsulta")
+.WithDescription("Troca o template da consulta antes de um novo processamento. ID vazio herda o padr\u00E3o do servi\u00E7o. N\u00E3o altera gera\u00E7\u00F5es j\u00E1 solicitadas.")
+.Produces<Command.UseCase.SelecionarModeloResumoConsultaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
@@ -6344,7 +6473,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.FileUpload.Infra.StarSessionUpload")
+.WithDescription("")
+.Produces<Command.UseCase.StarSessionUploadOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraSendFileUseCase", async ([FromServices] Command.Receivers.UseCase.SendFileHandler receiver, [FromForm] Command.UseCase.SendFileInputCommand command) =>
@@ -6365,7 +6497,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).DisableAntiforgery()
+}).WithName("Clinica.FileUpload.Infra.SendFile")
+.WithDescription("")
+.Produces<Command.UseCase.SendFileOutputCommand>(StatusCodes.Status200OK)
+.DisableAntiforgery()
 .Accepts<Command.UseCase.SendFileInputCommand>("multipart/form-data")
 .RequireAuthorization();
 
@@ -6388,7 +6523,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Saga.Operacao.RetrySagaStep")
+.WithDescription("")
+.Produces<Command.UseCase.RetrySagaStepOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContascreateContaUseCase", async ([FromServices] Command.Receivers.UseCase.CreateContaHandler receiver, [FromBody] Command.UseCase.CreateContaInputCommand command) =>
@@ -6409,7 +6547,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-});
+}).WithName("Clinica.Y.Contas.CreateConta")
+.WithDescription("")
+.Produces<Command.UseCase.CreateContaOutputCommand>(StatusCodes.Status200OK)
+;
 
 
 app.MapPost("/yapi/Y/ContasLoginUseCase", async ([FromServices] Command.Receivers.UseCase.LoginHandler receiver, [FromBody] Command.UseCase.LoginInputCommand command) =>
@@ -6430,7 +6571,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Y.Contas.Login")
+.WithDescription("")
+.Produces<Command.UseCase.LoginOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasRecoveryAccountUseCase", async ([FromServices] Command.Receivers.UseCase.RecoveryAccountHandler receiver, [FromBody] Command.UseCase.RecoveryAccountInputCommand command) =>
@@ -6451,7 +6595,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Y.Contas.RecoveryAccount")
+.WithDescription("")
+.Produces<Command.UseCase.RecoveryAccountOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasOpenApplicationSessionUseCase", async ([FromServices] Command.Receivers.UseCase.OpenApplicationSessionHandler receiver, [FromBody] Command.UseCase.OpenApplicationSessionInputCommand command) =>
@@ -6472,10 +6619,24 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Clinica.Y.Contas.OpenApplicationSession")
+.WithDescription("")
+.Produces<Command.UseCase.OpenApplicationSessionOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 #endregion
+}
+}
+public sealed class YeshuaAuthorizationOperationFilter : Swashbuckle.AspNetCore.SwaggerGen.IOperationFilter
+{
+public void Apply(Microsoft.OpenApi.Models.OpenApiOperation operation, Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext context)
+{
+var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+var description = metadata.OfType<Microsoft.AspNetCore.Http.Metadata.IEndpointDescriptionMetadata>().LastOrDefault()?.Description;
+if (!string.IsNullOrWhiteSpace(description)) operation.Description = description;
+if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()) return;
+operation.Security = new List<Microsoft.OpenApi.Models.OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } };
 }
 }
 }

@@ -101,6 +101,32 @@ class CodexExecutorTests(unittest.TestCase):
         for name in executor.TASKS:
             self.assertFalse(executor.schema_for(name)["additionalProperties"])
 
+    def template_request(self):
+        return {"contractVersion":2,"modeloConsulta":1,"template":{"id":"detalhado","name":"Detalhado","generalInstruction":"Use tópicos curtos."},
+                "context":{"transcricao":"Foi combinado retomar o assunto na próxima consulta."},
+                "fields":[{"key":key,"maxLength":limit,"instruction":"Somente fatos relatados: "+key} for key,limit in executor.TEMPLATE_LIMITS.items()]}
+
+    def test_template_contract_drives_prompt_schema_and_exact_result_fields(self):
+        payload=self.template_request()
+        self.assertIn("Use tópicos curtos.",executor.summary_prompt(payload))
+        self.assertIn("Somente fatos relatados: ObjetivosLongoPrazo",executor.summary_prompt(payload))
+        self.assertEqual(9,executor.schema_for("app.tasks.summarize_session",payload)["properties"]["fields"]["minItems"])
+        result={"fields":[{"key":f["key"],"value":"Fatos" if f["key"]=="Prontuario" else ""} for f in payload["fields"]]}
+        _,message=executor.execute("app.tasks.summarize_session","template:1","step",payload,run=lambda *args:result)
+        self.assertEqual("text.summarize.completed",message["status"])
+        for invalid in (result["fields"][:-1],result["fields"]+[result["fields"][0]],
+                        [dict(f,value="x"*1001) if f["key"]=="ObjetivosLongoPrazo" else f for f in result["fields"]]):
+            with self.assertRaises(executor.TaskFailure):
+                executor.validate_result("app.tasks.summarize_session",{"fields":invalid},payload)
+
+    def test_invalid_template_is_rejected_before_codex_and_simple_model_cannot_add_hidden_fields(self):
+        for change in ({"modeloConsulta":2},{"contractVersion":3},{"fields":[{"key":"Other","maxLength":1000,"instruction":"Teste"}]},
+                       {"fields":[{"key":"Prontuario","maxLength":9000,"instruction":"Teste"}]},
+                       {"fields":[{"key":"Prontuario","maxLength":8000,"instruction":"x"*2001}]}):
+            with self.subTest(change=change):
+                _,message=executor.execute("app.tasks.summarize_session","bad:1","step",{**self.template_request(),**change},run=lambda *args:self.fail("Must reject before running Codex"))
+                self.assertEqual("invalid_input",message["error"]["code"])
+
 
 
 class QueueDeliveryTests(unittest.TestCase):

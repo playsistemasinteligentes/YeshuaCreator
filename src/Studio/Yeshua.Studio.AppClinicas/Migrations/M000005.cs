@@ -78,6 +78,9 @@ public sealed record RegistroAtendimentoInfo(int Id = 0, int PacienteId = 0, str
     string Prontuario = "", string QueixaPrincipal = "", string RegistroDocumental = "", string ObjetivosCurtoPrazo = "",
     string ObjetivosLongoPrazo = "", string ExerciciosTarefasSugeridas = "", string EncaminhamentoOutrosProfissionais = "",
     string FrequenciaSugeridaSessooes = "", string InformacoesRelevantesFuturasConsultas = "", string SugestoesIncorporadas = "",
-    int ServicoId = 0, string ServicoNome = "", int ModeloConsulta = 1, int VersaoModeloConsulta = 1);
+    int ServicoId = 0, string ServicoNome = "", int ModeloConsulta = 1, int VersaoModeloConsulta = 1,
+    string ModeloResumoId = "", string ModeloResumoPadraoId = "", string ModeloResumoEfetivoId = "");
 public sealed record AudioAtendimentoInfo(int SagaId = 0, string Data = "", string Status = "", string Transcricao = "",
-    string Prontuario = "", string QueixaPrincipal = "", string RegistroDocumental = "", int StepFalhouId = 0);
+    string Prontuario = "", string QueixaPrincipal = "", string RegistroDocumental = "", int StepFalhouId = 0,
+    string ModeloResumoId = "", string ModeloResumoNome = "", List<SugestaoCampoResumoInfo>? CamposResumo = null);
+public sealed record SugestaoCampoResumoInfo(string Chave = "", string Titulo = "", string Texto = "");

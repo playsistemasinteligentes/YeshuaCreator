@@ -8,6 +8,7 @@
       <div id="cli-vazio" class="cli-card cli-empty"><span class="cli-empty-icon">◎</span><h2>Um espaço para cada encontro</h2><p>Selecione uma consulta para retomar o histórico, iniciar o atendimento e registrar os próximos passos.</p></div>
       <div id="cli-consulta" hidden>
         <header class="cli-patient cli-card cli-private"><div><span class="cli-eyebrow" id="cli-horario"></span><h2 id="cli-paciente"></h2><p id="cli-paciente-info"></p><p id="cli-modelo" class="cli-muted"></p></div><div class="cli-badges"><span id="cli-status"></span><span id="cli-registro-status"></span></div></header>
+        <section class="cli-card"><div class="cli-row cli-between"><label>Template do resumo<select id="cli-template-resumo" disabled><option>Carregando templates…</option></select></label><button id="cli-gerenciar-templates" class="cli-quiet" disabled>Gerenciar templates</button></div><p id="cli-template-status" class="cli-muted" role="status"></p></section>
         <nav class="cli-tabs" aria-label="Etapas do atendimento"><button data-mode="preparar" aria-selected="true">1 · Preparar</button><button data-mode="atender" aria-selected="false">2 · Atender</button><button data-mode="fechar" aria-selected="false">3 · Fechar registro</button></nav>
         <div class="cli-workspace">
           <div class="cli-work">

@@ -39,6 +39,15 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Clinica.Clinica.Atendimentos.ConsultarModelosResumo",
+      "path": "/yapi/Clinica/AtendimentosConsultarModelosResumoUseCase",
+      "description": "Lista tr\u00EAs templates de exemplo e os templates da pr\u00F3pria cl\u00EDnica, com instru\u00E7\u00F5es e campos de destino.",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
       "path": "/yapi/Clinica/AtendimentosConsultarServicosAgendamentoUseCase",
       "description": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
@@ -111,9 +120,27 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Clinica.Clinica.Atendimentos.SalvarModeloResumo",
+      "path": "/yapi/Clinica/AtendimentosSalvarModeloResumoUseCase",
+      "description": "Cria ou edita um template da cl\u00EDnica. Templates do sistema podem ser usados como base para uma c\u00F3pia.",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Clinica.Clinica.Atendimentos.SalvarRegistro",
       "path": "/yapi/Clinica/AtendimentosSalvarRegistroUseCase",
       "description": "Clinica.Clinica.Atendimentos.SalvarRegistro",
+      "excludedFromAgents": false,
+      "grant": "clinica.atendimentos",
+      "scope": "application:Clinica",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Clinica.Clinica.Atendimentos.SelecionarModeloResumoConsulta",
+      "path": "/yapi/Clinica/AtendimentosSelecionarModeloResumoConsultaUseCase",
+      "description": "Troca o template da consulta antes de um novo processamento. ID vazio herda o padr\u00E3o do servi\u00E7o. N\u00E3o altera gera\u00E7\u00F5es j\u00E1 solicitadas.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",
