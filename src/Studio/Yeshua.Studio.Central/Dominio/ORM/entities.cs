@@ -392,6 +392,7 @@ namespace Yeshua.Studio.Central.Domain.Entities
 
     public class yTenant
     {
+        public string? SystemRole { get; set; }
         public int Id { get; set; }
         public string OperationalEntityId { get; set; }
         public string CnpjCpf { get; set; }

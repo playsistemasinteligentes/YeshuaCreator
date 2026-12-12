@@ -1,4 +1,4 @@
-using Aplication.Interfaces.Services;
+﻿using Aplication.Interfaces.Services;
 using Clinica.Atendimentos;
 using Clinica.Modelos;
 using Command.UseCase;
@@ -14,7 +14,7 @@ internal static class ModeloResumoMapping
 {
     public static ModeloResumoInfo ToInfo(ModeloResumo model) => new() {
         Id = model.Id, Nome = model.Nome, OrientacaoGeral = model.OrientacaoGeral,
-        Sistema = model.Sistema, Ativo = model.Ativo,
+        Sistema = model.Sistema, Ativo = model.Ativo, Padrao = model.Padrao,
         Campos = model.Campos.Select(f => new CampoResumoModeloInfo { Chave = f.Chave, Instrucao = f.Instrucao }).ToList()
     };
 }

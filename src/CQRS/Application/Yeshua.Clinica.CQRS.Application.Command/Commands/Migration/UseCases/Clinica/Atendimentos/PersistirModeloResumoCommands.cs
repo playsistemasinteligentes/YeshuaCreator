@@ -17,7 +17,7 @@ namespace Command.UseCase
 {
 public partial record PersistirModeloResumoInputCommand : ICommand, IOperationalTelemetryCommand
 {
-    public string Id { get; set; } = string.Empty;
+    public int Id { get; set; }
     public string Nome { get; set; } = string.Empty;
     public string OrientacaoGeral { get; set; } = string.Empty;
     public List<CampoResumoModeloInfo> Campos { get; set; } = default!;
@@ -29,11 +29,12 @@ public partial record PersistirModeloResumoInputCommand : ICommand, IOperational
 
 public partial record PersistirModeloResumoOutputCommand : ICommand
 {
-    public string Id { get; set; } = string.Empty;
+    public int Id { get; set; }
     public string Nome { get; set; } = string.Empty;
     public string OrientacaoGeral { get; set; } = string.Empty;
     public List<CampoResumoModeloInfo> Campos { get; set; } = default!;
     public bool Sistema { get; set; }
+    public bool Padrao { get; set; }
     public bool Ativo { get; set; }
 }
 

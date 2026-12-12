@@ -30,15 +30,15 @@
     public int? UserId { get; set; }
     public string OperationalEntityId { get; set; }
     public int? ModeloConsulta { get; set; }
-    public string? ModeloResumoId { get; set; }
+    public int? TemplateResumoId { get; set; }
     private List<string> _erroMensagem = new List<string>();
- internal ServicoEntity(int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta, string? modeloresumoid ){
+ internal ServicoEntity(int? id, int? gruposervicoid, string nome, Decimal valor, int? modeloconsulta, int? templateresumoid ){
  Id = id; 
  GrupoServicoId = gruposervicoid; 
  Nome = nome; 
  Valor = valor; 
  ModeloConsulta = modeloconsulta; 
- ModeloResumoId = modeloresumoid; 
+ TemplateResumoId = templateresumoid; 
  Deleted = false; 
  Changed = DateTime.Now; 
  OperationalEntityId = Guid.NewGuid().ToString("N"); 

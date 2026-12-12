@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <ProjectReference Include="..\..\..\src\Engine\Yeshua.Engine\Yeshua.Engine.csproj" />
+    <Compile Include="..\..\..\src\Studio\Yeshua.Studio.AppClinicas\Migrations\M000012.cs" Link="Fixtures\M000012.cs" />
   </ItemGroup>
 
   <ItemGroup>

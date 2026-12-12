@@ -1,4 +1,4 @@
-using Clinica.Atendimentos;
+﻿using Clinica.Atendimentos;
 using System.Text.Json;
 using Clinica.Modelos;
 namespace Read.Repository;
@@ -23,8 +23,7 @@ public partial class SesoesReadRepository
         ISNULL(s.InformacoesRelevantesFuturasConsultas,'') InformacoesRelevantesFuturasConsultas,ISNULL(s.SugestoesIncorporadas,'') SugestoesIncorporadas,
         ISNULL(s.ServicoId,0) ServicoId,ISNULL(s.ServicoNome,'') ServicoNome,
         ISNULL(NULLIF(s.ModeloConsulta,0),1) ModeloConsulta,ISNULL(NULLIF(s.VersaoModeloConsulta,0),1) VersaoModeloConsulta,
-        ISNULL(s.ModeloResumoId,'') ModeloResumoId,COALESCE(NULLIF(vResumo.ModeloResumoId,''),'essencial') ModeloResumoPadraoId,
-        COALESCE(NULLIF(s.ModeloResumoId,''),NULLIF(vResumo.ModeloResumoId,''),'essencial') ModeloResumoEfetivoId ";
+        ISNULL(vResumo.TemplateResumoId,0) TemplateResumoPadraoId ";
     public RegistroAtendimentoInfo ExigirAtendimento(int sessaoId) =>
         _unitOfWork.Query<RegistroAtendimentoInfo>(SessionFields+OwnedSession+" AND s.Id=@Id",PainelParameters(sessaoId)).SingleOrDefault()
         ?? throw new AtendimentoException("Atendimento indisponível para este profissional.",403);

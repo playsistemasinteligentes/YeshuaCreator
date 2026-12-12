@@ -96,9 +96,9 @@ namespace Input.Repository.Servico
             var query = _query.UpdateModeloConsulta(id, value);
              _UnitOfWork.Execute(query.Query, query.Parameters);
         }
-        public void UpdateModeloResumoId(int id, string value)
+        public void UpdateTemplateResumoId(int id, int value)
         {
-            var query = _query.UpdateModeloResumoId(id, value);
+            var query = _query.UpdateTemplateResumoId(id, value);
              _UnitOfWork.Execute(query.Query, query.Parameters);
         }
     }

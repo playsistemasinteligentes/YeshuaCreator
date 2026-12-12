@@ -30,9 +30,10 @@ namespace Query.Write
         }
         public QueryModel InseriryTenantQuery(IyTenantEntity yTenant)
         {
-            this.Query = $@" INSERT INTO [yTenant] ([Id], [OperationalEntityId], [CnpjCpf], [Nome], [UserId], [Deleted], [Changed]) VALUES(@Id, @OperationalEntityId, @CnpjCpf, @Nome, @UserId, @Deleted, @Changed) ";
+            this.Query = $@" INSERT INTO [yTenant] ([SystemRole], [Id], [OperationalEntityId], [CnpjCpf], [Nome], [UserId], [Deleted], [Changed]) VALUES(@SystemRole, @Id, @OperationalEntityId, @CnpjCpf, @Nome, @UserId, @Deleted, @Changed) ";
             this.Parameters = new
             {
+                SystemRole = (string)null,
                 Id = yTenant.Id,
                 OperationalEntityId = yTenant.OperationalEntityId,
                 CnpjCpf = yTenant.CnpjCpf,

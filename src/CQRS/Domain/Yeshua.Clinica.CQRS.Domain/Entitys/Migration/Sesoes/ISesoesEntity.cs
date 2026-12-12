@@ -63,7 +63,6 @@
     int? ModeloConsulta { get; }
     int? VersaoModeloConsulta { get; }
     string? RecorrenciaId { get; }
-    string? ModeloResumoId { get; }
     
                     bool isValidInsert();
                     bool isValidUpdate();

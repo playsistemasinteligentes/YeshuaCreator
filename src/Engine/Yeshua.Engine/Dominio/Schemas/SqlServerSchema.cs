@@ -10,14 +10,16 @@ using static Dapper.SqlMapper;
 
 namespace Dominio.Schemas
 {
-    public class SqlServerSchema : ISchemaDataBase
+    public partial class SqlServerSchema : ISchemaDataBase
     {
         public IUnitOfWork _unitOfWork { get; set; }
         private readonly string _applicationName;
-        public SqlServerSchema(IUnitOfWork unitOfWork, string applicationName)
+        private readonly IUnitOfWork? _standardTenantAuthority;
+        public SqlServerSchema(IUnitOfWork unitOfWork, string applicationName, IUnitOfWork? standardTenantAuthority = null)
         {
             _unitOfWork = unitOfWork;
             _applicationName = applicationName;
+            _standardTenantAuthority = standardTenantAuthority;
         }
 
         public List<MigrationQuery> ApplyMigration(Dominio.Migration.MigrationBase migration)
@@ -45,6 +47,25 @@ namespace Dominio.Schemas
             {
                 querys.Add(InsertModules(mod));
             }
+
+            foreach (var entity in migration.Entitys.Where(e => e.create && e.IsSharedConfiguration))
+            {
+                querys.Add(new MigrationQuery($"CREATE UNIQUE INDEX {SqlIdentifier("UX_" + entity.EntityName + "_StandardKey")} ON {SqlIdentifier(entity.EntityName)}(TenantID,StandardKey) WHERE StandardKey IS NOT NULL;", null));
+                querys.Add(new MigrationQuery($"CREATE INDEX {SqlIdentifier("IX_" + entity.EntityName + "_Tenant")} ON {SqlIdentifier(entity.EntityName)}(TenantID,Deleted);", null));
+            }
+
+            if (migration.StandardRecords.Count > 0)
+            {
+                var authority = _standardTenantAuthority ?? (string.Equals(_applicationName, "Central", StringComparison.OrdinalIgnoreCase) ? _unitOfWork : null)
+                    ?? throw new InvalidOperationException("Configure a conexão da Central para instalar configurações padrão.");
+                var standard = authority.QuerySingle<StandardTenantRow>("SELECT Id,OperationalEntityId,CnpjCpf,Nome FROM yTenant WHERE SystemRole=@Role AND Deleted=0", new { Role = StandardConfiguration.TenantRole });
+                if (standard is null || standard.Id <= 0) throw new InvalidOperationException("Execute primeiro a migration da Central que instala o tenant standard.");
+                querys.Add(new MigrationQuery(ProjectStandardTenantSql, new { standard.Id, standard.OperationalEntityId, standard.CnpjCpf, standard.Nome, Role = StandardConfiguration.TenantRole }));
+                querys.AddRange(migration.StandardRecords.Select(r => BuildStandardRecord(r, standard.Id)));
+            }
+            querys.AddRange(migration.DataMigrations);
+            if (string.Equals(_applicationName, "Central", StringComparison.OrdinalIgnoreCase) && migration.MigrationName == "S000011")
+                querys.Add(new MigrationQuery(InstallStandardTenantSql, new { Role = StandardConfiguration.TenantRole }));
 
             querys.AddRange(BuildForeignKeyQueries(migration.Entitys));
 

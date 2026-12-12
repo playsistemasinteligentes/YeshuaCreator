@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Smoke.Migration.yTenantApplication;
 
-[SmokeTestOrder(15)]
+[SmokeTestOrder(14)]
 public partial class yTenantApplicationCrudApiSmokeTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/yTenantApplication/PostyTenantApplication";

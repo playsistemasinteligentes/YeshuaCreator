@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const source=await readFile(new URL('../../src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/spa/scripts/components/recording/session-recorder.js',import.meta.url),'utf8');
@@ -95,4 +95,15 @@ test('storage failure stops capture; unsaved tail remains available for an expli
     store.saveChunk=async(...args)=>{if(!available)throw new Error('quota exceeded');return save(...args);};
     await r.start();r.recorder.part('captured');await until(()=>r.state==='error'&&!r.stopPromise);assert.equal(tracks.stopped,true);assert.equal(r.recorder.state,'inactive');assert(r.emergencyChunks.length>0);
     available=true;await r.recover(r.pending.id);assert.equal(r.sagaId,42);assert.equal(store.chunks.size,0);
+});
+
+test('audio recovery retains the template selected at capture even after navigation',async()=>{
+    const store=new Store();let offline=true;const metadata={templateResumoId:37};
+    const first=fixture(async(...args)=>{if(offline)throw new Error('offline');return good(...args);},store);
+    await first.r.start({requestMetadata:metadata});metadata.templateResumoId=99;
+    first.r.recorder.part('pending');await first.r.writeChain;
+    await assert.rejects(first.r.stop());first.r.dispose();
+    const calls=[];const second=fixture(async(...args)=>{calls.push(args[4]);return good(...args);},store);
+    await second.r.recover([...store.rows.keys()][0]);
+    assert(calls.length>0);assert(calls.every(m=>m.templateResumoId===37));second.r.dispose();
 });

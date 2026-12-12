@@ -51,6 +51,7 @@ namespace Dominio.Migration
             ValidateUsageRights(migration);
 
             ApplyStandardFields(migration);
+            ValidateStandardConfiguration(migration);
 
             ValidateCompositeKeysAreNotImplemented(migration.SelectMany(m => m.Entitys));
 

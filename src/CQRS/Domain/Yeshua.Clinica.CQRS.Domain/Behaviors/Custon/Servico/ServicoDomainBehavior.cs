@@ -29,7 +29,7 @@ namespace Dominio.Behaviors
                 ValidacaoCadastro.Texto(entity.Nome,"Nome do serviço",150,errors);
                 ValidacaoCadastro.Valor(entity.Valor,"Valor do serviço",errors);
                 ValidacaoCadastro.Referencia(entity.GrupoServicoId,"o grupo de serviços",errors);
-                if (!Clinica.Modelos.ModelosResumo.IdentificadorValido(entity.ModeloResumoId))
+                if (entity.TemplateResumoId is < 1)
                     errors.Add("Escolha um template de resumo disponível.");
             }
             if(context.Operation is DomainOperation.Registro or DomainOperation.Alteracao &&

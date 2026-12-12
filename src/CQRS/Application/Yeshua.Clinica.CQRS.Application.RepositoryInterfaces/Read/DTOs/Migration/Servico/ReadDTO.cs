@@ -28,7 +28,7 @@ namespace Repositorio.Outputs
     public int userid { get; set; }
     public string operationalentityid { get; set; } = string.Empty;
     public int modeloconsulta { get; set; }
-    public string modeloresumoid { get; set; } = string.Empty;
+    public int templateresumoid { get; set; }
     }
 }
 //Dominio.Schemas.CQRS.SourceCodeAplicationRepositoryInterfacesReadDTOsMigration

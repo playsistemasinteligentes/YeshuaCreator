@@ -491,6 +491,7 @@ private OperationalLoggingDecision Evaluate(
                         "yUsageRight" => GetyUsageRightMask(policy, operation, recordId),
                         "yUsageConsumption" => GetyUsageConsumptionMask(policy, operation, recordId),
                         "ModeloResumo" => GetModeloResumoMask(policy, operation, recordId),
+                        "TemplateResumo" => GetTemplateResumoMask(policy, operation, recordId),
                         "yFileUpload" => GetyFileUploadMask(policy, operation, recordId),
                         "ySaga" => GetySagaMask(policy, operation, recordId),
                         "ySagaStep" => GetySagaStepMask(policy, operation, recordId),
@@ -670,8 +671,8 @@ private OperationalLoggingDecision Evaluate(
                         mask |= ServicoTrackingFields.OperationalEntityId;
                     if (DomainFieldTracked(policy, "Servico", operation, recordId, "ModeloConsulta"))
                         mask |= ServicoTrackingFields.ModeloConsulta;
-                    if (DomainFieldTracked(policy, "Servico", operation, recordId, "ModeloResumoId"))
-                        mask |= ServicoTrackingFields.ModeloResumoId;
+                    if (DomainFieldTracked(policy, "Servico", operation, recordId, "TemplateResumoId"))
+                        mask |= ServicoTrackingFields.TemplateResumoId;
                     return mask;
                 }
 
@@ -841,8 +842,6 @@ private OperationalLoggingDecision Evaluate(
                         mask |= SesoesTrackingFields.VersaoModeloConsulta;
                     if (DomainFieldTracked(policy, "Sesoes", operation, recordId, "RecorrenciaId"))
                         mask |= SesoesTrackingFields.RecorrenciaId;
-                    if (DomainFieldTracked(policy, "Sesoes", operation, recordId, "ModeloResumoId"))
-                        mask |= SesoesTrackingFields.ModeloResumoId;
                     return mask;
                 }
 
@@ -1056,6 +1055,33 @@ private OperationalLoggingDecision Evaluate(
                         mask |= ModeloResumoTrackingFields.UserId;
                     if (DomainFieldTracked(policy, "ModeloResumo", operation, recordId, "OperationalEntityId"))
                         mask |= ModeloResumoTrackingFields.OperationalEntityId;
+                    return mask;
+                }
+
+                private ulong GetTemplateResumoMask(
+                    OperationalLoggingPolicy policy,
+                    string? operation,
+                    string? recordId)
+                {
+                    ulong mask = 0UL;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "Id"))
+                        mask |= TemplateResumoTrackingFields.Id;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "Nome"))
+                        mask |= TemplateResumoTrackingFields.Nome;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "ConfiguracaoJson"))
+                        mask |= TemplateResumoTrackingFields.ConfiguracaoJson;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "Ativo"))
+                        mask |= TemplateResumoTrackingFields.Ativo;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "TenantID"))
+                        mask |= TemplateResumoTrackingFields.TenantID;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "Deleted"))
+                        mask |= TemplateResumoTrackingFields.Deleted;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "Changed"))
+                        mask |= TemplateResumoTrackingFields.Changed;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "UserId"))
+                        mask |= TemplateResumoTrackingFields.UserId;
+                    if (DomainFieldTracked(policy, "TemplateResumo", operation, recordId, "OperationalEntityId"))
+                        mask |= TemplateResumoTrackingFields.OperationalEntityId;
                     return mask;
                 }
 

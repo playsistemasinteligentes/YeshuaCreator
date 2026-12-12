@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Seed.Migration.MovimentacaoFinanceira;
 
-[SeedTestOrder(6)]
+[SeedTestOrder(26)]
 public partial class MovimentacaoFinanceiraCrudApiSeedTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/MovimentacaoFinanceira/PostMovimentacaoFinanceira";

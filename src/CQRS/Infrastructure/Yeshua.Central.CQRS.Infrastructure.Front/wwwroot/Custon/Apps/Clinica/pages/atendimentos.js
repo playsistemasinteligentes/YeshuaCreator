@@ -1,10 +1,10 @@
 import { apiFetch, getApiErrorMessage, refreshCommercialSession } from '/spa/scripts/ServicesGlobal/apiFetch.js?v=20261028-cadastros01';
-import { SessionRecorder } from '/spa/scripts/components/recording/session-recorder.js?v=20261028-clinica04';
+import { SessionRecorder } from '/spa/scripts/components/recording/session-recorder.js?v=20261212-metadata01';
 import { localSaoPaulo, instanteSaoPaulo, escolhasDaPrevia } from './calendario-consultas.js?v=20261116-recorrencia02';
 import { ClinicSetup } from './configuracao.js?v=20261028-config01';
-import { adicoesResumo, camposDaSugestao, modelosCompativeis, gerenciarModelosResumo } from './modelos-resumo.js?v=20261211-resumo-templates01';
+import { adicoesResumo, camposDaSugestao, modelosCompativeis, gerenciarModelosResumo } from './modelos-resumo.js?v=20261212-resumo-banco01';
 
-const assets='/Custon/Apps/Clinica/pages',version='20261211-resumo-templates01';
+const assets='/Custon/Apps/Clinica/pages',version='20261212-resumo-banco01';
 const fields=['prontuario','queixaPrincipal','registroDocumental','objetivosCurtoPrazo','objetivosLongoPrazo','exerciciosTarefasSugeridas','encaminhamentoOutrosProfissionais','frequenciaSugeridaSessooes','informacoesRelevantesFuturasConsultas'];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([k,v])=>[k[0].toLowerCase()+k.slice(1),normalize(v)])):value;
@@ -105,13 +105,13 @@ class ClinicPanel{
         on('encerrar',async()=>{this.requireAudioDone();await this.save();await this.transition('EncerrarAtendimento','fechar');});
         on('cancelar',()=>this.transition('CancelarAtendimento','preparar'));on('falta',()=>this.transition('RegistrarFalta','preparar'));on('salvar',()=>this.save());on('finalizar',()=>this.finalize());
         on('corrigir',async()=>{this.correcting=true;this.el('revisado').checked=false;this.setMode('fechar');this.feedback('Descreva o motivo e revise a correção. A versão anterior será preservada.');});
-        on('gravar',async()=>{if(this.el('finalidade').value==='consulta'&&!this.el('consent').checked)throw new Error('Confirme a autorização do paciente antes de gravar a conversa.');await this.recorder.start({finalidade:this.el('finalidade').value,autorizado:this.el('consent').checked});});
+        on('gravar',async()=>{if(this.el('finalidade').value==='consulta'&&!this.el('consent').checked)throw new Error('Confirme a autorização do paciente antes de gravar a conversa.');await this.recorder.start({finalidade:this.el('finalidade').value,autorizado:this.el('consent').checked,requestMetadata:{templateResumoId:this.selectedSummaryTemplateId()}});});
         on('pausar',async()=>this.recorder.state==='paused'?this.recorder.resume():this.recorder.pause());on('parar',()=>this.recorder.stop());
         on('reenviar',()=>this.recorder.recover(this.recorder.pending.id));
         this.el('finalidade').addEventListener('change',()=>this.show('consent-label',this.el('finalidade').value==='consulta'),{signal:this.controller.signal});
         this.el('audios').addEventListener('click',e=>{const b=e.target.closest('[data-adopt],[data-retry]');if(b)this.run(()=>b.dataset.adopt?this.adopt(Number(b.dataset.adopt)):this.retry(Number(b.dataset.retry),Number(b.dataset.step)));},{signal:this.controller.signal});
         this.el('template-resumo').addEventListener('change',()=>this.run(()=>this.selectSummaryTemplate(this.el('template-resumo').value)),{signal:this.controller.signal});
-        on('gerenciar-templates',()=>gerenciarModelosResumo({request:(name,body)=>this.request(name,body),selected:this.current?.modeloResumoEfetivoId||'essencial',signal:this.controller.signal,
+        on('gerenciar-templates',()=>gerenciarModelosResumo({request:(name,body)=>this.request(name,body),selected:this.el('template-resumo').value,signal:this.controller.signal,
             onSave:async model=>{await this.loadSummaryTemplates();if(model.ativo)await this.selectSummaryTemplate(model.id);}}));
     }
     async initialize(){this.el('data').value=day();await this.load(0);}
@@ -156,9 +156,10 @@ class ClinicPanel{
         this.el('agendar-confirmar').disabled=this.busy||!this.scheduledService;
         this.updateRecurrence();
         const s=this.current;if(!s)return;const started=Boolean(s.atendimentoIniciadoEm)||s.statusAgendamento===2,ended=Boolean(s.atendimentoEncerradoEm)||s.statusAgendamento===2,final=this.isFinal(),capturing=Boolean(this.recorder?.active),pending=Boolean(this.recorder?.pending),editable=(started&&!final)||this.correcting;
-        for(const id of ['template-resumo','gerenciar-templates'])this.el(id).disabled=this.busy||final||capturing||pending||!this.summaryCatalog;
+        this.el('template-resumo').disabled=this.busy||final||capturing||!this.summaryCatalog;
+        this.el('gerenciar-templates').disabled=this.busy||final||capturing||pending||!this.summaryCatalog;
         for(const id of ['iniciar','cancelar','falta','editar-agenda'])this.el(id).disabled=this.busy||started||final||![0,1].includes(s.statusAgendamento);
-        this.host.querySelectorAll('[data-field]').forEach(input=>input.disabled=!editable||this.busy);this.el('salvar').disabled=this.busy||!editable||this.correcting;this.el('encerrar').disabled=this.busy||!started||ended||final||capturing||pending;this.el('gravar').disabled=this.busy||!started||ended||final||capturing||pending;
+        this.host.querySelectorAll('[data-field]').forEach(input=>input.disabled=!editable||this.busy);this.el('salvar').disabled=this.busy||!editable||this.correcting;this.el('encerrar').disabled=this.busy||!started||ended||final||capturing||pending;this.el('gravar').disabled=this.busy||!started||ended||final||capturing||pending||!this.summaryCatalog;
         this.el('finalidade').disabled=capturing||pending;this.el('consent').disabled=capturing||pending;this.el('finalizar').disabled=this.busy||(!ended&&!this.correcting)||capturing||pending||(final&&!this.correcting);this.text('finalizar',this.correcting?'Salvar correção revisada':'Finalizar registro');this.show('corrigir',final&&!this.correcting);this.show('correcao-box',this.correcting);
         this.el('pausar').disabled=!['recording','paused'].includes(this.recorder?.state);this.el('parar').disabled=!['recording','paused'].includes(this.recorder?.state);this.el('reenviar').disabled=!pending||capturing;this.text('pausar',this.recorder?.state==='paused'?'Retomar gravação':'Pausar');
     }
@@ -324,19 +325,32 @@ class ClinicPanel{
     async loadSummaryTemplates(){
         const sessionId=this.current?.id;if(!sessionId)return;this.summaryCatalog=null;
         try{const catalog=await this.request('ConsultarModelosResumo',{});if(this.disposed||this.current?.id!==sessionId)return;
-            this.summaryCatalog=catalog;const selected=this.current.modeloResumoId||'',inherited=this.current.modeloResumoPadraoId||'essencial';
-            const name=catalog.modelos.find(m=>m.id===inherited)?.nome||'template indisponível';
+            this.summaryCatalog=catalog;const selected=this.summarySessionId===sessionId?String(this.summaryChoice||''):'',inherited=this.current.templateResumoPadraoId||catalog.modelos.find(m=>m.sistema&&m.padrao&&m.ativo)?.id;if(this.summarySessionId!==sessionId)this.summaryChoice=null;this.summarySessionId=sessionId;
+            const name=catalog.modelos.find(m=>Number(m.id)===Number(inherited))?.nome||'template indisponível';
             const input=this.el('template-resumo');input.innerHTML=`<option value="">Usar padrão do serviço — ${escape(name)}</option>`+modelosCompativeis(catalog,this.current.modeloConsulta).map(m=>`<option value="${escape(m.id)}">${escape(m.nome)}</option>`).join('');
             if(selected&&![...input.options].some(o=>o.value===selected))input.add(new Option('Template atual indisponível · selecione outro',selected));
-            input.value=selected;this.text('template-status','A escolha vale para os próximos áudios. Sugestões anteriores conservam o template utilizado.');
+            input.value=selected;this.text('template-status','A escolha vale para os próximos áudios. Cada áudio conserva as instruções usadas no processamento.');
         }catch(error){this.text('template-status',error.message);this.feedback(error.message,true);}finally{this.controls();}
     }
     async selectSummaryTemplate(id){
-        this.requireAudioDone();if(this.isFinal())throw new Error('O registro está concluído.');
-        try{await this.save();const result=await this.request('SelecionarModeloResumoConsulta',{sessaoId:this.current.id,versao:this.current.versao,modeloResumoId:id});
-            this.current.versao=result.versao;this.current.modeloResumoId=result.modeloResumoId||'';this.current.modeloResumoEfetivoId=result.modeloResumoEfetivoId;
-            this.el('template-resumo').value=this.current.modeloResumoId;this.renderPatient();this.text('template-status','Template escolhido para os próximos áudios.');
-        }catch(error){this.el('template-resumo').value=this.current.modeloResumoId||'';throw error;}
+        if(this.recorder?.active)throw new Error('Aguarde a conclusão do envio antes de trocar o template.');
+        if(this.isFinal())throw new Error('O registro está concluído.');
+        const selected=Number(id)||null;
+        if(selected&&!this.summaryCatalog?.modelos.some(m=>m.id===selected&&m.ativo))throw new Error('Escolha um template disponível.');
+        const pending=this.recorder?.pending;
+        if(pending){
+            const updated={...pending,requestMetadata:{...pending.requestMetadata,templateResumoId:this.selectedSummaryTemplateId(id)}};
+            await this.recorder.store.put(updated);this.recorder.pending=updated;
+        }
+        this.summaryChoice=selected;this.summarySessionId=this.current.id;this.el('template-resumo').value=selected?String(selected):'';
+        this.text('template-status',pending?'Escolha salva para reenviar este áudio. Pedidos já aceitos mantêm o template original.':'A escolha será enviada com o próximo áudio. Não altera o serviço nem a consulta.');
+    }
+
+    selectedSummaryTemplateId(selection=this.el('template-resumo').value){
+        if(!this.summaryCatalog)throw new Error('Aguarde o carregamento dos templates.');
+        const id=Number(selection)||this.current.templateResumoPadraoId||this.summaryCatalog.modelos.find(m=>m.sistema&&m.padrao&&m.ativo)?.id;
+        if(!modelosCompativeis(this.summaryCatalog,this.current.modeloConsulta).some(m=>m.id===id))throw new Error('Escolha um template disponível antes de gravar.');
+        return id;
     }
     renderModel(){
         const simple=this.isSimple(),s=this.current;
@@ -347,10 +361,10 @@ class ClinicPanel{
     }
     async setupRecorder(){
         this.recorder?.dispose();const sessionId=this.current.id;this.recorder=new SessionRecorder({actor:this.actor,sessionId,
-            startSession:async options=>{const result=await this.post('/FileUpload/InfraStarSessionUploadUseCase',{entityType:'Sesoes',entityId:String(sessionId),...options});return result.uploadToken;},
-            sendChunk:async(token,blob,index,final)=>{
+            startSession:async options=>{const {requestMetadata,...uploadOptions}=options;const result=await this.post('/FileUpload/InfraStarSessionUploadUseCase',{entityType:'Sesoes',entityId:String(sessionId),...uploadOptions});return result.uploadToken;},
+            sendChunk:async(token,blob,index,final,metadata)=>{
                 if(environments.urlApi.replace(/\/$/,'')!==this.apiBase)throw new Error('Volte ao Clínica para enviar o áudio.');
-                const form=new FormData();form.append('fileStream',blob,`chunk_${index}.webm`);form.append('chunkIndex',String(index));form.append('isFinalChunk',String(final));form.append('token',token);form.append('fileName',`chunk_${index}.webm`);form.append('contentType','audio/webm');
+                const form=new FormData();form.append('fileStream',blob,`chunk_${index}.webm`);form.append('chunkIndex',String(index));form.append('isFinalChunk',String(final));form.append('token',token);form.append('fileName',`chunk_${index}.webm`);form.append('contentType','audio/webm');if(final&&metadata?.templateResumoId)form.append('templateResumoId',String(metadata.templateResumoId));
                 const response=await apiFetch(this.apiBase+'/FileUpload/InfraSendFileUseCase2',{method:'POST',body:form}),body=normalize(await response.json().catch(()=>({})));if(!response.ok)throw new Error(body.message||'Não foi possível enviar esta parte.');return body.data??body;
             },changed:status=>{
                 if(this.disposed||this.current?.id!==sessionId)return;this.text('tempo',`${String(Math.floor(status.elapsed/60)).padStart(2,'0')}:${String(status.elapsed%60).padStart(2,'0')}`);
@@ -359,7 +373,7 @@ class ClinicPanel{
                 if(status.error)this.feedback(status.error,true);if(status.state==='completed'){this.feedback('Áudio enviado. Use Atualizar quando quiser consultar o processamento.');this.el('recuperar').replaceChildren();}this.controls();
             }});
         const recoverable=await this.recorder.recoverable();this.show('recuperar',true);this.el('recuperar').innerHTML=recoverable.map(x=>`<p class="cli-alert">Existe áudio pendente desta consulta (${escape(date(x.created))}). <button data-recover="${escape(x.id)}">Recuperar e enviar</button></p>`).join('');
-        this.el('recuperar').querySelectorAll('[data-recover]').forEach(b=>b.onclick=()=>this.run(()=>this.recorder.recover(b.dataset.recover)));if(recoverable.length)this.recorder.pending=recoverable[0];
+        this.el('recuperar').querySelectorAll('[data-recover]').forEach(b=>b.onclick=()=>this.run(()=>this.recorder.recover(b.dataset.recover)));if(recoverable.length){this.recorder.pending=recoverable[0];this.summarySessionId=sessionId;this.summaryChoice=recoverable[0].requestMetadata?.templateResumoId||null;}
     }
     async refreshResults(){
         if(this.setup){await this.setup.refresh();return;}

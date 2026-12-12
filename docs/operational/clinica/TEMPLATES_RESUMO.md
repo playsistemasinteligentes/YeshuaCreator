@@ -1,81 +1,80 @@
-# Templates de resumo da consulta
+# Templates de resumo da Clínica
 
-O serviço escolhe um padrão; cada consulta pode substituí-lo ou voltar a herdar
-esse padrão. A escolha é independente do modelo de consulta (completo ou
-simplificado). Gravação, transcrição, atualização manual, revisão e incorporação
-continuam no fluxo existente.
+Todos os templates são registros do banco, inclusive Essencial, Objetivo e
+próximos passos e Detalhado por campos. As definições iniciais ficam na migration
+M000012. A API não contém exemplos fixos nem mistura IDs de código com IDs do banco.
 
-## Exemplos do sistema
+## Uso
 
-| Template | Destinos no modelo completo |
-| --- | --- |
-| Essencial | Prontuário, queixa principal e registro documental |
-| Objetivo e próximos passos | Os três anteriores, objetivos a curto prazo, tarefas e pontos para retomar |
-| Detalhado por campos | Os nove campos existentes do registro e do plano |
+1. No serviço, escolha **Template padrão do resumo** e salve. A referência é a FK
+   numérica `Servico.TemplateResumoId`. Sem escolha específica, usa o padrão do
+   sistema instalado no banco.
+2. No atendimento, confirme o padrão ou escolha outro antes de gravar. Essa
+   escolha vale para aquele áudio; não grava um vínculo no agendamento/consulta.
+3. **Gerenciar templates** permite criar do zero, editar os próprios templates ou
+   salvar uma cópia de um padrão. A cópia recebe novo ID positivo e pertence à
+   clínica. Alterar o padrão por migration não altera cópias.
+4. Grave e envie normalmente. O ID escolhido acompanha o envio recuperável,
+   incluindo reenvio depois de fechar a página. Um envio parado permite escolher
+   explicitamente outro template antes de reenviar; a troca não altera pedidos
+   já aceitos pela saga. Para gravações antigas sem esse
+   metadado, o servidor resolve o padrão disponível ao concluir o upload.
+5. Atualize os resultados, revise e use **Acrescentar ao rascunho**. Só os campos
+   solicitados recebem acréscimos; anotações existentes são preservadas e o
+   sistema verifica os limites antes de modificar qualquer campo.
 
-Os três exemplos são fornecidos pela aplicação, sem seed no banco. Um exemplo
-pode ser copiado e personalizado. Templates próprios pertencem ao tenant da
-clínica e têm nome, orientação geral, instrução por campo e situação ativa/inativa.
-As instruções organizam fatos explicitamente relatados; não devem inventar
-diagnósticos, objetivos, condutas, tarefas ou encaminhamentos.
+As ações de salvar/cópia ficam no rodapé visível do editor, no computador e no
+celular. Templates inativos não são oferecidos para novos áudios. Uma escolha
+inexistente, incompatível ou de outro tenant é recusada, sem fallback silencioso.
+No modelo simplificado, somente Prontuário e Retomar na próxima consulta são
+campos válidos. A revisão humana e a finalização do prontuário continuam explícitas.
 
-## Uso nas telas
+## Persistência e proteção
 
-1. No cadastro do serviço, escolha **Template padrão do resumo** e salve o serviço.
-2. No atendimento, escolha **Usar padrão do serviço** ou outro template. A seleção
-   é salva separadamente com a versão atual da consulta, preservando anotações.
-3. **Gerenciar templates** permite criar ou editar os templates da clínica. Alterar
-   um exemplo sempre cria uma cópia. O rodapé de ações permanece visível no celular.
-4. Grave e envie o áudio como antes. Consulte os resultados pelo botão Atualizar.
-5. Revise os campos da sugestão e use **Acrescentar ao rascunho**. O texto é
-   acrescentado aos campos selecionados, respeitando o espaço disponível.
-   Não há incorporação nem finalização automática.
+A capacidade genérica está em [STANDARD_CONFIGURATION.md](../STANDARD_CONFIGURATION.md).
+O tenant standard é identificado por `yTenant.SystemRole=configuration.standard`,
+com ID alocado pela Central. Não é o tenant de uma pessoa e não recebe login.
 
-No registro simplificado, somente Prontuário e Retomar na próxima consulta são
-destinos válidos. O pedido contém apenas a interseção do template com os campos
-da consulta. Um template sem destino compatível é recusado. Template inativo,
-inexistente ou de outro tenant não é resolvido para processamento; selecione
-outro, sem substituir silenciosamente a escolha por um exemplo.
+`TemplateResumo` tem PK `int identity`, nome, configuração de instruções/campos,
+situação e campos convencionais da Engine. `StandardKey` é interno à migration.
+Leituras incluem apenas a clínica atual e os padrões; gravações comuns só afetam
+registros da própria clínica. A Engine também protege a FK do serviço contra
+referências de outros clientes no mesmo lote SQL, sem consulta HTTP/SQL extra.
+O editor usa os Commands existentes ConsultarModelosResumo/SalvarModeloResumo;
+seus IDs agora são inteiros. `Id=0` solicita uma nova inserção/cópia.
 
-## Persistência e processamento
+M000012 preserva e converte os templates próprios anteriores, atribuindo novos
+IDs e preenchendo a FK dos serviços. As colunas/tabela do protótipo ficam apenas
+como dados legados, fora dos contratos de escrita ativos. Não se apagam registros
+ou snapshots históricos. O endpoint antigo SelecionarModeloResumoConsulta está
+retirado da descoberta e responde 410, sem gravar nada. A declaração histórica
+permanece para não modificar o histórico de autorização já projetado.
 
-- A DSL `M000011` declara a entidade interna `ModeloResumo` e as referências
-  opcionais `Servico.ModeloResumoId` e `Sesoes.ModeloResumoId`. Ausência de escolha
-  herda o serviço, que por sua vez usa Essencial quando não tem padrão definido.
-- O comando interno `PersistirModeloResumo` declara a propriedade da entidade na
-  DSL. A interface pública usa somente ConsultarModelosResumo, SalvarModeloResumo
-  e SelecionarModeloResumoConsulta; não há CRUD genérico da tabela interna.
-- Na finalização do upload, dentro da transação que cria a saga, são resolvidos
-  tenant, profissional, serviço e escolha da consulta. Um snapshot contém ID,
-  nome, instruções, campos, limites e modelo da consulta.
-- O snapshot fica inicialmente no step do resumo. Ao terminar a transcrição,
-  também acompanha o texto do step concluído. Editar templates/padrões depois
-  disso não altera o pedido em andamento nem suas retentativas.
-- `session.summarize` usa `contractVersion=2` e o mesmo executor/fila existentes.
-  O resultado deve conter exatamente as chaves solicitadas, sem duplicação e
-  dentro dos limites. Campo sem fato relatado pode voltar vazio. Prontuário,
-  quando solicitado, deve conter texto.
-- Sagas anteriores, sem snapshot, conservam o contrato de três campos. Repetir
-  somente o resumo continua sem transcrever ou consumir a transcrição novamente.
-- A seleção na consulta usa controle de versão e o mesmo vínculo de profissional
-  da agenda. APIs de negócio mantêm a autorização atual; não há fluxo paralelo.
-- Mudar o padrão do serviço afeta pedidos futuros das consultas que o herdam.
-  Não modifica sugestões ou registros humanos já existentes.
+## Saga existente
 
-## Validação e publicação
+Ao concluir o upload, a transação que cria PsychologySessionInsight resolve o ID
+selecionado e guarda uma cópia das instruções, campos, limites e modelo de consulta.
+O snapshot fica no step do resumo e depois junto à transcrição concluída. Edições
+posteriores no cadastro não alteram o processamento ou suas retentativas.
 
-Foram exercitados regras de campos, herança/troca, conflito de versão, isolamento
-nos parâmetros de persistência, cópia de exemplos, snapshot e retentativa pela
-saga, contrato do executor, incorporação sem sobrescrita e limite antes de mutar
-campos. O contrato nativo da API foi exportado sem Swagger/SQL: os três comandos
-aparecem no catálogo; o proprietário interno e seu CRUD não aparecem.
+A saga publica pela mesma Outbox/fila; o adaptador existente chama o provedor e
+responde pela Inbox. Não há novo executor, worker ou arquitetura. O contrato v2
+exige exatamente os campos solicitados. Processamentos antigos preservam seus
+snapshots ou o contrato v1 de três campos. Repetir o resumo não repete a transcrição
+nem sua cobrança. A Clínica continua responsável por validar e apresentar a sugestão.
 
-As telas foram verificadas com dados fictícios em 1280 × 900 e 390 × 844,
-incluindo seleção do serviço, cópia de exemplo e ações visíveis. Isso não
-substitui homologação com banco, áudio e provedor reais.
+## Validação e disponibilização
 
-A disponibilização exige ordem explícita de deploy. A publicação deve incluir
-o executor de resumos do Shared, a migration/API/Worker do Clínica e o Front
-compartilhado da Central. Atualize o executor antes de aceitar novos pedidos v2.
-Use os alvos e scripts oficiais existentes; não é necessária nova infraestrutura.
-Nesta implementação nenhuma migration ou operação real de produção foi executada.
+A validação inclui SQL Server 2019 LocalDB com duas bases temporárias exclusivas:
+instalação/projeção do tenant, três seeds, conversão de templates anteriores,
+isolamento, leitura por ID, FK, cópia, bloqueio de alterações dos padrões e upsert
+idempotente sem alterar cópias. Também há testes da Engine, da saga, dos campos de
+resumo, do gravador/recuperação e inspeção do editor em desktop/celular.
+Isso não homologa chamadas pagas ao provedor nem áudio real em produção.
+
+A publicação permanece interrompida. Quando autorizada, o deploy oficial deve
+instalar a migration da Central antes da Clínica e incluir seu Front. O Shared
+continua usando o adaptador de resumo existente. Seu Dockerfile normaliza a leitura
+dos arquivos públicos copiados com umask 077 e testa o import como usuário agent;
+não altera arquivo de senhas nem privilégios. Nenhuma migration de produção foi
+executada por esta implementação.

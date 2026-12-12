@@ -30,7 +30,7 @@
     int? UserId { get; set; }
     string OperationalEntityId { get; }
     int? ModeloConsulta { get; set; }
-    string? ModeloResumoId { get; set; }
+    int? TemplateResumoId { get; set; }
     
                     bool isValidInsert();
                     bool isValidUpdate();

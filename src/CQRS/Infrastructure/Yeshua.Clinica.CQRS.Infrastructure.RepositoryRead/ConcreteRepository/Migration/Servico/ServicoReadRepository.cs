@@ -117,6 +117,23 @@ namespace Read.Repository
             throw new NotImplementedException();
         }
 
+        private IEnumerable<ServicoTemplateResumoIdDTO> getServicoReadFKTemplateResumoId(Command.Patterns.Command.SearchFKCommand command )
+        {
+            var query = _query.ServicoTemplateResumoIdQuery(command );
+
+                var lista = _unitOfWork.Query<ServicoTemplateResumoIdDTO>(query.Query,query.Parameters).ToList();
+            return lista;
+        }
+
+        public IEnumerable<ServicoTemplateResumoIdDTO> getServicoReadFKTemplateResumoId(object command )
+        {
+            if (command is Command.Patterns.Command.SearchFKCommand c)
+            {
+                return getServicoReadFKTemplateResumoId(c );
+            }
+            throw new NotImplementedException();
+        }
+
         public bool ExistsById(int value )
         {
             var query = _query.ExistsByIdQuery(value );
@@ -197,9 +214,9 @@ namespace Read.Repository
                 return result == 1;
         }
 
-        public bool ExistsByModeloResumoId(string value )
+        public bool ExistsByTemplateResumoId(int value )
         {
-            var query = _query.ExistsByModeloResumoIdQuery(value );
+            var query = _query.ExistsByTemplateResumoIdQuery(value );
 
                 var result = _unitOfWork.QueryFirstOrDefault<int>(query.Query, query.Parameters);
                 return result == 1;
@@ -285,9 +302,9 @@ namespace Read.Repository
                 return result;
         }
 
-        public ServicoDTO FirstByModeloResumoId(string value )
+        public ServicoDTO FirstByTemplateResumoId(int value )
         {
-            var query = _query.FirstByModeloResumoIdQuery(value );
+            var query = _query.FirstByTemplateResumoIdQuery(value );
 
                 var result = _unitOfWork.QueryFirstOrDefault<ServicoDTO>(query.Query, query.Parameters);
                 return result;
@@ -373,9 +390,9 @@ namespace Read.Repository
                 return result;
         }
 
-        public IEnumerable<ServicoDTO> GetAllByModeloResumoId(string value )
+        public IEnumerable<ServicoDTO> GetAllByTemplateResumoId(int value )
         {
-            var query = _query.FirstByModeloResumoIdQuery(value );
+            var query = _query.FirstByTemplateResumoIdQuery(value );
 
                 var result = _unitOfWork.Query<ServicoDTO>(query.Query,query.Parameters).ToList();
                 return result;

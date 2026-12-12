@@ -1079,7 +1079,7 @@ app.MapDelete("/yapi/yUserGrant/DeleteyUserGrant", async ([FromServices] Command
                             claims.AddRange(context.User.Claims.Where(claim =>
                                 claim.Type == Dominio.Commercial.UsageRightClaims.Type
                                 || claim.Type.StartsWith("usageUntil.", StringComparison.Ordinal)));
-
+                            
                             var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
                             {
                                 Subject = new ClaimsIdentity(claims),
@@ -1133,7 +1133,7 @@ app.MapDelete("/yapi/yUserGrant/DeleteyUserGrant", async ([FromServices] Command
 
                         return Results.Ok(result);
                     }).RequireAuthorization("ApplicationEntry");
-
+            
 app.MapPost("/yapi/yFileUpload/ReadyFileUpload", async ([FromServices] Command.Receivers.Read.yFileUploadReadReceiver receiver, [FromBody] Command.Read.yFileUploadReadCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
@@ -3533,7 +3533,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Catalogo.AdicionarAplicativoAoTenant")
+.WithDescription("")
+.Produces<Command.UseCase.AdicionarAplicativoAoTenantOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/SuportePrepararChamadoSuporteUseCase", async ([FromServices] Command.Receivers.UseCase.PrepararChamadoSuporteHandler receiver, [FromBody] Command.UseCase.PrepararChamadoSuporteInputCommand command) =>
@@ -3554,7 +3557,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Suporte.PrepararChamadoSuporte")
+.WithDescription("")
+.Produces<Command.UseCase.PrepararChamadoSuporteOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/SuporteAbrirChamadoSuporteUseCase", async ([FromServices] Command.Receivers.UseCase.AbrirChamadoSuporteHandler receiver, [FromBody] Command.UseCase.AbrirChamadoSuporteInputCommand command) =>
@@ -3575,7 +3581,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Suporte.AbrirChamadoSuporte")
+.WithDescription("")
+.Produces<Command.UseCase.AbrirChamadoSuporteOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/SuporteConsultarChamadoSuporteUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarChamadoSuporteHandler receiver, [FromBody] Command.UseCase.ConsultarChamadoSuporteInputCommand command) =>
@@ -3596,7 +3605,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Suporte.ConsultarChamadoSuporte")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarChamadoSuporteOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroConsultarFinanceiroUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarFinanceiroHandler receiver, [FromBody] Command.UseCase.ConsultarFinanceiroInputCommand command) =>
@@ -3617,7 +3629,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Financeiro.ConsultarFinanceiro")
+.WithDescription("Consulta o saldo, as cobran\u00E7as e as contrata\u00E7\u00F5es do pr\u00F3prio usu\u00E1rio e tenant autenticados. N\u00E3o cria recargas, confirma pagamentos ou contrata servi\u00E7os.")
+.Produces<Command.UseCase.ConsultarFinanceiroOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroCriarRecargaUseCase", async ([FromServices] Command.Receivers.UseCase.CriarRecargaHandler receiver, [FromBody] Command.UseCase.CriarRecargaInputCommand command) =>
@@ -3638,7 +3653,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Financeiro.CriarRecarga")
+.WithDescription("")
+.Produces<Command.UseCase.CriarRecargaOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroConfirmarPagamentoTesteUseCase", async ([FromServices] Command.Receivers.UseCase.ConfirmarPagamentoTesteHandler receiver, [FromBody] Command.UseCase.ConfirmarPagamentoTesteInputCommand command) =>
@@ -3659,7 +3677,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Financeiro.ConfirmarPagamentoTeste")
+.WithDescription("")
+.Produces<Command.UseCase.ConfirmarPagamentoTesteOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroContratarUsoUseCase", async ([FromServices] Command.Receivers.UseCase.ContratarUsoHandler receiver, [FromBody] Command.UseCase.ContratarUsoInputCommand command) =>
@@ -3680,7 +3701,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Financeiro.ContratarUso")
+.WithDescription("")
+.Produces<Command.UseCase.ContratarUsoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroAtualizarAcessoUseCase", async ([FromServices] Command.Receivers.UseCase.AtualizarAcessoHandler receiver, [FromBody] Command.UseCase.AtualizarAcessoInputCommand command) =>
@@ -3701,7 +3725,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization("ApplicationEntry");
+}).WithName("Central.Central.Financeiro.AtualizarAcesso")
+.WithDescription("")
+.Produces<Command.UseCase.AtualizarAcessoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization("ApplicationEntry");
 
 
 app.MapPost("/yapi/Central/FinanceiroAdicionarCreditosCarteiraUseCase", async ([FromServices] Command.Receivers.UseCase.AdicionarCreditosCarteiraHandler receiver, [FromBody] Command.UseCase.AdicionarCreditosCarteiraInputCommand command) =>
@@ -3722,7 +3749,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Central.Financeiro.AdicionarCreditosCarteira")
+.WithDescription("")
+.Produces<Command.UseCase.AdicionarCreditosCarteiraOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Central/FinanceiroAlocarCreditosCarteiraUseCase", async ([FromServices] Command.Receivers.UseCase.AlocarCreditosCarteiraHandler receiver, [FromBody] Command.UseCase.AlocarCreditosCarteiraInputCommand command) =>
@@ -3964,6 +3994,7 @@ return Results.Problem(ex.Message);
 .Produces<Command.UseCase.ListarMeusChamadosSuporteOutputCommand>(StatusCodes.Status200OK)
 .RequireAuthorization();
 
+
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
 {
 try
@@ -3982,7 +4013,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.FileUpload.Infra.StarSessionUpload")
+.WithDescription("")
+.Produces<Command.UseCase.StarSessionUploadOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraSendFileUseCase", async ([FromServices] Command.Receivers.UseCase.SendFileHandler receiver, [FromForm] Command.UseCase.SendFileInputCommand command) =>
@@ -4003,7 +4037,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).DisableAntiforgery()
+}).WithName("Central.FileUpload.Infra.SendFile")
+.WithDescription("")
+.Produces<Command.UseCase.SendFileOutputCommand>(StatusCodes.Status200OK)
+.DisableAntiforgery()
 .Accepts<Command.UseCase.SendFileInputCommand>("multipart/form-data")
 .RequireAuthorization();
 
@@ -4026,7 +4063,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Saga.Operacao.RetrySagaStep")
+.WithDescription("")
+.Produces<Command.UseCase.RetrySagaStepOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContascreateContaUseCase", async ([FromServices] Command.Receivers.UseCase.CreateContaHandler receiver, [FromBody] Command.UseCase.CreateContaInputCommand command) =>
@@ -4047,7 +4087,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-});
+}).WithName("Central.Y.Contas.CreateConta")
+.WithDescription("")
+.Produces<Command.UseCase.CreateContaOutputCommand>(StatusCodes.Status200OK)
+;
 
 
 app.MapPost("/yapi/Y/ContasLoginUseCase", async ([FromServices] Command.Receivers.UseCase.LoginHandler receiver, [FromBody] Command.UseCase.LoginInputCommand command) =>
@@ -4068,7 +4111,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Y.Contas.Login")
+.WithDescription("")
+.Produces<Command.UseCase.LoginOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasRecoveryAccountUseCase", async ([FromServices] Command.Receivers.UseCase.RecoveryAccountHandler receiver, [FromBody] Command.UseCase.RecoveryAccountInputCommand command) =>
@@ -4089,7 +4135,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Y.Contas.RecoveryAccount")
+.WithDescription("")
+.Produces<Command.UseCase.RecoveryAccountOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasOpenApplicationSessionUseCase", async ([FromServices] Command.Receivers.UseCase.OpenApplicationSessionHandler receiver, [FromBody] Command.UseCase.OpenApplicationSessionInputCommand command) =>
@@ -4110,10 +4159,24 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Central.Y.Contas.OpenApplicationSession")
+.WithDescription("")
+.Produces<Command.UseCase.OpenApplicationSessionOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 #endregion
+}
+}
+public sealed class YeshuaAuthorizationOperationFilter : Swashbuckle.AspNetCore.SwaggerGen.IOperationFilter
+{
+public void Apply(Microsoft.OpenApi.Models.OpenApiOperation operation, Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext context)
+{
+var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+var description = metadata.OfType<Microsoft.AspNetCore.Http.Metadata.IEndpointDescriptionMetadata>().LastOrDefault()?.Description;
+if (!string.IsNullOrWhiteSpace(description)) operation.Description = description;
+if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()) return;
+operation.Security = new List<Microsoft.OpenApi.Models.OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } };
 }
 }
 }

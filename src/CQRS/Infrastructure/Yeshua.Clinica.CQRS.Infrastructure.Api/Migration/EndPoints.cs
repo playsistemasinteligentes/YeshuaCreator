@@ -260,7 +260,7 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "UserId", title = "User ID", classification = "Internal" },
                     new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
                     new { name = "ModeloConsulta", title = "Modelo da consulta", classification = "Internal" },
-                    new { name = "ModeloResumoId", title = "Template padrão do resumo", classification = "Internal" },
+                    new { name = "TemplateResumoId", title = "Template padrão do resumo", classification = "Internal" },
                 }
             },
             new
@@ -312,7 +312,23 @@ app.MapGet("/yapi/operational/catalog", ([FromServices] IRuntimeIdentityProvider
                     new { name = "ModeloConsulta", title = "Modelo da consulta", classification = "Internal" },
                     new { name = "VersaoModeloConsulta", title = "Versão do modelo", classification = "Internal" },
                     new { name = "RecorrenciaId", title = "Série de consultas", classification = "Internal" },
-                    new { name = "ModeloResumoId", title = "Template do resumo", classification = "Internal" },
+                }
+            },
+            new
+            {
+                name = "TemplateResumo",
+                title = "Template de resumo",
+                fields = new[]
+                {
+                    new { name = "Id", title = "ID", classification = "Internal" },
+                    new { name = "Nome", title = "Nome", classification = "Confidential" },
+                    new { name = "ConfiguracaoJson", title = "Instruções por campo", classification = "NeverCapture" },
+                    new { name = "Ativo", title = "Ativo", classification = "Internal" },
+                    new { name = "TenantID", title = "TenantID", classification = "Internal" },
+                    new { name = "Deleted", title = "Deleted", classification = "Internal" },
+                    new { name = "Changed", title = "Changed", classification = "Internal" },
+                    new { name = "UserId", title = "User ID", classification = "Internal" },
+                    new { name = "OperationalEntityId", title = "Identificador operacional", classification = "Internal" },
                 }
             },
             new
@@ -863,6 +879,15 @@ app.MapPost("/yapi/RevisaoRegistroSessao/PostRevisaoRegistroSessao", async ([Fro
 .RequireAuthorization();
 
 
+app.MapPost("/yapi/TemplateResumo/PostTemplateResumo", async ([FromServices] Command.Receivers.Write.InsertTemplateResumoReceiver receiver, [FromBody] Command.Write.TemplateResumoCrudCommand command) =>
+{
+ return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
+}).Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status200OK)
+.Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status500InternalServerError)
+.RequireAuthorization();
+
+
 app.MapPost("/yapi/yFileUpload/PostyFileUpload", async ([FromServices] Command.Receivers.Write.InsertyFileUploadReceiver receiver, [FromBody] Command.Write.yFileUploadCrudCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
@@ -1133,6 +1158,15 @@ app.MapPut("/yapi/RevisaoRegistroSessao/PutRevisaoRegistroSessao", async ([FromS
 .RequireAuthorization();
 
 
+app.MapPut("/yapi/TemplateResumo/PutTemplateResumo", async ([FromServices] Command.Receivers.Write.UpdateTemplateResumoReceiver receiver, [FromBody] Command.Write.TemplateResumoCrudCommand command) =>
+{
+ return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
+}).Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status200OK)
+.Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status500InternalServerError)
+.RequireAuthorization();
+
+
 app.MapPut("/yapi/yFileUpload/PutyFileUpload", async ([FromServices] Command.Receivers.Write.UpdateyFileUploadReceiver receiver, [FromBody] Command.Write.yFileUploadCrudCommand command) =>
 {
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
@@ -1399,6 +1433,15 @@ app.MapDelete("/yapi/RevisaoRegistroSessao/DeleteRevisaoRegistroSessao", async (
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
 }).Produces<State<Dominio.Entitys.RevisaoRegistroSessaoEntity>>(StatusCodes.Status200OK)
 .Produces<State<Dominio.Entitys.RevisaoRegistroSessaoEntity>>(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status500InternalServerError)
+.RequireAuthorization();
+
+
+app.MapDelete("/yapi/TemplateResumo/DeleteTemplateResumo", async ([FromServices] Command.Receivers.Write.DeleteTemplateResumoReceiver receiver, [FromBody] Command.Write.TemplateResumoCrudCommand command) =>
+{
+ return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
+}).Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status200OK)
+.Produces<State<Dominio.Entitys.TemplateResumoEntity>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -1817,6 +1860,15 @@ app.MapPost("/yapi/RevisaoRegistroSessao/ReadRevisaoRegistroSessao", async ([Fro
  return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
 }).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.RevisaoRegistroSessaoDTO>>>(StatusCodes.Status200OK)
 .Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.RevisaoRegistroSessaoDTO>>>(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status500InternalServerError)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/TemplateResumo/ReadTemplateResumo", async ([FromServices] Command.Receivers.Read.TemplateResumoReadReceiver receiver, [FromBody] Command.Read.TemplateResumoReadCommand command) =>
+{
+ return await StateResults.TryAsync(() => receiver.ExecuteAsync(command));
+}).Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.TemplateResumoDTO>>>(StatusCodes.Status200OK)
+.Produces<State<RepositoryInterfaces.Patterns.Repository.DataPagination<Repositorio.Outputs.TemplateResumoDTO>>>(StatusCodes.Status400BadRequest)
 .Produces(StatusCodes.Status500InternalServerError)
 .RequireAuthorization();
 
@@ -2457,6 +2509,27 @@ return Results.Problem(ex.Message);
 }).RequireAuthorization();
 
 
+app.MapPost("/yapi/Servico/ServicoReadFKTemplateResumoId", async ([FromServices] Command.Receivers.Read.ServicoReadFKTemplateResumoIdReceiver receiver, [FromBody] Command.Patterns.Command.SearchFKCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).RequireAuthorization();
+
+
 app.MapPost("/yapi/Paciente/PacienteReadFKTenantID", async ([FromServices] Command.Receivers.Read.PacienteReadFKTenantIDReceiver receiver, [FromBody] Command.Patterns.Command.SearchFKCommand command) =>
 {
 try
@@ -2899,6 +2972,48 @@ return Results.Problem(ex.Message);
 
 
 app.MapPost("/yapi/RevisaoRegistroSessao/RevisaoRegistroSessaoReadFKUserId", async ([FromServices] Command.Receivers.Read.RevisaoRegistroSessaoReadFKUserIdReceiver receiver, [FromBody] Command.Patterns.Command.SearchFKCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).RequireAuthorization();
+
+
+app.MapPost("/yapi/TemplateResumo/TemplateResumoReadFKTenantID", async ([FromServices] Command.Receivers.Read.TemplateResumoReadFKTenantIDReceiver receiver, [FromBody] Command.Patterns.Command.SearchFKCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).RequireAuthorization();
+
+
+app.MapPost("/yapi/TemplateResumo/TemplateResumoReadFKUserId", async ([FromServices] Command.Receivers.Read.TemplateResumoReadFKUserIdReceiver receiver, [FromBody] Command.Patterns.Command.SearchFKCommand command) =>
 {
 try
 {
@@ -4148,6 +4263,7 @@ app.MapGet("/yapi/getMetaDataServico", (HttpContext context) =>
             fkEndpoints = new
             {
                 gruposervicoid = "/Servico/ServicoReadFKGrupoServicoId",
+                templateresumoid = "/Servico/ServicoReadFKTemplateResumoId",
             }
             },
         },
@@ -4158,7 +4274,7 @@ app.MapGet("/yapi/getMetaDataServico", (HttpContext context) =>
             new { id = "nome", label = "Nome do Serviço", type = "string", required = true, editable = true, maxLength = 150, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
             new { id = "valor", label = "Valor do Serviço", type = "Decimal", required = true, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
             new { id = "modeloconsulta", label = "Modelo da consulta", type = "enum", required = false, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[]{ new { value = 1, display = "Psicologia completa" }, new { value = 2, display = "Registro simplificado" },}, },
-            new { id = "modeloresumoid", label = "Template padrão do resumo", type = "string", required = false, editable = true, maxLength = 32, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            new { id = "templateresumoid", label = "Template padrão do resumo", type = "int", required = false, editable = true, maxLength = 0, displaygroup = "Geral", isFk = true, endPontGetMetadata = "/getMetaDataTemplateResumo", fksDisplayFields = new string[]{ "nome" }, options = new[] { new { value = 0, display = "" } }, },
         },
         relationTabs = Array.Empty<object>(),
         customTabs = Array.Empty<object>(),
@@ -4166,6 +4282,7 @@ app.MapGet("/yapi/getMetaDataServico", (HttpContext context) =>
         endpoints = new
         {
                  gruposervicoid = "/Servico/ServicoReadFKGrupoServicoId",
+                 templateresumoid = "/Servico/ServicoReadFKTemplateResumoId",
             create = "/Servico/PostServico",
             read = "/Servico/ReadServico",
             update = "/Servico/PutServico",
@@ -4619,6 +4736,71 @@ app.MapGet("/yapi/getMetaDataRevisaoRegistroSessao", (HttpContext context) =>
             read = "/RevisaoRegistroSessao/ReadRevisaoRegistroSessao",
             update = "/RevisaoRegistroSessao/PutRevisaoRegistroSessao",
             delete = "/RevisaoRegistroSessao/DeleteRevisaoRegistroSessao"
+        }
+    };
+    return Results.Ok(metadatacrud);
+}).RequireAuthorization();
+app.MapGet("/yapi/getMetaDataTemplateResumo", (HttpContext context) =>
+{
+    var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    if (string.IsNullOrEmpty(userId))
+        return Results.Unauthorized();
+    var metadatacrud = new
+    {
+        entityName = "TemplateResumo",
+        entityDescription = "Template de resumo",
+        source = new
+        {
+            kind = "table",
+            name = "TemplateResumo"
+        },
+        capabilities = new
+        {
+            create = true,
+            update = true,
+            delete = true
+        },
+        search = new[]{
+            new {
+                id = "Standard",
+                description = "Standard",
+                endpoint = "/TemplateResumo/ReadTemplateResumo",
+            resultFields = new[]
+            {
+                new { id = "id", label = "ID", type = "int", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "nome", label = "Nome", type = "string", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "configuracaojson", label = "Instruções por campo", type = "memo", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "ativo", label = "Ativo", type = "bool", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            },
+            filterFields = new[]
+            {
+                new { id = "id", label = "ID", type = "int", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "nome", label = "Nome", type = "string", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "configuracaojson", label = "Instruções por campo", type = "memo", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+                new { id = "ativo", label = "Ativo", type = "bool", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            },
+            quickSearches = Array.Empty<object>(),
+            fkEndpoints = new
+            {
+            }
+            },
+        },
+        formFields = new[]
+        {
+            new { id = "id", label = "ID", type = "int", required = false, editable = false, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            new { id = "nome", label = "Nome", type = "string", required = true, editable = true, maxLength = 150, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            new { id = "configuracaojson", label = "Instruções por campo", type = "memo", required = true, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+            new { id = "ativo", label = "Ativo", type = "bool", required = true, editable = true, maxLength = 0, displaygroup = "Geral", isFk = false, endPontGetMetadata = "", fksDisplayFields = new string[]{}, options = new[] { new { value = 0, display = "" } }, },
+        },
+        relationTabs = Array.Empty<object>(),
+        customTabs = Array.Empty<object>(),
+        actions = Array.Empty<object>(),
+        endpoints = new
+        {
+            create = "/TemplateResumo/PostTemplateResumo",
+            read = "/TemplateResumo/ReadTemplateResumo",
+            update = "/TemplateResumo/PutTemplateResumo",
+            delete = "/TemplateResumo/DeleteTemplateResumo"
         }
     };
     return Results.Ok(metadatacrud);
@@ -6402,7 +6584,7 @@ catch (Exception ex)
 return Results.Problem(ex.Message);
 }
 }).WithName("Clinica.Clinica.Atendimentos.ConsultarModelosResumo")
-.WithDescription("Lista tr\u00EAs templates de exemplo e os templates da pr\u00F3pria cl\u00EDnica, com instru\u00E7\u00F5es e campos de destino.")
+.WithDescription("Lista templates padr\u00E3o instalados no banco e templates da pr\u00F3pria cl\u00EDnica, com instru\u00E7\u00F5es e campos de destino.")
 .Produces<Command.UseCase.ConsultarModelosResumoOutputCommand>(StatusCodes.Status200OK)
 .RequireAuthorization();
 

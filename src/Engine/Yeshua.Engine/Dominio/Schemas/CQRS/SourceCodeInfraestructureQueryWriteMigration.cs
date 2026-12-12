@@ -1,4 +1,4 @@
-using Migration.Dominio;
+﻿using Migration.Dominio;
 using Migration.Dominio.Schemas.CQRS;
 using System.Data.Common;
 using System.Text;
@@ -10,6 +10,7 @@ namespace Dominio.Schemas.CQRS
     {
         private readonly Entity _entity;
         private readonly bool _isInterface;
+        private bool RequiresTenantScope => _entity.IsSharedConfiguration || _entity.AddColumns.Any(c => c.EntityFK?.IsSharedConfiguration == true);
         private readonly string _applicationName;
         public SourceCodeInfraestructureQueryWriteMigration(
             Entity entity,
@@ -93,6 +94,9 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine("        {");
 
                 var tableName = SqlIdentifier(_entity.EntityName);
+                var ownerScope = StandardConfiguration.WriteScope("TenantID", "@__OwnerTenant");
+                if (RequiresTenantScope)
+                    sb.AppendLine($"            if (_executionContext.TenantID <= 0) throw new InvalidOperationException(\"Tenant inválido.\");");
                 var columnsString = string.Join(", ", _entity.AddColumns.Where(x => !x.AutoIncremento).Select(x => SqlIdentifier(x.Name)));
                 var parametersString = string.Join(", ", _entity.AddColumns.Where(x => !x.AutoIncremento).Select(c => $"@{c.Name}"));
 
@@ -102,12 +106,21 @@ namespace Dominio.Schemas.CQRS
                 else
                     sb.AppendLine($"            this.Query = $@\" INSERT INTO {tableName} ({columnsString}) VALUES({parametersString}) \";");
 
+                if (RequiresTenantScope)
+                    sb.AppendLine($"            this.Query = \"IF EXISTS(SELECT 1 FROM yTenant WHERE Id=@TenantID AND SystemRole='{StandardConfiguration.TenantRole}') THROW 51000, 'Padrões só podem ser alterados por migration.', 1; \" + this.Query;");
+
+                AppendSharedReferenceGuards(sb, _entity.AddColumns);
                 // Adiciona parâmetros
+                if (RequiresTenantScope)
+                    sb.AppendLine("            this.Query += \"; IF @@ROWCOUNT=0 THROW 51000, 'Registro indisponível para alteração neste tenant.', 1;\";");
                 sb.AppendLine("            this.Parameters = new");
                 sb.AppendLine("            {");
+                if (RequiresTenantScope) sb.AppendLine("                __OwnerTenant = _executionContext.TenantID,");
                 foreach (var column in _entity.AddColumns.Where(x => !x.AutoIncremento))
                     if (column.IsExecutionContextBound)
                         sb.AppendLine($"                {column.Name} = {column.ValueDefault[1..]},");
+                    else if (column.IsBackEndField && column.ValueDefault == "#null")
+                        sb.AppendLine($"                {column.Name} = (string)null,");
                     else if (column.IsImmutable)
                         sb.AppendLine($"                {column.Name} = {_entity.EntityName}.{column.Name},");
                     else if (column.IsValueDefault)
@@ -145,10 +158,15 @@ namespace Dominio.Schemas.CQRS
 
                 parametersString = string.Join(", ", _entity.AddColumns.Where(x => !x.IsKey && !x.IsImmutable && !x.IsBackEndField && x.Name != "Deleted" && x.Name != "TenantID").Select(c => $"{SqlIdentifier(c.Name)} = @{c.Name}"));
                 var parametersWhere = string.Join(" AND ", _entity.AddColumns.Where(x => x.IsKey && !x.IsBackEndField).Select(c => $"{SqlIdentifier(c.Name)} = @{c.Name}"));
+                if (RequiresTenantScope) parametersWhere += " AND " + ownerScope;
                 sb.AppendLine($"            this.Query = $@\" UPDATE {tableName} SET {parametersString} WHERE {parametersWhere} \";");
+                AppendSharedReferenceGuards(sb, _entity.AddColumns.Where(c => !c.IsImmutable && !c.IsBackEndField));
 
+                if (RequiresTenantScope)
+                    sb.AppendLine("            this.Query += \"; IF @@ROWCOUNT=0 THROW 51000, 'Registro indisponível para alteração neste tenant.', 1;\";");
                 sb.AppendLine("            this.Parameters = new");
                 sb.AppendLine("            {");
+                if (RequiresTenantScope) sb.AppendLine("                __OwnerTenant = _executionContext.TenantID,");
 
                 // debito   incluir beckend fiel
                 foreach (var column in _entity.AddColumns.Where(x => !x.IsKey && !x.IsImmutable && !x.IsBackEndField && x.Name != "Deleted" && x.Name != "TenantID"))
@@ -177,10 +195,15 @@ namespace Dominio.Schemas.CQRS
                     sb.AppendLine("        {");
                     //parametersWhere = string.Join(", ", _entity.AddColumns.Where(x => x.IsKey && !x.IsBackEndField).Select(c => $"{c.Name} = @{c.Name}"));
                     parametersWhere = whereClause;
+                    if (RequiresTenantScope) parametersWhere += " AND " + ownerScope + (column.Name == "TenantID" ? " AND @TenantID=@__OwnerTenant" : "");
                     sb.AppendLine($"            this.Query = $@\" UPDATE {tableName} SET {SqlIdentifier(column.Name)} = @{column.Name} WHERE {parametersWhere} \";");
+                    AppendSharedReferenceGuards(sb, new[] { column });
 
-                    sb.AppendLine("            this.Parameters = new");
+                    if (RequiresTenantScope)
+                    sb.AppendLine("            this.Query += \"; IF @@ROWCOUNT=0 THROW 51000, 'Registro indisponível para alteração neste tenant.', 1;\";");
+                sb.AppendLine("            this.Parameters = new");
                     sb.AppendLine("            {");
+                if (RequiresTenantScope) sb.AppendLine("                __OwnerTenant = _executionContext.TenantID,");
                     //sb.AppendLine($"                {column.Name} = entity.{column.Name},");
                     sb.AppendLine($"                {column.Name} = value,");
 
@@ -202,10 +225,14 @@ namespace Dominio.Schemas.CQRS
                 sb.AppendLine("        {");
 
                 parametersString = string.Join(" AND ", _entity.AddColumns.Where(x => x.IsKey && !x.IsBackEndField).Select(c => $"{SqlIdentifier(c.Name)} = @{c.Name}"));
+                if (RequiresTenantScope) parametersString += " AND " + ownerScope;
                 sb.AppendLine($"            this.Query = $@\" DELETE FROM {tableName} WHERE {parametersString} \";");
                 // debito incluir isbackendfield where 
+                if (RequiresTenantScope)
+                    sb.AppendLine("            this.Query += \"; IF @@ROWCOUNT=0 THROW 51000, 'Registro indisponível para alteração neste tenant.', 1;\";");
                 sb.AppendLine("            this.Parameters = new");
                 sb.AppendLine("            {");
+                if (RequiresTenantScope) sb.AppendLine("                __OwnerTenant = _executionContext.TenantID,");
                 foreach (var column in _entity.AddColumns.Where(x => x.IsKey))
                     sb.AppendLine($"                {column.Name} = {_entity.EntityName}.{column.Name},");
                 sb.AppendLine("            };");
@@ -221,6 +248,17 @@ namespace Dominio.Schemas.CQRS
         protected override StringBuilder GenerateCustonCode()
         {
             return new StringBuilder();
+        }
+
+        private static void AppendSharedReferenceGuards(StringBuilder sb, IEnumerable<Column> columns)
+        {
+            foreach (var column in columns.Where(c => c.EntityFK?.IsSharedConfiguration == true))
+            {
+                var target = SqlIdentifier(column.FkEntityName);
+                var key = SqlIdentifier(column.ColumnReference);
+                var scope = StandardConfiguration.ReadScope("r.TenantID", "@__OwnerTenant");
+                sb.AppendLine($"            this.Query = \"IF @{column.Name} IS NOT NULL AND NOT EXISTS(SELECT 1 FROM {target} r WHERE r.{key}=@{column.Name} AND r.Deleted=0 AND {scope}) THROW 51000, 'Referência indisponível para este tenant.', 1; \" + this.Query;");
+            }
         }
 
         private static string SqlIdentifier(string name)

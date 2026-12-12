@@ -13,7 +13,7 @@ using System.Text.Json.Nodes;
 
 namespace Yeshua.Clinica.CQRS.Tests.Integration.Api.Smoke.Migration.DisponibilidadeAgenda;
 
-[SmokeTestOrder(27)]
+[SmokeTestOrder(28)]
 public partial class DisponibilidadeAgendaCrudApiSmokeTests : ApiIntegrationTestBase
 {
     private const string CreateEndpoint = "yapi/DisponibilidadeAgenda/PostDisponibilidadeAgenda";

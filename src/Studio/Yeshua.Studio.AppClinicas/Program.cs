@@ -1,4 +1,4 @@
-using Dominio.Migration;
+﻿using Dominio.Migration;
 using Dominio.Schemas;
 using Dominio.Schemas.CQRS;
 using Infra;
@@ -55,13 +55,11 @@ using (IDbConnection connection = new SqlFactory(EnumSqlConections.SqlServer, co
         MigrationBuilder migration = new MigrationBuilder();
         if (!databaseOnly && !string.IsNullOrEmpty(GS.I.MYC.Source))
             migration.ADDSchema(CreateSchema());
-        migration.ADDSchema(new SqlServerSchema(unitOfWork, GS.I.MYC.Project));
 
         var centralConnectionString = GS.I.MYC.CentralAuthorizationConectionString;
         if (string.IsNullOrWhiteSpace(centralConnectionString))
         {
-            Console.WriteLine("Central authorization connection not configured. Skipping authorization projection.");
-            migration.Build().Run();
+            throw new InvalidOperationException("Configure a conexão da Central para instalar o tenant e os templates padrão.");
         }
         else
         {
@@ -69,6 +67,7 @@ using (IDbConnection connection = new SqlFactory(EnumSqlConections.SqlServer, co
                 EnumSqlConections.SqlServer,
                 centralConnectionString).SqlConnection();
             using IUnitOfWork centralUnitOfWork = new UnitOfWork(centralConnection, true);
+            migration.ADDSchema(new SqlServerSchema(unitOfWork, GS.I.MYC.Project, centralUnitOfWork));
             migration.ADDSchema(new CentralAuthorizationSchema(GS.I.MYC.Project, centralUnitOfWork));
             migration.Build().Run();
         }
