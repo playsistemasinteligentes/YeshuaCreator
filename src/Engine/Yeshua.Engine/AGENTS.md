@@ -29,6 +29,11 @@ dependencia conceitual da engine.
 
 ## Responsabilidades Da Engine
 
+- Program.cs da API e criado somente se ausente. Depois da primeira geracao,
+  a composicao de startup pertence ao aplicativo e deve sobreviver ao Studio,
+  incluindo OAuth e comandos offline de catalogo/provisionamento da Central.
+  As bordas de Migration continuam sendo regeneradas normalmente.
+
 - DELETE CRUD gerado devolve o envelope State existente com statusCode 200,
   message OK e data null apos o repository concluir. Nao devolver a entidade
   parcial construida apenas com o ID nem consultar o registro para preencher

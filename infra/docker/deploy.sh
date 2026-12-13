@@ -131,8 +131,6 @@ prepare_deploy() {
     chmod +x "$PRESENCA_DIR"/*.sh
   fi
 }
-deploy_step host preparation prepare_deploy
-
 export YESHUA_COMMIT_SHA="${YESHUA_COMMIT_SHA:-$(git -C "$APP_DIR" rev-parse HEAD)}"
 
 prepare_https_config() {
@@ -155,6 +153,11 @@ prepare_https_config() {
     echo "HTTPS nao ativado: certificado ausente ou invalido; acesso HTTP preservado." >&2
   fi
 }
+
+# Git clean removes the generated HTTPS file. Restore it before any lengthy or
+# fallible build so a container restart keeps the existing HTTPS service.
+deploy_step host https-config prepare_https_config
+deploy_step host preparation prepare_deploy
 
 assert_https_config() {
   if [[ ! -f "$SHARED_DIR/nginx/conf.d/20-https.conf" ]]; then
