@@ -2319,7 +2319,9 @@ namespace Dominio.Schemas.CQRS
 
         private void EnsureApplicationInfrastructureApiFiles(string projectDirectory)
         {
-            WriteText(
+            // The application owns its composition root after the initial generation.
+            // Preserve startup integrations and offline commands on subsequent runs.
+            WriteTextIfMissing(
                 Path.Combine(projectDirectory, "Program.cs"),
                 @"using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;

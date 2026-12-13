@@ -9,6 +9,33 @@ namespace TestMigration;
 [TestClass]
 public class ApplicationDomainProjectGenerationTests
 {
+    [TestMethod]
+    public void ApiRegenerationPreservesApplicationStartupCustomizations()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Yeshua.Engine.Tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var generator = new CSharpCQRS("Fixture", directory);
+            var method = typeof(CSharpCQRS).GetMethod("EnsureApplicationInfrastructureApiFiles",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            var apiDirectory = Path.Combine(directory, "api");
+            method.Invoke(generator, [apiDirectory]);
+            var program = Path.Combine(apiDirectory, "Program.cs");
+            StringAssert.Contains(File.ReadAllText(program), "--export-api-contract");
+
+            var customized = File.ReadAllBytes(program).Concat(System.Text.Encoding.UTF8.GetBytes(
+                "\n// Application-owned OAuth, catalog validation and provisioning entry points.\n")).ToArray();
+            File.WriteAllBytes(program, customized);
+            method.Invoke(generator, [apiDirectory]);
+
+            CollectionAssert.AreEqual(customized, File.ReadAllBytes(program));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
     // Run unchanged on Windows and Linux: expected paths use native directory components.
     [DataTestMethod]
     [DataRow("Entitys", "IMDFeEntity.cs")]

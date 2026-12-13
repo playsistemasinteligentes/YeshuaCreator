@@ -122,6 +122,40 @@ class CatalogTests(unittest.TestCase):
 
 @unittest.skipIf(os.name == "nt", "Production deployment uses Bash/Linux.")
 class CatalogDeploymentTests(unittest.TestCase):
+    def test_https_is_restored_before_a_catalog_build_failure(self):
+        source = (ROOT / "infra/docker/deploy.sh").read_text()
+        preparation = source[source.index("prepare_deploy() {"):source.index("assert_https_config() {")]
+        for valid_certificate in (True, False):
+            with self.subTest(valid_certificate=valid_certificate), tempfile.TemporaryDirectory(prefix="bc-https-") as temporary:
+                root = Path(temporary)
+                configuration = root / "nginx/conf.d"
+                configuration.mkdir(parents=True)
+                template = configuration / "20-https.conf.disabled"
+                template.write_text("existing HTTPS configuration\n")
+                active = configuration / "20-https.conf"
+                if not valid_certificate:
+                    active.write_text("previous configuration\n")
+                certificate, key = root / "certificate.pem", root / "key.pem"
+                certificate.touch()
+                key.touch()
+                with socket.socket(socket.AF_UNIX) as sock:
+                    path = root / "docker.sock"
+                    sock.bind(str(path))
+                    script = "APP_DIR=" + shlex.quote(str(root)) + "\nSHARED_DIR=" + shlex.quote(str(root)) + "\n"
+                    script += "YESHUA_COMMIT_SHA=synthetic\n"
+                    script += "deploy_step() { shift 2; \"$@\"; }\npython3() { :; }\n"
+                    script += "yeshua_prepare_business_catalog() { return 42; }\n"
+                    script += "openssl() { return " + ("0" if valid_certificate else "1") + "; }\n"
+                    script += preparation.replace("/var/run/docker.sock", str(path)).replace(
+                        "/etc/letsencrypt/live/playsis.com.br/fullchain.pem", str(certificate)).replace(
+                        "/etc/letsencrypt/live/playsis.com.br/privkey.pem", str(key))
+                    result = subprocess.run(["bash", "-euo", "pipefail", "-c", script],
+                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(42, result.returncode, result.stderr)
+                self.assertEqual(valid_certificate, active.exists())
+                if valid_certificate:
+                    self.assertEqual(template.read_bytes(), active.read_bytes())
+
     @staticmethod
     def function(name):
         for filename in ("deploy.sh", "load-deploy-env.sh"):
