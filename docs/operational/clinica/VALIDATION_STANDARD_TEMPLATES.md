@@ -54,3 +54,16 @@ agent a ser executada na próxima construção autorizada.
 
 A publicação permanece interrompida. O fluxo oficial `all` já migra Central antes
 da Clínica. Para publicação por alvo, preparar Central antes da primeira M000012.
+
+## Regressão do executor em 13/12/2026
+
+O deploy completo parou na S000011 da Central porque AplyQuerys descartava
+MigrationQuery.Parameters. O teste SQL acima passou a usar o mesmo AplyQuerys
+do deploy, com transação e MigrationVersion, em vez de um loop de execução
+próprio da fixture. Reproduziu a ausência de @Role antes da correção e passou
+após repassar os parâmetros ao UnitOfWork. O cenário confirmou também a M000012,
+os três padrões, as cópias, os filtros/FKs por tenant e o rollback do ledger.
+
+Evidências dessa regressão: `.artifacts/migration-parameters/before.trx` e
+`after.trx`. As bases desse teste continuam sendo temporárias do LocalDB;
+esse resultado não comprova execução das migrations no servidor.

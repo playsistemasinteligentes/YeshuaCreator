@@ -355,7 +355,7 @@ namespace Dominio.Migration
                 foreach (var q in migrationQueries)
                 {
                     Console.Write(q.Query);
-                    unitOfWork.ExecuteCommand(q.Query);
+                    unitOfWork.ExecuteCommand(q.Query, q.Parameters);
                 }
                 setMigrationVersion(migration.ID, migration.MigrationName, unitOfWork);
 
