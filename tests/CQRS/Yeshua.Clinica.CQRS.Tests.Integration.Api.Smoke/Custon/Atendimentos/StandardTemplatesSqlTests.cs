@@ -37,15 +37,17 @@ public sealed class StandardTemplatesSqlTests
             using var clinic=new Infra.UnitOfWork(Connection(master,application),false);
             Prepare(central);Prepare(clinic);
             var marker=new S000011();marker.SetID(nameof(S000011));marker.Up();
-            Apply(central,new SqlServerSchema(central,"Central").ApplyMigration(marker));
-            Apply(clinic,new SqlServerSchema(clinic,"Clinica").ApplyMigration(marker));
+            Apply(central,new SqlServerSchema(central,"Central").ApplyMigration(marker),marker);
+            Apply(clinic,new SqlServerSchema(clinic,"Clinica").ApplyMigration(marker),marker);
+            Assert.Equal(1,central.QuerySingle<int>("SELECT COUNT(*) FROM MigrationVersion WHERE ID=@Id",new{Id=marker.ID}));
             var standard=central.QuerySingle<int>("SELECT Id FROM yTenant WHERE SystemRole='configuration.standard'");
             Assert.True(standard>0);Assert.NotEqual(7,standard);Assert.NotEqual(8,standard);
             var defaults=new S000001();defaults.Up();
             var migration=new M000012();migration.SetID(nameof(M000012));migration.Up();
             MigrationBuilder.ApplyStandardFields([defaults,migration]);
             MigrationBuilder.ValidateStandardConfiguration([migration]);
-            Apply(clinic,new SqlServerSchema(clinic,"Clinica",central).ApplyMigration(migration));
+            Apply(clinic,new SqlServerSchema(clinic,"Clinica",central).ApplyMigration(migration),migration);
+            Assert.Equal(1,clinic.QuerySingle<int>("SELECT COUNT(*) FROM MigrationVersion WHERE ID=@Id",new{Id=migration.ID}));
             Assert.Equal(standard,clinic.QuerySingle<int>("SELECT Id FROM yTenant WHERE SystemRole='configuration.standard'"));
             Assert.Equal(3,clinic.QuerySingle<int>("SELECT COUNT(*) FROM TemplateResumo WHERE TenantID=@standard",new{standard}));
             Assert.Equal(new[]{9,3,6},clinic.Connection.Query<int>("SELECT (SELECT COUNT(*) FROM OPENJSON(t.ConfiguracaoJson,'$.campos')) FROM TemplateResumo t WHERE TenantID=@standard ORDER BY StandardKey",new{standard}));
@@ -89,7 +91,9 @@ public sealed class StandardTemplatesSqlTests
                 ["Nome"]="Padrão revisado",["ConfiguracaoJson"]="{}",["Ativo"]=true});
             var seedQuery=SqlServerSchema.BuildStandardRecord(update,standard);
             var previousName=clinic.QuerySingle<string>("SELECT Nome FROM TemplateResumo WHERE Id=@seed",new{seed});
+            var versions=clinic.QuerySingle<int>("SELECT COUNT(*) FROM MigrationVersion");
             Assert.Throws<SqlException>(()=>Apply(clinic,[seedQuery,new MigrationQuery("THROW 51000, 'Teste de rollback da migration.', 1;",null!)]));
+            Assert.Equal(versions,clinic.QuerySingle<int>("SELECT COUNT(*) FROM MigrationVersion"));
             Assert.Equal(previousName,clinic.QuerySingle<string>("SELECT Nome FROM TemplateResumo WHERE Id=@seed",new{seed}));
             Apply(clinic,[seedQuery]);Apply(clinic,[seedQuery]);
             Assert.Equal(seed,clinic.QuerySingle<int>("SELECT Id FROM TemplateResumo WHERE StandardKey='essencial' AND TenantID=@standard",new{standard}));
@@ -103,14 +107,22 @@ public sealed class StandardTemplatesSqlTests
     }
     private static SqlConnection Connection(SqlConnection master,string database)
         => new(new SqlConnectionStringBuilder(master.ConnectionString){InitialCatalog=database}.ConnectionString);
-    private static void Apply(Infra.UnitOfWork work,IEnumerable<MigrationQuery> queries)
+    private static void Apply(Infra.UnitOfWork work,IEnumerable<MigrationQuery> queries,MigrationBase? migration=null)
     {
-        work.BeginTran();try{foreach(var q in queries)work.ExecuteCommand(q.Query,q.Parameters);work.Commit();}
-        catch{work.Rollback();throw;}
+        migration??=new TestDataMigration {
+            ID=work.QuerySingle<int>("SELECT ISNULL(MAX(ID),0)+1 FROM MigrationVersion"),MigrationName="TestData"};
+        var apply=typeof(MigrationBuilder).GetMethod("AplyQuerys",BindingFlags.Instance|BindingFlags.NonPublic)!;
+        try { apply.Invoke(new MigrationBuilder(),[queries.ToList(),work,migration]); }
+        catch(TargetInvocationException exception) when(exception.InnerException is not null) {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
     }
+    private sealed class TestDataMigration:MigrationBase { public override void Up() { } }
     private static int Scalar(Infra.UnitOfWork work,QueryModel query)=>work.QuerySingle<int>(query.Query,query.Parameters);
     private static void Execute(Infra.UnitOfWork work,QueryModel query)=>work.ExecuteCommand(query.Query,query.Parameters);
     private static void Prepare(Infra.UnitOfWork work)=>work.ExecuteCommand("""
+        CREATE TABLE MigrationVersion(ID int PRIMARY KEY,Migration varchar(20),IssueDate datetime);
         CREATE TABLE yTenant(Id int PRIMARY KEY,OperationalEntityId varchar(32),CnpjCpf varchar(14),Nome varchar(150),UserId int,Deleted bit,Changed datetime);
         CREATE SEQUENCE yTenantIdGlobalSequence AS int START WITH 7 INCREMENT BY 1;
         INSERT yTenant VALUES(7,'tenant-seven','','Seven',13,0,GETDATE()),(8,'tenant-eight','','Eight',14,0,GETDATE());

@@ -29,6 +29,11 @@ dependencia conceitual da engine.
 
 ## Responsabilidades Da Engine
 
+- A execucao de MigrationQuery repassa Query e Parameters para o UnitOfWork,
+  dentro da transacao e do ledger existentes. Testes SQL de migrations devem
+  exercitar o caminho AplyQuerys real, incluindo commit, rollback e ledger,
+  sem substitui-lo por um loop de comandos proprio da fixture.
+
 - Program.cs da API e criado somente se ausente. Depois da primeira geracao,
   a composicao de startup pertence ao aplicativo e deve sobreviver ao Studio,
   incluindo OAuth e comandos offline de catalogo/provisionamento da Central.
