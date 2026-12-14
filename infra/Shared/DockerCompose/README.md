@@ -7,6 +7,13 @@ volumes classificados pelo fluxo padrao de backup.
 Os aplicativos usam projetos Compose independentes e se conectam a rede
 externa `yeshua-net`. O Shared nunca e derrubado por um deploy de aplicativo.
 
+O loader de deploy prepara essa mesma rede caso ainda nao exista e deriva
+`YESHUA_GATEWAY_IPV4` de sua sub-rede real. O Nginx usa esse IP estatico e o
+perfil OAuth exportado confia somente nele. A recriacao do gateway conserva
+o endereco; nao manter IPs dinamicos de containers no perfil privado. Conflitos
+de IP interrompem a preparacao. O deploy valida tambem a descoberta OAuth HTTPS
+antes de confirmar sucesso, incluindo issuer, endpoints e PKCE S256.
+
 O servico `operational-intelligence`, container `yeshua-operational-intelligence`,
 reune API .NET, MCP e ambiente dos agentes. A API e o processo principal e aciona
 o Codex em processo filho no workspace proprio. Claude tambem esta instalado.

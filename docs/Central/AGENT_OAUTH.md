@@ -504,17 +504,31 @@ Preparação em ambiente autorizado, depois de revisar perfil/backup:
    clientes configurados; não executa no startup normal. `--agent-oauth-schema`
    somente exporta DDL e não abre conexão ao banco. Nenhuma dessas ações foi
    executada com credenciais reais nesta tarefa.
-3. Habilitar HTTPS e, se houver terminação TLS no gateway, configurar os IPs
-   exatos em `KnownProxies`. Só `X-Forwarded-Proto`, de proxies explicitamente conhecidos, é
+3. Habilitar HTTPS. No Docker gerenciado, `load-deploy-env.sh` prepara a rede
+   externa existente `yeshua-net`, deriva o endereco IPv4 reservado do Nginx e
+   exporta `YESHUA_GATEWAY_IPV4`. O Compose fixa esse endereco no gateway e o
+   loader coloca somente ele em `KnownProxies` do perfil entregue aos servicos.
+   Nao copiar o IP dinamico observado por `docker inspect` para o arquivo privado.
+   A reserva e deterministica dentro da sub-rede real, exclui gateway/auxiliares
+   e falha se outro container ocupar esse endereco; nao recria a rede existente.
+   Assim, deploy, restart e recriacao do Nginx preservam a identidade confiavel;
+   num servidor novo, a configuracao acompanha a sub-rede criada naquele host.
+   Fora desse Docker gerenciado, configurar os IPs exatos em `KnownProxies`.
+   Só `X-Forwarded-Proto`, de proxies explicitamente conhecidos, é
    processado. Defaults implícitos de rede/loopback são removidos; com lista vazia,
    processamento forwarded fica desligado. Não confiar em qualquer origem nem
-   desabilitar HTTPS.
+   desabilitar HTTPS. A derivacao ocorre somente na preparacao da infraestrutura:
+   nao adiciona DNS, SQL, rede ou verificacao de permissoes por chamada do MCP.
+   O `credentials.json`, suas chaves e o protocolo OAuth permanecem os mesmos.
 4. O deploy oficial reconcilia `15-agent-oauth.conf` a partir do template
    `15-agent-oauth.conf.disabled`, somente quando `Enabled` for booleano `true`
    no perfil exportado pelo loader existente. Exige a configuração HTTPS
    previamente validada por `prepare_https_config`; perfil inválido ou template
    ausente encerra antes de alterar essa rota. Perfil ausente/desativado remove
    somente a rota OAuth ativa. Não ativar por cópia manual como estado permanente.
+   Ao final, `health-oauth` exige discovery publico HTTPS com issuer/endpoints
+   corretos e PKCE S256. A rejeicao HTTP 400 por esquema incorreto faz o deploy
+   falhar, em vez de confirmar sucesso apenas pela saude dos containers.
    Ela inclui somente os endpoints OAuth/discovery e o recurso de negócio;
    não altera `/operational/mcp`. A reconciliação está implementada/testada
    localmente, sem ativação/reload em produção nesta revisão.
