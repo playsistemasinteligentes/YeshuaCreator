@@ -273,6 +273,46 @@ PY
   fi
 }
 
+assert_agent_oauth_gateway() {
+  python3 - <<'PY'
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+try:
+    profile = json.loads(os.environ.get('YESHUA_CENTRAL_AGENT_OAUTH_JSON') or '{"Enabled":false}')
+    if not isinstance(profile, dict) or type(profile.get('Enabled', False)) is not bool:
+        raise ValueError()
+    if not profile.get('Enabled', False):
+        sys.exit(0)
+    issuer = profile['Issuer']
+    parsed = urllib.parse.urlsplit(issuer)
+    if parsed.scheme != 'https' or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError()
+    url = issuer.rstrip('/') + '/.well-known/oauth-authorization-server'
+    for attempt in range(8):
+        try:
+            with urllib.request.urlopen(url, timeout=5) as response:
+                metadata = json.loads(response.read(65537))
+            if not isinstance(metadata, dict):
+                raise ValueError()
+            if metadata.get('issuer', '').rstrip('/') != issuer.rstrip('/'):
+                raise ValueError()
+            for name in ('authorization_endpoint', 'token_endpoint', 'jwks_uri'):
+                endpoint = urllib.parse.urlsplit(metadata[name])
+                if endpoint.scheme != 'https' or endpoint.netloc != parsed.netloc:
+                    raise ValueError()
+            if 'S256' not in metadata.get('code_challenge_methods_supported', []):
+                raise ValueError()
+            print('OAuth HTTPS validado pelo gateway.')
+            break
+        except (OSError, ValueError, KeyError):
+            if attempt == 7:
+                raise ValueError()
+            time.sleep(2)
+except (ValueError, TypeError, KeyError):
+    print('OAuth indisponivel pelo gateway HTTPS; confira o endereco reservado e os headers confiaveis.', file=sys.stderr)
+    sys.exit(1)
+PY
+}
+
 deploy_gateway() {
   deploy_step gateway preparation prepare_https_config
 
@@ -289,6 +329,7 @@ deploy_gateway() {
   deploy_step gateway reload docker exec yeshua-nginx nginx -s reload
   deploy_step gateway health-https assert_https_config
   deploy_step gateway health-front assert_central_front_route
+  deploy_step gateway health-oauth assert_agent_oauth_gateway
   echo "Gateway reconciliado: configuracao validada e recarregada."
 }
 

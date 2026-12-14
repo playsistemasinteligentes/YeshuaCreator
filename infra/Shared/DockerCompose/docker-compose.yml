@@ -239,11 +239,13 @@ services:
       - /root/YeshuaStorage:/storage:ro
     restart: unless-stopped
     networks:
-      - yeshua-net
+      yeshua-net:
+        ipv4_address: "${YESHUA_GATEWAY_IPV4:?Gateway address must be prepared by load-deploy-env.sh}"
 
 networks:
   yeshua-net:
     name: yeshua-net
+    external: true
   yeshua-observability-internal:
     name: yeshua-observability-internal
     internal: true

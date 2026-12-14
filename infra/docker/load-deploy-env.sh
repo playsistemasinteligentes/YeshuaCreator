@@ -40,6 +40,33 @@ while IFS=$'\t' read -r _yeshua_key _yeshua_encoded; do
   export "$_yeshua_key"
 done <<< "$_yeshua_config_values"
 unset _yeshua_config_values _yeshua_value _yeshua_encoded _yeshua_key
+
+# Topology is derived at deployment, never from an old container IP in the
+# private profile. Only the gateway's reserved address is trusted, not its subnet.
+yeshua_prepare_gateway_environment() {
+  local address profile
+  address="$(python3 -B "$APP_DIR/infra/docker/prepare-gateway-network.py")" || return 1
+  export YESHUA_GATEWAY_IPV4="$address"
+  profile="$(python3 - <<'PY'
+import ipaddress, json, os, sys
+try:
+    address = ipaddress.IPv4Address(os.environ['YESHUA_GATEWAY_IPV4'])
+    profile = json.loads(os.environ.get('YESHUA_CENTRAL_AGENT_OAUTH_JSON') or '{"Enabled":false}')
+    if not isinstance(profile, dict) or type(profile.get('Enabled', False)) is not bool:
+        raise ValueError()
+    if profile.get('Enabled', False):
+        profile['KnownProxies'] = [str(address)]
+    print(json.dumps(profile, ensure_ascii=True, separators=(',', ':')))
+except (ValueError, TypeError, KeyError):
+    print('Perfil de gateway OAuth invalido; conteudo omitido.', file=sys.stderr)
+    sys.exit(1)
+PY
+  )" || return 1
+  export YESHUA_CENTRAL_AGENT_OAUTH_JSON="$profile"
+}
+if [[ "${YESHUA_SKIP_SHARED:-0}" != "1" || "$_yeshua_config_target" == central || "$_yeshua_config_target" == shared || "$_yeshua_config_target" == all ]]; then
+  yeshua_prepare_gateway_environment || return 1
+fi
 unset _yeshua_config_target _yeshua_config_options _yeshua_config_file
 
 # Shared by the public entry and standalone module scripts. Build once for this

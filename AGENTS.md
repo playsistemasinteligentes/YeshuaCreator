@@ -1,5 +1,12 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- OAuth/gateway em 2026-12-14: o loader de infra prepara a mesma rede externa
+  yeshua-net e deriva YESHUA_GATEWAY_IPV4 de sua sub-rede. O Nginx usa esse IP
+  estatico; o perfil OAuth exportado confia somente nele, substituindo IPs de
+  containers antigos sem alterar credentials.json. Reserva deterministica,
+  conflito falha fechado, sem recriar rede nem confiar no CIDR inteiro. Sem I/O
+  novo por requisicao. Gateway valida discovery OAuth HTTPS/S256 no fim do deploy.
+
 - Configuracoes standard em 2026-12-12: Engine opt-in SharedConfiguration e
   StandardRecord instalados pela transacao/ledger de migrations existente.
   S000011 identifica o tenant reservado por SystemRole=configuration.standard,
