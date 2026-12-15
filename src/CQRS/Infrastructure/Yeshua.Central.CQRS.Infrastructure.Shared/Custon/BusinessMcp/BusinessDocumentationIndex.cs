@@ -50,6 +50,12 @@ public sealed class BusinessDocumentationIndex
                     if (!symbols.TryGetValue(key, out var ids)) symbols[key] = ids = new(StringComparer.Ordinal);
                     ids.Add(node.Name);
                 }
+                if (node.Value.TryGetProperty("documentationSource", out var author))
+                {
+                    var key = (source.Application, author.GetProperty("symbolKey").GetString()!);
+                    if (!symbols.TryGetValue(key, out var ids)) symbols[key] = ids = new(StringComparer.Ordinal);
+                    ids.Add(node.Name);
+                }
             }
         }
         foreach (var (key, entry) in all)
@@ -58,6 +64,10 @@ public sealed class BusinessDocumentationIndex
             foreach (var relation in relations.EnumerateArray())
                 if (!all.ContainsKey((key.Item1, relation.GetProperty("target").GetString()!))) throw new ArgumentException("Dangling documentary relation.");
         }
+        // Prepare the SAME documents once. Both operation discovery and element
+        // navigation expose ready source arguments, without a SQL lookup.
+        foreach (var key in all.Keys.ToArray())
+            all[key] = all[key] with { Document = Prepare(all[key]) };
         elements = all.ToFrozenDictionary();
         bySymbol = symbols.ToFrozenDictionary(p => p.Key, p => p.Value.OrderBy(id => id, StringComparer.Ordinal).ToArray());
         commits = all.Values.GroupBy(e => e.Application).ToFrozenDictionary(g => g.Key, g => g.First().CommitSha, StringComparer.Ordinal);
@@ -69,6 +79,14 @@ public sealed class BusinessDocumentationIndex
 
     public JsonElement? ApplicationDocument(string application) => elements.TryGetValue((application, application + "/application"), out var entry)
         ? entry.Document : null;
+
+    public BusinessOperation DescribeOperation(BusinessOperation operation)
+    {
+        if (operation.Documentation is not { } document || !document.TryGetProperty("element", out var target)
+            || !target.TryGetProperty("id", out var id) || !elements.TryGetValue((operation.Application, id.GetString()!), out var entry))
+            return operation;
+        return operation with { Documentation = entry.Document };
+    }
 
     public IReadOnlyList<BusinessDocumentationReference> ForSourceRange(string application, string? commit, string file, int start, int end)
     {
@@ -111,6 +129,18 @@ public sealed class BusinessDocumentationIndex
             copy["navigation"] = JsonSerializer.SerializeToNode(new { tool = "yeshua_business_operations", arguments = new { application, element = copy["target"]!.GetValue<string>() } });
             return (JsonNode)copy;
         }).ToArray());
+        var ownOperation = node["operationId"]?.GetValue<string>();
+        object? next = offset + limit < relations.Length ? new { tool = "yeshua_business_operations", arguments = new { application, element = id, offset = offset + limit, limit } } : null;
+        return new { operations = operations.Where(o => o.Id == ownOperation).Select(DescribeOperation).ToArray(), element = node, paginationTarget = "relations", total = relations.Length, offset, limit, next };
+    }
+
+    private static JsonElement Prepare(Element entry)
+    {
+        var application = entry.Application;
+        var node = JsonNode.Parse(entry.Document.GetRawText())!.AsObject();
+        if (node["relations"] is JsonArray relations)
+            foreach (var relation in relations)
+                relation!["navigation"] = JsonSerializer.SerializeToNode(new { tool = "yeshua_business_operations", arguments = new { application, element = relation["target"]!.GetValue<string>() } });
         node["sourceCommitSha"] = entry.CommitSha;
         node["sourceStatus"] = entry.CommitSha is null ? "version-unspecified" : "requires-matching-indexed-commit";
         if (node["declaration"] is JsonObject declaration && entry.CommitSha is not null)
@@ -124,9 +154,12 @@ public sealed class BusinessDocumentationIndex
             {
                 application, commitSha = entry.CommitSha, kind = symbol["kind"]!.GetValue<string>(), symbolKey = symbol["symbolKey"]!.GetValue<string>(), includeContent = true
             } });
-        var ownOperation = node["operationId"]?.GetValue<string>();
-        object? next = offset + limit < relations.Length ? new { tool = "yeshua_business_operations", arguments = new { application, element = id, offset = offset + limit, limit } } : null;
-        return new { operations = operations.Where(o => o.Id == ownOperation).ToArray(), element = node, paginationTarget = "relations", total = relations.Length, offset, limit, next };
+        if (node["documentationSource"] is JsonObject author && entry.CommitSha is not null)
+            author["navigation"] = JsonSerializer.SerializeToNode(new { tool = "yeshua_source_search", arguments = new
+            {
+                application, commitSha = entry.CommitSha, kind = "function", symbolKey = author["symbolKey"]!.GetValue<string>(), includeContent = true
+            } });
+        return JsonSerializer.SerializeToElement(node);
     }
 }
 

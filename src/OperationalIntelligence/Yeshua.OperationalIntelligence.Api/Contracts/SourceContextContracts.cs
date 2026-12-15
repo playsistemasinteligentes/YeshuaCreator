@@ -85,6 +85,10 @@ public sealed record FunctionChain(
 
 public sealed class SourceFileCandidate
 {
+    // Cursor hint from the indexed owning-symbol evidence, independent of the
+    // separately bounded references list. The public cursor is emitted in next.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? EvidenceLine { get; init; }
     public string File { get; init; } = string.Empty;
     public string Reason { get; init; } = string.Empty;
     public string ArtifactKind { get; init; } = "UNKNOWN";

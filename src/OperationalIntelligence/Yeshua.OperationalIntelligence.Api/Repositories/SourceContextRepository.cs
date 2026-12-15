@@ -705,16 +705,52 @@ public sealed class SourceContextRepository : ISourceContextRepository
         SELECT DISTINCT s.SymbolId,
                CASE WHEN @SymbolKey IS NOT NULL OR s.QualifiedName = @FunctionSearch THEN N'EXACT_SYMBOL' ELSE N'NAME_MATCH' END
         FROM OI_Symbols s
-        LEFT JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = s.SymbolId
-        LEFT JOIN OI_Files f ON f.FileId = d.FileId
         WHERE s.BuildId = @BuildId
           AND s.Kind IN (N'METHOD', N'CONSTRUCTOR', N'ACCESSOR', N'LOCAL_FUNCTION', N'LAMBDA')
           AND ((@SymbolKey IS NOT NULL AND s.SymbolKey COLLATE Latin1_General_100_BIN2 = @SymbolKey) OR (@SymbolKey IS NULL AND (s.QualifiedName = @FunctionSearch
             OR (CHARINDEX('.', @FunctionSearch) = 0 AND s.Name = @FunctionName)
             OR (CHARINDEX('(', @FunctionSearch) = 0
-                AND LEFT(s.QualifiedName, CHARINDEX('(', s.QualifiedName + '(') - 1) = @FunctionSearch))))
-          AND (@FilePath IS NULL OR REPLACE(f.RelativePath, '\', '/') LIKE N'%' + REPLACE(@FilePath, '\', '/') + N'%')
-          AND (@Line IS NULL OR @Line BETWEEN d.StartLine AND d.EndLine);
+                AND (LEFT(s.QualifiedName, CHARINDEX('(', s.QualifiedName + '(') - 1) = @FunctionSearch
+                  OR RIGHT(LEFT(s.QualifiedName, CHARINDEX('(', s.QualifiedName + '(') - 1), LEN(@FunctionSearch) + 1) = N'.' + @FunctionSearch)))));
+
+        -- Older snapshots can register only the generated signature of a partial
+        -- method. Body sites retain its EXACT enclosing symbol, not a text match.
+        ;WITH SelectedTargets AS
+        (
+            SELECT TOP (CASE WHEN @FilePath IS NULL THEN @MaxResults ELSE 2147483647 END) t.SymbolId
+            FROM #Targets t JOIN OI_Symbols s ON s.SymbolId=t.SymbolId
+            ORDER BY t.MatchKind,s.QualifiedName,t.SymbolId
+        ), OwnedSites AS
+        (
+            SELECT t.SymbolId,c.FileId,c.Line,c.ColumnNumber,N'CALL' AS Origin
+            FROM SelectedTargets t JOIN OI_FunctionCalls c ON c.BuildId=@BuildId AND c.CallerFunctionId=t.SymbolId
+            UNION ALL
+            SELECT t.SymbolId,r.FileId,r.Line,r.ColumnNumber,N'FIELD_REFERENCE'
+            FROM SelectedTargets t JOIN OI_FieldReferences r ON r.BuildId=@BuildId AND r.ContainingFunctionId=t.SymbolId
+            UNION ALL
+            SELECT t.SymbolId,i.FileId,i.Line,i.ColumnNumber,N'CLASS_INSTANTIATION'
+            FROM SelectedTargets t JOIN OI_ClassInstantiations i ON i.BuildId=@BuildId AND i.ContainingFunctionId=t.SymbolId
+            UNION ALL
+            SELECT t.SymbolId,r.FileId,r.Line,r.ColumnNumber,r.ReferenceKind
+            FROM SelectedTargets t JOIN OI_SymbolReferences r ON r.BuildId=@BuildId AND r.ContainingFunctionId=t.SymbolId
+        ), RankedSites AS
+        (
+            SELECT b.*,ROW_NUMBER() OVER (PARTITION BY b.SymbolId,b.FileId ORDER BY b.Line,b.ColumnNumber,b.Origin) AS Choice
+            FROM OwnedSites b JOIN OI_Files f ON f.FileId=b.FileId AND f.BuildId=@BuildId
+            WHERE b.Line IS NOT NULL
+              AND (@FilePath IS NULL OR CHARINDEX(REPLACE(@FilePath,'\','/'),REPLACE(f.RelativePath,'\','/'))>0)
+              AND (@Line IS NULL OR b.Line=@Line)
+        )
+        SELECT SymbolId,FileId,Line,ColumnNumber,Origin INTO #FunctionSites FROM RankedSites WHERE Choice=1;
+
+        IF @FilePath IS NOT NULL
+            DELETE t FROM #Targets t WHERE NOT EXISTS
+            (
+                SELECT 1 FROM OI_Declarations d JOIN OI_Files f ON f.FileId=d.FileId
+                WHERE d.BuildId=@BuildId AND d.SymbolId=t.SymbolId
+                  AND CHARINDEX(REPLACE(@FilePath,'\','/'),REPLACE(f.RelativePath,'\','/'))>0
+                  AND (@Line IS NULL OR @Line BETWEEN d.StartLine AND d.EndLine)
+            ) AND NOT EXISTS (SELECT 1 FROM #FunctionSites b WHERE b.SymbolId=t.SymbolId);
 
         SELECT TOP (@MaxResults) s.SymbolId, t.MatchKind, s.Kind AS SymbolKind,
                s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine, s.SymbolKey
@@ -736,6 +772,10 @@ public sealed class SourceContextRepository : ISourceContextRepository
             JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = t.SymbolId
             JOIN OI_Files f ON f.FileId = d.FileId
             UNION ALL
+            SELECT N'FUNCTION_SOURCE',s.QualifiedName,b.Origin,s.QualifiedName,f.RelativePath,b.Line,b.ColumnNumber
+            FROM #FunctionSites b JOIN #Targets t ON t.SymbolId=b.SymbolId
+            JOIN OI_Symbols s ON s.SymbolId=b.SymbolId JOIN OI_Files f ON f.FileId=b.FileId
+            UNION ALL
             SELECT sr.ReferenceKind, target.QualifiedName, sr.ResolutionKind, owner.QualifiedName,
                    f.RelativePath, sr.Line, sr.ColumnNumber
             FROM #Targets t JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
@@ -749,7 +789,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
             JOIN OI_Files f ON f.FileId = tr.FileId
             WHERE tr.BuildId = @BuildId AND tr.Token = @FunctionName
         ) evidence
-        ORDER BY evidence.[File], evidence.Line;
+        ORDER BY CASE WHEN evidence.Kind=N'FUNCTION_SOURCE' THEN 0 ELSE 1 END,evidence.[File],evidence.Line;
 
         CREATE TABLE #Closure
         (
@@ -829,15 +869,19 @@ public sealed class SourceContextRepository : ISourceContextRepository
             SELECT sr.FileId, sr.ReferenceKind FROM #Targets t
             JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
             UNION
+            SELECT b.FileId,N'FUNCTION_SOURCE' FROM #FunctionSites b JOIN #Targets t ON t.SymbolId=b.SymbolId
+            UNION
             SELECT tr.FileId, N'TEXT_REFERENCE'
             FROM OI_TextReferences tr
             WHERE tr.BuildId = @BuildId AND tr.Token = @FunctionName
         )
         SELECT TOP (@MaxResults) f.RelativePath AS [File], rf.Reason,
-               f.ArtifactKind, f.SourceRole, f.Ownership, f.Editable, f.SourceOfTruth
+               f.ArtifactKind, f.SourceRole, f.Ownership, f.Editable, f.SourceOfTruth,
+               (SELECT MIN(site.Line) FROM #FunctionSites site JOIN #Targets target ON target.SymbolId=site.SymbolId WHERE site.FileId=f.FileId) AS EvidenceLine
         FROM RelevantFiles rf
         JOIN OI_Files f ON f.FileId = rf.FileId
-        ORDER BY f.RelativePath, Reason;
+        ORDER BY CASE WHEN rf.Reason=N'FUNCTION_SOURCE' THEN 0 ELSE 1 END,
+                 CASE WHEN f.ArtifactKind=N'APPLICATION_SOURCE' THEN 0 ELSE 1 END,f.RelativePath,Reason;
         """;
 
     private const string FileSql = """

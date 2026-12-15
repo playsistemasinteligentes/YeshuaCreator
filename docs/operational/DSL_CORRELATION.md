@@ -52,6 +52,27 @@ penduradas. Isso nao altera autorizacao para executar operacoes de negocio.
 
 ## Mesmas ferramentas, nos dois sentidos
 
+A descoberta usual da operação já prepara `sourceCommitSha` e os argumentos de
+navegação de `sourceSymbols`, `declaration` e `documentationSource` na própria
+ficha. Essa preparação acontece uma vez ao carregar o catálogo. O último campo
+leva ao autor dos textos; `sourceSymbols` com papel de implementação leva à regra
+de negócio. Não confundir os dois métodos.
+
+Clientes com schema anterior podem transmitir a mesma chave exata em `query`.
+Ela é encaminhada literalmente ao resolvedor de `symbolKey`, sem converter XML
+em nome CLR. Nesse caso, escolher o `buildId` do mesmo commit da ficha e conferir
+o commit retornado. Nomes `Tipo.Metodo` também são candidatos válidos, incluindo
+sobrecargas distintas; um prefixo incompleto de nome não resolve outro método.
+
+Snapshots anteriores guardavam, em muitos casos, somente a localização do token
+identificador. O leitor amplia esses trechos por linhas e conserva continuações,
+sem apresentar a janela como corpo integral. `FUNCTION_SOURCE` encontra arquivos
+por referências cujo proprietário é o mesmo símbolo, inclusive a implementação
+customizada de um método parcial. Essas referências podem estar em assinaturas;
+a classificação não inventa um intervalo de implementação. O cursor usa sua linha
+indexada independentemente do limite da lista de referências. Novas exportações
+usam o intervalo sintático completo e ambas as partes de métodos parciais.
+
 1. A busca usual `yeshua_business_operations` entrega a ficha existente. Seus
    documentos identificam o elemento a que pertencem.
 2. Na mesma ferramenta, `element=<ID retornado>` abre esse documento e suas
@@ -152,3 +173,56 @@ Exportacoes repetidas continuam identicas; SHA-256 nativo final:
 O validador offline real da Central carregou o pacote completo e aprovou suas
 2.704 operacoes publicadas. Esse carimbo nao comprova que o indice remoto ja
 contem o commit; ausencia continua sendo tratada sem fallback para outra versao.
+
+## Correcao posterior da navegacao e orientacao inicial
+
+A investigacao do indice publicado em `8210871f467e0837b7bf5079ef02bebd92dde080`
+identificou tres problemas distintos: clientes com schema antigo nao podiam enviar
+`symbolKey`/`commitSha`; nomes `Tipo.Metodo` nao resolviam metodos qualificados;
+algumas declaracoes guardavam somente a linha do identificador e omitiam a parte
+customizada de metodos parciais. Uma declaracao vazia nao provava ausencia do fonte:
+as chamadas do corpo ja guardavam o simbolo proprietario e o arquivo correto.
+
+A correcao aproveita esses vinculos no resolvedor existente, sem criar novas
+declaracoes por inferencia, alterar identidades ou carregar outro snapshot.
+`FUNCTION_SOURCE` distingue essa evidencia de uma declaracao completa; a leitura
+permanece limitada por linhas/caracteres e oferece continuacao. O coletor offline
+passa a guardar os spans completos e ambas as partes do metodo nos proximos
+snapshots, sem exigir nova tabela ou migration.
+
+A ficha comum tambem recebe os argumentos de navegacao, antes preparados somente
+na consulta explicita de elemento. O Explorer existente concentra a orientacao
+inicial para um agente novo. Estrategia e ensaio opt-in de leitura em
+`MCP_AGENT_GUIDANCE.md`.
+
+Validacao local desta correcao: 23 testes de MCP/fontes/Explorer, 11 de
+catalogo/documentacao e 5 do coletor semantico aprovados. O projeto real do
+AIContextBuilder tambem compilou. Isso nao publica a correcao nem homologa
+execucoes de negocio; o ensaio contra o indice e registrado separadamente.
+
+### Ensaio autorizado de leitura no indice publicado em 15/12/2026
+
+Resultado: **1 teste aprovado**, 14,825 s no total. O processo isolado usou as
+bibliotecas candidatas em `/tmp`, lendo o catalogo instalado e o snapshot Clinica
+`f2f89f42-2eb1-7756-a710-380ab4bc4e18`, commit
+`8210871f467e0837b7bf5079ef02bebd92dde080`. Nao substituiu a API publicada.
+
+Operacao: `Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas`.
+
+| Simbolo resolvido | Trecho observado | Conteudo alcancado |
+| --- | --- | --- |
+| `PreverRecorrenciaConsultasHandler.ActionAsync` | Receiver gerado, linhas 43–62 | Corpo com chamada assincrona ao hook |
+| `PreverRecorrenciaConsultasHandler.CustomActionHookAsync` | Receiver Custon, linhas 10–24 | Implementacao customizada com chamada ao executor existente |
+| `M000009.DocumentarMetodoPreverRecorrenciaConsultas` | DSL M000009, linhas 35–74 | Corpo sincrono que preenche a documentacao |
+
+Para os tres simbolos passaram: chave XML exata, a mesma chave em `query`, nome
+`Tipo.Metodo`, rejeicao de prefixo incompleto e retorno a ficha do mesmo commit.
+O hint do arquivo customizado preservou o simbolo proprietario. Um commit
+diferente foi rejeitado, sem fallback. A primeira expectativa do teste exigia
+`await` tambem do autor sincrono dos textos; ela foi corrigida para verificar o
+conteudo conforme o papel do simbolo, sem modificar a busca para contornar o teste.
+
+Nao foram iniciados hosts, migrations, importacao de fontes ou operacoes de
+negocio. O resultado valida a leitura pelo consumidor candidato sobre esse
+snapshot existente. Nao comprova publicacao da correcao, todos os metodos dos
+aplicativos ou comportamento de um agente novo em um cliente MCP real.

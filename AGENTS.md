@@ -1,5 +1,25 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Navegacao e orientacao MCP em 2026-12-15 (implementacao validada): a
+  descoberta comum prepara links documentais/fontes ao carregar o catalogo,
+  preservando symbolKey e commit. source_search aceita a mesma chave exata em
+  query para clientes antigos e nomes Tipo.Metodo com desambiguacao explicita.
+  Indices com spans de identificador permitem leitura limitada/continuacao;
+  referencias semanticamente pertencentes ao metodo localizam implementacoes
+  parciais sem fabricar declaracao. O coletor passa a guardar spans completos
+  das duas partes nos proximos snapshots. Explorer existente concentra a
+  orientacao geral; DSL conserva regras de cada app. Sem novas ferramentas,
+  autorizacoes ou migrations nesta correcao. Guia de
+  manutencao: docs/operational/MCP_AGENT_GUIDANCE.md.
+  Validacao posterior autorizada: 39 testes locais e 1 ensaio de leitura com
+  bibliotecas candidatas em /tmp aprovados; snapshot Clinica f2f89f42-2eb1-7756-a710-380ab4bc4e18
+  do commit 8210871f467e0837b7bf5079ef02bebd92dde080. Resolveu ActionAsync,
+  hook customizado e autor documental por chave/nome e preservou o commit.
+  Sem substituir servicos, aplicar migration, reindexar ou executar negocios.
+  Operador autorizou em seguida commit, merge e deploy. Publicar pelo alvo
+  Central existente e preparar/importar fontes do mesmo SHA limpo do catalogo;
+  nao relaxar a correspondencia de commit para contornar indice antigo.
+
 - Conhecimento em 2026-12-15: prepare-knowledge.py coordena exportacao nativa
   e AIContextBuilder offline no mesmo SHA limpo, com filtro de aplicativo,
   cobertura e hashes. Contratos temporarios compilam sem alterar os arquivos

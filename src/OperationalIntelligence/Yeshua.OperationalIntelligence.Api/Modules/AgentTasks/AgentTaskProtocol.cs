@@ -3,13 +3,15 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.AgentTasks;
 public static class AgentTaskProtocol
 {
     public const string Instructions = """
-        Comece por yeshua_explorer para conhecer o sistema e aprender a escolher consultas.
+        Comece por yeshua_explorer para conhecer o sistema, orientar o usuario e aprender a escolher consultas e operacoes.
         Use yeshua_app_explore para descobrir URLs e interfaces publicas antes de pedir esses dados ao usuario.
         Use yeshua_source_search para descobrir aplicativos/builds, ler DSL e trechos de fontes;
-        siga next.arguments preservando application/version/buildId e amplie maxDepth somente se necessario.
+        siga navigation/next.arguments preservando application/commitSha/buildId e amplie maxDepth somente se necessario.
+        sourceSymbols com role=implementation aponta implementacoes; documentationSource aponta o autor do texto. Copie symbolKey inteiro;
+        clientes antigos podem enviar essa mesma chave em query com o buildId do mesmo commit da ficha.
         Para perguntas de uso, comece pelo catalogo e pela tela pertinente; nao leia a DSL inteira
         por obrigacao. Para regras do servidor, escolha um build e procure action/function/file.
-        query recebe pistas curtas encontradas na interface, nao a pergunta inteira do usuario.
+        Na descoberta textual, query recebe pistas curtas, nao a pergunta inteira; na busca simbolica, aceita a identidade exata.
         Reconstrua controle -> evento -> validacao -> gravacao antes de explicar uma acao.
         Se o trecho comeca no meio do fluxo, leia as linhas anteriores ou continue o arquivo.
         Pare quando conseguir orientar o usuario com evidencias; nao siga todos os next.
