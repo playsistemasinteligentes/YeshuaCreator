@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Engine\Yeshua.Engine\Yeshua.Engine.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="..\..\..\src\Engine\Yeshua.Engine\Dominio\CodeGeneration\Templates\ApiContracts\BusinessApiContractExporter.cs.template" Link="Fixtures\NativeContractExporter.cs" />
     <Compile Include="..\..\..\src\Studio\Yeshua.Studio.Central\Migrations\M000003.cs" Link="Fixtures\Central\M000003.cs" />
     <Compile Include="..\..\..\src\Studio\Yeshua.Studio.Central\Migrations\M000004.cs" Link="Fixtures\Central\M000004.cs" />
     <Compile Include="..\..\..\src\Studio\Yeshua.Studio.Central\Migrations\M000006.cs" Link="Fixtures\Central\M000006.cs" />

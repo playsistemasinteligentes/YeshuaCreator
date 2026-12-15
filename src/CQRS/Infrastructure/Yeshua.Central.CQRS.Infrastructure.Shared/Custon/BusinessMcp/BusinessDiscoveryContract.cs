@@ -24,6 +24,7 @@ public static class BusinessDiscoveryContract
         {"type":"object","properties":{
           "operations":{"type":"array","items":{"type":"object","properties":{
             "application":{"type":"string"},"id":{"type":"string"},"description":{"type":"string"},
+            "documentation":{"type":"object"},
             "inputSchema":{},"outputSchema":{},"method":{"type":"string"},"path":{"type":"string"},
             "requiresAuthentication":{"type":"boolean"},
             "requestContentTypes":{"type":"array","items":{"type":"string"}},

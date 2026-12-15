@@ -1,5 +1,20 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Documentacao DSL/MCP em 2026-12-15: modelo unico Documentacao, preenchido
+  somente por metodo estatico nomeado ligado ao comando, entidade, coluna ou
+  parametro. Blocos documentais nao sao avaliados no runner normal; o export
+  offline --export-business-catalog habilita escopo proprio e rejeita instrucoes
+  nao declarativas antes de executar preenchimentos. Exportacao nativa inclui
+  documentacao, formatos, exemplos e opcoes com ID/descricao, preservando nomes
+  e tipos JSON reais. O catalogo existente entrega tudo na mesma ficha, pesquisa
+  termos/metadados em memoria com normalizacao de acentos e mantem consulta
+  exata/paginacao. Sem consulta SQL de documentacao, novo MCP, worker, executor
+  ou alteracao de permissoes. Referencias sao validadas e preservadas durante
+  consolidacao. Piloto da Clinica documenta agenda, servicos, previsao/revisao/
+  confirmacao de recorrencia e seus campos; horarios exigem yyyy-MM-ddTHH:mm
+  em America/Sao_Paulo, sem segundos/offset. Fontes na ficha ficam para depois.
+  Guia: docs/operational/DSL_DOCUMENTATION.md. Sem deploy sem ordem explicita.
+
 - OAuth/gateway em 2026-12-14: o loader de infra prepara a mesma rede externa
   yeshua-net e deriva YESHUA_GATEWAY_IPV4 de sua sub-rede. O Nginx usa esse IP
   estatico; o perfil OAuth exportado confia somente nele, substituindo IPs de

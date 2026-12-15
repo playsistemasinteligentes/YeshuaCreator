@@ -5,7 +5,7 @@
     {
       "operationId": "Clinica.Clinica.Atendimentos.AgendarAtendimento",
       "path": "/yapi/Clinica/AtendimentosAgendarAtendimentoUseCase",
-      "description": "Clinica.Clinica.Atendimentos.AgendarAtendimento",
+      "description": "Agenda uma \u00FAnica consulta com o paciente e servi\u00E7o escolhidos.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",
@@ -23,7 +23,7 @@
     {
       "operationId": "Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas",
       "path": "/yapi/Clinica/AtendimentosConfirmarRecorrenciaConsultasUseCase",
-      "description": "Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas",
+      "description": "Confirma as ocorr\u00EAncias revisadas de um plano de agendamento recorrente.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",
@@ -32,7 +32,7 @@
     {
       "operationId": "Clinica.Clinica.Atendimentos.ConsultarAtendimentos",
       "path": "/yapi/Clinica/AtendimentosConsultarAtendimentosUseCase",
-      "description": "Consulta a agenda e os atendimentos do profissional vinculado ao usu\u00E1rio e tenant autenticados. Informe Data e, opcionalmente, SessaoId. N\u00E3o altera registros cl\u00EDnicos.",
+      "description": "Consulta a agenda, os pacientes e a configura\u00E7\u00E3o do profissional da cl\u00EDnica autenticada.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",
@@ -50,7 +50,7 @@
     {
       "operationId": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
       "path": "/yapi/Clinica/AtendimentosConsultarServicosAgendamentoUseCase",
-      "description": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
+      "description": "Lista os servi\u00E7os dispon\u00EDveis para agendar consultas, com seus modelos e vers\u00F5es.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",
@@ -104,7 +104,7 @@
     {
       "operationId": "Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas",
       "path": "/yapi/Clinica/AtendimentosPreverRecorrenciaConsultasUseCase",
-      "description": "Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas",
+      "description": "Prepara uma previs\u00E3o de agendamento recorrente, sem confirmar as consultas.",
       "excludedFromAgents": false,
       "grant": "clinica.atendimentos",
       "scope": "application:Clinica",

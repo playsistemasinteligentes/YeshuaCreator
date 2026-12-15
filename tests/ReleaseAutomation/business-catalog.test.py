@@ -35,6 +35,17 @@ def contracts(application="Sample"):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_native_documentation_and_option_labels_survive_the_existing_projection(self):
+        declaration, document = contracts()
+        operation = next(iter(document["paths"].values()))["post"]
+        operation["x-yeshua-documentation"] = {"objective": "Review before confirming", "terms": ["repetir consultas"]}
+        document["components"]["schemas"]["Input"]["properties"] = {"intervaloDias": {
+            "type": "integer", "enum": [7, 14], "description": "Days between visits",
+            "x-yeshua-options": [{"id": 7, "description": "Semanal"}, {"id": 14, "description": "Quinzenal"}]}}
+        projected, _ = catalog.from_dsl(document, declaration)
+        self.assertEqual(operation["x-yeshua-documentation"], next(iter(projected["paths"].values()))["post"]["x-yeshua-documentation"])
+        self.assertEqual(document["components"]["schemas"]["Input"], projected["components"]["schemas"]["Input"])
+
     def test_all_native_api_operations_are_discovered_without_an_opt_in(self):
         declaration, document = contracts()
         projected, exposures = catalog.from_dsl(document, declaration)

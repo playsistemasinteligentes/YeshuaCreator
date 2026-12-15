@@ -99,6 +99,7 @@ namespace Dominio
 
         internal void CopyMetadataFrom(Entity entity)
         {
+            DocumentacaoExportacao.Copy(entity, this);
             if (!ReferenceEquals(this, entity))
             {
                 foreach (var query in entity.Queries)

@@ -10041,6 +10041,12 @@
         },
         {
           "grant": "clinica.atendimentos",
+          "operationId": "Clinica.Clinica.Atendimentos.ConsultarModelosResumo",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "clinica.atendimentos",
           "operationId": "Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento",
           "publicMetadata": true,
           "scope": "application:Clinica"
@@ -10084,6 +10090,12 @@
         {
           "grant": "clinica.atendimentos",
           "operationId": "Clinica.Clinica.Atendimentos.RegistrarFalta",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "clinica.atendimentos",
+          "operationId": "Clinica.Clinica.Atendimentos.SalvarModeloResumo",
           "publicMetadata": true,
           "scope": "application:Clinica"
         },
@@ -10204,6 +10216,12 @@
         {
           "grant": "application:Clinica",
           "operationId": "Clinica.HTTP.DELETE./yapi/Sesoes/DeleteSesoes",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.DELETE./yapi/TemplateResumo/DeleteTemplateResumo",
           "publicMetadata": true,
           "scope": "application:Clinica"
         },
@@ -10390,6 +10408,12 @@
         {
           "grant": "application:Clinica",
           "operationId": "Clinica.HTTP.GET./yapi/getMetaDataSesoes",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.GET./yapi/getMetaDataTemplateResumo",
           "publicMetadata": true,
           "scope": "application:Clinica"
         },
@@ -10947,6 +10971,12 @@
         },
         {
           "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/Servico/ServicoReadFKTemplateResumoId",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
           "operationId": "Clinica.HTTP.POST./yapi/Servico/ServicoReadFKTenantID",
           "publicMetadata": true,
           "scope": "application:Clinica"
@@ -11019,7 +11049,37 @@
         },
         {
           "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/TemplateResumo/PostTemplateResumo",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/TemplateResumo/ReadTemplateResumo",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/TemplateResumo/TemplateResumoReadFKTenantID",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/TemplateResumo/TemplateResumoReadFKUserId",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
           "operationId": "Clinica.HTTP.POST./yapi/login",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.POST./yapi/operational/diagnostics/ready",
           "publicMetadata": true,
           "scope": "application:Clinica"
         },
@@ -11566,6 +11626,12 @@
         {
           "grant": "application:Clinica",
           "operationId": "Clinica.HTTP.PUT./yapi/Sesoes/PutSesoes",
+          "publicMetadata": true,
+          "scope": "application:Clinica"
+        },
+        {
+          "grant": "application:Clinica",
+          "operationId": "Clinica.HTTP.PUT./yapi/TemplateResumo/PutTemplateResumo",
           "publicMetadata": true,
           "scope": "application:Clinica"
         },

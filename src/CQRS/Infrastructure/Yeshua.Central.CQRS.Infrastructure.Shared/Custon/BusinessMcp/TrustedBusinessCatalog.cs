@@ -2,6 +2,8 @@ using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Json.Schema;
+using System.Globalization;
+using System.Text;
 
 namespace Central.BusinessMcp;
 
@@ -9,7 +11,7 @@ namespace Central.BusinessMcp;
 // versioned HTTP contracts produced by the approved application's Engine export.
 public sealed class TrustedBusinessCatalog
 {
-    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator, BusinessHttpOperation Http);
+    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator, BusinessHttpOperation Http, string SearchText);
     private readonly FrozenDictionary<(string, string), Entry> entries;
     private readonly FrozenDictionary<string, Uri> applicationAddresses;
 
@@ -51,9 +53,11 @@ public sealed class TrustedBusinessCatalog
                     && security.EnumerateArray().All(requirement => requirement.EnumerateObject().Any());
                 var contract = new BusinessOperation(source.Application, id, string.IsNullOrWhiteSpace(description) ? method.Name.ToUpperInvariant() + " " + path.Name : description,
                     http.Input, http.Output, method.Name.ToUpperInvariant(), path.Name, requiresAuthentication,
-                    http.RequestTypes, http.ResponseTypes, http.Wrapped);
+                    http.RequestTypes, http.ResponseTypes, http.Wrapped,
+                    operation.TryGetProperty("x-yeshua-documentation", out var documentation) ? documentation.Clone() : null);
                 result.Add((source.Application, id), new(contract, source.BaseAddress, exposure?.Grant ?? "application:" + source.Application,
-                    JsonSchema.FromText(http.Input.GetRawText()), http));
+                    JsonSchema.FromText(http.Input.GetRawText()), http,
+                    Normalize(id + " " + contract.Description + " " + Text(contract.Documentation) + " " + Text(contract.InputSchema) + " " + Text(contract.OutputSchema))));
             }
         }
         entries = result.ToFrozenDictionary();
@@ -84,9 +88,10 @@ public sealed class TrustedBusinessCatalog
         var offset = arguments.TryGetProperty("offset", out var start) ? start.GetInt32() : 0;
         var limit = arguments.TryGetProperty("limit", out var size) ? size.GetInt32() : 10;
         if (offset < 0 || limit is < 1 or > 50) throw new ArgumentException("Invalid catalog page.");
+        var terms = Normalize(query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(term => term is not ("a" or "o" or "as" or "os" or "de" or "da" or "do" or "das" or "dos" or "e" or "para" or "um" or "uma" or "quero" or "como" or "faco" or "fazer" or "posso" or "preciso" or "eu" or "me" or "por" or "favor")).ToArray();
         var matches = PublicOperations(application).Where(o => (operation is null || o.Id == operation)
-            && (string.IsNullOrWhiteSpace(query) || o.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || o.Description.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+            && terms.All(term => entries[(o.Application, o.Id)].SearchText.Contains(term, StringComparison.Ordinal))).ToArray();
         var operations = matches.Skip(offset).Take(limit).ToArray();
         var continuation = new Dictionary<string, object?> { ["application"] = application,
             ["offset"] = offset + operations.Length, ["limit"] = limit };
@@ -95,6 +100,29 @@ public sealed class TrustedBusinessCatalog
         object? next = offset + operations.Length < matches.Length ? new {
             tool = "yeshua_business_operations", arguments = continuation } : null;
         return new { operations, total = matches.Length, offset, limit, next };
+    }
+
+    // Built once with the catalog. Queries only tokenize the user's text; no SQL, source reads or semantic service.
+    private static string Normalize(string value)
+    {
+        var result = new StringBuilder();
+        foreach (var character in value.Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
+            result.Append(char.IsLetterOrDigit(character) ? char.ToLowerInvariant(character) : ' ');
+        }
+        return result.ToString();
+    }
+    private static string Text(JsonElement? value)
+    {
+        if (value is null) return "";
+        return value.Value.ValueKind switch
+        {
+            JsonValueKind.String => value.Value.GetString() ?? "",
+            JsonValueKind.Object => string.Join(" ", value.Value.EnumerateObject().Select(p => p.Name + " " + Text(p.Value))),
+            JsonValueKind.Array => string.Join(" ", value.Value.EnumerateArray().Select(p => Text(p))),
+            _ => value.Value.GetRawText()
+        };
     }
 
     // Fixed transport address from the same reviewed catalog, including apps without exposures.

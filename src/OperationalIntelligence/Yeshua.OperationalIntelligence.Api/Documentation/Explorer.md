@@ -55,7 +55,8 @@ encontra aplicativos com operações HTTP publicadas para descoberta. A ausênci
 catálogo não prova ausência nos outros.
 
 A lista de operações é gerada a partir das declarações da DSL e dos contratos
-Swagger do build publicado. Consulte-a novamente para descobrir novos métodos;
+nativos exportados pela Engine no build publicado. Não depende de consultar Swagger.
+Consulte-a novamente para descobrir novos métodos;
 não mantenha uma lista fixa por aplicativo. Todas as operações publicadas entram,
 exceto uma exclusão explícita da DSL. Uma página não é o catálogo inteiro: leia
 `total` e siga `next.arguments`; use `query` para pesquisar ou `operation` para
@@ -67,7 +68,16 @@ Para consultar dados ou executar uma intenção do usuário no aplicativo:
 1. Consulte `yeshua_business_applications` com `{}`. Essa descoberta é anônima.
 2. Escolha um `id` retornado e chame `yeshua_business_operations` com
    `{"application":"ID_RETORNADO"}`. Leia a descrição, `inputSchema` e
-   `outputSchema` de cada operação; não deduza parâmetros pelo nome. A paginação
+   `outputSchema` de cada operação; não deduza parâmetros pelo nome. Quando presente,
+   `documentation` explica objetivo, contexto, regras, termos relacionados e referências.
+   Nos campos dos schemas, leia `description`, `format`, `examples`,
+   `x-yeshua-documentation` e `x-yeshua-options` (cada opção traz `id` e `description`).
+   O identificador da opção é o valor que a API recebe; não envie o rótulo em seu lugar.
+   A pesquisa considera esses metadados em memória, normalizando acentos e maiúsculas.
+   Use termos do usuário como `repetir consultas` e siga as referências para obter
+   os contratos das operações anteriores/seguintes pela mesma ferramenta de descoberta.
+   Uma referência é orientação de navegação, não autorização nem execução automática.
+   Metadados ausentes não são preenchidos por inferência durante o build. A paginação
    usa `offset`/`limit` (padrão 10, máximo 50). Siga `next.arguments` quando existir.
    Respeite `method`, tipos de conteúdo e `structuredParameters`: o schema pode
    agrupar `path`, `query`, `headers` e `body`, além dos Commands JSON planos.
