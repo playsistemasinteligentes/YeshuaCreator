@@ -100,6 +100,25 @@ namespace TestMigration
         }
 
         [TestMethod]
+        public void ElementIdentityAndForeignKeysComeFromTheDslAndNotFromHelperNames()
+        {
+            using var scope = DocumentacaoExportacao.Iniciar(Path.GetDirectoryName(ThisFile()));
+            var fixture = new Fixture(); fixture.Up();
+            var metadata = Metadata(fixture);
+            var field = metadata["elements"]!["Sample/entity/SampleRecord/field/State"]!;
+            Assert.AreEqual("field", field["element"]!["kind"]!.GetValue<string>());
+            Assert.AreEqual("State", field["element"]!["name"]!.GetValue<string>());
+            Assert.AreEqual("Sample/entity/SampleRecord", field["element"]!["parent"]!.GetValue<string>());
+            Assert.IsTrue(field["relations"]!.AsArray().Any(r => r!["kind"]!.GetValue<string>() == "foreignKey" && r["target"]!.GetValue<string>() == "Sample/entity/Choice/field/Id"));
+            Assert.AreEqual("DocumentacaoTests.cs", field["declaration"]!["file"]!.GetValue<string>());
+            Assert.IsTrue(field["declaration"]!["line"]!.GetValue<int>() > 0);
+            StringAssert.EndsWith(field["documentationSource"]!["symbolKey"]!.GetValue<string>(), ".DescribeChoice(Dominio.Documentacao)");
+            var operation = metadata["elements"]!["Sample/operation/Sample.Commands.Actions.Preview"]!;
+            Assert.AreEqual("operation", operation["element"]!["kind"]!.GetValue<string>());
+            Assert.AreEqual("parameter", metadata["elements"]!["Sample/operation/Sample.Commands.Actions.Preview/input/IntervaloDias"]!["element"]!["kind"]!.GetValue<string>());
+        }
+
+        [TestMethod]
         public async Task ActualNativeExporterPreservesWireNamesNestedParametersOptionIdsAndDescriptions()
         {
             using var scope = DocumentacaoExportacao.Iniciar();
@@ -130,6 +149,17 @@ namespace TestMigration
                 Assert.IsTrue(root["components"]!["schemas"]!.AsObject().Any(p => p.Value?["properties"]?["state"]?["x-yeshua-options"]?[0]?["id"]?.GetValue<int>() == 1));
                 Assert.IsTrue(root["components"]!["schemas"]!.AsObject().Any(p => p.Value?["properties"]?["choice"]?["enum"]?[0]?.GetValue<string>() == "First"));
                 Assert.IsTrue(root["components"]!["schemas"]!.AsObject().Any(p => p.Value?["properties"]?["choice"]?["x-yeshua-options"]?[0]?["description"]?.GetValue<string>() == "First label"));
+                var elements = root["x-yeshua-elements"]!.AsObject();
+                var entity = elements["Sample/entity/SampleRecord"]!;
+                Assert.IsTrue(entity["sourceSymbols"]!.AsArray().Any(s => s!["symbolKey"]!.GetValue<string>().EndsWith("|T:TestMigration.DocumentacaoTests.SampleRecordDTO", StringComparison.Ordinal)));
+                var field = elements["Sample/entity/SampleRecord/field/State"]!;
+                Assert.IsTrue(field["sourceSymbols"]!.AsArray().Any(s => s!["symbolKey"]!.GetValue<string>().EndsWith("|P:TestMigration.DocumentacaoTests.SampleRecordDTO.State", StringComparison.Ordinal)));
+                Assert.IsTrue(elements["Sample/entity/Choice/field/Id"]!["relations"]!.AsArray().Any(r => r!["kind"]!.GetValue<string>() == "inverse:foreignKey" && r["target"]!.GetValue<string>() == "Sample/entity/SampleRecord/field/State"));
+                Assert.IsFalse(elements.Any(e => e.Key.Contains("HiddenRecord", StringComparison.Ordinal)));
+                var implementation = elements["Sample/operation/Sample.Commands.Actions.Preview"]!["sourceSymbols"]!.AsArray();
+                Assert.IsTrue(implementation.Any(s => s!["symbolKey"]!.GetValue<string>().EndsWith(".Save(System.Int32)", StringComparison.Ordinal)));
+                Assert.IsTrue(implementation.Any(s => s!["symbolKey"]!.GetValue<string>().EndsWith(".Save(System.String)", StringComparison.Ordinal)));
+                Assert.IsFalse(elements.Any(e => e.Value?["relations"]?.AsArray().Any(r => r!["kind"]!.GetValue<string>().StartsWith("inverse:inverse:", StringComparison.Ordinal)) == true));
                 var invalid = Metadata(fixture);
                 invalid["operations"]!["Sample.Commands.Actions.Preview"]!["input"]!["DoesNotExist"] = new JsonObject { ["description"] = "Invalid field" };
                 API.Migrations.BusinessApiContract.DocumentationManifest = invalid.ToJsonString();
@@ -146,6 +176,7 @@ namespace TestMigration
             return JsonNode.Parse(json)!.AsObject();
         }
         private static int unsafeExecutions;
+        private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
         private static void Unsafe(Documentacao d) { unsafeExecutions++; d.Descricao(DateTime.UtcNow.ToString()); }
         private static void BrokenReference(Documentacao d) => d.RelacionarOperacao("Sample.Does.Not.Exist");
         private static void FieldReference(Documentacao d) => d.RelacionarCampo("SampleRecord", "WithoutText");
@@ -164,7 +195,10 @@ namespace TestMigration
             public override void Up()
             {
                 var entity = AddEntity("SampleRecord").Documentacao(DescribeRecord).AddColumn("State", "State").Int().Enumerable(1, "One").Enumerable(2, "Two");
+                entity.Campo("State").FK("Choice", "Id");
                 entity.Campo("State").Documentacao(DescribeChoice);
+                AddEntity("Choice").AddColumn("Id", "Identifier").Int().Key();
+                AddEntity("HiddenRecord").InternalToUseCase("Commands", "Actions", "Preview").AddColumn("Id", "Identifier").Int().Key();
                 var group = AddUsecaseGroup("Commands").AddUseCaseSubGrup("Actions");
                 group.AddCommand("Preview", new Preview(), new PreviewResult()).Documentacao(Describe);
                 group.ParametroEntrada(nameof(Preview.IntervaloDias)).Documentacao(Interval);
@@ -182,6 +216,7 @@ namespace TestMigration
         public sealed class PreviewResult { public bool Confirmado { get; set; } }
         public sealed class SampleRecordDTO { public int State { get; set; } public Choices Choice { get; set; } }
         public enum Choices { [System.ComponentModel.Description("First label")] First = 1, Second = 2 }
+        public sealed class PreviewReceiver { public void Save(int value) { } public void Save(string value) { } }
     }
 }
 
@@ -191,10 +226,10 @@ namespace API.Migrations
     {
         public const string Application = "Sample";
         public static string DocumentationManifest { get; set; } = "{\"operations\":{},\"entities\":{}}";
-        public sealed record Operation(string Id, string Description, Type? OutputType);
+        public sealed record Operation(string Id, string Description, Type? OutputType, Type? ReceiverType = null);
         public static readonly Dictionary<(string Path, string Method), Operation> Operations = new()
         {
-            [("/preview", "POST")] = new("Sample.Commands.Actions.Preview", "Preview", typeof(TestMigration.DocumentacaoTests.PreviewResult))
+            [("/preview", "POST")] = new("Sample.Commands.Actions.Preview", "Preview", typeof(TestMigration.DocumentacaoTests.PreviewResult), typeof(TestMigration.DocumentacaoTests.PreviewReceiver))
         };
         public static bool IsExcluded(string path, Operation? operation) => false;
     }

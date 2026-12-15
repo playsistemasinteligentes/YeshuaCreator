@@ -11,6 +11,8 @@ public interface ISourceContextRepository
     Task<SourceContextResponse> SearchFunctionAsync(FunctionSearchRequest request, CancellationToken cancellationToken);
     Task<SourceContextResponse> SearchFilesAsync(FileSearchRequest request, CancellationToken cancellationToken);
     Task<SourceContextResponse> DiscoverFilesAsync(SourceDiscoveryRequest request, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>> GetSymbolKeysInRangeAsync(Guid buildId, string file, int startLine, int endLine, CancellationToken cancellationToken)
+        => Task.FromResult<IReadOnlyList<string>>([]);
     Task<IReadOnlyList<SourceFileContent>> GetSourceContentsAsync(
         Guid buildId,
         IReadOnlyList<string> files,

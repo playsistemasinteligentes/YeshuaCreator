@@ -1,8 +1,25 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Correlacao DSL/fontes em 2026-12-15: cada documento tem alvo tipado e ID
+  independente do nome do auxiliar. FKs, propriedade, usos e referencias tem
+  vinculos inversos; simbolos usam assembly|XML-documentation-ID do indice
+  existente. CallerFilePath/Line geram origem relativa somente no export.
+  A mesma business_operations aceita element e pagina relacoes; source_search
+  aceita symbolKey/commitSha exatos e devolve links documentais somente do mesmo
+  commit. Sem fallback para outro snapshot, novas ferramentas ou autorizacao.
+  O mesmo indice acrescenta TYPE_USE/METHOD_REFERENCE via OI_SymbolReferences;
+  migration tecnica 007 no fluxo de migration separado prepara a tabela e
+  CorrelationVersion, nunca startup da API. Snapshots novos versao 2, legados
+  versao 1 com aviso. Migration nao reindexa. Guia/limites em
+  docs/operational/DSL_CORRELATION.md. Sem migration/reindex/deploy no servidor
+  nesta implementacao; publicacao continua dependendo de ordem explicita.
+
 - Documentacao DSL/MCP em 2026-12-15: modelo unico Documentacao, preenchido
   somente por metodo estatico nomeado ligado ao comando, entidade, coluna ou
-  parametro. Blocos documentais nao sao avaliados no runner normal; o export
+  parametro. Nomes seguem DocumentarEntidade<Nome>, DocumentarCampo<Nome>DaEntidade<Nome>,
+  DocumentarMetodo<Nome> e DocumentarParametro<Caminho>, preservando os nomes
+  exatos da DSL; sinonimos ficam nos textos/termos, nao nos identificadores.
+  Blocos documentais nao sao avaliados no runner normal; o export
   offline --export-business-catalog habilita escopo proprio e rejeita instrucoes
   nao declarativas antes de executar preenchimentos. Exportacao nativa inclui
   documentacao, formatos, exemplos e opcoes com ID/descricao, preservando nomes

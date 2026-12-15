@@ -7,4 +7,7 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts\**;artifacts/**</DefaultItemExcludes>
   </PropertyGroup>
+  <ItemGroup Condition="'$(YeshuaCommitSha)' != ''">
+    <AssemblyMetadata Include="YeshuaCommitSha" Value="$(YeshuaCommitSha)" />
+  </ItemGroup>
 </Project>

@@ -8,13 +8,16 @@ public sealed record BuildSummary(
     string Version,
     string? CommitSha,
     string SourceSolution,
-    DateTime GeneratedAtUtc);
+    DateTime GeneratedAtUtc,
+    int CorrelationVersion = 1);
 
 public abstract class SourceSearchRequest
 {
     public string Application { get; init; } = string.Empty;
     public string? Version { get; init; }
     public Guid? BuildId { get; init; }
+    public string? CommitSha { get; init; }
+    public string? SymbolKey { get; init; }
     public int? MaxDepth { get; init; }
     public int? MaxResults { get; init; }
 }
@@ -59,7 +62,8 @@ public sealed record SymbolMatch(
     string QualifiedName,
     string? File,
     int? StartLine,
-    int? EndLine);
+    int? EndLine,
+    string? SymbolKey = null);
 
 public sealed record ReferenceEvidence(
     string Kind,
@@ -76,7 +80,8 @@ public sealed record FunctionChain(
     string Path,
     string? ReferenceFile,
     int? ReferenceLine,
-    bool IsRoot);
+    bool IsRoot,
+    string? SymbolKey = null);
 
 public sealed class SourceFileCandidate
 {

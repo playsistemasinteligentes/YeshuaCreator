@@ -16,4 +16,8 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Database/Migrations/007_source_symbol_references.sql" LogicalName="Yeshua.SourceSymbolReferences.Schema" />
+  </ItemGroup>
+
 </Project>

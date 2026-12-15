@@ -34,7 +34,16 @@ internal static class ReferenceSqlWriter
             new UTF8Encoding(false));
     }
 
-    internal static string Schema => SchemaSql + Environment.NewLine + ExtensionSchemaSql;
+    internal static string Schema
+    {
+        get
+        {
+            using var stream = typeof(ReferenceSqlWriter).Assembly.GetManifestResourceStream("Yeshua.SourceSymbolReferences.Schema")
+                ?? throw new InvalidOperationException("Missing source-symbol reference schema.");
+            using var reader = new StreamReader(stream);
+            return SchemaSql + Environment.NewLine + ExtensionSchemaSql + Environment.NewLine + reader.ReadToEnd();
+        }
+    }
 
     private static string RenderQuery(string template, ReferenceIndexModel model, string exampleSymbol)
     {
@@ -84,6 +93,7 @@ internal static class ReferenceSqlWriter
         await writer.WriteLineAsync($"ELSE UPDATE OI_Applications SET SystemType = {SqlString(model.SystemType)} WHERE ApplicationId = @ApplicationId;");
         await writer.WriteLineAsync();
         await writer.WriteLineAsync("DELETE FROM OI_FunctionCalls WHERE BuildId = @BuildId;");
+        await writer.WriteLineAsync("DELETE FROM OI_SymbolReferences WHERE BuildId = @BuildId;");
         await writer.WriteLineAsync("IF OBJECT_ID(N'OI_TextReferences', N'U') IS NOT NULL DELETE FROM OI_TextReferences WHERE BuildId = @BuildId;");
         await writer.WriteLineAsync("DELETE FROM OI_ClassInstantiations WHERE BuildId = @BuildId;");
         await writer.WriteLineAsync("DELETE FROM OI_FieldReferences WHERE BuildId = @BuildId;");
@@ -94,9 +104,9 @@ internal static class ReferenceSqlWriter
         await writer.WriteLineAsync("DELETE FROM OI_Builds WHERE BuildId = @BuildId;");
         await writer.WriteLineAsync();
         await writer.WriteLineAsync(
-            "INSERT INTO OI_Builds (BuildId, ApplicationId, Version, CommitSha, SourceSolution, GeneratedAtUtc, ManifestHashSha256) VALUES " +
+            "INSERT INTO OI_Builds (BuildId, ApplicationId, Version, CommitSha, SourceSolution, GeneratedAtUtc, ManifestHashSha256, CorrelationVersion) VALUES " +
             $"(@BuildId, @ApplicationId, {SqlString(model.Version)}, {SqlString(model.CommitSha)}, " +
-            $"{SqlString(model.SourceSolution)}, {SqlDateTime(model.GeneratedAtUtc)}, {SqlString(model.ManifestHashSha256)});");
+            $"{SqlString(model.SourceSolution)}, {SqlDateTime(model.GeneratedAtUtc)}, {SqlString(model.ManifestHashSha256)}, 2);");
 
         await WriteRowsAsync(
             writer,
@@ -162,6 +172,10 @@ internal static class ReferenceSqlWriter
                    $"{SqlString(row.ReferenceKind)}, {row.Line}, {row.Column}, {SqlString(row.ContextSnippet)})");
 
         await writer.WriteLineAsync();
+        await WriteRowsAsync(writer, "OI_SymbolReferences",
+            "ReferenceId, BuildId, TargetSymbolId, ContainingFunctionId, FileId, ReferenceKind, Line, ColumnNumber, ResolutionKind",
+            model.SymbolReferences.Values.OrderBy(row => row.FileId).ThenBy(row => row.Line).ThenBy(row => row.Column).ThenBy(row => row.TargetSymbolId),
+            row => $"({SqlGuid(row.ReferenceId)}, @BuildId, {SqlGuid(row.TargetSymbolId)}, {SqlGuid(row.ContainingFunctionId)}, {SqlGuid(row.FileId)}, {SqlString(row.ReferenceKind)}, {row.Line}, {row.Column}, {SqlString(row.ResolutionKind)})");
         await writer.WriteLineAsync("COMMIT TRANSACTION;");
     }
 
@@ -613,6 +627,14 @@ JOIN OI_Files f ON f.FileId = tr.FileId
 WHERE tr.BuildId = @BuildId AND tr.Token = @ClassName
 ORDER BY f.RelativePath, tr.Line, tr.ColumnNumber;
 
+SELECT sr.ReferenceKind, target.QualifiedName, owner.QualifiedName AS ContainingFunction,
+       f.RelativePath, sr.Line, sr.ColumnNumber
+FROM #TargetClasses t JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
+JOIN OI_Symbols target ON target.SymbolId=t.SymbolId
+JOIN OI_Files f ON f.FileId=sr.FileId
+LEFT JOIN OI_Symbols owner ON owner.SymbolId=sr.ContainingFunctionId
+ORDER BY f.RelativePath, sr.Line;
+
 CREATE TABLE #ClassCallerChains
 (
     InstantiationId UNIQUEIDENTIFIER NOT NULL,
@@ -771,5 +793,13 @@ FROM OI_TextReferences tr
 JOIN OI_Files f ON f.FileId = tr.FileId
 WHERE tr.BuildId = @BuildId AND tr.Token = @FunctionName
 ORDER BY RelativePath, DirectionName;
+
+SELECT sr.ReferenceKind, target.QualifiedName, owner.QualifiedName AS ContainingFunction,
+       f.RelativePath, sr.Line, sr.ColumnNumber
+FROM #TargetFunctions t JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.FunctionId AND sr.BuildId=@BuildId
+JOIN OI_Symbols target ON target.SymbolId=t.FunctionId
+JOIN OI_Files f ON f.FileId=sr.FileId
+LEFT JOIN OI_Symbols owner ON owner.SymbolId=sr.ContainingFunctionId
+ORDER BY f.RelativePath, sr.Line;
 """;
 }

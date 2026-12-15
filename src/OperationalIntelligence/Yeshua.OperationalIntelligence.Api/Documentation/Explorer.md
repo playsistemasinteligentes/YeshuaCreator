@@ -77,6 +77,19 @@ Para consultar dados ou executar uma intenção do usuário no aplicativo:
    Use termos do usuário como `repetir consultas` e siga as referências para obter
    os contratos das operações anteriores/seguintes pela mesma ferramenta de descoberta.
    Uma referência é orientação de navegação, não autorização nem execução automática.
+   `documentation.element` identifica se o texto pertence a entidade, campo,
+   operação ou parâmetro. Para navegar, use na mesma ferramenta
+   `{"application":"ID_RETORNADO","element":"ID_DO_ELEMENTO"}`. A resposta
+   traz `element` e relações tipadas, incluindo FKs e vínculos inversos; nesse
+   caso `paginationTarget=relations` e `offset`/`limit` paginam as relações.
+   Cada relação contém `navigation.arguments`. Os símbolos e a declaração
+   apontam `yeshua_source_search` com `symbolKey`/arquivo e `commitSha` exatos.
+   Não substitua um commit ausente por latest. Na resposta dos fontes,
+   `documentation` aponta de volta para fichas do mesmo commit. Uma ficha pode
+   existir antes de esse commit ter sido indexado. Consulte os avisos de cobertura:
+   `CorrelationVersion=1` ainda não cobre todos os usos de tipos e referências
+   de métodos que a versão 2 do indexador acrescenta. Referência a método não
+   significa chamada; candidato textual não é associação semântica.
    Metadados ausentes não são preenchidos por inferência durante o build. A paginação
    usa `offset`/`limit` (padrão 10, máximo 50). Siga `next.arguments` quando existir.
    Respeite `method`, tipos de conteúdo e `structuredParameters`: o schema pode

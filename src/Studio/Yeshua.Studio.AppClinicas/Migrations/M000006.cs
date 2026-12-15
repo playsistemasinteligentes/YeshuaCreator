@@ -23,20 +23,20 @@ public sealed class M000006 : MigrationBase
 
         var commands = AddUsecaseGroup("Clinica").AddUseCaseSubGrup("Atendimentos");
         commands.AddCommand("ConsultarServicosAgendamento", new ServicosAgendamentoInput(), new ServicosAgendamentoOutput())
-            .Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarServicos);
-        commands.ParametroSaida("Servicos.ModeloConsulta").Documentacao(DocumentarModelo);
-        commands.ParametroSaida("Servicos.VersaoModeloConsulta").Documentacao(DocumentarVersao);
+            .Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoConsultarServicosAgendamento);
+        commands.ParametroSaida("Servicos.ModeloConsulta").Documentacao(DocumentarParametroServicosModeloConsulta);
+        commands.ParametroSaida("Servicos.VersaoModeloConsulta").Documentacao(DocumentarParametroServicosVersaoModeloConsulta);
         commands.AddCommand("DefinirServicoHabitual", new ServicoHabitualInput(), new ServicoAgendamentoInfo())
             .Authorization(Authorization.User).AddScope("clinica.atendimentos");
     }
-    private static void DocumentarServicos(Documentacao d) => d.Descricao("Lista os serviços disponíveis para agendar consultas, com seus modelos e versões.")
+    private static void DocumentarMetodoConsultarServicosAgendamento(Documentacao d) => d.Descricao("Lista os serviços disponíveis para agendar consultas, com seus modelos e versões.")
         .FuncionamentoERegras("Entrada vazia: envie {}. Escolha um item de servicos e use seu id, modeloConsulta e versaoModeloConsulta juntos no agendamento ou na previsão de recorrência. Não invente a versão nem confunda o modelo da consulta com um template de resumo.")
         .TermosRelacionados("serviço para consulta", "modelo de atendimento", "preparar agendamento", "recorrência")
         .RelacionarEntidade("Servico").RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas");
-    private static void DocumentarModelo(Documentacao d) => d.Descricao("Código do modelo de atendimento deste serviço.")
+    private static void DocumentarParametroServicosModeloConsulta(Documentacao d) => d.Descricao("Código do modelo de atendimento deste serviço.")
         .Opcao(1, "Psicologia completa").Opcao(2, "Registro simplificado")
         .FuncionamentoERegras("Copie este valor junto do id do serviço e da versaoModeloConsulta ao preparar o agendamento.");
-    private static void DocumentarVersao(Documentacao d) => d.Descricao("Versão do modelo de atendimento suportada para este serviço.")
+    private static void DocumentarParametroServicosVersaoModeloConsulta(Documentacao d) => d.Descricao("Versão do modelo de atendimento suportada para este serviço.")
         .FuncionamentoERegras("Use o valor retornado no mesmo item; não determine a versão a partir do código do modelo.");
 }
 

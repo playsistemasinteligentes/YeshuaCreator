@@ -14,6 +14,7 @@ public sealed class TrustedBusinessCatalog
     internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator, BusinessHttpOperation Http, string SearchText);
     private readonly FrozenDictionary<(string, string), Entry> entries;
     private readonly FrozenDictionary<string, Uri> applicationAddresses;
+    public BusinessDocumentationIndex Documentation { get; }
 
     public sealed record Source(string Application, Uri BaseAddress, JsonElement OpenApi,
         IReadOnlyList<BusinessExposure> Exposures);
@@ -21,6 +22,7 @@ public sealed class TrustedBusinessCatalog
     public TrustedBusinessCatalog(IEnumerable<Source> sources)
     {
         var registered = sources.ToArray();
+        Documentation = new(registered);
         applicationAddresses = registered.ToFrozenDictionary(source => source.Application, source => source.BaseAddress, StringComparer.Ordinal);
         var result = new Dictionary<(string, string), Entry>();
         foreach (var source in registered)
@@ -82,6 +84,7 @@ public sealed class TrustedBusinessCatalog
     // A complete inventory does not require returning every schema in one tool result.
     public object OperationsPage(JsonElement arguments)
     {
+        if (arguments.TryGetProperty("element", out _)) return Documentation.Page(arguments, PublicOperations(arguments.GetProperty("application").GetString()));
         var application = arguments.GetProperty("application").GetString()!;
         var query = arguments.TryGetProperty("query", out var q) ? q.GetString() : null;
         var operation = arguments.TryGetProperty("operation", out var exact) ? exact.GetString() : null;

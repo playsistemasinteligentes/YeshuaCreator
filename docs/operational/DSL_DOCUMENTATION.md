@@ -1,6 +1,6 @@
 # Documentacao declarativa e descoberta de operacoes
 
-## Resultado local em 15/12/2026
+## Resultado da primeira entrega (commit 6972777b0)
 
 Implementado na Engine, no catalogo compartilhado e no MCP unificado, com a
 Clinica como piloto. Nenhum acesso a banco, migration, agendamento real ou
@@ -42,6 +42,11 @@ concluido pelos testes de descoberta e contrato.
 
 ## Plano consolidado
 
+O escopo posterior de navegacao e correlacao tipada, aprovado em 15/12/2026,
+esta descrito em [DSL_CORRELATION.md](DSL_CORRELATION.md). Ele acrescenta origem
+de declaracao, chaves de simbolos, relacoes inversas/FKs e navegacao versionada
+entre a mesma ficha e o indice de fontes existente.
+
 - Um unico modelo documental na DSL para operacoes, parametros, entidades e campos: descricao, objetivo, motivacao/contexto, funcionamento/regras, historico/decisoes, termos e referencias. Metadados ausentes sao omitidos.
 - Uma unica forma de preencher: metodo estatico nomeado. O caminho normal do Studio nao executa os metodos documentais. O exportador offline do build habilita sua avaliacao, sem SQL, rede ou IA.
 - O contrato nativo da Engine continua sendo a ficha entregue pelo MCP. A exportacao acrescenta os metadados documentais e detalha campos/opcoes respeitando a serializacao real.
@@ -60,11 +65,11 @@ Desenvolvimento autorizado em 15/12/2026. Esta implementacao nao autoriza deploy
 
 ```csharp
 commands.AddCommand("PreverRecorrenciaConsultas", new RecorrenciaInput(), new RecorrenciaOutput())
-    .Documentacao(DocumentarPrevisao);
-commands.ParametroEntrada(nameof(RecorrenciaInput.IntervaloDias)).Documentacao(DocumentarIntervalo);
-commands.ParametroSaida("Ocorrencias.SessaoId").Documentacao(DocumentarSessaoRetorno);
+    .Documentacao(DocumentarMetodoPreverRecorrenciaConsultas);
+commands.ParametroEntrada(nameof(RecorrenciaInput.IntervaloDias)).Documentacao(DocumentarParametroIntervaloDias);
+commands.ParametroSaida("Ocorrencias.SessaoId").Documentacao(DocumentarParametroOcorrenciasSessaoIdDeRecorrenciaOutput);
 
-private static void DocumentarIntervalo(Documentacao d) => d
+private static void DocumentarParametroIntervaloDias(Documentacao d) => d
     .Descricao("Intervalo em dias entre consultas.")
     .Opcao(7, "Semanal")
     .Opcao(14, "Quinzenal")
@@ -75,6 +80,22 @@ O mesmo metodo `Documentacao` liga um metodo estatico nomeado ao comando,
 entidade ou coluna correspondente. Para entidade, declare depois de `AddEntity`;
 para uma coluna, selecione explicitamente `entidade.Campo("Nome")`. Isso evita
 confundir o retorno fluente de `AddColumn` (que e a entidade) com a coluna.
+Os nomes dos preenchimentos seguem o identificador exato declarado na DSL:
+
+| Elemento | Padrao | Exemplo |
+| --- | --- | --- |
+| Entidade | `DocumentarEntidade<Nome>` | `DocumentarEntidadeSesoes` |
+| Campo da entidade | `DocumentarCampo<Nome>DaEntidade<Nome>` | `DocumentarCampoRecorrenciaIdDaEntidadeSesoes` |
+| Metodo/operacao | `DocumentarMetodo<Nome>` | `DocumentarMetodoPreverRecorrenciaConsultas` |
+| Parametro | `DocumentarParametro<Caminho>` | `DocumentarParametroIntervaloDias`, `DocumentarParametroOcorrenciasOrdem` |
+
+Nos parametros, o caminho conserva os nomes de cada parte, sem os pontos no
+identificador C#. Acrescentar o nome exato da operacao ou do contrato quando
+necessario para distinguir documentacoes diferentes do mesmo parametro.
+Sinonimos e variacoes de negocio ficam nos textos e em `TermosRelacionados`,
+sem substituir nomes como `Sesoes` por `Consulta` ou `RecorrenciaId` por
+`VinculoSerie` nos nomes dos preenchimentos. O vinculo continua explicito na
+chamada `Documentacao`; a Engine nao deduz associacoes pelo nome do auxiliar.
 Parametros sao selecionados no comando atual. Caminhos como `Ocorrencias.Ordem`
 percorrem colecoes e usam nomes CLR; o exportador resolve os nomes JSON reais,
 incluindo `JsonPropertyName`. Parametros inexistentes impedem o export.

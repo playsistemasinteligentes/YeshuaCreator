@@ -17,7 +17,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
     public string Description => action switch
     {
         "applications" => "Descobre aplicativos com operacoes publicadas nas APIs, sem dados de contas.",
-        "operations" => "Descobre operacoes e sua documentacao declarada na DSL, incluindo parametros, formatos, opcoes com ID/descricao e referencias de fluxo quando disponiveis. query pesquisa nomes, descricoes e termos documentados; operation abre o contrato exato; next.arguments continua a paginacao. Pesquisa em memoria, sem consultar fontes ou banco.",
+        "operations" => "Descobre operacoes e documentacao DSL, parametros, formatos, opcoes e referencias. query pesquisa termos; operation abre o contrato exato; element abre o elemento tipado da documentacao e suas relacoes/FKs, com navegacao para os fontes do mesmo commit. Em element, offset/limit paginam relacoes. Reutilize next.arguments. Pesquisa em memoria; nao concede execucao nem consulta banco.",
         _ => "Executa uma operacao da API com a sessao da Central, respeitando o metodo e o schema retornados pelo catalogo. Nunca envie credenciais nos argumentos. accepted indica somente aceite; nao repita automaticamente apos timeout."
     };
     private static readonly IReadOnlyDictionary<string, JsonElement> Schemas = new Dictionary<string, JsonElement>

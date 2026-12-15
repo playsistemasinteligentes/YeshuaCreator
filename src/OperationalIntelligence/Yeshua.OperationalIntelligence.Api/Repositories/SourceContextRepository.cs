@@ -43,7 +43,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
     {
         const string sql = """
             SELECT b.BuildId, a.Name AS Application, b.Version, b.CommitSha,
-                   b.SourceSolution, b.GeneratedAtUtc
+                   b.SourceSolution, b.GeneratedAtUtc, b.CorrelationVersion
             FROM OI_Builds b
             JOIN OI_Applications a ON a.ApplicationId = b.ApplicationId
             WHERE a.Name = @Application
@@ -60,7 +60,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
         FieldSearchRequest request,
         CancellationToken cancellationToken)
     {
-        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId);
+        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId, request.CommitSha);
         var maxDepth = NormalizeMaxDepth(request.MaxDepth);
         var maxResults = NormalizeMaxResults(request.MaxResults);
 
@@ -71,7 +71,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
             {
                 build.BuildId,
                 FieldSearch = request.Field,
-                request.IncludeSameName,
+                request.IncludeSameName, request.SymbolKey,
                 MaxDepth = maxDepth,
                 MaxResults = maxResults
             },
@@ -88,7 +88,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
         ClassSearchRequest request,
         CancellationToken cancellationToken)
     {
-        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId);
+        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId, request.CommitSha);
         var maxDepth = NormalizeMaxDepth(request.MaxDepth);
         var maxResults = NormalizeMaxResults(request.MaxResults);
 
@@ -99,7 +99,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
             {
                 build.BuildId,
                 ClassSearch = request.Class,
-                request.IncludeSameName,
+                request.IncludeSameName, request.SymbolKey,
                 MaxDepth = maxDepth,
                 MaxResults = maxResults
             },
@@ -116,7 +116,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
         FunctionSearchRequest request,
         CancellationToken cancellationToken)
     {
-        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId);
+        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId, request.CommitSha);
         var maxDepth = NormalizeMaxDepth(request.MaxDepth);
         var maxResults = NormalizeMaxResults(request.MaxResults);
 
@@ -126,7 +126,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
             new
             {
                 build.BuildId,
-                FunctionSearch = request.Function,
+                FunctionSearch = request.Function, request.SymbolKey,
                 Direction = request.Direction?.ToUpperInvariant() ?? "BOTH",
                 FilePath = request.File,
                 request.Line,
@@ -146,7 +146,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
         FileSearchRequest request,
         CancellationToken cancellationToken)
     {
-        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId);
+        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId, request.CommitSha);
         var maxResults = NormalizeMaxResults(request.MaxResults);
         var fileHints = request.Files
             .Where(file => !string.IsNullOrWhiteSpace(file))
@@ -195,7 +195,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
     public async Task<SourceContextResponse> DiscoverFilesAsync(
         SourceDiscoveryRequest request, CancellationToken cancellationToken)
     {
-        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId);
+        var build = await ResolveBuildAsync(request.Application, request.Version, cancellationToken, request.BuildId, request.CommitSha);
         var limit = NormalizeMaxResults(request.MaxResults);
         const string sql = """
             SELECT f.RelativePath AS [File], f.ArtifactKind, f.SourceRole, f.Ownership,
@@ -330,28 +330,55 @@ public sealed class SourceContextRepository : ISourceContextRepository
         return reader.ReadToEnd();
     }
 
+    public async Task<IReadOnlyList<string>> GetSymbolKeysInRangeAsync(Guid buildId, string file, int startLine, int endLine, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            ;WITH SourceSymbols AS (
+                SELECT d.SymbolId FROM OI_Declarations d JOIN OI_Files f ON f.FileId=d.FileId
+                WHERE d.BuildId=@BuildId AND f.RelativePath=@File AND d.StartLine<=@EndLine AND d.EndLine>=@StartLine
+                UNION
+                SELECT r.FieldSymbolId FROM OI_FieldReferences r JOIN OI_Files f ON f.FileId=r.FileId
+                WHERE r.BuildId=@BuildId AND f.RelativePath=@File AND r.Line BETWEEN @StartLine AND @EndLine
+                UNION
+                SELECT i.ClassSymbolId FROM OI_ClassInstantiations i JOIN OI_Files f ON f.FileId=i.FileId
+                WHERE i.BuildId=@BuildId AND f.RelativePath=@File AND i.Line BETWEEN @StartLine AND @EndLine
+                UNION
+                SELECT sr.TargetSymbolId FROM OI_SymbolReferences sr JOIN OI_Files f ON f.FileId=sr.FileId
+                WHERE sr.BuildId=@BuildId AND f.RelativePath=@File AND sr.Line BETWEEN @StartLine AND @EndLine
+                UNION
+                SELECT c.CalledFunctionId FROM OI_FunctionCalls c JOIN OI_Files f ON f.FileId=c.FileId
+                WHERE c.BuildId=@BuildId AND f.RelativePath=@File AND c.Line BETWEEN @StartLine AND @EndLine
+            )
+            SELECT DISTINCT s.SymbolKey FROM SourceSymbols r JOIN OI_Symbols s ON s.SymbolId=r.SymbolId AND s.BuildId=@BuildId
+            ORDER BY s.SymbolKey;
+            """;
+        await using var connection = await _database.OpenConnectionAsync(cancellationToken);
+        return (await connection.QueryAsync<string>(Command(sql, new { BuildId = buildId, File = file, StartLine = startLine, EndLine = endLine }, cancellationToken))).AsList();
+    }
+
     private async Task<BuildSummary> ResolveBuildAsync(
         string application,
         string? version,
         CancellationToken cancellationToken,
-        Guid? buildId = null)
+        Guid? buildId = null, string? commitSha = null)
     {
         const string sql = """
             SELECT TOP (1) b.BuildId, a.Name AS Application, b.Version, b.CommitSha,
-                   b.SourceSolution, b.GeneratedAtUtc
+                   b.SourceSolution, b.GeneratedAtUtc, b.CorrelationVersion
             FROM OI_Builds b
             JOIN OI_Applications a ON a.ApplicationId = b.ApplicationId
             WHERE a.Name = @Application
               AND (@Version IS NULL OR b.Version = @Version)
               AND (@BuildId IS NULL OR b.BuildId = @BuildId)
+              AND (@CommitSha IS NULL OR b.CommitSha = @CommitSha)
             ORDER BY b.GeneratedAtUtc DESC, b.BuildId;
             """;
 
         await using var connection = await _database.OpenConnectionAsync(cancellationToken);
         return await connection.QuerySingleOrDefaultAsync<BuildSummary>(
-                   Command(sql, new { Application = application, Version = version, BuildId = buildId }, cancellationToken))
+                   Command(sql, new { Application = application, Version = version, BuildId = buildId, CommitSha = commitSha }, cancellationToken))
                ?? throw new KeyNotFoundException(
-                   $"No indexed build was found for application '{application}' and version '{version ?? "latest"}'.");
+                   $"No indexed build was found for application '{application}', version '{version ?? "latest"}' and commit '{commitSha ?? "unspecified"}'.");
     }
 
     private int NormalizeMaxDepth(int? requested)
@@ -447,9 +474,9 @@ public sealed class SourceContextRepository : ISourceContextRepository
         FROM OI_Symbols
         WHERE BuildId = @BuildId
           AND Kind IN (N'FIELD', N'PROPERTY')
-          AND QualifiedName = @FieldSearch;
+          AND ((@SymbolKey IS NOT NULL AND SymbolKey COLLATE Latin1_General_100_BIN2 = @SymbolKey) OR (@SymbolKey IS NULL AND QualifiedName = @FieldSearch));
 
-        IF @IncludeSameName = 1
+        IF @SymbolKey IS NULL AND @IncludeSameName = 1
         BEGIN
             INSERT INTO #Targets
             SELECT s.SymbolId, N'SAME_NAME_CANDIDATE'
@@ -461,7 +488,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
         END;
 
         SELECT TOP (@MaxResults) s.SymbolId, t.MatchKind, s.Kind AS SymbolKind,
-               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine
+               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine, s.SymbolKey
         FROM #Targets t
         JOIN OI_Symbols s ON s.SymbolId = t.SymbolId
         LEFT JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = s.SymbolId
@@ -520,7 +547,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
                (
                    SELECT 1 FROM OI_FunctionCalls parent
                    WHERE parent.BuildId = @BuildId AND parent.CalledFunctionId = c.FunctionId
-               ) THEN 1 ELSE 0 END) AS IsRoot
+               ) THEN 1 ELSE 0 END) AS IsRoot, (SELECT endpoint.SymbolKey FROM OI_Symbols endpoint WHERE endpoint.SymbolId=c.FunctionId AND endpoint.BuildId=@BuildId) AS SymbolKey
         FROM #Chains c
         JOIN OI_FieldReferences r ON r.FieldReferenceId = c.ReferenceId
         JOIN OI_Files f ON f.FileId = r.FileId
@@ -558,19 +585,19 @@ public sealed class SourceContextRepository : ISourceContextRepository
         INSERT INTO #Targets
         SELECT SymbolId, N'EXACT_SYMBOL'
         FROM OI_Symbols
-        WHERE BuildId = @BuildId AND Kind = N'CLASS' AND QualifiedName = @ClassSearch;
+        WHERE BuildId = @BuildId AND Kind IN (N'CLASS',N'INTERFACE',N'STRUCT',N'ENUM',N'DELEGATE') AND ((@SymbolKey IS NOT NULL AND SymbolKey COLLATE Latin1_General_100_BIN2 = @SymbolKey) OR (@SymbolKey IS NULL AND QualifiedName = @ClassSearch));
 
-        IF @IncludeSameName = 1
+        IF @SymbolKey IS NULL AND @IncludeSameName = 1
         BEGIN
             INSERT INTO #Targets
             SELECT s.SymbolId, N'SAME_NAME_CANDIDATE'
             FROM OI_Symbols s
-            WHERE s.BuildId = @BuildId AND s.Kind = N'CLASS' AND s.Name = @ClassName
+            WHERE s.BuildId = @BuildId AND s.Kind IN (N'CLASS',N'INTERFACE',N'STRUCT',N'ENUM',N'DELEGATE') AND s.Name = @ClassName
               AND NOT EXISTS (SELECT 1 FROM #Targets t WHERE t.SymbolId = s.SymbolId);
         END;
 
         SELECT TOP (@MaxResults) s.SymbolId, t.MatchKind, s.Kind AS SymbolKind,
-               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine
+               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine, s.SymbolKey
         FROM #Targets t
         JOIN OI_Symbols s ON s.SymbolId = t.SymbolId
         LEFT JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = s.SymbolId
@@ -589,6 +616,13 @@ public sealed class SourceContextRepository : ISourceContextRepository
             JOIN OI_ClassInstantiations i ON i.BuildId = @BuildId AND i.ClassSymbolId = t.SymbolId
             JOIN OI_Files f ON f.FileId = i.FileId
             LEFT JOIN OI_Symbols owner ON owner.SymbolId = i.ContainingFunctionId
+            UNION ALL
+            SELECT sr.ReferenceKind, target.QualifiedName, sr.ResolutionKind, owner.QualifiedName,
+                   f.RelativePath, sr.Line, sr.ColumnNumber
+            FROM #Targets t JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
+            JOIN OI_Symbols target ON target.SymbolId=t.SymbolId
+            JOIN OI_Files f ON f.FileId=sr.FileId
+            LEFT JOIN OI_Symbols owner ON owner.SymbolId=sr.ContainingFunctionId
             UNION ALL
             SELECT N'TEXT_REFERENCE', tr.Token, tr.ReferenceKind,
                    CAST(NULL AS NVARCHAR(MAX)), f.RelativePath, tr.Line, tr.ColumnNumber
@@ -629,7 +663,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
                (
                    SELECT 1 FROM OI_FunctionCalls parent
                    WHERE parent.BuildId = @BuildId AND parent.CalledFunctionId = c.FunctionId
-               ) THEN 1 ELSE 0 END) AS IsRoot
+               ) THEN 1 ELSE 0 END) AS IsRoot, (SELECT endpoint.SymbolKey FROM OI_Symbols endpoint WHERE endpoint.SymbolId=c.FunctionId AND endpoint.BuildId=@BuildId) AS SymbolKey
         FROM #Chains c
         JOIN OI_ClassInstantiations i ON i.InstantiationId = c.ReferenceId
         JOIN OI_Files f ON f.FileId = i.FileId
@@ -645,6 +679,9 @@ public sealed class SourceContextRepository : ISourceContextRepository
             UNION
             SELECT d.FileId, N'CALLER_CHAIN'
             FROM #Chains c JOIN OI_Declarations d ON d.SymbolId = c.FunctionId AND d.BuildId = @BuildId
+            UNION
+            SELECT sr.FileId, sr.ReferenceKind FROM #Targets t
+            JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
             UNION
             SELECT tr.FileId, N'TEXT_REFERENCE'
             FROM OI_TextReferences tr
@@ -666,21 +703,21 @@ public sealed class SourceContextRepository : ISourceContextRepository
 
         INSERT INTO #Targets
         SELECT DISTINCT s.SymbolId,
-               CASE WHEN s.QualifiedName = @FunctionSearch THEN N'EXACT_SYMBOL' ELSE N'NAME_MATCH' END
+               CASE WHEN @SymbolKey IS NOT NULL OR s.QualifiedName = @FunctionSearch THEN N'EXACT_SYMBOL' ELSE N'NAME_MATCH' END
         FROM OI_Symbols s
         LEFT JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = s.SymbolId
         LEFT JOIN OI_Files f ON f.FileId = d.FileId
         WHERE s.BuildId = @BuildId
           AND s.Kind IN (N'METHOD', N'CONSTRUCTOR', N'ACCESSOR', N'LOCAL_FUNCTION', N'LAMBDA')
-          AND (s.QualifiedName = @FunctionSearch
+          AND ((@SymbolKey IS NOT NULL AND s.SymbolKey COLLATE Latin1_General_100_BIN2 = @SymbolKey) OR (@SymbolKey IS NULL AND (s.QualifiedName = @FunctionSearch
             OR (CHARINDEX('.', @FunctionSearch) = 0 AND s.Name = @FunctionName)
             OR (CHARINDEX('(', @FunctionSearch) = 0
-                AND LEFT(s.QualifiedName, CHARINDEX('(', s.QualifiedName + '(') - 1) = @FunctionSearch))
+                AND LEFT(s.QualifiedName, CHARINDEX('(', s.QualifiedName + '(') - 1) = @FunctionSearch))))
           AND (@FilePath IS NULL OR REPLACE(f.RelativePath, '\', '/') LIKE N'%' + REPLACE(@FilePath, '\', '/') + N'%')
           AND (@Line IS NULL OR @Line BETWEEN d.StartLine AND d.EndLine);
 
         SELECT TOP (@MaxResults) s.SymbolId, t.MatchKind, s.Kind AS SymbolKind,
-               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine
+               s.QualifiedName, f.RelativePath AS [File], d.StartLine, d.EndLine, s.SymbolKey
         FROM #Targets t
         JOIN OI_Symbols s ON s.SymbolId = t.SymbolId
         LEFT JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = s.SymbolId
@@ -698,6 +735,13 @@ public sealed class SourceContextRepository : ISourceContextRepository
             JOIN OI_Symbols s ON s.SymbolId = t.SymbolId
             JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = t.SymbolId
             JOIN OI_Files f ON f.FileId = d.FileId
+            UNION ALL
+            SELECT sr.ReferenceKind, target.QualifiedName, sr.ResolutionKind, owner.QualifiedName,
+                   f.RelativePath, sr.Line, sr.ColumnNumber
+            FROM #Targets t JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
+            JOIN OI_Symbols target ON target.SymbolId=t.SymbolId
+            JOIN OI_Files f ON f.FileId=sr.FileId
+            LEFT JOIN OI_Symbols owner ON owner.SymbolId=sr.ContainingFunctionId
             UNION ALL
             SELECT N'TEXT_REFERENCE', tr.Token, tr.ReferenceKind,
                    CAST(NULL AS NVARCHAR(MAX)), f.RelativePath, tr.Line, tr.ColumnNumber
@@ -769,7 +813,7 @@ public sealed class SourceContextRepository : ISourceContextRepository
                (
                    SELECT 1 FROM OI_FunctionCalls parent
                    WHERE parent.BuildId = @BuildId AND parent.CalledFunctionId = c.FunctionId
-               ) THEN 1 ELSE 0 END) AS IsRoot
+               ) THEN 1 ELSE 0 END) AS IsRoot, (SELECT endpoint.SymbolKey FROM OI_Symbols endpoint WHERE endpoint.SymbolId=c.FunctionId AND endpoint.BuildId=@BuildId) AS SymbolKey
         FROM #Closure c
         WHERE @Direction = 'BOTH' OR c.Direction = @Direction
         ORDER BY c.Depth, c.Direction, c.FunctionPath;
@@ -781,6 +825,9 @@ public sealed class SourceContextRepository : ISourceContextRepository
             FROM #Closure c
             JOIN OI_Declarations d ON d.BuildId = @BuildId AND d.SymbolId = c.FunctionId
             WHERE @Direction = 'BOTH' OR c.Direction = @Direction
+            UNION
+            SELECT sr.FileId, sr.ReferenceKind FROM #Targets t
+            JOIN OI_SymbolReferences sr ON sr.TargetSymbolId=t.SymbolId AND sr.BuildId=@BuildId
             UNION
             SELECT tr.FileId, N'TEXT_REFERENCE'
             FROM OI_TextReferences tr

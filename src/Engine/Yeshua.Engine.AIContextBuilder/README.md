@@ -27,6 +27,14 @@ e deduplicado por SHA-256 e comprimido.
 As referencias Roslyn continuam sendo a evidencia semantica principal. As
 referencias textuais sao marcadas separadamente e servem para localizar DSL
 declarada em strings e tecnologias que nao possuem analise semantica Roslyn.
+Snapshots `CorrelationVersion=2` registram tambem `TYPE_USE` em assinaturas,
+aliases e genericos, e `METHOD_REFERENCE` para metodos passados como valor.
+Esses registros ficam em `OI_SymbolReferences`, sem simular uma chamada.
+O publicador e o SQL offline usam o mesmo recurso de schema da migration 007
+da Inteligencia Operacional. Migration nao reindexa snapshots antigos.
+As chaves `assembly|XML-documentation-ID` sao compartilhadas com a ficha
+gerada pela Engine; navegacao bidirecional exige o mesmo commit completo.
+Contrato e limites: [DSL_CORRELATION.md](../../../docs/operational/DSL_CORRELATION.md).
 Diretorios de build, dependencias instaladas e arquivos minificados nao entram
 no indice. Arquivos maiores que 2 MB tambem sao ignorados.
 

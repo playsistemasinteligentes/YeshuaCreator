@@ -22,6 +22,7 @@ internal sealed class ReferenceIndexModel
     public Dictionary<Guid, ClassInstantiationRow> ClassInstantiations { get; } = new();
     public Dictionary<Guid, FunctionCallRow> FunctionCalls { get; } = new();
     public Dictionary<Guid, TextReferenceRow> TextReferences { get; } = new();
+    public Dictionary<Guid, SymbolReferenceRow> SymbolReferences { get; } = new();
 
     public Guid CreateId(string category, string identity)
         => StableGuid.Create($"{BuildId:N}|{category}|{identity}");
@@ -128,3 +129,6 @@ internal sealed record TextReferenceRow(
     int Line,
     int Column,
     string ContextSnippet);
+
+internal sealed record SymbolReferenceRow(Guid ReferenceId, Guid BuildId, Guid TargetSymbolId,
+    Guid? ContainingFunctionId, Guid FileId, string ReferenceKind, int Line, int Column, string ResolutionKind);

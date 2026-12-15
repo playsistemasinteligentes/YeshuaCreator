@@ -17,13 +17,13 @@ namespace AppClinicas
     [Migration(000002)]
     public class M000002 : MigrationBase
     {
-        private static void DocumentarServico(Documentacao d) => d.Descricao("Serviço prestado pela clínica, selecionado para um agendamento.")
+        private static void DocumentarEntidadeServico(Documentacao d) => d.Descricao("Serviço prestado pela clínica, selecionado para um agendamento.")
             .FuncionamentoERegras("Para agendar, consulte ConsultarServicosAgendamento e use o ID, modelo e versão devolvidos no mesmo item.")
             .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento");
-        private static void DocumentarPaciente(Documentacao d) => d.Descricao("Paciente da clínica a quem pertencem as consultas.")
+        private static void DocumentarEntidadePaciente(Documentacao d) => d.Descricao("Paciente da clínica a quem pertencem as consultas.")
             .FuncionamentoERegras("Selecione um paciente existente antes de agendar ou cadastre-o se necessário. Os IDs são obtidos das consultas de cadastro ou da agenda; não são inferidos pelo nome.")
             .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos");
-        private static void DocumentarConsulta(Documentacao d) => d.Descricao("Consulta agendada ou atendimento de um paciente com o profissional.")
+        private static void DocumentarEntidadeSesoes(Documentacao d) => d.Descricao("Consulta agendada ou atendimento de um paciente com o profissional.")
             .FuncionamentoERegras("A agenda inicia o fluxo. Uma série é preparada por PreverRecorrenciaConsultas e confirmada após revisão; RecorrenciaId vincula suas ocorrências. Somente consultas futuras e editáveis podem ser alteradas pelo fluxo de recorrência.")
             .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas");
 
@@ -49,13 +49,13 @@ namespace AppClinicas
                 .AddColumn("Id", "ID").Int().Incremento().Key()
                 .AddColumn("Descricao", "Descrição do Grupo de Serviços").Varchar(150).NotNull();
 
-            AddEntity("Servico").Documentacao(DocumentarServico).AddModule("PSI")
+            AddEntity("Servico").Documentacao(DocumentarEntidadeServico).AddModule("PSI")
                 .AddColumn("Id", "ID").Int().Incremento().Key()
                 .AddColumn("GrupoServicoId", "Grupo de Serviço").FK("GrupoServico", "Id").Int()
                 .AddColumn("Nome", "Nome do Serviço").Varchar(150).NotNull()
                 .AddColumn("Valor", "Valor do Serviço").Decimal(10, 2).NotNull();
 
-            AddEntity("Paciente").Documentacao(DocumentarPaciente).AddModule("PSI")
+            AddEntity("Paciente").Documentacao(DocumentarEntidadePaciente).AddModule("PSI")
                 .AddColumn("Id", "ID").Int().Incremento().Key()
                 .AddColumn("Nome", "Nome do Paciente").Varchar(150).NotNull()
                 .AddColumn("Telefone", "Telefone de Contato").Varchar(20).NotNull()
@@ -88,7 +88,7 @@ namespace AppClinicas
                 .AddColumn("SaldoAtual", "Saldo Atual").Decimal(10, 2).NotNull();
 
 
-            AddEntity("Sesoes").Documentacao(DocumentarConsulta).AddModule("PSI")
+            AddEntity("Sesoes").Documentacao(DocumentarEntidadeSesoes).AddModule("PSI")
 
                 .AddColumn("PacienteId", "Paciente").FK("Paciente", "Id").Int().Group("Agenda")
                 .AddColumn("DataInicio", "Data Inicio").DateTime().NotNull().Group("Agenda")

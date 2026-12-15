@@ -33,6 +33,8 @@ public sealed class Documentacao
     public Documentacao RelacionarOperacao(string identificador) => Reference("operation", identificador);
     public Documentacao RelacionarEntidade(string entidade) => Reference("entity", entidade);
     public Documentacao RelacionarCampo(string entidade, string campo) => Reference("field", Required(entidade) + "." + Required(campo));
+    public Documentacao RelacionarParametroEntrada(string operacao, string caminho) => Reference("parameter", Required(operacao) + "/input/" + Required(caminho));
+    public Documentacao RelacionarParametroSaida(string operacao, string caminho) => Reference("parameter", Required(operacao) + "/output/" + Required(caminho));
     private Documentacao Reference(string kind, string target)
     {
         Array("references").Add(new JsonObject { ["kind"] = kind, ["target"] = Required(target) });
@@ -59,14 +61,22 @@ public sealed class DocumentacaoExportacao : IDisposable
     private readonly DocumentacaoExportacao? previous;
     private readonly Dictionary<object, Dictionary<string, Action<Documentacao>>> bindings = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Action<Documentacao>, JsonObject> evaluated = new();
+    private readonly Dictionary<object, Dictionary<string, JsonObject>> declarations = new(ReferenceEqualityComparer.Instance);
+    private readonly string sourceRoot;
     internal static DocumentacaoExportacao? Current => active.Value;
-    private DocumentacaoExportacao() { previous = active.Value; active.Value = this; }
-    public static DocumentacaoExportacao Iniciar() => new();
+    private DocumentacaoExportacao(string? root) { sourceRoot = Path.GetFullPath(root ?? Directory.GetCurrentDirectory()); previous = active.Value; active.Value = this; }
+    public static DocumentacaoExportacao Iniciar(string? sourceRoot = null) => new(sourceRoot);
     public void Dispose() => active.Value = previous;
-    internal void Bind(object owner, string path, Action<Documentacao> fill)
+    internal void Bind(object owner, string path, Action<Documentacao> fill, string file, int line)
     {
         if (!bindings.TryGetValue(owner, out var fields)) bindings[owner] = fields = new(StringComparer.Ordinal);
         if (!fields.TryAdd(path, fill)) throw new InvalidOperationException("Documentacao duplicada para o mesmo elemento: " + path);
+        var relative = string.IsNullOrEmpty(file) ? "" : Path.GetRelativePath(sourceRoot, file).Replace('\\', '/');
+        if (relative.Length > 0 && relative != ".." && !relative.StartsWith("../", StringComparison.Ordinal) && !Path.IsPathRooted(relative))
+        {
+            if (!declarations.TryGetValue(owner, out var sites)) declarations[owner] = sites = new(StringComparer.Ordinal);
+            sites[path] = new JsonObject { ["file"] = relative, ["line"] = line };
+        }
     }
     internal JsonObject Read(object owner)
     {
@@ -79,8 +89,16 @@ public sealed class DocumentacaoExportacao : IDisposable
                 DeclarativeMethods.Validate(fill);
                 var document = new Documentacao(); fill(document);
                 evaluated[fill] = value = document.Snapshot();
+                var declaringType = fill.Method.DeclaringType!;
+                value["documentationSource"] = new JsonObject
+                {
+                    ["kind"] = "function",
+                    ["symbolKey"] = declaringType.Assembly.GetName().Name + "|M:" + declaringType.FullName!.Replace('+', '.')
+                        + "." + fill.Method.Name + "(Dominio.Documentacao)"
+                };
             }
             result[path] = value.DeepClone();
+            if (declarations.TryGetValue(owner, out var sites) && sites.TryGetValue(path, out var site)) result[path]!["declaration"] = site.DeepClone();
         }
         return result;
     }
@@ -90,6 +108,11 @@ public sealed class DocumentacaoExportacao : IDisposable
         if (scope is null || ReferenceEquals(source, target) || !scope.bindings.TryGetValue(source, out var fields)) return;
         if (!scope.bindings.TryGetValue(target, out var destination)) scope.bindings[target] = destination = new(StringComparer.Ordinal);
         foreach (var (key, value) in fields) destination[key] = value;
+        if (scope.declarations.TryGetValue(source, out var sourceSites))
+        {
+            if (!scope.declarations.TryGetValue(target, out var targetSites)) scope.declarations[target] = targetSites = new(StringComparer.Ordinal);
+            foreach (var (key, value) in sourceSites) targetSites[key] = (JsonObject)value.DeepClone();
+        }
     }
     // Static alone does not imply purity. Validate BEFORE calling a documentary method.
     // Allowed IL is deliberately limited to literal data and fluent Documentacao setters.
@@ -137,26 +160,26 @@ public sealed class ElementoDocumentacao
     internal object Owner { get; }
     internal string Path { get; }
     internal ElementoDocumentacao(object owner, string path) { Owner = owner; Path = path; }
-    public ElementoDocumentacao Documentacao(Action<Documentacao> preencher)
+    public ElementoDocumentacao Documentacao(Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
     {
-        DocumentacaoExportacao.Current?.Bind(Owner, Path, preencher);
+        DocumentacaoExportacao.Current?.Bind(Owner, Path, preencher, arquivo, linha);
         return this;
     }
 }
 
 public static class DocumentacaoDsl
 {
-    public static global::Dominio.Migration.MigrationBase Documentacao(this global::Dominio.Migration.MigrationBase migration, Action<Documentacao> preencher)
-    { DocumentacaoExportacao.Current?.Bind(migration.Entitys.Last(), "", preencher); return migration; }
-    public static UseCaseGroup Documentacao(this UseCaseGroup group, Action<Documentacao> preencher)
+    public static global::Dominio.Migration.MigrationBase Documentacao(this global::Dominio.Migration.MigrationBase migration, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
+    { DocumentacaoExportacao.Current?.Bind(migration.Entitys.Last(), "", preencher, arquivo, linha); return migration; }
+    public static UseCaseGroup Documentacao(this UseCaseGroup group, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
     {
-        DocumentacaoExportacao.Current?.Bind(group.UseCaseSubGroup.Last().UseCaseCommand.Last(), "", preencher);
+        DocumentacaoExportacao.Current?.Bind(group.UseCaseSubGroup.Last().UseCaseCommand.Last(), "", preencher, arquivo, linha);
         return group;
     }
-    public static Entity Documentacao(this Entity entity, Action<Documentacao> preencher)
-    { DocumentacaoExportacao.Current?.Bind(entity, "", preencher); return entity; }
-    public static Column Documentacao(this Column column, Action<Documentacao> preencher)
-    { DocumentacaoExportacao.Current?.Bind(column, "", preencher); return column; }
+    public static Entity Documentacao(this Entity entity, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
+    { DocumentacaoExportacao.Current?.Bind(entity, "", preencher, arquivo, linha); return entity; }
+    public static Column Documentacao(this Column column, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
+    { DocumentacaoExportacao.Current?.Bind(column, "", preencher, arquivo, linha); return column; }
     // Explicit selectors avoid Entity's fluent AddColumn return type confusing field and entity ownership.
     public static Column Campo(this Entity entity, string name) => entity.AddColumns.Single(field => field.Name == name);
     public static ElementoDocumentacao ParametroEntrada(this UseCaseGroup group, string path) =>

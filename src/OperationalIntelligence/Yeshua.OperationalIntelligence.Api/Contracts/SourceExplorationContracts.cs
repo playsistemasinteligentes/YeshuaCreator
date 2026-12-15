@@ -15,6 +15,10 @@ public sealed record SourceExplorationRequest
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Guid? BuildId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CommitSha { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SymbolKey { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Query { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? File { get; set; }
@@ -46,7 +50,10 @@ public sealed record SourceExplorationResponse(string Kind, BuildSummary? Build,
     IReadOnlyList<SymbolMatch> Matches, IReadOnlyList<ReferenceEvidence> References,
     IReadOnlyList<FunctionChain> Chains, IReadOnlyList<SourceFileCandidate> SourceFiles,
     IReadOnlyList<SourceSnippet> Snippets, IReadOnlyList<SourceSearchNext> Next,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings)
+{
+    public IReadOnlyList<Central.BusinessMcp.BusinessDocumentationReference> Documentation { get; init; } = [];
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SourceExplorationRequest))]

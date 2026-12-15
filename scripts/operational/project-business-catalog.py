@@ -18,6 +18,9 @@ from urllib.parse import urlsplit
 
 def project(document, operation_ids):
     result = {"openapi": document["openapi"], "info": document["info"], "paths": {}}
+    for extension in ("x-yeshua-source", "x-yeshua-elements"):
+        if extension in document:
+            result[extension] = copy.deepcopy(document[extension])
     found = set()
     for path, methods in document["paths"].items():
         for method, operation in methods.items():

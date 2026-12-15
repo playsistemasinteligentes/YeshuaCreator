@@ -34,26 +34,26 @@ public sealed class M000005 : MigrationBase
         var commands = AddUsecaseGroup("Clinica").AddUseCaseSubGrup("Atendimentos");
         commands.AddCommand("ConsultarAtendimentos", new ConsultaPainelInput(), new PainelOutput())
             .Description("Consulta a agenda e os atendimentos do profissional vinculado ao usuário e tenant autenticados. Informe Data e, opcionalmente, SessaoId. Não altera registros clínicos.")
-            .Authorization(Authorization.User).AddScope("clinica.atendimentos").ExposeToAgents().Documentacao(DocumentarAgenda);
-        commands.ParametroEntrada(nameof(ConsultaPainelInput.Data)).Documentacao(DocumentarDiaAgenda);
+            .Authorization(Authorization.User).AddScope("clinica.atendimentos").ExposeToAgents().Documentacao(DocumentarMetodoConsultarAtendimentos);
+        commands.ParametroEntrada(nameof(ConsultaPainelInput.Data)).Documentacao(DocumentarParametroDataDeConsultarAtendimentos);
         commands.AddCommand("AgendarAtendimento", new AgendaInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos")
-            .Documentacao(DocumentarAgendamento);
+            .Documentacao(DocumentarMetodoAgendarAtendimento);
         foreach (var name in new[] { "IniciarAtendimento", "EncerrarAtendimento", "CancelarAtendimento", "RegistrarFalta" })
             commands.AddCommand(name, new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
         foreach (var name in new[] { "SalvarRegistro", "FinalizarRegistro", "CorrigirRegistro" })
             commands.AddCommand(name, new RegistroInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
         commands.AddCommand("VincularProfissional", new VinculoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos.configurar");
     }
-    private static void DocumentarAgenda(Dominio.Documentacao d) => d
+    private static void DocumentarMetodoConsultarAtendimentos(Dominio.Documentacao d) => d
         .Descricao("Consulta a agenda, os pacientes e a configuração do profissional da clínica autenticada.")
         .Objetivo("Ponto de partida para escolher um paciente, verificar a agenda e iniciar um agendamento simples ou recorrente.")
         .FuncionamentoERegras("Informe o dia em Data e, opcionalmente, uma SessaoId para detalhar a consulta. Use os IDs dos pacientes devolvidos; obtenha o serviço e modelo em ConsultarServicosAgendamento. Para repetir consultas, use PreverRecorrenciaConsultas e depois ConfirmarRecorrenciaConsultas após revisão. Se configuracaoNecessaria=true, leia configuracaoMotivo e resolva o vínculo do profissional antes de agendar. Não pressupõe privilégio de datacenter.")
         .TermosRelacionados("agenda", "consultório", "agendar consulta", "agendamento recorrente", "repetir consultas")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento");
-    private static void DocumentarDiaAgenda(Dominio.Documentacao d) => d.Descricao("Dia da agenda no fuso America/Sao_Paulo.")
+    private static void DocumentarParametroDataDeConsultarAtendimentos(Dominio.Documentacao d) => d.Descricao("Dia da agenda no fuso America/Sao_Paulo.")
         .Formato("date").Exemplo("\"2027-01-05\"").FuncionamentoERegras("Use yyyy-MM-dd; escolha o dia conforme o pedido do usuário.");
-    private static void DocumentarAgendamento(Dominio.Documentacao d) => d
+    private static void DocumentarMetodoAgendarAtendimento(Dominio.Documentacao d) => d
         .Descricao("Agenda uma única consulta com o paciente e serviço escolhidos.")
         .FuncionamentoERegras("Consulte a agenda e os serviços disponíveis antes de preencher o pedido. Para uma sequência semanal ou quinzenal, NÃO repita esta operação em um loop: use PreverRecorrenciaConsultas, revise as ocorrências e confirme com ConfirmarRecorrenciaConsultas. Os formatos de horários desta operação simples não devem ser presumidos como iguais aos da recorrência; consulte os contratos e a documentação da operação escolhida.")
         .TermosRelacionados("agendar consulta", "marcar atendimento", "consulta individual", "repetir consultas")
