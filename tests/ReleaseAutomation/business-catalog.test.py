@@ -35,6 +35,35 @@ def contracts(application="Sample"):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_catalog_image_includes_the_offline_contract_compile_target(self):
+        dockerfile = (ROOT / "infra/Shared/DockerCompose/business-catalog/Dockerfile").read_text()
+        self.assertIn("COPY Directory.Build.props Directory.Build.targets ./", dockerfile)
+        self.assertLess(dockerfile.index("COPY Directory.Build.props Directory.Build.targets ./"),
+                        dockerfile.index("--build-all --no-restore"))
+        targets = (ROOT / "Directory.Build.targets").read_text()
+        self.assertIn("YeshuaApiContractDirectory", targets)
+        self.assertIn("BusinessApiContract.Metadata.cs", targets)
+
+    def test_native_documentation_and_option_labels_survive_the_existing_projection(self):
+        declaration, document = contracts()
+        operation = next(iter(document["paths"].values()))["post"]
+        operation["x-yeshua-documentation"] = {"objective": "Review before confirming", "terms": ["repetir consultas"]}
+        document["components"]["schemas"]["Input"]["properties"] = {"intervaloDias": {
+            "type": "integer", "enum": [7, 14], "description": "Days between visits",
+            "x-yeshua-options": [{"id": 7, "description": "Semanal"}, {"id": 14, "description": "Quinzenal"}]}}
+        projected, _ = catalog.from_dsl(document, declaration)
+        self.assertEqual(operation["x-yeshua-documentation"], next(iter(projected["paths"].values()))["post"]["x-yeshua-documentation"])
+        self.assertEqual(document["components"]["schemas"]["Input"], projected["components"]["schemas"]["Input"])
+
+    def test_correlation_identity_and_snapshot_survive_projection_without_being_rewritten(self):
+        declaration, document = contracts()
+        document["x-yeshua-source"] = {"commitSha": "a" * 40}
+        document["x-yeshua-elements"] = {"Sample/entity/Record": {"element": {
+            "id": "Sample/entity/Record", "application": "Sample", "kind": "entity", "name": "Record"}}}
+        projected, _ = catalog.from_dsl(document, declaration)
+        self.assertEqual(document["x-yeshua-source"], projected["x-yeshua-source"])
+        self.assertEqual(document["x-yeshua-elements"], projected["x-yeshua-elements"])
+
     def test_all_native_api_operations_are_discovered_without_an_opt_in(self):
         declaration, document = contracts()
         projected, exposures = catalog.from_dsl(document, declaration)

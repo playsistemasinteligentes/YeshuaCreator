@@ -1,0 +1,42 @@
+{
+  "sourceCommit": "f0ca5a9d52be7538ed4cbbbe8b532e310c883536",
+  "coverage": {
+    "authoredInDsl": {
+      "application": 1,
+      "entity": 13,
+      "field": 105,
+      "operation": 42,
+      "parameter": 300
+    },
+    "businessParametersExamined": 300,
+    "complete": true,
+    "elements": {
+      "application": 1,
+      "entity": 31,
+      "field": 413,
+      "operation": 294,
+      "parameter": 300
+    },
+    "missingBusinessParameters": [],
+    "missingClinicalAuthoring": [],
+    "missingExplanation": []
+  },
+  "indexedFiles": 2717,
+  "indexedSymbols": 35028,
+  "uniqueSourceBindings": 1643,
+  "matchedSourceBindings": 1643,
+  "missingSourceBindings": [],
+  "artifacts": {
+    "Clinica/catalog/Clinica.openapi.json": "041e30a1e8a89890af98e4abc6f6fdbea2266cba8183ed84acfe5dd4507878eb",
+    "Clinica/catalog/manifest.json": "11f9f129cc44b9d3b2e51889633bb35e919c3ec9946ba9ed38bd85b127100448",
+    "Clinica/coverage.json": "55ab9ed55d4d30ae297abe06cd7823e7aa7b2f9fd4fcc9c89155124abcb8fdac",
+    "Clinica/source-manifest.json": "41a88b967b929ce0898718dcd50fb624c74ec38be2ec91cd7a2118d6ad48a4d9",
+    "Clinica/sources/00-reference-index-schema.sql": "98e6c0ca59553b5c7e38b71acea7775f5b4421de07aa0f21322240207cd92701",
+    "Clinica/sources/01-reference-index-data.sql": "1d9c34e9ae653b1de4da5bd3e0357bbf1b117520c2602a23e3e58dc7cd3aaba7",
+    "Clinica/sources/02-query-field-sources.sql": "487e6476146043c25c4086b9bcfa2a4b520a5560e5028a5196821708e886046f",
+    "Clinica/sources/03-query-class-sources.sql": "9ba2ba1ed2d5141b63fce0b6057800276a39a6e3fadb9c173b7e159ebc906615",
+    "Clinica/sources/04-query-function-sources.sql": "8b2c79e5382d9ee9827aa3092745ccd99ddff1ddd5457426e0cbcf87e3c2ad03"
+  },
+  "databaseImported": false,
+  "deploymentPerformed": false
+}

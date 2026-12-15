@@ -351,6 +351,7 @@ namespace Dominio
                 .GetProperty("Type", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 ?.SetValue(copy, this.GetSqlType());
 
+            DocumentacaoExportacao.Copy(this, copy);
             return copy;
         }
 

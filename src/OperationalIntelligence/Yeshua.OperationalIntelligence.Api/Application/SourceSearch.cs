@@ -7,7 +7,8 @@ using System.Text.Json;
 namespace Yeshua.OperationalIntelligence.Api.Application;
 
 // Coordinates existing indexed evidence; no second index, graph or generated app manual.
-public sealed class SourceSearch(ISourceContextRepository repository, IOptions<OperationalIntelligenceOptions>? options = null)
+public sealed class SourceSearch(ISourceContextRepository repository, IOptions<OperationalIntelligenceOptions>? options = null,
+    Central.BusinessMcp.TrustedBusinessCatalog? businessCatalog = null)
 {
     private readonly string _searchUrl = SearchUrl(options?.Value ?? new());
 
@@ -31,6 +32,7 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
         {
             var all = (await repository.GetBuildsAsync(request.Application!, token))
                 .Where(build => (request.Version is null || build.Version == request.Version)
+                    && (request.CommitSha is null || string.Equals(build.CommitSha, request.CommitSha, StringComparison.OrdinalIgnoreCase))
                     && (request.Query is null || build.Version.Contains(request.Query, StringComparison.OrdinalIgnoreCase))
                     && (!request.BuildId.HasValue || build.BuildId == request.BuildId))
                 .OrderByDescending(build => build.GeneratedAtUtc).ThenBy(build => build.BuildId).ToArray();
@@ -47,30 +49,35 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
         {
             "field" => await repository.SearchFieldAsync(new FieldSearchRequest
             {
-                Application = request.Application!, Version = request.Version, BuildId = request.BuildId,
-                Field = request.Query!, MaxDepth = request.MaxDepth, MaxResults = request.MaxResults
+                Application = request.Application!, Version = request.Version, BuildId = request.BuildId, CommitSha = request.CommitSha, SymbolKey = request.SymbolKey,
+                Field = request.Query ?? "", IncludeSameName = request.SymbolKey is null, MaxDepth = request.MaxDepth, MaxResults = request.MaxResults
             }, token),
             "class" => await repository.SearchClassAsync(new ClassSearchRequest
             {
-                Application = request.Application!, Version = request.Version, BuildId = request.BuildId,
-                Class = request.Query!, MaxDepth = request.MaxDepth, MaxResults = request.MaxResults
+                Application = request.Application!, Version = request.Version, BuildId = request.BuildId, CommitSha = request.CommitSha, SymbolKey = request.SymbolKey,
+                Class = request.Query ?? "", IncludeSameName = request.SymbolKey is null, MaxDepth = request.MaxDepth, MaxResults = request.MaxResults
             }, token),
             "function" => await repository.SearchFunctionAsync(new FunctionSearchRequest
             {
-                Application = request.Application!, Version = request.Version, BuildId = request.BuildId,
-                Function = request.Query!, File = request.File, Line = request.Line,
+                Application = request.Application!, Version = request.Version, BuildId = request.BuildId, CommitSha = request.CommitSha, SymbolKey = request.SymbolKey,
+                Function = request.Query ?? "", File = request.File, Line = request.Line,
                 MaxDepth = request.MaxDepth, Direction = request.Direction, MaxResults = request.MaxResults
             }, token),
             _ => await repository.DiscoverFilesAsync(new SourceDiscoveryRequest
             {
-                Application = request.Application!, Version = request.Version, BuildId = request.BuildId,
+                Application = request.Application!, Version = request.Version, BuildId = request.BuildId, CommitSha = request.CommitSha,
                 Kind = request.Kind, Query = request.Query, File = request.File,
                 MaxResults = request.MaxResults, Offset = request.Offset
             }, token)
         };
         // Every continuation pins the actual build, even when the first search asked for latest.
-        request = request with { Application = context.Build.Application, Version = context.Build.Version, BuildId = context.Build.BuildId };
+        if (request.CommitSha is not null && !string.Equals(request.CommitSha, context.Build.CommitSha, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("O indice retornou outro commit; a navegacao foi interrompida.");
+        request = request with { Application = context.Build.Application, Version = context.Build.Version, BuildId = context.Build.BuildId,
+            CommitSha = context.Build.CommitSha is { Length: 40 or 64 } sha && sha.All(Uri.IsHexDigit) ? sha.ToLowerInvariant() : null };
         var warnings = context.Warnings.ToList();
+        if (context.Build.CorrelationVersion < 2)
+            warnings.Add("Snapshot do indice legado: usos de tipos em assinaturas e referencias de metodos podem estar incompletos. Reindexar com CorrelationVersion=2 para ampliar a cobertura.");
         if (request.Kind is "screen" or "action" or "metadata")
             warnings.Add("Arquivos candidatos por caminho/referência textual; não comprovam vínculo semântico de botão, regra ou execução. Leia a DSL/metadados e o código.");
         if (request.Kind == "dsl")
@@ -79,12 +86,17 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
             .Take(request.MaxResults).ToArray();
         var nextSteps = files.Take(request.MaxFiles).Select(file => new SourceSearchNext("Ler trecho deste arquivo na mesma versão.",
             request with { Kind = "file", Query = null, File = file.File, Line = FirstLine(context, file.File),
-                EndLine = context.Matches.FirstOrDefault(match => SameFile(match.File, file.File))?.EndLine,
+                EndLine = context.Matches.FirstOrDefault(match => SameFile(match.File, file.File))?.EndLine, SymbolKey = null,
                 IncludeContent = true, Offset = 0, MaxFiles = 1 })).ToList();
         if (context.NextOffset.HasValue)
             nextSteps.Add(new("Próxima página, com os mesmos filtros e snapshot.", request with { Offset = context.NextOffset.Value }));
         if (request.Kind is "field" or "class" or "function")
         {
+            foreach (var symbol in context.Chains.Select(chain => chain.SymbolKey).OfType<string>().Distinct(StringComparer.Ordinal).Where(key => key != request.SymbolKey).Take(request.MaxResults))
+                nextSteps.Add(new("Navegar para este simbolo da cadeia no mesmo snapshot.", request with
+                {
+                    Kind = "function", SymbolKey = symbol, Query = null, File = null, Line = null, EndLine = null, MaxDepth = 0, IncludeContent = true, Offset = 0
+                }));
             if (request.MaxDepth < 3)
                 nextSteps.Add(new("Aprofundar relações técnicas; não é evidência de execução.", request with { MaxDepth = request.MaxDepth + 1 }));
             if (request.Kind == "function" && request.Direction == "both" && request.MaxDepth > 0)
@@ -144,14 +156,27 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
                 if (!complete || (request.Kind == "file" && includedEnd < lines.Length && !request.EndLine.HasValue))
                     nextSteps.Add(new("Continuar trecho, sem perder a versão.", request with
                     {
-                        Kind = "file", Query = null, File = file.File, Line = includedEnd + 1,
+                        Kind = "file", Query = null, SymbolKey = null, File = file.File, Line = includedEnd + 1,
                         EndLine = complete ? null : targetEnd, IncludeContent = true, MaxFiles = 1, Offset = 0
                     }));
             }
         }
+        var symbols = context.Matches.Select(match => match.SymbolKey).Concat(context.Chains.Select(chain => chain.SymbolKey)).OfType<string>().ToList();
+        if (businessCatalog is not null && request.Kind == "file")
+            foreach (var snippet in snippets)
+                symbols.AddRange(await repository.GetSymbolKeysInRangeAsync(context.Build.BuildId, snippet.File, snippet.StartLine, snippet.EndLine, token));
+        var documentation = (businessCatalog?.Documentation.ForSymbols(context.Build.Application, context.Build.CommitSha, symbols) ?? [])
+            .Concat(snippets.SelectMany(snippet => businessCatalog?.Documentation.ForSourceRange(context.Build.Application, context.Build.CommitSha, snippet.File, snippet.StartLine, snippet.EndLine) ?? []))
+            .DistinctBy(link => link.ElementId).OrderBy(link => link.ElementId, StringComparer.Ordinal).ToArray();
+        if (documentation.Length > request.MaxResults)
+            warnings.Add("Os vinculos documentais atingiram maxResults; refine o arquivo/intervalo para navegar nos demais.");
+        if (request.SymbolKey is not null && context.Matches.All(match => match.File is null))
+            warnings.Add("Nao ha declaracao desse simbolo no snapshot. A cobertura de projetos/fontes pode estar incompleta; nenhum nome semelhante foi usado como substituto.");
+        if (businessCatalog is not null && !businessCatalog.Documentation.MatchesCommit(context.Build.Application, context.Build.CommitSha))
+            warnings.Add("Nao ha documentacao desse mesmo commit no catalogo carregado. Nao foram vinculadas fichas de outra versao.");
         return new(request.Kind, context.Build, [], [], context.Matches.Take(request.MaxResults).ToArray(),
             context.References.Take(request.MaxResults).ToArray(), context.Chains.Take(request.MaxResults).ToArray(),
-            files, snippets, WithUrls(nextSteps), warnings.Distinct(StringComparer.Ordinal).ToArray());
+            files, snippets, WithUrls(nextSteps), warnings.Distinct(StringComparer.Ordinal).ToArray()) { Documentation = documentation.Take(request.MaxResults).ToArray() };
     }
 
     private SourceSearchNext[] WithUrls(List<SourceSearchNext> next)
@@ -198,13 +223,18 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
         if (string.IsNullOrWhiteSpace(request.Kind)) throw new ArgumentException("kind deve ser informado como texto não vazio.");
         request = request with { Kind = request.Kind.Trim().ToLowerInvariant(), Application = Clean(request.Application),
             Version = Clean(request.Version), Query = Clean(request.Query), File = Clean(request.File),
+            CommitSha = Clean(request.CommitSha)?.ToLowerInvariant(), SymbolKey = Clean(request.SymbolKey),
             Direction = request.Direction?.Trim().ToLowerInvariant() ?? "" };
         if (request.Kind is not ("applications" or "builds" or "dsl" or "metadata" or "screen" or "action" or "file" or "field" or "class" or "function"))
             throw new ArgumentException("kind: applications, builds, dsl, metadata, screen, action, file, field, class ou function.");
         if (request.Kind != "applications" && request.Application is null)
             throw new ArgumentException("application é obrigatório; comece por kind=applications para descobrir os nomes.");
-        if (request.Kind is "field" or "class" or "function" && request.Query is null)
-            throw new ArgumentException("query é obrigatório para campo, classe ou função.");
+        if (request.Kind is "field" or "class" or "function" && request.Query is null && request.SymbolKey is null)
+            throw new ArgumentException("query ou symbolKey é obrigatório para campo, classe ou função.");
+        if (request.SymbolKey is not null && (request.Kind is not ("field" or "class" or "function") || request.Query is not null || request.SymbolKey.Length > 4096 || !request.SymbolKey.Contains('|')))
+            throw new ArgumentException("symbolKey exige campo/classe/funcao, uma identidade exata e ausencia de query; limite 4096.");
+        if (request.CommitSha is not null && !System.Text.RegularExpressions.Regex.IsMatch(request.CommitSha, "\\A(?:[a-f0-9]{40}|[a-f0-9]{64})\\z"))
+            throw new ArgumentException("commitSha deve ser um SHA Git completo.");
         if (request.Kind is "field" or "class" or "function" && request.Offset != 0)
             throw new ArgumentException("offset pagina catálogos/arquivos. Para símbolos, refine query/file ou maxResults.");
         if (request.Kind is "field" or "class" && request.File is not null)

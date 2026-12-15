@@ -1,5 +1,50 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Conhecimento em 2026-12-15: prepare-knowledge.py coordena exportacao nativa
+  e AIContextBuilder offline no mesmo SHA limpo, com filtro de aplicativo,
+  cobertura e hashes. Contratos temporarios compilam sem alterar os arquivos
+  versionados; --export-source-index gera SQL existente com fontes GZIP,
+  sem conexao/importacao SQL ou deploy. Clinica documenta aplicativo, 13
+  entidades, 105 campos, 20 comandos de negocio, 300 caminhos de parametros
+  e 22 operacoes herdadas/manuais nas migrations existentes/arquivos parciais.
+  As demais fichas recebem projecao tecnica, com autoria separada no relatorio.
+  Aplicativo usa o mesmo Documentacao e aparece na descoberta; Operacao vincula
+  texto a rota existente, sem criar endpoint. Guia: KNOWLEDGE_PREPARATION.md
+  em docs/operational. #121 (runner/alocacoes) e #122 (humano/Presenca) futuras.
+  Sem deploy, migration ou reindexacao no servidor nesta entrega.
+
+- Correlacao DSL/fontes em 2026-12-15: cada documento tem alvo tipado e ID
+  independente do nome do auxiliar. FKs, propriedade, usos e referencias tem
+  vinculos inversos; simbolos usam assembly|XML-documentation-ID do indice
+  existente. CallerFilePath/Line geram origem relativa somente no export.
+  A mesma business_operations aceita element e pagina relacoes; source_search
+  aceita symbolKey/commitSha exatos e devolve links documentais somente do mesmo
+  commit. Sem fallback para outro snapshot, novas ferramentas ou autorizacao.
+  O mesmo indice acrescenta TYPE_USE/METHOD_REFERENCE via OI_SymbolReferences;
+  migration tecnica 007 no fluxo de migration separado prepara a tabela e
+  CorrelationVersion, nunca startup da API. Snapshots novos versao 2, legados
+  versao 1 com aviso. Migration nao reindexa. Guia/limites em
+  docs/operational/DSL_CORRELATION.md. Sem migration/reindex/deploy no servidor
+  nesta implementacao; publicacao continua dependendo de ordem explicita.
+
+- Documentacao DSL/MCP em 2026-12-15: modelo unico Documentacao, preenchido
+  somente por metodo estatico nomeado ligado ao comando, entidade, coluna ou
+  parametro. Nomes seguem DocumentarEntidade<Nome>, DocumentarCampo<Nome>DaEntidade<Nome>,
+  DocumentarMetodo<Nome> e DocumentarParametro<Caminho>, preservando os nomes
+  exatos da DSL; sinonimos ficam nos textos/termos, nao nos identificadores.
+  Blocos documentais nao sao avaliados no runner normal; o export
+  offline --export-business-catalog habilita escopo proprio e rejeita instrucoes
+  nao declarativas antes de executar preenchimentos. Exportacao nativa inclui
+  documentacao, formatos, exemplos e opcoes com ID/descricao, preservando nomes
+  e tipos JSON reais. O catalogo existente entrega tudo na mesma ficha, pesquisa
+  termos/metadados em memoria com normalizacao de acentos e mantem consulta
+  exata/paginacao. Sem consulta SQL de documentacao, novo MCP, worker, executor
+  ou alteracao de permissoes. Referencias sao validadas e preservadas durante
+  consolidacao. Piloto da Clinica documenta agenda, servicos, previsao/revisao/
+  confirmacao de recorrencia e seus campos; horarios exigem yyyy-MM-ddTHH:mm
+  em America/Sao_Paulo, sem segundos/offset. Fontes na ficha ficam para depois.
+  Guia: docs/operational/DSL_DOCUMENTATION.md. Sem deploy sem ordem explicita.
+
 - OAuth/gateway em 2026-12-14: o loader de infra prepara a mesma rede externa
   yeshua-net e deriva YESHUA_GATEWAY_IPV4 de sua sub-rede. O Nginx usa esse IP
   estatico; o perfil OAuth exportado confia somente nele, substituindo IPs de

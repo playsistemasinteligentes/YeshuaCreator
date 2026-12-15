@@ -14,6 +14,7 @@ internal sealed class ReferenceSqlExporter
         string? commitSha,
         string? projectNameFilter)
     {
+        await SourceSnapshotIdentity.VerifyAsync(solutionPath, commitSha);
         Directory.CreateDirectory(outputDirectory);
 
         using var workspace = MSBuildWorkspace.Create();
@@ -44,6 +45,7 @@ internal sealed class ReferenceSqlExporter
             Path.GetFullPath(solutionPath),
             "LEGACY_REFERENCE_SQL",
             null);
+        await SourceSnapshotIdentity.VerifyAsync(solutionPath, commitSha);
         await ReferenceSqlWriter.WriteAsync(model, outputDirectory);
 
         Console.WriteLine($"Projetos indexados: {model.Projects.Count}");
@@ -54,13 +56,31 @@ internal sealed class ReferenceSqlExporter
         Console.WriteLine($"Chamadas diretas: {model.FunctionCalls.Count}");
     }
 
-    public async Task<ReferenceIndexModel> CollectAsync(ReverseEngineeringManifest manifest)
+    public async Task<ReferenceIndexModel> CollectAsync(ReverseEngineeringManifest manifest, bool offline = false)
     {
-        using var workspace = MSBuildWorkspace.Create();
-        workspace.WorkspaceFailed += (_, args) =>
+        await SourceSnapshotIdentity.VerifyAsync(manifest.Solution, manifest.CommitSha);
+        var properties = offline ? new Dictionary<string, string> {
+            ["NuGetAudit"] = "false", ["NoWarn"] = "NU1900", ["BuildInParallel"] = "false", ["UseSharedCompilation"] = "false"
+        } : new Dictionary<string, string>();
+        using var workspace = MSBuildWorkspace.Create(properties);
+        var failures = new List<string>();
+        workspace.WorkspaceFailed += (_, args) => {
             Console.Error.WriteLine($"Workspace: {args.Diagnostic.Kind} - {args.Diagnostic.Message}");
+            if (offline && args.Diagnostic.Kind == WorkspaceDiagnosticKind.Failure) failures.Add(args.Diagnostic.Message);
+        };
 
-        var solution = await workspace.OpenSolutionAsync(manifest.Solution);
+        if (offline)
+        {
+            // Open only the reviewed app corpus and its compiler dependencies, not
+            // every unrelated app/test project in the solution. This does not restore
+            // or publish anything; dependencies must already be available locally.
+            foreach (var project in manifest.Projects.OrderBy(p => p.ProjectFile, StringComparer.Ordinal))
+                if (!workspace.CurrentSolution.Projects.Any(p => string.Equals(p.FilePath, project.ProjectFile, StringComparison.OrdinalIgnoreCase)))
+                    await workspace.OpenProjectAsync(project.ProjectFile);
+            if (failures.Count > 0) throw new InvalidOperationException("Falha ao carregar os projetos do indice offline: " + failures[0]);
+        }
+        else await workspace.OpenSolutionAsync(manifest.Solution);
+        var solution = workspace.CurrentSolution;
         var requestedPaths = manifest.Projects
             .Select(project => Path.GetFullPath(project.ProjectFile))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -83,7 +103,7 @@ internal sealed class ReferenceSqlExporter
             project => manifest.Projects.Single(item =>
                 string.Equals(Path.GetFullPath(item.ProjectFile), Path.GetFullPath(project.FilePath!), StringComparison.OrdinalIgnoreCase)).SourceDirectory);
 
-        return await CollectModelAsync(
+        var model = await CollectModelAsync(
             solution,
             selectedProjects,
             selectedProjects,
@@ -94,6 +114,8 @@ internal sealed class ReferenceSqlExporter
             manifest.Solution,
             manifest.ManifestHashSha256,
             sourceDirectories);
+        await SourceSnapshotIdentity.VerifyAsync(manifest.Solution, manifest.CommitSha);
+        return model;
     }
 
     private static async Task<ReferenceIndexModel> CollectModelAsync(
@@ -362,6 +384,17 @@ internal sealed class ReferenceIndexCollector
         AnalyzeFunctionCalls(project, semanticModel, root);
         AnalyzeClassInstantiations(project, semanticModel, root);
         AnalyzeFieldReferences(project, semanticModel, root);
+        foreach (var reference in SemanticSymbolReferenceScanner.Scan(semanticModel, root))
+        {
+            var target = EnsureSymbol(reference.Symbol, project);
+            var evidence = GetEvidence(project, reference.Evidence);
+            if (target is null || evidence is null) continue;
+            var containing = EnsureSymbol(GetContainingFunction(semanticModel, reference.Evidence.SpanStart), project);
+            var identity = $"{target:N}|{containing:N}|{reference.Kind}|{evidence.Value.FileId:N}|{reference.Evidence.SpanStart}";
+            var row = new SymbolReferenceRow(_model.CreateId("symbol-reference", identity), _model.BuildId, target.Value,
+                containing, evidence.Value.FileId, reference.Kind, evidence.Value.Line, evidence.Value.Column, "ROSLYN_SYMBOL");
+            _model.SymbolReferences.TryAdd(row.ReferenceId, row);
+        }
     }
 
     private void AnalyzeFunctionCalls(Project project, SemanticModel semanticModel, SyntaxNode root)

@@ -153,6 +153,8 @@ public static class McpToolSchemas
             ["application"] = String("Indexed application; required except for applications discovery."),
             ["version"] = String("Indexed version. Reuse the version/buildId returned by the search."),
             ["buildId"] = String("Exact snapshot UUID; next.arguments preserves it."),
+            ["commitSha"] = String("Exact Git commit of the catalog/source snapshot. No fallback to latest when absent from the index."),
+            ["symbolKey"] = String("Exact assembly|XML-documentation-ID from the build catalog. Use with kind=class/field/function instead of query; overloads remain distinct."),
             ["kind"] = Enum("Progressive search, defaults to applications.", "applications", "builds", "dsl", "metadata", "screen", "action", "file", "field", "class", "function"),
             ["query"] = String("Label/path/text clue, or required symbol for field/class/function. Text matches are candidates."),
             ["file"] = String("Indexed relative path. Exact for file discovery; narrows function search."),

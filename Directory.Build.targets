@@ -1,0 +1,10 @@
+<Project>
+  <!-- Offline knowledge preparation compiles its freshly exported contract without
+       overwriting the checked-in migration artifacts or a running API's binaries. -->
+  <ItemGroup Condition="'$(YeshuaApiContractDirectory)' != '' and Exists('$(MSBuildProjectDirectory)/Migration/BusinessApiContract.Metadata.cs')">
+    <Compile Remove="Migration/BusinessApiContract.Metadata.cs;Migration/BusinessApiContract.Exporter.cs;Migration/BusinessCatalogSwaggerFilter.cs" />
+    <Compile Include="$(YeshuaApiContractDirectory)/BusinessApiContract.Metadata.cs" Link="Migration/BusinessApiContract.Metadata.cs" />
+    <Compile Include="$(YeshuaApiContractDirectory)/BusinessApiContract.Exporter.cs" Link="Migration/BusinessApiContract.Exporter.cs" />
+    <Compile Include="$(YeshuaApiContractDirectory)/BusinessCatalogSwaggerFilter.cs" Link="Migration/BusinessCatalogSwaggerFilter.cs" />
+  </ItemGroup>
+</Project>

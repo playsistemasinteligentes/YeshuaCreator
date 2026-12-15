@@ -17,7 +17,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
     public string Description => action switch
     {
         "applications" => "Descobre aplicativos com operacoes publicadas nas APIs, sem dados de contas.",
-        "operations" => "Descobre todas as operacoes da API, exceto exclusoes explicitas. Use query para buscar, operation para um contrato exato e next.arguments para continuar a paginacao.",
+        "operations" => "Descobre operacoes e documentacao DSL, parametros, formatos, opcoes e referencias. query pesquisa termos; operation abre o contrato exato; element abre o elemento tipado da documentacao e suas relacoes/FKs, com navegacao para os fontes do mesmo commit. Em element, offset/limit paginam relacoes. Reutilize next.arguments. Pesquisa em memoria; nao concede execucao nem consulta banco.",
         _ => "Executa uma operacao da API com a sessao da Central, respeitando o metodo e o schema retornados pelo catalogo. Nunca envie credenciais nos argumentos. accepted indica somente aceite; nao repita automaticamente apos timeout."
     };
     private static readonly IReadOnlyDictionary<string, JsonElement> Schemas = new Dictionary<string, JsonElement>
@@ -48,7 +48,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
             return McpToolResult.Error("invalid_arguments");
         var catalog = services.GetRequiredService<TrustedBusinessCatalog>();
         if (action == "applications") return Result(new { applications = catalog.PublicOperations()
-            .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id)).ToArray() });
+            .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id, catalog.Documentation.ApplicationDocument(id))).ToArray() });
         var application = arguments.GetProperty("application").GetString()!;
         if (action == "operations") return Result(catalog.OperationsPage(arguments));
         var executor = services.GetService<UnifiedBusinessExecutor>();

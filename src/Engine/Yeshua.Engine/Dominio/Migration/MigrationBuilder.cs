@@ -263,9 +263,10 @@ namespace Dominio.Migration
                     int totalColuns = entity.AddColumns.Count;
                     for (var i = 0; i < totalColuns; i++)
                     {
-                        if (!sanitizedEntity.AddColumns.Any(column =>
-                                column.Name.Equals(entity.AddColumns[i].Name, StringComparison.OrdinalIgnoreCase)))
-                            sanitizedEntity.AddColumns.Add(entity.AddColumns[i]);
+                        var previousColumn = sanitizedEntity.AddColumns.FirstOrDefault(column =>
+                            column.Name.Equals(entity.AddColumns[i].Name, StringComparison.OrdinalIgnoreCase));
+                        if (previousColumn is null) sanitizedEntity.AddColumns.Add(entity.AddColumns[i]);
+                        else DocumentacaoExportacao.Copy(entity.AddColumns[i], previousColumn);
                         //var index = sanitizedEntity.AddColumns.FindIndex(c => c.Name == entity.AddColumns[i].Name);
 
                         //if (index >= 0)

@@ -18,6 +18,9 @@ from urllib.parse import urlsplit
 
 def project(document, operation_ids):
     result = {"openapi": document["openapi"], "info": document["info"], "paths": {}}
+    for extension in ("x-yeshua-source", "x-yeshua-elements"):
+        if extension in document:
+            result[extension] = copy.deepcopy(document[extension])
     found = set()
     for path, methods in document["paths"].items():
         for method, operation in methods.items():
@@ -126,13 +129,17 @@ def restore_all(root):
             subprocess.run(["dotnet", "restore", str(project_path), "--disable-parallel"], cwd=root, check=True, timeout=900)
 
 
-def build_all(root, output, origin, configuration="Release", commit="UNSET", no_restore=False):
+def build_all(root, output, origin, configuration="Release", commit="UNSET", no_restore=False, application=None):
     address = urlsplit(origin)
     if address.scheme != "https" or not address.netloc or address.username or address.password \
             or address.path not in ("", "/") or address.query or address.fragment:
         raise ValueError("A fixed HTTPS gateway origin is required")
     origin = origin.rstrip("/")
     applications = application_catalog(root)
+    if application is not None:
+        applications = [app for app in applications if app["application"] == application]
+        if not applications:
+            raise ValueError("Unknown application: " + application)
     environment = {key: value for key, value in os.environ.items()
                    if not key.upper().startswith(("MYCONFIG__", "CONNECTIONSTRINGS__", "AGENTOAUTH__"))}
     environment.update({"AgentOAuth__ProfileJson": '{"Enabled":false}',
@@ -160,7 +167,9 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
                 raise ValueError("Unsupported canonical application route: " + name)
             studio = studio_project(root, name)
             api = root / "src/CQRS/Infrastructure" / ("Yeshua." + name + ".CQRS.Infrastructure.Api")
-            declaration_path = api / "Migration/BusinessCatalog.json"
+            contract_directory = Path(temporary) / "contracts" / name
+            contract_directory.mkdir(parents=True)
+            declaration_path = contract_directory / "BusinessCatalog.json"
             run(["dotnet", "build", str(studio), "--configuration", configuration,
                  "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false",
                  "-p:WarningLevel=0", *restore_arguments], root)
@@ -172,7 +181,8 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
             openapi = Path(temporary) / (name + ".json")
             run(["dotnet", "build", str(api / (api.name + ".csproj")), "--configuration", configuration,
                  "-m:1", "--disable-build-servers", "-p:BuildInParallel=false", "-p:UseSharedCompilation=false", "-p:WarningLevel=0",
-                 "--output", str(api_binaries), "-p:YeshuaCommitSha=" + commit, *restore_arguments], root)
+                 "--output", str(api_binaries), "-p:YeshuaCommitSha=" + commit,
+                 "-p:YeshuaApiContractDirectory=" + str(contract_directory), *restore_arguments], root)
             run(["dotnet", str(api_binaries / (api.name + ".dll")),
                  "--export-api-contract", str(openapi)], api)
             document = json.loads(openapi.read_text(encoding="utf-8-sig"))
@@ -187,8 +197,9 @@ def build_all(root, output, origin, configuration="Release", commit="UNSET", no_
             (output / name).write_text(json.dumps(content, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         # Reuse this build's runtime adapter before discarding the temporary binaries.
         central = root / "src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Api"
-        run(["dotnet", str(binaries["Central"] / "Yeshua.Central.CQRS.Infrastructure.Api.dll"),
-             "--validate-business-catalog", str(output)], central)
+        if "Central" in binaries:
+            run(["dotnet", str(binaries["Central"] / "Yeshua.Central.CQRS.Infrastructure.Api.dll"),
+                 "--validate-business-catalog", str(output)], central)
     print(f"Catalog complete: {len(sources)} applications", flush=True)
 
 
@@ -212,7 +223,7 @@ if __name__ == "__main__":
     if args.build_all:
         if args.output is None:
             parser.error("--build-all requires --output")
-        build_all(args.repository_root.resolve(), args.output.resolve(), args.origin, args.configuration, args.commit_sha, args.no_restore)
+        build_all(args.repository_root.resolve(), args.output.resolve(), args.origin, args.configuration, args.commit_sha, args.no_restore, args.application)
         raise SystemExit(0)
     if args.manifest is None or args.application is None or args.openapi is None:
         parser.error("Use --build-all --output, or the legacy --manifest --application --openapi projection")

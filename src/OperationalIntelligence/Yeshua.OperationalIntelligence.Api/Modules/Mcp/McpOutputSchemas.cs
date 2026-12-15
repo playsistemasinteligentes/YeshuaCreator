@@ -21,14 +21,17 @@ public static class McpOutputSchemas
         var json = new JsonObject();
         var build = Object(("buildId", text), ("application", text), ("version", text),
             ("commitSha", Nullable(text)), ("sourceSolution", text), ("generatedAtUtc", text));
+        build["properties"]!["correlationVersion"] = integer.DeepClone();
         var file = Object(("file", text), ("reason", text), ("artifactKind", text),
             ("sourceRole", text), ("ownership", text), ("editable", boolean), ("sourceOfTruth", text));
         var match = Object(("symbolId", text), ("matchKind", text), ("symbolKind", text),
             ("qualifiedName", text), ("file", Nullable(text)), ("startLine", Nullable(integer)), ("endLine", Nullable(integer)));
+        match["properties"]!["symbolKey"] = Nullable(text);
         var reference = Object(("kind", text), ("symbol", text), ("accessKind", Nullable(text)),
             ("containingFunction", Nullable(text)), ("file", text), ("line", integer), ("column", integer));
         var chain = Object(("direction", text), ("depth", integer), ("path", text),
             ("referenceFile", Nullable(text)), ("referenceLine", Nullable(integer)), ("isRoot", boolean));
+        chain["properties"]!["symbolKey"] = Nullable(text);
         var evidence = Object(("source", text), ("evidenceType", text), ("description", text),
             ("application", text), ("version", text), ("collectedAtUtc", text), ("confidence", number), ("data", json));
         var questionContext = Object(("buildId", text), ("application", text), ("version", text),
@@ -214,6 +217,10 @@ public static class McpOutputSchemas
             ["yeshua_codex_status"] = accountStatus,
             ["yeshua_codex_auth"] = Object(("requestId", text), ("action", text), ("duplicate", boolean), ("status", accountStatus))
         };
+        schemas["yeshua_source_search"]["properties"]!["documentation"] = Array(Object(
+            ("elementId", text), ("kind", text), ("name", text), ("commitSha", text),
+            ("navigation", Object(("tool", text), ("arguments", JsonNode.Parse(Central.BusinessMcp.BusinessDiscoveryContract.OperationsInput)!)))));
+        schemas["yeshua_business_applications"]["properties"]!["applications"]!["items"]!["properties"]!["documentation"] = Nullable(json);
         return schemas.ToDictionary(pair => pair.Key, pair => JsonSerializer.SerializeToElement(pair.Value), StringComparer.Ordinal);
     }
 

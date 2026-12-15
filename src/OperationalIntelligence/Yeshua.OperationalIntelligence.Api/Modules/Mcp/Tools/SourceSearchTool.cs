@@ -7,7 +7,7 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.Mcp.Tools;
 public sealed class SourceSearchTool(SourceSearch search) : IMcpTool
 {
     public string Name => "yeshua.source.search";
-    public string Description => "Explore indexed applications/builds, original DSL, metadata, screens/actions and source snippets. Open next.url directly for GET, or reuse next.arguments for MCP/POST, preserving build and filters. Text matches are candidates, not runtime facts.";
+    public string Description => "Explore indexed applications/builds, DSL, declarations, semantic references, callers/callees and source excerpts. symbolKey selects an exact assembly|XML ID; commitSha pins the catalog commit without fallback. documentation links back to typed DSL sheets of the same commit. Reuse next.arguments or next.url, preserving the snapshot. Textual candidates are not semantic links or runtime facts; inspect coverage warnings.";
     public object InputSchema => McpToolSchemas.SourceSearch();
     public bool IsPublic => true;
 

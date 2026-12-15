@@ -1,46 +1,75 @@
-﻿using Dominio.Migration;
+using Dominio.Migration;
 using Migration.Dominio.Schemas.CQRS;
+using Dominio;
 
 namespace AppClinicas;
 
 [Migration(000005)]
-public sealed class M000005 : MigrationBase
+public sealed partial class M000005 : MigrationBase
 {
     public override void Up()
     {
         AlterEntity("Profissional")
-            .AddColumn("UsuarioAcessoId", "Usuário de acesso").Int().FK("yUser", "Id").Immutable().EditFront(false).VisivelFront(false);
-        AlterEntity("Sesoes").AlterColumn("StatusAgendamento", "Status do Agendamento").Int().Group("Agenda")
+            .AddColumn("UsuarioAcessoId", "Usuário de acesso").Campo("UsuarioAcessoId").Documentacao(DocumentarCampoUsuarioAcessoIdDaEntidadeProfissional).Int().FK("yUser", "Id").Immutable().EditFront(false).VisivelFront(false);
+        AlterEntity("Sesoes").AlterColumn("StatusAgendamento", "Status do Agendamento").Campo("StatusAgendamento").Documentacao(DocumentarCampoStatusAgendamentoDaEntidadeSesoes).Int().Group("Agenda")
             .Enumerable(0, "EmConciliacaoDeHorarios").Enumerable(1, "Confirmada")
             .Enumerable(2, "Realizada").Enumerable(3, "Cancelada").Enumerable(4, "NaoCompareceu");
         AlterEntity("Sesoes")
-            .AddColumn("AtendimentoIniciadoEm", "Início real").DateTime().EditFront(false)
-            .AddColumn("AtendimentoEncerradoEm", "Fim real").DateTime().EditFront(false)
-            .AddColumn("VersaoAtendimento", "Versão").Int().NotNull().DefaultValue("0").EditFront(false)
-            .AddColumn("RegistroFinalizadoEm", "Registro finalizado em").DateTime().EditFront(false)
-            .AddColumn("RegistroFinalizadoPorUserId", "Revisado por").Int().FK("yUser", "Id").EditFront(false)
-            .AddColumn("SugestoesIncorporadas", "Origem das sugestões").VarcharMax().EditFront(false);
-        AddEntity("RevisaoRegistroSessao").AddModule("PSI")
-            .AddColumn("Id", "ID").Int().Incremento().Key()
-            .AddColumn("SessaoId", "Sessão").Int().FK("Sesoes", "Id").NotNull()
-            .AddColumn("Versao", "Versão").Int().NotNull()
-            .AddColumn("AutorUserId", "Autor").Int().FK("yUser", "Id").NotNull()
-            .AddColumn("RevisadoEm", "Revisado em").DateTime().NotNull()
-            .AddColumn("Motivo", "Motivo da correção").Varchar(1000)
-            .AddColumn("Registro", "Registro revisado").VarcharMax().NotNull();
+            .AddColumn("AtendimentoIniciadoEm", "Início real").Campo("AtendimentoIniciadoEm").Documentacao(DocumentarCampoAtendimentoIniciadoEmDaEntidadeSesoes).DateTime().EditFront(false)
+            .AddColumn("AtendimentoEncerradoEm", "Fim real").Campo("AtendimentoEncerradoEm").Documentacao(DocumentarCampoAtendimentoEncerradoEmDaEntidadeSesoes).DateTime().EditFront(false)
+            .AddColumn("VersaoAtendimento", "Versão").Campo("VersaoAtendimento").Documentacao(DocumentarCampoVersaoAtendimentoDaEntidadeSesoes).Int().NotNull().DefaultValue("0").EditFront(false)
+            .AddColumn("RegistroFinalizadoEm", "Registro finalizado em").Campo("RegistroFinalizadoEm").Documentacao(DocumentarCampoRegistroFinalizadoEmDaEntidadeSesoes).DateTime().EditFront(false)
+            .AddColumn("RegistroFinalizadoPorUserId", "Revisado por").Campo("RegistroFinalizadoPorUserId").Documentacao(DocumentarCampoRegistroFinalizadoPorUserIdDaEntidadeSesoes).Int().FK("yUser", "Id").EditFront(false)
+            .AddColumn("SugestoesIncorporadas", "Origem das sugestões").Campo("SugestoesIncorporadas").Documentacao(DocumentarCampoSugestoesIncorporadasDaEntidadeSesoes).VarcharMax().EditFront(false);
+        AddEntity("RevisaoRegistroSessao").Documentacao(DocumentarEntidadeRevisaoRegistroSessao).AddModule("PSI")
+            .AddColumn("Id", "ID").Campo("Id").Documentacao(DocumentarCampoIdDaEntidadeRevisaoRegistroSessao).Int().Incremento().Key()
+            .AddColumn("SessaoId", "Sessão").Campo("SessaoId").Documentacao(DocumentarCampoSessaoIdDaEntidadeRevisaoRegistroSessao).Int().FK("Sesoes", "Id").NotNull()
+            .AddColumn("Versao", "Versão").Campo("Versao").Documentacao(DocumentarCampoVersaoDaEntidadeRevisaoRegistroSessao).Int().NotNull()
+            .AddColumn("AutorUserId", "Autor").Campo("AutorUserId").Documentacao(DocumentarCampoAutorUserIdDaEntidadeRevisaoRegistroSessao).Int().FK("yUser", "Id").NotNull()
+            .AddColumn("RevisadoEm", "Revisado em").Campo("RevisadoEm").Documentacao(DocumentarCampoRevisadoEmDaEntidadeRevisaoRegistroSessao).DateTime().NotNull()
+            .AddColumn("Motivo", "Motivo da correção").Campo("Motivo").Documentacao(DocumentarCampoMotivoDaEntidadeRevisaoRegistroSessao).Varchar(1000, false)
+            .AddColumn("Registro", "Registro revisado").Campo("Registro").Documentacao(DocumentarCampoRegistroDaEntidadeRevisaoRegistroSessao).VarcharMax().NotNull();
 
         AddCustomPage("PSI", "Atendimentos", "clinica-atendimentos", "clinica.atendimentos", "Atendimento");
         var commands = AddUsecaseGroup("Clinica").AddUseCaseSubGrup("Atendimentos");
         commands.AddCommand("ConsultarAtendimentos", new ConsultaPainelInput(), new PainelOutput())
             .Description("Consulta a agenda e os atendimentos do profissional vinculado ao usuário e tenant autenticados. Informe Data e, opcionalmente, SessaoId. Não altera registros clínicos.")
-            .Authorization(Authorization.User).AddScope("clinica.atendimentos").ExposeToAgents();
-        commands.AddCommand("AgendarAtendimento", new AgendaInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
-        foreach (var name in new[] { "IniciarAtendimento", "EncerrarAtendimento", "CancelarAtendimento", "RegistrarFalta" })
-            commands.AddCommand(name, new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
-        foreach (var name in new[] { "SalvarRegistro", "FinalizarRegistro", "CorrigirRegistro" })
-            commands.AddCommand(name, new RegistroInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos");
-        commands.AddCommand("VincularProfissional", new VinculoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos.configurar");
+            .Authorization(Authorization.User).AddScope("clinica.atendimentos").ExposeToAgents().Documentacao(DocumentarMetodoConsultarAtendimentos);
+        VincularParametrosDeConsultarAtendimentos(commands);
+        commands.AddCommand("AgendarAtendimento", new AgendaInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos")
+            .Documentacao(DocumentarMetodoAgendarAtendimento);
+        VincularParametrosDeAgendarAtendimento(commands);
+        commands.AddCommand("IniciarAtendimento", new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoIniciarAtendimento);
+        VincularParametrosDeIniciarAtendimento(commands);
+        commands.AddCommand("EncerrarAtendimento", new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoEncerrarAtendimento);
+        VincularParametrosDeEncerrarAtendimento(commands);
+        commands.AddCommand("CancelarAtendimento", new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoCancelarAtendimento);
+        VincularParametrosDeCancelarAtendimento(commands);
+        commands.AddCommand("RegistrarFalta", new VersaoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoRegistrarFalta);
+        VincularParametrosDeRegistrarFalta(commands);
+        commands.AddCommand("SalvarRegistro", new RegistroInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoSalvarRegistro);
+        VincularParametrosDeSalvarRegistro(commands);
+        commands.AddCommand("FinalizarRegistro", new RegistroInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoFinalizarRegistro);
+        VincularParametrosDeFinalizarRegistro(commands);
+        commands.AddCommand("CorrigirRegistro", new RegistroInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoCorrigirRegistro);
+        VincularParametrosDeCorrigirRegistro(commands);
+        commands.AddCommand("VincularProfissional", new VinculoInput(), new AlteracaoOutput()).Authorization(Authorization.User).AddScope("clinica.atendimentos.configurar").Documentacao(DocumentarMetodoVincularProfissional);
+        VincularParametrosDeVincularProfissional(commands);
     }
+    private static void DocumentarMetodoConsultarAtendimentos(Dominio.Documentacao d) => d
+        .Descricao("Consulta a agenda, os pacientes e a configuração do profissional da clínica autenticada.")
+        .Objetivo("Ponto de partida para escolher um paciente, verificar a agenda e iniciar um agendamento simples ou recorrente.")
+        .FuncionamentoERegras("Informe o dia em Data e, opcionalmente, uma SessaoId para detalhar a consulta. Use os IDs dos pacientes devolvidos; obtenha o serviço e modelo em ConsultarServicosAgendamento. Para repetir consultas, use PreverRecorrenciaConsultas e depois ConfirmarRecorrenciaConsultas após revisão. Se configuracaoNecessaria=true, leia configuracaoMotivo e resolva o vínculo do profissional antes de agendar. Não pressupõe privilégio de datacenter.")
+        .TermosRelacionados("agenda", "consultório", "agendar consulta", "agendamento recorrente", "repetir consultas")
+        .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas")
+        .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento");
+    private static void DocumentarMetodoAgendarAtendimento(Dominio.Documentacao d) => d
+        .Descricao("Agenda uma única consulta com o paciente e serviço escolhidos.")
+        .FuncionamentoERegras("Consulte a agenda e os serviços disponíveis antes de preencher o pedido. Para uma sequência semanal ou quinzenal, NÃO repita esta operação em um loop: use PreverRecorrenciaConsultas, revise as ocorrências e confirme com ConfirmarRecorrenciaConsultas. Os formatos de horários desta operação simples não devem ser presumidos como iguais aos da recorrência; consulte os contratos e a documentação da operação escolhida.")
+        .TermosRelacionados("agendar consulta", "marcar atendimento", "consulta individual", "repetir consultas")
+        .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos")
+        .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento")
+        .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas");
 }
 
 public sealed record ConsultaPainelInput(string Data = "", int SessaoId = 0);

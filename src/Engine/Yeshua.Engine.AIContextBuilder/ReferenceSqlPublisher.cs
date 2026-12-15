@@ -31,6 +31,7 @@ internal sealed class ReferenceSqlPublisher
                     VALUES (@ApplicationId, @Name, @SystemType);
 
                 DELETE FROM OI_FunctionCalls WHERE BuildId = @BuildId;
+                DELETE FROM OI_SymbolReferences WHERE BuildId = @BuildId;
                 IF OBJECT_ID(N'OI_TextReferences', N'U') IS NOT NULL
                     DELETE FROM OI_TextReferences WHERE BuildId = @BuildId;
                 DELETE FROM OI_ClassInstantiations WHERE BuildId = @BuildId;
@@ -42,9 +43,9 @@ internal sealed class ReferenceSqlPublisher
                 DELETE FROM OI_Builds WHERE BuildId = @BuildId;
 
                 INSERT INTO OI_Builds
-                    (BuildId, ApplicationId, Version, CommitSha, SourceSolution, GeneratedAtUtc, ManifestHashSha256)
+                    (BuildId, ApplicationId, Version, CommitSha, SourceSolution, GeneratedAtUtc, ManifestHashSha256, CorrelationVersion)
                 VALUES
-                    (@BuildId, @ApplicationId, @Version, @CommitSha, @SourceSolution, @GeneratedAtUtc, @ManifestHashSha256);
+                    (@BuildId, @ApplicationId, @Version, @CommitSha, @SourceSolution, @GeneratedAtUtc, @ManifestHashSha256, 2);
                 """,
                 cancellationToken,
                 new SqlParameter("@ApplicationId", model.ApplicationId),
@@ -66,6 +67,7 @@ internal sealed class ReferenceSqlPublisher
             await BulkCopyAsync(connection, transaction, ClassInstantiations(model), "OI_ClassInstantiations", cancellationToken);
             await BulkCopyAsync(connection, transaction, FunctionCalls(model), "OI_FunctionCalls", cancellationToken);
             await BulkCopyAsync(connection, transaction, TextReferences(model), "OI_TextReferences", cancellationToken);
+            await BulkCopyAsync(connection, transaction, SymbolReferences(model), "OI_SymbolReferences", cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);
         }
@@ -229,6 +231,13 @@ internal sealed class ReferenceSqlPublisher
              Col("CalledFunctionId", typeof(Guid)), Col("FileId", typeof(Guid)), Col("Line", typeof(int)),
              Col("ColumnNumber", typeof(int)), Col("ResolutionKind", typeof(string))],
             model.FunctionCalls.Values.Select(x => new object?[] { x.FunctionCallId, x.BuildId, x.CallerFunctionId, x.CalledFunctionId, x.FileId, x.Line, x.Column, x.ResolutionKind }));
+
+    private static DataTable SymbolReferences(ReferenceIndexModel model)
+        => Table([Col("ReferenceId", typeof(Guid)), Col("BuildId", typeof(Guid)), Col("TargetSymbolId", typeof(Guid)),
+            Col("ContainingFunctionId", typeof(Guid)), Col("FileId", typeof(Guid)), Col("ReferenceKind", typeof(string)),
+            Col("Line", typeof(int)), Col("ColumnNumber", typeof(int)), Col("ResolutionKind", typeof(string))],
+            model.SymbolReferences.Values.Select(x => new object?[] { x.ReferenceId, x.BuildId, x.TargetSymbolId,
+                x.ContainingFunctionId, x.FileId, x.ReferenceKind, x.Line, x.Column, x.ResolutionKind }));
 
     private static DataTable TextReferences(ReferenceIndexModel model)
         => Table(
