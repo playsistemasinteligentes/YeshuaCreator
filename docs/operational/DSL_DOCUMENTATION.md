@@ -1,5 +1,7 @@
 # Documentacao declarativa e descoberta de operacoes
 
+Atualização de 15/12/2026: cobertura da Clínica e preparação conjunta de fichas/fontes em [KNOWLEDGE_PREPARATION.md](KNOWLEDGE_PREPARATION.md). Os resultados abaixo são da primeira entrega.
+
 ## Resultado da primeira entrega (commit 6972777b0)
 
 Implementado na Engine, no catalogo compartilhado e no MCP unificado, com a

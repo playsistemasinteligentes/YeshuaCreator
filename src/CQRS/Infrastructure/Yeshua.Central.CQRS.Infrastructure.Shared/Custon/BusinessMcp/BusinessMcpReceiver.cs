@@ -16,7 +16,7 @@ public sealed class BusinessMcpReceiver(TrustedBusinessCatalog catalog, Delegate
     {
         var operations = await OperationsAsync(user, null, ct);
         return operations.Select(o => o.Application).Distinct(StringComparer.Ordinal).Order()
-            .Select(app => new BusinessApplication(app)).ToArray();
+            .Select(app => new BusinessApplication(app, catalog.Documentation.ApplicationDocument(app))).ToArray();
     }
     public async Task<IReadOnlyList<BusinessOperation>> OperationsAsync(ClaimsPrincipal user, string? application, CancellationToken ct)
     {

@@ -1,10 +1,11 @@
+using Dominio;
 using Dominio.Migration;
 using Yeshua.Studio.AppClinicas.Domain.Entities;
 
 namespace AppClinicas;
 
 [Migration(000008)]
-public sealed class M000008 : MigrationBase
+public sealed partial class M000008 : MigrationBase
 {
     public override void Up()
     {
@@ -28,11 +29,11 @@ public sealed class M000008 : MigrationBase
         AddQuery<Servico>("Standard", q => q.Where("Geral", s => s.Nome.Contains(""))
             .Select(s => new { s.Id, s.Nome, s.Valor, s.ModeloConsulta }));
         AlterEntity("Paciente")
-            .AlterColumn("Genero", "Gênero").Int().Enumerable(1, "Masculino").Enumerable(2, "Feminino").Enumerable(3, "Outros")
-            .AlterColumn("DataNascimento", "Data de nascimento").DateTime()
-            .AlterColumn("NomeResponsavel", "Nome do responsável").Varchar(250)
-            .AlterColumn("TelefoneResponsavel", "Telefone do responsável").Varchar(15)
-            .AlterColumn("Observacao", "Observações").Varchar(2000, true);
+            .AlterColumn("Genero", "Gênero").Campo("Genero").Documentacao(DocumentarCampoGeneroDaEntidadePaciente).Int().Enumerable(1, "Masculino").Enumerable(2, "Feminino").Enumerable(3, "Outros")
+            .AlterColumn("DataNascimento", "Data de nascimento").Campo("DataNascimento").Documentacao(DocumentarCampoDataNascimentoDaEntidadePaciente).DateTime()
+            .AlterColumn("NomeResponsavel", "Nome do responsável").Campo("NomeResponsavel").Documentacao(DocumentarCampoNomeResponsavelDaEntidadePaciente).Varchar(250, false)
+            .AlterColumn("TelefoneResponsavel", "Telefone do responsável").Campo("TelefoneResponsavel").Documentacao(DocumentarCampoTelefoneResponsavelDaEntidadePaciente).Varchar(15, false)
+            .AlterColumn("Observacao", "Observações").Campo("Observacao").Documentacao(DocumentarCampoObservacaoDaEntidadePaciente).Varchar(2000, true);
         AddQuery<Paciente>("Standard", q => q.Where("Geral", s => s.Nome.Contains("") && s.Telefone == "")
             .Select(s => new { s.Id, s.Nome, s.Telefone, s.DataNascimento }));
         AlterEntity("Sesoes");

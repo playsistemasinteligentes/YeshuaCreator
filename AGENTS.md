@@ -1,5 +1,18 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Conhecimento em 2026-12-15: prepare-knowledge.py coordena exportacao nativa
+  e AIContextBuilder offline no mesmo SHA limpo, com filtro de aplicativo,
+  cobertura e hashes. Contratos temporarios compilam sem alterar os arquivos
+  versionados; --export-source-index gera SQL existente com fontes GZIP,
+  sem conexao/importacao SQL ou deploy. Clinica documenta aplicativo, 13
+  entidades, 105 campos, 20 comandos de negocio, 300 caminhos de parametros
+  e 22 operacoes herdadas/manuais nas migrations existentes/arquivos parciais.
+  As demais fichas recebem projecao tecnica, com autoria separada no relatorio.
+  Aplicativo usa o mesmo Documentacao e aparece na descoberta; Operacao vincula
+  texto a rota existente, sem criar endpoint. Guia: KNOWLEDGE_PREPARATION.md
+  em docs/operational. #121 (runner/alocacoes) e #122 (humano/Presenca) futuras.
+  Sem deploy, migration ou reindexacao no servidor nesta entrega.
+
 - Correlacao DSL/fontes em 2026-12-15: cada documento tem alvo tipado e ID
   independente do nome do auxiliar. FKs, propriedade, usos e referencias tem
   vinculos inversos; simbolos usam assembly|XML-documentation-ID do indice

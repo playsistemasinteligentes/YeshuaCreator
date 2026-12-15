@@ -55,6 +55,8 @@ public sealed class SemanticReferenceTests
             SystemType = "APPLICATION", Version = "1", SourceSolution = "Example.sln", ManifestHashSha256 = new string('a', 64) };
         var id = Guid.NewGuid();
         model.SymbolReferences[id] = new(id, model.BuildId, Guid.NewGuid(), null, Guid.NewGuid(), "TYPE_USE", 12, 3, "ROSLYN_SYMBOL");
+        const string source = "public class Example { }";
+        model.SourceContents[new string('b', 64)] = new(new string('b', 64), source, System.Text.Encoding.UTF8.GetByteCount(source));
         var directory = Path.Combine(Path.GetTempPath(), "yeshua-symbol-reference-test-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -65,6 +67,13 @@ public sealed class SemanticReferenceTests
             Assert.IsTrue(sql.IndexOf("DELETE FROM OI_SymbolReferences", StringComparison.Ordinal) < sql.IndexOf("DELETE FROM OI_Symbols", StringComparison.Ordinal));
             StringAssert.Contains(sql, "CorrelationVersion");
             StringAssert.Contains(sql, "INSERT INTO OI_SymbolReferences");
+            StringAssert.Contains(sql, "INSERT INTO OI_SourceContents");
+            StringAssert.Contains(sql, "N'GZIP',0x1F8B");
+            var content = System.Text.RegularExpressions.Regex.Match(sql, "N'GZIP',0x([A-F0-9]+)").Groups[1].Value;
+            using var compressed = new MemoryStream(Convert.FromHexString(content));
+            using var gzip = new System.IO.Compression.GZipStream(compressed, System.IO.Compression.CompressionMode.Decompress);
+            using var text = new StreamReader(gzip, System.Text.Encoding.UTF8);
+            Assert.AreEqual(source, await text.ReadToEndAsync());
             Assert.IsTrue(sql.IndexOf("INSERT INTO OI_SymbolReferences", StringComparison.Ordinal) < sql.IndexOf("COMMIT TRANSACTION", StringComparison.Ordinal));
         }
         finally

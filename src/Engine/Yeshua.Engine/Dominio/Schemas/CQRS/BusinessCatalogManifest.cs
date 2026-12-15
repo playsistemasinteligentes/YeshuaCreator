@@ -105,21 +105,27 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
             var name = entity.EntityName;
             var state = $"global::RepositoryInterfaces.Patterns.Command.State<global::{CQRSParam.I.NameSpaceEntitys}.{name}Entity>";
             var paginated = "global::RepositoryInterfaces.Patterns.Command.State<global::RepositoryInterfaces.Patterns.Repository.DataPagination<global::";
-            Add($"{prefix}/{name}/Read{name}", "POST", paginated + $"{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}DTO>>", excluded: entity.IsExcludedFromAgents);
-            if (entity.CanCreate) Add($"{prefix}/{name}/Post{name}", "POST", state, excluded: entity.IsExcludedFromAgents);
-            if (entity.CanUpdate) Add($"{prefix}/{name}/Put{name}", "PUT", state, excluded: entity.IsExcludedFromAgents);
-            if (entity.CanDelete) Add($"{prefix}/{name}/Delete{name}", "DELETE", state, excluded: entity.IsExcludedFromAgents);
+            Add($"{prefix}/{name}/Read{name}", "POST", paginated + $"{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}DTO>>", excluded: entity.IsExcludedFromAgents,
+                receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversRead}.{name}ReadReceiver");
+            if (entity.CanCreate) Add($"{prefix}/{name}/Post{name}", "POST", state, excluded: entity.IsExcludedFromAgents,
+                receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversWrite}.Insert{name}Receiver");
+            if (entity.CanUpdate) Add($"{prefix}/{name}/Put{name}", "PUT", state, excluded: entity.IsExcludedFromAgents,
+                receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversWrite}.Update{name}Receiver");
+            if (entity.CanDelete) Add($"{prefix}/{name}/Delete{name}", "DELETE", state, excluded: entity.IsExcludedFromAgents,
+                receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversWrite}.Delete{name}Receiver");
             foreach (var query in entity.Queries.OfType<IQueryWithMeta>())
                 foreach (var key in query.Meta.WhereParameters.Keys.Concat(query.Meta.WhereContextParameters.Keys))
-                    Add($"{prefix}/{name}/Read{name}{key}", "POST", paginated + $"{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}{query.Meta.QueryName}DTO>>", excluded: entity.IsExcludedFromAgents);
+                    Add($"{prefix}/{name}/Read{name}{key}", "POST", paginated + $"{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}{query.Meta.QueryName}DTO>>", excluded: entity.IsExcludedFromAgents,
+                        receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversRead}.{name}ReadQuery{key}Receiver");
             foreach (var column in entity.AddColumns.Where(c => c.IsFK && !c.IsBackEndField))
-                Add($"{prefix}/{name}/{name}ReadFK{column.Name}", "POST", $"global::System.Collections.Generic.IEnumerable<global::{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}{column.Name}DTO>", excluded: entity.IsExcludedFromAgents);
+                Add($"{prefix}/{name}/{name}ReadFK{column.Name}", "POST", $"global::System.Collections.Generic.IEnumerable<global::{CQRSParam.I.NameSpaceRepositorioOutputs}.{name}{column.Name}DTO>", excluded: entity.IsExcludedFromAgents,
+                    receiver: $"global::{CQRSParam.I.NameSpaceCommandReceiversRead}.{name}ReadFK{column.Name}Receiver");
         }
         foreach (var group in migration.UseCaseGroup)
         foreach (var subgroup in group.UseCaseSubGroup)
         foreach (var command in subgroup.UseCaseCommand.Where(c => !c.IsInternal))
             Add($"{prefix}/{group.Name}/{subgroup.Name}{command.Name}UseCase", "POST", $"global::{CQRSParam.I.NameSpaceCommandCommandsUseCases}.{command.Name.SourceType()}OutputCommand",
-                $"{application}.{group.Name.SourceType()}.{subgroup.Name.SourceType()}.{command.Name.SourceType()}", Description(command), command.IsExcludedFromAgents,
+                $"{application}.{group.Name.SourceType()}.{subgroup.Name.SourceType()}.{command.Name.SourceType()}", Description(command, $"{application}.{group.Name.SourceType()}.{subgroup.Name.SourceType()}.{command.Name.SourceType()}"), command.IsExcludedFromAgents,
                 $"global::{CQRSParam.I.NameSpaceCommandReceiversUseCase}.{command.HandlerName}");
         code.AppendLine("    };\n    public static bool IsExcluded(string path, Operation? operation) => operation?.Excluded == true");
         foreach (var entity in migration.Entitys.Where(e => e.IsExcludedFromAgents))
@@ -142,7 +148,7 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
             {
                 operationId = id,
                 path = $"{prefix}/{group.Name}/{subgroup.Name}{command.Name}UseCase",
-                description = string.IsNullOrWhiteSpace(Description(command)) ? id : Description(command),
+                description = string.IsNullOrWhiteSpace(Description(command, id)) ? id : Description(command, id),
                 excludedFromAgents = command.IsExcludedFromAgents,
                 grant = command.Scopes.FirstOrDefault() ?? $"application:{application}",
                 scope = $"application:{application}",
@@ -153,6 +159,7 @@ public sealed class BusinessCatalogSwaggerFilter : IOperationFilter
             new JsonSerializerOptions { WriteIndented = true }) + "\n";
     }
 
-    private static string Description(UseCaseCommand command) =>
-        DocumentacaoExportacao.Current?.Read(command)[""]?["description"]?.GetValue<string>() ?? command.Description;
+    private static string Description(UseCaseCommand command, string? id = null) =>
+        (id is null ? null : DocumentacaoExportacao.Current?.OperationDocuments()[id]?["description"]?.GetValue<string>())
+        ?? DocumentacaoExportacao.Current?.Read(command)[""]?["description"]?.GetValue<string>() ?? command.Description;
 }

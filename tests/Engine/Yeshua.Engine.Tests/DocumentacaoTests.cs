@@ -14,6 +14,33 @@ namespace TestMigration
     public class DocumentacaoTests
     {
         [TestMethod]
+        public void InheritedAndManualOperationsUseTheSameNamedDocumentaryModelOnlyDuringExport()
+        {
+            var normal = new Fixture(); normal.Up();
+            normal.Operacao("HTTP.POST./manual").Documentacao(Unsafe);
+            Assert.AreEqual(0, unsafeExecutions);
+            using var scope = DocumentacaoExportacao.Iniciar();
+            var fixture = new Fixture(); fixture.Up();
+            fixture.Operacao("Sample.Commands.Actions.Preview").Documentacao(DescribeManual);
+            fixture.Operacao("HTTP.POST./manual").Documentacao(DescribeManual);
+            var metadata = Metadata(fixture);
+            Assert.AreEqual("Manual and inherited flow", metadata["operations"]!["Sample.Commands.Actions.Preview"]!["documentation"]!["description"]!.GetValue<string>());
+            Assert.AreEqual("Manual and inherited flow", metadata["operations"]!["Sample.HTTP.POST./manual"]!["documentation"]!["description"]!.GetValue<string>());
+            StringAssert.Contains(BusinessCatalogManifest.Create(fixture, "Sample", "/yapi"), "Manual and inherited flow");
+        }
+
+        [TestMethod]
+        public void AlteredColumnDocumentationTargetsTheColumnWithoutChangingItsStorageDeclaration()
+        {
+            using var scope = DocumentacaoExportacao.Iniciar();
+            var fixture = new Fixture(); fixture.Up();
+            var alter = fixture.AlterEntity("SampleRecord").AlterColumn("Note", "Note").Varchar(150);
+            alter.Campo("Note").Documentacao(DescribeManual);
+            Assert.AreEqual(150f, alter.AlterColumns.Single().Length);
+            Assert.AreEqual(1, alter.AddColumns.Count(c => c.Name == "State"));
+        }
+
+        [TestMethod]
         public void NormalStudioPathDoesNotEvaluateOrValidateDocumentaryMethods()
         {
             var fixture = new UnsafeFixture(); fixture.Up();
@@ -176,6 +203,7 @@ namespace TestMigration
             return JsonNode.Parse(json)!.AsObject();
         }
         private static int unsafeExecutions;
+        private static void DescribeManual(Documentacao d) => d.Descricao("Manual and inherited flow").FuncionamentoERegras("Use the existing API contract.");
         private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
         private static void Unsafe(Documentacao d) { unsafeExecutions++; d.Descricao(DateTime.UtcNow.ToString()); }
         private static void BrokenReference(Documentacao d) => d.RelacionarOperacao("Sample.Does.Not.Exist");

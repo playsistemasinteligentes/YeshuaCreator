@@ -220,6 +220,7 @@ public static class McpOutputSchemas
         schemas["yeshua_source_search"]["properties"]!["documentation"] = Array(Object(
             ("elementId", text), ("kind", text), ("name", text), ("commitSha", text),
             ("navigation", Object(("tool", text), ("arguments", JsonNode.Parse(Central.BusinessMcp.BusinessDiscoveryContract.OperationsInput)!)))));
+        schemas["yeshua_business_applications"]["properties"]!["applications"]!["items"]!["properties"]!["documentation"] = Nullable(json);
         return schemas.ToDictionary(pair => pair.Key, pair => JsonSerializer.SerializeToElement(pair.Value), StringComparer.Ordinal);
     }
 

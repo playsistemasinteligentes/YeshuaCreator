@@ -25,7 +25,7 @@ public sealed record BusinessOperation(string Application, string Id, string Des
     bool RequiresAuthentication = true, IReadOnlyList<string>? RequestContentTypes = null,
     IReadOnlyList<string>? ResponseContentTypes = null, bool StructuredParameters = false,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] JsonElement? Documentation = null);
-public sealed record BusinessApplication(string Id);
+public sealed record BusinessApplication(string Id, JsonElement? Documentation = null);
 public sealed record ExecuteBusinessOperation(string Application, string Operation, JsonElement Parameters);
 public sealed record BusinessResult(string Outcome, string CorrelationId, int? HttpStatus = null,
     JsonElement? Data = null);

@@ -62,11 +62,19 @@ public sealed class DocumentacaoExportacao : IDisposable
     private readonly Dictionary<object, Dictionary<string, Action<Documentacao>>> bindings = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Action<Documentacao>, JsonObject> evaluated = new();
     private readonly Dictionary<object, Dictionary<string, JsonObject>> declarations = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, object> operationBindings = new(StringComparer.Ordinal);
     private readonly string sourceRoot;
     internal static DocumentacaoExportacao? Current => active.Value;
     private DocumentacaoExportacao(string? root) { sourceRoot = Path.GetFullPath(root ?? Directory.GetCurrentDirectory()); previous = active.Value; active.Value = this; }
     public static DocumentacaoExportacao Iniciar(string? sourceRoot = null) => new(sourceRoot);
     public void Dispose() => active.Value = previous;
+    internal ElementoDocumentacao Operation(string id)
+    {
+        if (!operationBindings.TryGetValue(id, out var owner)) operationBindings[id] = owner = new object();
+        return new(owner, "");
+    }
+    internal JsonObject OperationDocuments() => new(operationBindings.OrderBy(p => p.Key, StringComparer.Ordinal)
+        .Select(p => KeyValuePair.Create(p.Key, Read(p.Value)[""]?.DeepClone())));
     internal void Bind(object owner, string path, Action<Documentacao> fill, string file, int line)
     {
         if (!bindings.TryGetValue(owner, out var fields)) bindings[owner] = fields = new(StringComparer.Ordinal);
@@ -169,6 +177,12 @@ public sealed class ElementoDocumentacao
 
 public static class DocumentacaoDsl
 {
+    // Attach the same documentary model to an existing inherited/manual endpoint.
+    // This never creates a route, command or permission.
+    public static ElementoDocumentacao Operacao(this global::Dominio.Migration.MigrationBase migration, string id) =>
+        DocumentacaoExportacao.Current?.Operation(id) ?? ElementoDocumentacao.Inativo;
+    public static ElementoDocumentacao Aplicativo(this global::Dominio.Migration.MigrationBase migration) =>
+        DocumentacaoExportacao.Current?.Operation("@application") ?? ElementoDocumentacao.Inativo;
     public static global::Dominio.Migration.MigrationBase Documentacao(this global::Dominio.Migration.MigrationBase migration, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
     { DocumentacaoExportacao.Current?.Bind(migration.Entitys.Last(), "", preencher, arquivo, linha); return migration; }
     public static UseCaseGroup Documentacao(this UseCaseGroup group, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
@@ -181,7 +195,7 @@ public static class DocumentacaoDsl
     public static Column Documentacao(this Column column, Action<Documentacao> preencher, [CallerFilePath] string arquivo = "", [CallerLineNumber] int linha = 0)
     { DocumentacaoExportacao.Current?.Bind(column, "", preencher, arquivo, linha); return column; }
     // Explicit selectors avoid Entity's fluent AddColumn return type confusing field and entity ownership.
-    public static Column Campo(this Entity entity, string name) => entity.AddColumns.Single(field => field.Name == name);
+    public static Column Campo(this Entity entity, string name) => entity.AddColumns.Concat(entity.AlterColumns).Last(field => field.Name == name);
     public static ElementoDocumentacao ParametroEntrada(this UseCaseGroup group, string path) =>
         DocumentacaoExportacao.Current is null ? ElementoDocumentacao.Inativo : new(group.UseCaseSubGroup.Last().UseCaseCommand.Last(), "input." + path);
     public static ElementoDocumentacao ParametroSaida(this UseCaseGroup group, string path) =>

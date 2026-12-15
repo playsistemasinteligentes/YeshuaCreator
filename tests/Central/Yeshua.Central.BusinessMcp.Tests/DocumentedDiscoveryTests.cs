@@ -7,6 +7,29 @@ namespace Yeshua.Central.BusinessMcp.Tests;
 public sealed class DocumentedDiscoveryTests
 {
     [Fact]
+    public void PackagedClinicaExplainsTemplatesAndTheReviewRequiredToFinishARecord()
+    {
+        var catalog = PublishedBusinessCatalog.Load();
+        var guide = catalog.Documentation.ApplicationDocument("Clinica")!.Value;
+        Assert.Equal("application", guide.GetProperty("element").GetProperty("kind").GetString());
+        Assert.Contains("PreverRecorrenciaConsultas", guide.GetProperty("behavior").GetString());
+        var guidePage = Page(catalog, new { application = "Clinica", element = "Clinica/application" });
+        Assert.True(BusinessDiscoveryContract.OperationsOutput.Deserialize<JsonSchema>()!.Evaluate(guidePage).IsValid);
+        JsonElement Operation(string name) => Page(catalog, new { application = "Clinica", operation = "Clinica.Clinica.Atendimentos." + name }).GetProperty("operations")[0];
+        var saveTemplate = Operation("SalvarModeloResumo");
+        Assert.Contains("Id=0", saveTemplate.GetProperty("documentation").GetProperty("behavior").GetString());
+        var templateFields = saveTemplate.GetProperty("inputSchema").GetProperty("properties");
+        Assert.Contains("Zero", templateFields.GetProperty("id").GetProperty("description").GetString());
+        Assert.Contains("2000", templateFields.GetProperty("campos").GetProperty("items").GetProperty("properties").GetProperty("instrucao").GetProperty("description").GetString());
+        var finish = Operation("FinalizarRegistro");
+        Assert.Contains("Revisado=true", finish.GetProperty("documentation").GetProperty("behavior").GetString());
+        Assert.Contains("CorrigirRegistro", finish.GetProperty("documentation").GetProperty("behavior").GetString());
+        Assert.Contains("concorrência", finish.GetProperty("inputSchema").GetProperty("properties").GetProperty("versao").GetProperty("description").GetString());
+        var search = Page(catalog, new { application = "Clinica", query = "personalizar resumo", limit = 50 });
+        Assert.Contains(search.GetProperty("operations").EnumerateArray(), item => item.GetProperty("id").GetString()!.EndsWith(".SalvarModeloResumo"));
+    }
+
+    [Fact]
     public void PackagedClinicaCatalogExplainsTheActualAgendaToRecurrenceJourney()
     {
         var catalog = PublishedBusinessCatalog.Load();

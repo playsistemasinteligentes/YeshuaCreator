@@ -31,7 +31,7 @@ public sealed class BusinessDocumentationIndex
                 var target = node.Value.GetProperty("element");
                 if (target.GetProperty("id").GetString() != node.Name || target.GetProperty("application").GetString() != source.Application
                     || !node.Name.StartsWith(source.Application + "/", StringComparison.Ordinal)
-                    || target.GetProperty("kind").GetString() is not ("entity" or "field" or "operation" or "parameter")
+                    || target.GetProperty("kind").GetString() is not ("application" or "entity" or "field" or "operation" or "parameter")
                     || (target.TryGetProperty("hidden", out var hidden) && hidden.GetBoolean())) throw new ArgumentException("Invalid public documentary element.");
                 all.Add((source.Application, node.Name), new(source.Application, commit, node.Value.Clone()));
                 if (node.Value.TryGetProperty("declaration", out var declaration))
@@ -66,6 +66,9 @@ public sealed class BusinessDocumentationIndex
 
     public bool MatchesCommit(string application, string? commit) => commit is not null
         && commits.TryGetValue(application, out var expected) && expected is not null && expected.Equals(commit, StringComparison.OrdinalIgnoreCase);
+
+    public JsonElement? ApplicationDocument(string application) => elements.TryGetValue((application, application + "/application"), out var entry)
+        ? entry.Document : null;
 
     public IReadOnlyList<BusinessDocumentationReference> ForSourceRange(string application, string? commit, string file, int start, int end)
     {

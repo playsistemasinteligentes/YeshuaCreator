@@ -1,4 +1,5 @@
-﻿using Dominio.Migration;
+using Dominio;
+using Dominio.Migration;
 using Yeshua.Studio.AppClinicas.Domain.Entities;
 using MyApp.QueryBuilder;
 using System;
@@ -14,18 +15,20 @@ namespace AppClinicas
 {
 
     [Migration(000001)]
-    public class M000001 : MigrationBase
+    public partial class M000001 : MigrationBase
     {
         public override void Up()
         {
+            this.Aplicativo().Documentacao(DocumentarAplicativoClinica);
+            VincularDocumentacaoDeOperacoesCompartilhadas();
             AddModule("PSI", "Clinica Psicologia");
 
 
-            AddEntity("Clinica").AddModule("PSI")
-            .AddColumn("Id", "ID").Int().Incremento().Key()
-            .AddColumn("Nome", "Nome da Clínica").Varchar(150).NotNull()
-            .AddColumn("Endereco", "Endereço da Clínica").Varchar(250).NotNull()
-            .AddColumn("Telefone", "Telefone de Contato").Varchar(20).NotNull();
+            AddEntity("Clinica").Documentacao(DocumentarEntidadeClinica).AddModule("PSI")
+            .AddColumn("Id", "ID").Campo("Id").Documentacao(DocumentarCampoIdDaEntidadeClinica).Int().Incremento().Key()
+            .AddColumn("Nome", "Nome da Clínica").Campo("Nome").Documentacao(DocumentarCampoNomeDaEntidadeClinica).Varchar(150, false).NotNull()
+            .AddColumn("Endereco", "Endereço da Clínica").Campo("Endereco").Documentacao(DocumentarCampoEnderecoDaEntidadeClinica).Varchar(250, false).NotNull()
+            .AddColumn("Telefone", "Telefone de Contato").Campo("Telefone").Documentacao(DocumentarCampoTelefoneDaEntidadeClinica).Varchar(20, false).NotNull();
         }
     }
 

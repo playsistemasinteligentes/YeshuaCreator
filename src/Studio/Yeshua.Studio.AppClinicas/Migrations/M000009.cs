@@ -5,7 +5,7 @@ using Migration.Dominio.Schemas.CQRS;
 namespace AppClinicas;
 
 [Migration(000009)]
-public sealed class M000009 : MigrationBase
+public sealed partial class M000009 : MigrationBase
 {
     public override void Up()
     {
@@ -25,38 +25,13 @@ public sealed class M000009 : MigrationBase
         var commands = AddUsecaseGroup("Clinica").AddUseCaseSubGrup("Atendimentos");
         commands.AddCommand("PreverRecorrenciaConsultas", new RecorrenciaInput(), new RecorrenciaOutput())
             .Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoPreverRecorrenciaConsultas);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.PacienteId)).Documentacao(DocumentarParametroPacienteId);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.ServicoId)).Documentacao(DocumentarParametroServicoId);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.ModeloConsulta)).Documentacao(DocumentarParametroModeloConsulta);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.VersaoModeloConsulta)).Documentacao(DocumentarParametroVersaoModeloConsulta);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.DataInicio)).Documentacao(DocumentarParametroDataInicio);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.DataFim)).Documentacao(DocumentarParametroDataFim);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.IntervaloDias)).Documentacao(DocumentarParametroIntervaloDias);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.DataFinal)).Documentacao(DocumentarParametroDataFinal);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.SessaoId)).Documentacao(DocumentarParametroSessaoIdDeRecorrenciaInput);
-        commands.ParametroEntrada(nameof(RecorrenciaInput.SerieFutura)).Documentacao(DocumentarParametroSerieFutura);
-        VincularDocumentacaoDosParametrosDeRecorrenciaOutput(commands);
+        VincularParametrosDePreverRecorrenciaConsultas(commands);
         commands.AddCommand("ConfirmarRecorrenciaConsultas", new ConfirmacaoRecorrenciaInput(), new RecorrenciaOutput())
             .Authorization(Authorization.User).AddScope("clinica.atendimentos").Documentacao(DocumentarMetodoConfirmarRecorrenciaConsultas);
-        commands.ParametroEntrada(nameof(ConfirmacaoRecorrenciaInput.PlanoId)).Documentacao(DocumentarParametroPlanoId);
-        commands.ParametroEntrada(nameof(ConfirmacaoRecorrenciaInput.Revisado)).Documentacao(DocumentarParametroRevisado);
-        commands.ParametroEntrada(nameof(ConfirmacaoRecorrenciaInput.Ocorrencias)).Documentacao(DocumentarParametroOcorrencias);
-        commands.ParametroEntrada("Ocorrencias.Ordem").Documentacao(DocumentarParametroOcorrenciasOrdem);
-        commands.ParametroEntrada("Ocorrencias.Agendar").Documentacao(DocumentarParametroOcorrenciasAgendar);
-        commands.ParametroEntrada("Ocorrencias.DataInicio").Documentacao(DocumentarParametroDataInicio);
-        commands.ParametroEntrada("Ocorrencias.DataFim").Documentacao(DocumentarParametroDataFim);
-        VincularDocumentacaoDosParametrosDeRecorrenciaOutput(commands);
+        VincularParametrosDeConfirmarRecorrenciaConsultas(commands);
         commands.AddCommand("ExecutarRecorrenciaConsultas", new ExecucaoRecorrenciaInput(), new RecorrenciaOutput()).Internal();
     }
 
-    private static void VincularDocumentacaoDosParametrosDeRecorrenciaOutput(UseCaseGroup commands)
-    {
-        commands.ParametroSaida(nameof(RecorrenciaOutput.PlanoId)).Documentacao(DocumentarParametroPlanoId);
-        commands.ParametroSaida(nameof(RecorrenciaOutput.Confirmado)).Documentacao(DocumentarParametroConfirmado);
-        commands.ParametroSaida("Ocorrencias.Ordem").Documentacao(DocumentarParametroOcorrenciasOrdem);
-        commands.ParametroSaida("Ocorrencias.Conflito").Documentacao(DocumentarParametroOcorrenciasConflito);
-        commands.ParametroSaida("Ocorrencias.SessaoId").Documentacao(DocumentarParametroOcorrenciasSessaoIdDeRecorrenciaOutput);
-    }
     private static void DocumentarMetodoPreverRecorrenciaConsultas(Documentacao d) => d
         .Descricao("Prepara uma previsão de agendamento recorrente, sem confirmar as consultas.")
         .Objetivo("Permitir que o usuário revise todas as datas e resolva conflitos antes de confirmar uma série de consultas.")

@@ -17,6 +17,13 @@ internal static class DocumentacaoProjection
             {
                 var document = scope?.Read(field)[""]?.DeepClone() as JsonObject ?? new JsonObject();
                 if (!document.ContainsKey("description") && !string.IsNullOrWhiteSpace(field.Description)) document["description"] = field.Description;
+                document["provenance"] = document.ContainsKey("documentationSource") ? "authored-dsl" : "generated-field";
+                if (!document.ContainsKey("description")) document["description"] = field.Name + " de " + entity.EntityName;
+                if (!document.ContainsKey("behavior") && field.IsFK) document["behavior"] = "Referência a " + field.FkEntityName + "." + field.ColumnReference + "; use o identificador retornado pelo cadastro relacionado.";
+                document["storage"] = new JsonObject { ["notNull"] = field.IsNotNull, ["identity"] = field.AutoIncremento,
+                    ["immutable"] = field.IsImmutable, ["backend"] = field.IsBackEndField };
+                if (field.getCsharpType() == "string" && field.Length > 0)
+                    document["constraints"] = new JsonObject { ["maxLength"] = (int)field.Length };
                 if (field.Enum?.Count > 0)
                     document["options"] = new JsonArray(field.Enum.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonObject { ["id"] = p.Key, ["description"] = p.Value }).ToArray());
                 Target(document, "field", FieldId(entity.EntityName, field.Name), field.Name, EntityId(entity.EntityName), entity.IsInternal || entity.IsExcludedFromAgents);
@@ -25,6 +32,9 @@ internal static class DocumentacaoProjection
             }
             var own = scope?.Read(entity)[""]?.DeepClone() as JsonObject ?? new JsonObject();
             if (!own.ContainsKey("description") && !string.IsNullOrWhiteSpace(entity.EntityDescription)) own["description"] = entity.EntityDescription;
+            if (!own.ContainsKey("description")) own["description"] = entity.EntityName;
+            own["provenance"] = own.ContainsKey("documentationSource") ? "authored-dsl" : "generated-entity";
+            if (!own.ContainsKey("behavior")) own["behavior"] = "Cadastro " + entity.EntityName + ". Consulte seus campos, referências e operações. A API aplica o contexto e os acessos do usuário; a descoberta não concede execução.";
             Target(own, "entity", EntityId(entity.EntityName), entity.EntityName, null, entity.IsInternal || entity.IsExcludedFromAgents);
             foreach (var field in entity.AddColumns.OrderBy(f => f.Name, StringComparer.Ordinal)) Relation(own, "contains", FieldId(entity.EntityName, field.Name));
             entities[entity.EntityName] = new JsonObject { ["documentation"] = own, ["fields"] = fields };
@@ -41,7 +51,7 @@ internal static class DocumentacaoProjection
                 if (item.Key.StartsWith("input.", StringComparison.Ordinal)) fields[item.Key[6..]] = item.Value?.DeepClone();
                 if (item.Key.StartsWith("output.", StringComparison.Ordinal)) outputs[item.Key[7..]] = item.Value?.DeepClone();
             }
-            var own = source[""]?.DeepClone() as JsonObject ?? new JsonObject();
+            var own = scope?.OperationDocuments()[id]?.DeepClone() as JsonObject ?? source[""]?.DeepClone() as JsonObject ?? new JsonObject();
             if (!own.ContainsKey("description") && !string.IsNullOrWhiteSpace(command.Description)) own["description"] = command.Description;
             Target(own, "operation", OperationId(id), command.Name.SourceType(), null, command.IsExcludedFromAgents);
             foreach (var (direction, parameters) in new[] { ("input", fields), ("output", outputs) })
@@ -53,6 +63,15 @@ internal static class DocumentacaoProjection
                 Relation(own, "contains", parameterId);
             }
             operations[id] = new JsonObject { ["documentation"] = own, ["input"] = fields, ["output"] = outputs };
+        }
+        foreach (var entry in scope.OperationDocuments())
+        {
+            if (entry.Key == "@application") continue;
+            var id = entry.Key.StartsWith("HTTP.", StringComparison.Ordinal) ? application + "." + entry.Key : entry.Key;
+            if (operations.ContainsKey(id)) continue;
+            var own = entry.Value!.DeepClone().AsObject();
+            Target(own, "operation", OperationId(id), id, null, false);
+            operations[id] = new JsonObject { ["documentation"] = own, ["input"] = new JsonObject(), ["output"] = new JsonObject() };
         }
         foreach (var entry in entities)
         {
@@ -76,6 +95,12 @@ internal static class DocumentacaoProjection
             Register(operation.Value!["documentation"]!.AsObject());
             foreach (var direction in new[] { "input", "output" })
             foreach (var field in operation.Value[direction]!.AsObject()) Register(field.Value!.AsObject());
+        }
+        if (scope.OperationDocuments()["@application"] is JsonObject overview)
+        {
+            var own = overview.DeepClone().AsObject();
+            Target(own, "application", application + "/application", application, null, false);
+            Validate(own); Register(own);
         }
         return new JsonObject { ["operations"] = operations, ["entities"] = entities, ["elements"] = elements }.ToJsonString();
 

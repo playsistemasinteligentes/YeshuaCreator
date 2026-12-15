@@ -58,6 +58,11 @@ public static partial class BusinessApiContract
                 operation["x-yeshua-documentation"] = details.DeepClone();
                 if (details["description"] is JsonValue title) operation["description"] = title.GetValue<string>();
             }
+            else if (TransportDocumentation(path, method, documentation["entities"]!.AsObject()) is JsonObject generated)
+            {
+                operation["x-yeshua-documentation"] = generated;
+                operation["description"] = generated["description"]!.DeepClone();
+            }
             if (IsExcluded(path, declared)) operation["x-yeshua-agent-excluded"] = true;
             var parameters = new JsonArray();
             var forms = new JsonObject(); var requiredForms = new JsonArray();
@@ -127,6 +132,31 @@ public static partial class BusinessApiContract
         return content;
     }
 
+    private static JsonObject? TransportDocumentation(string path, string method, JsonObject entities)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        string? name = parts.Length >= 3 && parts[0] == "yapi" && entities.ContainsKey(parts[1]) ? parts[1]
+            : parts.Length == 2 && parts[1].StartsWith("getMetaData", StringComparison.Ordinal) ? parts[1][11..] : null;
+        if (name is null || entities[name] is not JsonObject entity) return null;
+        var action = parts[^1];
+        var purpose = entity["documentation"]?["description"]?.GetValue<string>() ?? name;
+        var behavior = action.StartsWith("Read", StringComparison.Ordinal)
+            ? "Consulta paginada: envie o contrato de filtros e paginação desta operação e use os IDs retornados. Uma página vazia não comprova inexistência em todo o cadastro."
+            : action.Contains("ReadFK", StringComparison.Ordinal)
+            ? "Consulta de seleção da chave estrangeira indicada na rota. Os IDs retornados pertencem ao cadastro relacionado, não ao registro de origem."
+            : method == "POST" ? "Cria um registro no cadastro. Envie os campos de entrada da ficha; não invente IDs, tenant ou dados pessoais. Verifique o estado e a mensagem devolvidos pela API."
+            : method == "PUT" ? "Altera o registro identificado pelo ID no contrato de entrada. Leia antes o estado atual e preserve os valores que deseja manter; não presuma comportamento de PATCH."
+            : method == "DELETE" ? "Exclui o registro identificado no contrato de entrada. Confira o alvo e o resultado; a resposta de sucesso pode ter data nulo, sem representar erro de transporte."
+            : "Consulta a metadata do cadastro: campos, opções e configuração da interface. Não consulta os registros nem concede acesso a eles.";
+        if (name.StartsWith('y')) behavior += " Recurso compartilhado de infraestrutura. Não use edição genérica de usuários, permissões, filas ou sagas para contornar os fluxos normais do aplicativo.";
+        else behavior += " Para transições de atendimento, configuração inicial e templates, prefira os comandos de negócio relacionados à entidade.";
+        var verb = action.Contains("ReadFK", StringComparison.Ordinal) ? "Seleciona referência de " : action.StartsWith("Read", StringComparison.Ordinal) ? "Consulta "
+            : method == "DELETE" ? "Exclui " : method == "PUT" ? "Altera " : method == "POST" ? "Cadastra " : "Descreve ";
+        return new JsonObject { ["description"] = verb + name + ". " + purpose, ["behavior"] = behavior,
+            ["provenance"] = "generated-transport", ["relations"] = new JsonArray(new JsonObject {
+                ["kind"] = "uses", ["target"] = Application + "/entity/" + Uri.EscapeDataString(name) }) };
+    }
+
     // Same stable keys already stored by ReferenceSqlExporter: assembly + XML documentation ID.
     // A source index is a separate snapshot; consumers must pin its commit before following these keys.
     private sealed class ContractCorrelations(JsonObject declarations)
@@ -187,7 +217,8 @@ public static partial class BusinessApiContract
             var id = Application + "/operation/" + Uri.EscapeDataString(operationId);
             if (nodes[id] is not JsonObject node)
             {
-                node = new JsonObject { ["element"] = new JsonObject { ["id"] = id, ["kind"] = "operation", ["application"] = Application, ["name"] = operationId }, ["description"] = operation["description"]?.DeepClone() };
+                node = operation["x-yeshua-documentation"]?.DeepClone().AsObject() ?? new JsonObject { ["description"] = operation["description"]?.DeepClone() };
+                node["element"] = new JsonObject { ["id"] = id, ["kind"] = "operation", ["application"] = Application, ["name"] = operationId };
                 nodes[id] = node;
             }
             node["operationId"] = operationId;
@@ -362,6 +393,8 @@ public static partial class BusinessApiContract
             if (member is not null) document = correlations.Bind(document, member, "contract");
             schema["x-yeshua-documentation"] = document.DeepClone();
             if (document["description"] is JsonValue description) schema["description"] = description.GetValue<string>();
+            if (document["constraints"]?["maxLength"] is JsonValue maximum && (System.Nullable.GetUnderlyingType(type) ?? type) == typeof(string))
+                schema["maxLength"] = maximum.DeepClone();
             var valueSchema = schema["anyOf"] is JsonArray alternatives ? alternatives.First(n => n?["type"]?.ToString() != "null")!.AsObject() : schema;
             if (document["format"] is JsonValue format) valueSchema["format"] = format.GetValue<string>();
             if (document["options"] is JsonArray choices)

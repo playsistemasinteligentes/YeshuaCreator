@@ -1,4 +1,5 @@
-﻿using Dominio.Migration;
+using Dominio;
+using Dominio.Migration;
 using Yeshua.Studio.AppClinicas.Domain.Entities;
 using MyApp.QueryBuilder;
 using System;
@@ -15,18 +16,18 @@ namespace AppClinicas
 
 
     [Migration(000003)]
-    public class M000003 : MigrationBase
+    public partial class M000003 : MigrationBase
     {
         public override void Up()
         {
             AddModule("FIN", "Financeiro");
 
             // Plano de Contas (hierárquico)
-            AddEntity("PlanoConta").AddModule("FIN")
-                .AddColumn("Id", "ID").Int().Incremento().Key()
-                .AddColumn("Codigo", "Código da Conta").Varchar(20).NotNull() // ex: 1.1.1, 4.1.2
-                .AddColumn("Nome", "Nome da Conta").Varchar(150).NotNull()
-                .AddColumn("Tipo", "Tipo da Conta").Int().NotNull()
+            AddEntity("PlanoConta").Documentacao(DocumentarEntidadePlanoConta).AddModule("FIN")
+                .AddColumn("Id", "ID").Campo("Id").Documentacao(DocumentarCampoIdDaEntidadePlanoConta).Int().Incremento().Key()
+                .AddColumn("Codigo", "Código da Conta").Campo("Codigo").Documentacao(DocumentarCampoCodigoDaEntidadePlanoConta).Varchar(20, false).NotNull() // ex: 1.1.1, 4.1.2
+                .AddColumn("Nome", "Nome da Conta").Campo("Nome").Documentacao(DocumentarCampoNomeDaEntidadePlanoConta).Varchar(150, false).NotNull()
+                .AddColumn("Tipo", "Tipo da Conta").Campo("Tipo").Documentacao(DocumentarCampoTipoDaEntidadePlanoConta).Int().NotNull()
                     .Enumerable(1, "Ativo")
                     .Enumerable(2, "Passivo")
                     .Enumerable(3, "Receita")
@@ -34,15 +35,15 @@ namespace AppClinicas
             //.AddColumn("ContaPaiId", "Conta Pai").FK("PlanoConta", "Id").Int(); pendencia
 
             // Movimentações financeiras
-            AddEntity("MovimentoFinanceiro").AddModule("FIN")
-                .AddColumn("Id", "ID").Int().Incremento().Key()
-                .AddColumn("IdOrigem", "Identificador de Origem").Varchar(100).NotNull()
-                .AddColumn("ContaDebitoId", "Conta Débito").FK("PlanoConta", "Id").Int().NotNull()
+            AddEntity("MovimentoFinanceiro").Documentacao(DocumentarEntidadeMovimentoFinanceiro).AddModule("FIN")
+                .AddColumn("Id", "ID").Campo("Id").Documentacao(DocumentarCampoIdDaEntidadeMovimentoFinanceiro).Int().Incremento().Key()
+                .AddColumn("IdOrigem", "Identificador de Origem").Campo("IdOrigem").Documentacao(DocumentarCampoIdOrigemDaEntidadeMovimentoFinanceiro).Varchar(100, false).NotNull()
+                .AddColumn("ContaDebitoId", "Conta Débito").Campo("ContaDebitoId").Documentacao(DocumentarCampoContaDebitoIdDaEntidadeMovimentoFinanceiro).FK("PlanoConta", "Id").Int().NotNull()
                 //.AddColumn("ContaCreditoId", "Conta Crédito").FK("PlanoConta", "Id").Int().NotNull() pendencia estoura nomes duplicados
-                .AddColumn("Valor", "Valor do Movimento").Decimal(10, 2).NotNull()
-                .AddColumn("DataMovimento", "Data do Movimento").DateTime().NotNull()
-                .AddColumn("DataVencimento", "Data de Vencimento").DateTime()
-                .AddColumn("Status", "Status do Movimento").Int().NotNull()
+                .AddColumn("Valor", "Valor do Movimento").Campo("Valor").Documentacao(DocumentarCampoValorDaEntidadeMovimentoFinanceiro).Decimal(10, 2).NotNull()
+                .AddColumn("DataMovimento", "Data do Movimento").Campo("DataMovimento").Documentacao(DocumentarCampoDataMovimentoDaEntidadeMovimentoFinanceiro).DateTime().NotNull()
+                .AddColumn("DataVencimento", "Data de Vencimento").Campo("DataVencimento").Documentacao(DocumentarCampoDataVencimentoDaEntidadeMovimentoFinanceiro).DateTime()
+                .AddColumn("Status", "Status do Movimento").Campo("Status").Documentacao(DocumentarCampoStatusDaEntidadeMovimentoFinanceiro).Int().NotNull()
                     .Enumerable(1, "Pendente")   // Título ainda não liquidado
                     .Enumerable(2, "Liquidado")  // Já compensado
                     .Enumerable(3, "Estornado"); // Estornado

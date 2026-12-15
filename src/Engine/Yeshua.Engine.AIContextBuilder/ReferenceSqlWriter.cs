@@ -1,4 +1,5 @@
 using System.Text;
+using System.IO.Compression;
 
 internal static class ReferenceSqlWriter
 {
@@ -122,6 +123,20 @@ internal static class ReferenceSqlWriter
             model.Files.Values.OrderBy(row => row.RelativePath),
             row => $"({SqlGuid(row.FileId)}, @BuildId, {SqlGuid(row.ProjectId)}, {SqlString(row.RelativePath)}, {SqlString(row.HashSha256)}, " +
                    $"{SqlString(row.ArtifactKind)}, {SqlString(row.SourceRole)}, {SqlString(row.Ownership)}, {SqlBool(row.Editable)}, {SqlString(row.SourceOfTruth)})");
+
+        // The offline bundle must contain the same source bytes as the existing SQL
+        // publisher. Without them the imported index can locate a file but not read it.
+        foreach (var content in model.SourceContents.Values.OrderBy(row => row.HashSha256, StringComparer.Ordinal))
+        {
+            using var compressed = new MemoryStream();
+            using (var gzip = new GZipStream(compressed, CompressionLevel.SmallestSize, true))
+            {
+                var bytes = Encoding.UTF8.GetBytes(content.Content);
+                await gzip.WriteAsync(bytes);
+            }
+            var data = compressed.ToArray();
+            await writer.WriteLineAsync($"IF NOT EXISTS (SELECT 1 FROM OI_SourceContents WHERE HashSha256={SqlString(content.HashSha256)}) INSERT INTO OI_SourceContents (HashSha256,Compression,Content,OriginalByteLength,StoredByteLength,CreatedAtUtc) VALUES ({SqlString(content.HashSha256)},N'GZIP',0x{Convert.ToHexString(data)},{content.ByteLength},{data.Length},{SqlDateTime(model.GeneratedAtUtc)});");
+        }
 
         await WriteRowsAsync(
             writer,

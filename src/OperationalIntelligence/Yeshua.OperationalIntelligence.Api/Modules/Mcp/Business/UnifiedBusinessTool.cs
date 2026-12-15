@@ -48,7 +48,7 @@ public sealed class UnifiedBusinessTool(string action, IServiceProvider services
             return McpToolResult.Error("invalid_arguments");
         var catalog = services.GetRequiredService<TrustedBusinessCatalog>();
         if (action == "applications") return Result(new { applications = catalog.PublicOperations()
-            .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id)).ToArray() });
+            .Select(o => o.Application).Distinct(StringComparer.Ordinal).Order().Select(id => new BusinessApplication(id, catalog.Documentation.ApplicationDocument(id))).ToArray() });
         var application = arguments.GetProperty("application").GetString()!;
         if (action == "operations") return Result(catalog.OperationsPage(arguments));
         var executor = services.GetService<UnifiedBusinessExecutor>();
