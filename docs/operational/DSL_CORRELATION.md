@@ -143,3 +143,12 @@ a partir de um HEAD que ainda tenha alteracoes locais.
 Esses resultados nao comprovam aplicacao de DDL, carga do indice remoto nem
 execucao das consultas SQL contra servidor real. O teste SQL existente continua
 opt-in; nao foi apontado a banco de producao ou executado nesta mudanca.
+
+O pacote final foi recompilado/carimbado a partir do commit de fontes
+`27f16ce4c31de75b25efbe635a325d0e912767f8`, com checkout limpo. A mudanca do
+artefato foi somente o carimbo de versao, preservando contratos e correlacoes.
+Exportacoes repetidas continuam identicas; SHA-256 nativo final:
+`7042c1ec97cb092b8608707e4e28377cab2c761e4a9df70544d392f667d19eca`.
+O validador offline real da Central carregou o pacote completo e aprovou suas
+2.704 operacoes publicadas. Esse carimbo nao comprova que o indice remoto ja
+contem o commit; ausencia continua sendo tratada sem fallback para outra versao.
