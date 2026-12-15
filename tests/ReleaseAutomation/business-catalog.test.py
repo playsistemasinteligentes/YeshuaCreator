@@ -35,6 +35,15 @@ def contracts(application="Sample"):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_catalog_image_includes_the_offline_contract_compile_target(self):
+        dockerfile = (ROOT / "infra/Shared/DockerCompose/business-catalog/Dockerfile").read_text()
+        self.assertIn("COPY Directory.Build.props Directory.Build.targets ./", dockerfile)
+        self.assertLess(dockerfile.index("COPY Directory.Build.props Directory.Build.targets ./"),
+                        dockerfile.index("--build-all --no-restore"))
+        targets = (ROOT / "Directory.Build.targets").read_text()
+        self.assertIn("YeshuaApiContractDirectory", targets)
+        self.assertIn("BusinessApiContract.Metadata.cs", targets)
+
     def test_native_documentation_and_option_labels_survive_the_existing_projection(self):
         declaration, document = contracts()
         operation = next(iter(document["paths"].values()))["post"]

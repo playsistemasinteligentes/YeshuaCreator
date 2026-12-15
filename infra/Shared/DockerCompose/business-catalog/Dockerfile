@@ -5,7 +5,7 @@ WORKDIR /src
 ENV DOTNET_PROCESSOR_COUNT=1 DOTNET_GCHeapHardLimit=0x40000000
 RUN apt-get update && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
-COPY Directory.Build.props ./
+COPY Directory.Build.props Directory.Build.targets ./
 COPY --parents src/**/*.csproj src/**/Directory.Build.targets src/Studio/**/appsettings.json \
     src/CQRS/Infrastructure/Yeshua.Central.CQRS.Infrastructure.Front/wwwroot/applications.json ./
 COPY scripts/operational/project-business-catalog.py scripts/operational/project-business-catalog.py
