@@ -43,6 +43,14 @@ Uploads manuais que leem `HttpContext` têm os campos multipart explicados no te
 
 ## Limites
 
+Validação local em 15/12/2026: o comando completo terminou para o commit
+`f0ca5a9d52be7538ed4cbbbe8b532e310c883536`. Foram indexados 2.717 arquivos
+e 35.028 símbolos; as 1.643 referências únicas das fichas foram encontradas
+nesse índice, sem referências ausentes. Os nove arquivos do pacote tiveram
+seus hashes conferidos. Evidência e cobertura:
+[validation.json](evidencias/clinica-documentation-20261215/validation.json).
+O pacote SQL/fontes permanece fora do Git e não foi importado.
+
 Não há homologação com pacientes ou bancos reais nesta entrega. Os testes de descoberta exercitam o catálogo real e seus vínculos, sem executar negócio.
 
 - #121: otimização da consolidação no modo somente banco e alocações a frio continuam como débito técnico. O runner não foi reorganizado.
