@@ -25,7 +25,7 @@ if (args.Contains("--export-source-index", StringComparer.OrdinalIgnoreCase))
     var manifestPath = GetArg(args, "--manifest") ?? throw new ArgumentException("Informe --manifest.");
     var output = GetArg(args, "--output") ?? throw new ArgumentException("Informe --output.");
     var manifest = await ReverseEngineeringManifest.LoadAsync(manifestPath);
-    var model = await new ReferenceSqlExporter().CollectAsync(manifest);
+    var model = await new ReferenceSqlExporter().CollectAsync(manifest, offline: true);
     await ReferenceSqlWriter.WriteAsync(model, output);
     Console.WriteLine($"Indice offline: {model.Files.Count} arquivos, {model.Symbols.Count} simbolos. Nenhuma conexao SQL aberta.");
     return;

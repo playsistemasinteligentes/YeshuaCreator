@@ -56,14 +56,31 @@ internal sealed class ReferenceSqlExporter
         Console.WriteLine($"Chamadas diretas: {model.FunctionCalls.Count}");
     }
 
-    public async Task<ReferenceIndexModel> CollectAsync(ReverseEngineeringManifest manifest)
+    public async Task<ReferenceIndexModel> CollectAsync(ReverseEngineeringManifest manifest, bool offline = false)
     {
         await SourceSnapshotIdentity.VerifyAsync(manifest.Solution, manifest.CommitSha);
-        using var workspace = MSBuildWorkspace.Create();
-        workspace.WorkspaceFailed += (_, args) =>
+        var properties = offline ? new Dictionary<string, string> {
+            ["NuGetAudit"] = "false", ["NoWarn"] = "NU1900", ["BuildInParallel"] = "false", ["UseSharedCompilation"] = "false"
+        } : new Dictionary<string, string>();
+        using var workspace = MSBuildWorkspace.Create(properties);
+        var failures = new List<string>();
+        workspace.WorkspaceFailed += (_, args) => {
             Console.Error.WriteLine($"Workspace: {args.Diagnostic.Kind} - {args.Diagnostic.Message}");
+            if (offline && args.Diagnostic.Kind == WorkspaceDiagnosticKind.Failure) failures.Add(args.Diagnostic.Message);
+        };
 
-        var solution = await workspace.OpenSolutionAsync(manifest.Solution);
+        if (offline)
+        {
+            // Open only the reviewed app corpus and its compiler dependencies, not
+            // every unrelated app/test project in the solution. This does not restore
+            // or publish anything; dependencies must already be available locally.
+            foreach (var project in manifest.Projects.OrderBy(p => p.ProjectFile, StringComparer.Ordinal))
+                if (!workspace.CurrentSolution.Projects.Any(p => string.Equals(p.FilePath, project.ProjectFile, StringComparison.OrdinalIgnoreCase)))
+                    await workspace.OpenProjectAsync(project.ProjectFile);
+            if (failures.Count > 0) throw new InvalidOperationException("Falha ao carregar os projetos do indice offline: " + failures[0]);
+        }
+        else await workspace.OpenSolutionAsync(manifest.Solution);
+        var solution = workspace.CurrentSolution;
         var requestedPaths = manifest.Projects
             .Select(project => Path.GetFullPath(project.ProjectFile))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
