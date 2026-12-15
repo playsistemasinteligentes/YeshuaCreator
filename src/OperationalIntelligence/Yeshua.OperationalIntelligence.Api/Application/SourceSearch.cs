@@ -86,12 +86,24 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
             .Take(request.MaxResults).ToArray();
         var nextSteps = files.Take(request.MaxFiles).Select(file => new SourceSearchNext("Ler trecho deste arquivo na mesma versão.",
             request with { Kind = "file", Query = null, File = file.File, Line = FirstLine(context, file.File),
-                EndLine = context.Matches.FirstOrDefault(match => SameFile(match.File, file.File))?.EndLine, SymbolKey = null,
+                EndLine = DeclarationEnd(context, file.File, request.Kind is "function" or "class"), SymbolKey = null,
                 IncludeContent = true, Offset = 0, MaxFiles = 1 })).ToList();
         if (context.NextOffset.HasValue)
             nextSteps.Add(new("Próxima página, com os mesmos filtros e snapshot.", request with { Offset = context.NextOffset.Value }));
         if (request.Kind is "field" or "class" or "function")
         {
+            if (context.Matches.Count == 0)
+            {
+                warnings.Add("Nenhum simbolo foi resolvido neste snapshot. Siga sourceSymbols.navigation da ficha; documentationSource e o autor do texto e declaration pode apontar a DSL, nao o arquivo da implementacao.");
+                var marker = request.SymbolKey?.Split('|').ElementAtOrDefault(1);
+                var expectedKind = marker?.StartsWith("T:", StringComparison.Ordinal) == true ? "class"
+                    : marker?.StartsWith("M:", StringComparison.Ordinal) == true ? "function"
+                    : marker is not null && new[] { "P:", "F:", "E:" }.Any(prefix => marker.StartsWith(prefix, StringComparison.Ordinal)) ? "field" : null;
+                if (expectedKind is not null && request.Kind != expectedKind)
+                    warnings.Add($"Essa chave exige kind={expectedKind}; a identidade nao foi convertida nem substituida.");
+            }
+            if (context.Matches.Select(match => match.SymbolId).Distinct().Skip(1).Any())
+                warnings.Add("Mais de um simbolo corresponde ao nome. Compare assinatura/arquivo e continue pelo symbolKey escolhido; as sobrecargas nao foram unificadas.");
             foreach (var symbol in context.Chains.Select(chain => chain.SymbolKey).OfType<string>().Distinct(StringComparer.Ordinal).Where(key => key != request.SymbolKey).Take(request.MaxResults))
                 nextSteps.Add(new("Navegar para este simbolo da cadeia no mesmo snapshot.", request with
                 {
@@ -126,7 +138,12 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
                 var lines = source.Content.Replace("\r\n", "\n").Split('\n');
                 var start = request.Line ?? FirstLine(context, file.File);
                 var declaration = context.Matches.FirstOrDefault(match => SameFile(match.File, file.File) && match.StartLine == start);
-                var targetEnd = request.EndLine ?? declaration?.EndLine ?? Math.Min(lines.Length, start + request.MaxLines - 1);
+                var declarationEnd = DeclarationEnd(context, file.File, request.Kind is "function" or "class");
+                var targetEnd = request.EndLine ?? declarationEnd ?? Math.Min(lines.Length, start + request.MaxLines - 1);
+                if (request.Kind is "function" or "class" && declaration is not null && declarationEnd is null)
+                    warnings.Add("O indice delimita somente a linha do identificador neste arquivo. O trecho foi ampliado por linhas para permitir ler o corpo; complete indica somente o intervalo entregue.");
+                if (request.Kind == "function" && file.Reason == "FUNCTION_SOURCE")
+                    warnings.Add("FUNCTION_SOURCE identifica arquivos por referencias semanticas pertencentes ao metodo. Assinaturas parciais tambem podem aparecer; confira o trecho e as continuacoes para localizar a implementacao e delimitar seu corpo.");
                 if (start > lines.Length)
                 {
                     warnings.Add($"Linha {start} não existe em {file.File} ({lines.Length} linhas).");
@@ -153,7 +170,8 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
                 remaining -= builder.Length;
                 var complete = includedEnd >= targetEnd;
                 snippets.Add(new(file.File, start, includedEnd, lines.Length, builder.ToString(), complete));
-                if (!complete || (request.Kind == "file" && includedEnd < lines.Length && !request.EndLine.HasValue))
+                var bodyWithoutBoundary = request.Kind is "function" or "class" && declarationEnd is null;
+                if (!complete || ((request.Kind == "file" || bodyWithoutBoundary) && includedEnd < lines.Length && !request.EndLine.HasValue))
                     nextSteps.Add(new("Continuar trecho, sem perder a versão.", request with
                     {
                         Kind = "file", Query = null, SymbolKey = null, File = file.File, Line = includedEnd + 1,
@@ -206,9 +224,20 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
         return new Uri(new Uri(options.PublicBaseUrl.TrimEnd('/') + "/"), "api/source-context/search").AbsoluteUri;
     }
 
-    private static int FirstLine(SourceContextResponse context, string file) => Math.Max(1,
-        context.Matches.FirstOrDefault(match => SameFile(match.File, file) && match.StartLine.HasValue)?.StartLine
-        ?? context.References.FirstOrDefault(reference => SameFile(reference.File, file))?.Line ?? 1);
+    private static int FirstLine(SourceContextResponse context, string file)
+    {
+        var declaration = context.Matches.FirstOrDefault(match => SameFile(match.File, file) && match.StartLine.HasValue);
+        if (declaration?.StartLine is int start) return Math.Max(1, start);
+        var reference = context.References.FirstOrDefault(reference => SameFile(reference.File, file));
+        var owned = context.SourceFiles.FirstOrDefault(candidate => SameFile(candidate.File, file) && candidate.Reason == "FUNCTION_SOURCE");
+        return Math.Max(1, (owned?.EvidenceLine ?? reference?.Line ?? 1) - (owned is not null || reference?.Kind == "FUNCTION_SOURCE" ? 5 : 0));
+    }
+
+    private static int? DeclarationEnd(SourceContextResponse context, string file, bool readingBody)
+    {
+        var declaration = context.Matches.FirstOrDefault(match => SameFile(match.File, file));
+        return readingBody && declaration?.EndLine <= declaration?.StartLine ? null : declaration?.EndLine;
+    }
 
     private static bool SameFile(string? left, string right) => string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
 
@@ -225,6 +254,10 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
             Version = Clean(request.Version), Query = Clean(request.Query), File = Clean(request.File),
             CommitSha = Clean(request.CommitSha)?.ToLowerInvariant(), SymbolKey = Clean(request.SymbolKey),
             Direction = request.Direction?.Trim().ToLowerInvariant() ?? "" };
+        // Cached clients can carry the SAME exact index identity through their existing query field.
+        // No XML/CLR name conversion, fuzzy match or cross-snapshot fallback is involved.
+        if (request.Kind is "field" or "class" or "function" && request.Query?.Contains('|') == true && request.SymbolKey is null)
+            request = request with { SymbolKey = request.Query, Query = null };
         if (request.Kind is not ("applications" or "builds" or "dsl" or "metadata" or "screen" or "action" or "file" or "field" or "class" or "function"))
             throw new ArgumentException("kind: applications, builds, dsl, metadata, screen, action, file, field, class ou function.");
         if (request.Kind != "applications" && request.Application is null)
@@ -243,8 +276,9 @@ public sealed class SourceSearch(ISourceContextRepository repository, IOptions<O
         if (request.Direction is not ("both" or "upstream" or "downstream")) throw new ArgumentException("direction: both, upstream ou downstream.");
         if (request.Kind is "applications" or "builds" && request.File is not null)
             throw new ArgumentException("file não se aplica a catálogos; escolha kind=file, dsl, screen, action ou metadata.");
-        if (request.Application?.Length > 100 || request.Version?.Length > 200 || request.Query?.Length > 200 || request.File?.Length > 1000)
-            throw new ArgumentException("Filtros excedem o tamanho máximo (application 100, version/query 200, file 1000).");
+        var queryLimit = request.Kind is "field" or "class" or "function" ? 4096 : 200;
+        if (request.Application?.Length > 100 || request.Version?.Length > 200 || request.Query?.Length > queryLimit || request.File?.Length > 1000)
+            throw new ArgumentException("Filtros excedem o tamanho maximo (application 100, version 200, query de simbolo 4096, demais query 200, file 1000).");
         if (request.MaxDepth is < 0 or > 3 || request.MaxResults is < 1 or > 50 || request.Offset is < 0 or > 10000
             || request.MaxFiles is < 1 or > 5 || request.MaxLines is < 1 or > 400 || request.MaxContentChars is < 100 or > 50000)
             throw new ArgumentException("Limites: maxDepth 0..3, maxResults 1..50, offset 0..10000, maxFiles 1..5, maxLines 1..400, maxContentChars 100..50000.");

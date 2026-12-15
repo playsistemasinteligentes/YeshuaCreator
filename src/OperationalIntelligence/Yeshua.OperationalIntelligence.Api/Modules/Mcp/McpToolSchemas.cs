@@ -156,7 +156,7 @@ public static class McpToolSchemas
             ["commitSha"] = String("Exact Git commit of the catalog/source snapshot. No fallback to latest when absent from the index."),
             ["symbolKey"] = String("Exact assembly|XML-documentation-ID from the build catalog. Use with kind=class/field/function instead of query; overloads remain distinct."),
             ["kind"] = Enum("Progressive search, defaults to applications.", "applications", "builds", "dsl", "metadata", "screen", "action", "file", "field", "class", "function"),
-            ["query"] = String("Label/path/text clue, or required symbol for field/class/function. Text matches are candidates."),
+            ["query"] = String("Text clue for discovery. For field/class/function: indexed name, qualified name or exact assembly|XML ID (also accepted here for cached clients). Functions accept Type.Method without parameters; compare overloads and then follow their exact symbolKey. Symbol queries allow 4096 chars; discovery allows 200."),
             ["file"] = String("Indexed relative path. Exact for file discovery; narrows function search."),
             ["line"] = Integer("Start line (requires file)."),
             ["endLine"] = Integer("Optional inclusive end line."),

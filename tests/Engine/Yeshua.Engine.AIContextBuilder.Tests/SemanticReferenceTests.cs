@@ -7,6 +7,32 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 public sealed class SemanticReferenceTests
 {
     [TestMethod]
+    public void PartialMethodLocationsContainBothTheSignatureAndTheActualBody()
+    {
+        var generated = CSharpSyntaxTree.ParseText("partial class Worker { partial void Save(int value); }", path: "Generated.cs");
+        var custom = CSharpSyntaxTree.ParseText("""
+        partial class Worker {
+            partial void Save(int value) {
+                var saved = value + 1;
+            }
+        }
+        """, path: "Custom.cs");
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+        var compilation = CSharpCompilation.Create("Example", [generated, custom], references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Assert.IsFalse(compilation.GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error));
+        var method = compilation.GetTypeByMetadataName("Worker")!.GetMembers("Save").OfType<IMethodSymbol>().Single();
+        foreach (var part in new[] { method, method.PartialImplementationPart! })
+        {
+            var locations = SymbolDeclarationLocations.Get(part).ToArray();
+            Assert.AreEqual(2, locations.Length);
+            var body = locations.Single(location => location.SourceTree!.FilePath == "Custom.cs");
+            StringAssert.Contains(body.SourceTree!.GetText().ToString(body.SourceSpan), "saved = value + 1");
+            Assert.IsTrue(body.GetLineSpan().EndLinePosition.Line > body.GetLineSpan().StartLinePosition.Line);
+        }
+        Assert.AreEqual(2, SymbolDeclarationLocations.Get(compilation.GetTypeByMetadataName("Worker")!).Count());
+    }
+
+    [TestMethod]
     public async Task AnUnversionedSnapshotIsExplicitAndAnInvalidCommitCannotBeAdvertised()
     {
         await SourceSnapshotIdentity.VerifyAsync("not-a-repository/Example.sln", null);

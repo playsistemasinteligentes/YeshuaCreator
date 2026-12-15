@@ -667,7 +667,7 @@ internal sealed class ReferenceIndexCollector
             symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat),
             symbolKey);
 
-        foreach (var location in sourceLocations)
+        foreach (var location in SymbolDeclarationLocations.Get(symbol))
         {
             if (!TryGetFile(project, location.GetLineSpan().Path, out var file))
                 continue;

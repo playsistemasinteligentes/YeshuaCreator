@@ -12,6 +12,7 @@
     <PackageReference Include="MSTest.TestFramework" Version="3.0.4" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <Compile Include="../../../src/Engine/Yeshua.Engine.AIContextBuilder/SemanticSymbolReferenceScanner.cs" Link="Production/SemanticSymbolReferenceScanner.cs" />
+    <Compile Include="../../../src/Engine/Yeshua.Engine.AIContextBuilder/SymbolDeclarationLocations.cs" Link="Production/SymbolDeclarationLocations.cs" />
     <Compile Include="../../../src/Engine/Yeshua.Engine.AIContextBuilder/SourceSnapshotIdentity.cs" Link="Production/SourceSnapshotIdentity.cs" />
     <Compile Include="../../../src/Engine/Yeshua.Engine.AIContextBuilder/ReferenceIndexModel.cs" Link="Production/ReferenceIndexModel.cs" />
     <Compile Include="../../../src/Engine/Yeshua.Engine.AIContextBuilder/ReferenceSqlWriter.cs" Link="Production/ReferenceSqlWriter.cs" />

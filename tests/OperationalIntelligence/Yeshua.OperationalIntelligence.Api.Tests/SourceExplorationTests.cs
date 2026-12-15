@@ -144,6 +144,65 @@ public sealed class SourceExplorationTests
     }
 
     [TestMethod]
+    public async Task LegacyIdentifierSpanStillAllowsReadingTheBodyAndItsContinuation()
+    {
+        var repository = new IndexedRepository { IdentifierOnly = true };
+        var result = await new SourceSearch(repository).SearchAsync(new()
+        {
+            Application = "Memorias", Kind = "function", Query = "Publicar", IncludeContent = true, MaxLines = 2
+        }, default);
+        Assert.AreEqual("void Publicar()\n{", result.Snippets.Single().Content);
+        Assert.IsTrue(result.Warnings.Any(w => w.Contains("linha do identificador")));
+        var file = result.Next.First(next => next.Arguments.Kind == "file" && next.Arguments.Line == 3).Arguments;
+        Assert.IsNull(file.EndLine);
+        var next = result.Next.Single(next => next.Arguments.Line == 5).Arguments;
+        Assert.IsNull(next.SymbolKey);
+        Assert.AreEqual(repository.Build.BuildId, next.BuildId);
+        var body = await new SourceSearch(repository).SearchAsync(next, default);
+        StringAssert.Contains(body.Snippets.Single().Content, "Enviar();");
+    }
+
+    [TestMethod]
+    public async Task CachedQueryCarriesTheExactLongXmlKeyWithoutConvertingItIntoAClrName()
+    {
+        var repository = new IndexedRepository();
+        var key = "Example.Code|M:Example.Worker.CustomActionHookAsync(" + new string('A', 240) + ")";
+        var result = await new SourceSearch(repository).SearchAsync(new()
+        {
+            Application = "Memorias", Kind = "function", Query = key, BuildId = repository.Build.BuildId
+        }, default);
+        Assert.AreEqual(key, repository.Function!.SymbolKey);
+        Assert.AreEqual("", repository.Function.Function);
+        Assert.AreEqual(repository.Build.BuildId, repository.Function.BuildId);
+        Assert.IsTrue(result.Next.Where(next => next.Arguments.Kind == "function").All(next => next.Arguments.Query is null && next.Arguments.SymbolKey == key));
+        await new SourceSearch(repository).SearchAsync(new()
+        {
+            Application = "Memorias", Kind = "function", Query = "Example.Worker.Run(" + new string('A', 240) + ")"
+        }, default);
+        Assert.IsNull(repository.Function.SymbolKey);
+        Assert.IsTrue(repository.Function.Function.Length > 200);
+    }
+
+    [TestMethod]
+    public async Task AnOwnedSourceCursorSurvivesAnEmptyBoundedReferencesList()
+    {
+        var repository = new IndexedRepository
+        {
+            OwnedSourceLine = 20,
+            CustomContent = string.Join('\n', Enumerable.Range(1, 35).Select(line => "// line " + line))
+        };
+        var result = await new SourceSearch(repository).SearchAsync(new()
+        {
+            Application = "Memorias", Kind = "function", Query = "Publicar", IncludeContent = true, MaxLines = 10, MaxResults = 1
+        }, default);
+        Assert.AreEqual(0, result.References.Count);
+        Assert.AreEqual(15, result.Snippets.Single().StartLine);
+        StringAssert.Contains(result.Snippets.Single().Content, "// line 20");
+        Assert.AreEqual(15, result.Next.First(next => next.Arguments.Kind == "file").Arguments.Line);
+        Assert.IsFalse(JsonSerializer.Serialize(result).Contains("EvidenceLine", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [TestMethod]
     public async Task SharedContentBudgetAppliesAcrossFilesAndTextCandidatesAreNotFacts()
     {
         var repository = new IndexedRepository { LongLines = true };
@@ -246,6 +305,8 @@ public sealed class SourceExplorationTests
         public Guid? ContentBuild;
         public IReadOnlyList<string> ContentFiles = [];
         public bool LongLines;
+        public bool IdentifierOnly;
+        public int? OwnedSourceLine;
         public string? CustomContent;
         public int Calls;
         private const string CodeFile = "src/Receivers/PublicarHandler.cs";
@@ -267,8 +328,12 @@ public sealed class SourceExplorationTests
         public Task<SourceContextResponse> SearchFunctionAsync(FunctionSearchRequest request, CancellationToken token)
         {
             Calls++; Function = request;
+            if (OwnedSourceLine.HasValue)
+                return Task.FromResult(new SourceContextResponse(Build,
+                    [new(Guid.Empty, "EXACT_SYMBOL", "METHOD", "Publicar", "src/Generated/Publicar.cs", 3, 3)], [], [],
+                    [new() { File = CodeFile, Reason = "FUNCTION_SOURCE", EvidenceLine = OwnedSourceLine }], []));
             return Task.FromResult(new SourceContextResponse(Build,
-                [new(Guid.Empty, "EXACT_SYMBOL", "METHOD", "Publicar", CodeFile, 3, 6)], [], [], [Candidate(CodeFile)], []));
+                [new(Guid.Empty, "EXACT_SYMBOL", "METHOD", "Publicar", CodeFile, 3, IdentifierOnly ? 3 : 6)], [], [], [Candidate(CodeFile)], []));
         }
         private static SourceFileCandidate Candidate(string file) => new() { File = file, ArtifactKind = "DSL_SPECIFICATION" };
         public Task<IReadOnlyList<SourceFileContent>> GetSourceContentsAsync(Guid build, IReadOnlyList<string> files, CancellationToken token)

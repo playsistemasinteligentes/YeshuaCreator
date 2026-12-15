@@ -95,7 +95,7 @@ public sealed class TrustedBusinessCatalog
             .Where(term => term is not ("a" or "o" or "as" or "os" or "de" or "da" or "do" or "das" or "dos" or "e" or "para" or "um" or "uma" or "quero" or "como" or "faco" or "fazer" or "posso" or "preciso" or "eu" or "me" or "por" or "favor")).ToArray();
         var matches = PublicOperations(application).Where(o => (operation is null || o.Id == operation)
             && terms.All(term => entries[(o.Application, o.Id)].SearchText.Contains(term, StringComparison.Ordinal))).ToArray();
-        var operations = matches.Skip(offset).Take(limit).ToArray();
+        var operations = matches.Skip(offset).Take(limit).Select(Documentation.DescribeOperation).ToArray();
         var continuation = new Dictionary<string, object?> { ["application"] = application,
             ["offset"] = offset + operations.Length, ["limit"] = limit };
         if (query is not null) continuation["query"] = query;
