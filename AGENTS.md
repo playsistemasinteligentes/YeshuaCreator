@@ -4,8 +4,9 @@
   quatro entidades publicas, 45 campos, 11 comandos de negocio e 83 caminhos de
   parametros; 35 operacoes herdadas/manuais/CRUD recebem contexto adicional nas
   194 fichas nativas. CanalStandard e sua reserva continuam internos. As opcoes
-  de PublicacaoAlbum.Status refletem os codigos ja usados pela saga (10 a 90),
-  sem alterar transicoes ou dados. Cobertura de autoria agora identifica o app,
+  de PublicacaoAlbum.Status permanecem 1 a 6 para a geracao legada. A ficha
+  declara os codigos da saga em returnedValues, sem transformar as opcoes
+  legadas em enum fechado. Cobertura de autoria agora identifica o app,
   preservando o campo legado da Clinica; readOnly de entrada e writeOnly de
   saida nao contam como parametros preenchiveis/retornados. Textos nas migrations
   existentes e parciais, sem migration nova ou avaliacao documental no runner

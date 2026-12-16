@@ -195,8 +195,9 @@ public partial class M000001
         .RelacionarOperacao("Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum");
     private static void DocumentarMetodoReadPublicacaoAlbum(Documentacao d) => d
         .Descricao("Consulta os registros de PublicacaoAlbum conforme filtros e paginação.")
-        .FuncionamentoERegras("Use o formato real da ficha e os filtros/paginação retornados. A consulta não altera dados nem autoriza acessar outro contexto. Use o ID devolvido na solicitação ou filtre pelo AlbumId. Leia Status, Mensagem e YouTubeUrl: 40 é renderizado, 45 aguarda conexão, 50 é enviado ao YouTube, 60 é finalizado e 90 é falha. Não use o Status do Album para concluir o andamento.")
+        .FuncionamentoERegras("Use a paginação e os filtros da ficha. Use o ID devolvido na solicitação ou filtre pelo AlbumId. Para interpretar ou filtrar um estado da saga, consulte os valores retornados na ficha do campo Status da publicação. Leia também Mensagem e YouTubeUrl. O Status do Album descreve o cadastro do álbum.")
         .RelacionarEntidade("PublicacaoAlbum")
+        .RelacionarCampo("PublicacaoAlbum", "Status")
         .RelacionarOperacao("Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum");
     private static void DocumentarMetodoDeletePublicacaoAlbum(Documentacao d) => d
         .Descricao("Solicita a exclusão lógica de um registro de PublicacaoAlbum.")
