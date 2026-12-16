@@ -73,6 +73,33 @@ public sealed class HelpSupportTests
         Assert.Matches(@"^\d+\.\d+\.\d+$", submitted.Data.Versao);
     }
 
+    [Fact]
+    public async Task Public_handlers_prepare_without_an_id_or_screen_and_open_the_returned_draft()
+    {
+        var f = new Fixture();
+        var logger = new Shered.Logger.Logger();
+        var prepare = new PrepararChamadoSuporteHandler(logger, f.Context, f.Handler);
+        var open = new AbrirChamadoSuporteHandler(logger, f.Context, f.Handler);
+
+        var prepared = await prepare.ExecuteAsync(new PrepararChamadoSuporteInputCommand { Aplicativo = "Central" });
+        Assert.Equal(200, prepared.StatusCode);
+        Assert.False(prepared.Data.Aberto);
+        Assert.True(Guid.TryParseExact(prepared.Data.ChamadoId, "N", out var id));
+        Assert.NotEqual(Guid.Empty, id);
+        Assert.Equal(prepared.Data.ChamadoId, f.Ticket!.Id);
+        Assert.Empty(f.Ticket.Caminho);
+        Assert.Equal(0, f.Opened);
+
+        var opened = await open.ExecuteAsync(new AbrirChamadoSuporteInputCommand {
+            ChamadoId = prepared.Data.ChamadoId, Assunto = "Suporte via MCP", Descricao = "Relato revisado.",
+        });
+        Assert.Equal(200, opened.StatusCode);
+        Assert.True(opened.Data.Aberto);
+        Assert.Equal(prepared.Data.ChamadoId, opened.Data.ChamadoId);
+        Assert.Equal(1, f.Inserted);
+        Assert.Equal(1, f.Opened);
+    }
+
     [Theory]
     [InlineData(9, 7)]
     [InlineData(2, 8)]
@@ -102,15 +129,42 @@ public sealed class HelpSupportTests
         Assert.Equal("failed", (await f.Run("Consultar")).Data.TranscricaoStatus);
     }
 
-    [Fact]
-    public async Task Metadata_cannot_store_query_secrets_and_empty_description_cannot_open()
+    [Theory]
+    [InlineData("Central", "/spa?token=private", "", "caminho")]
+    [InlineData("Central", "/spa#secret", "", "caminho")]
+    [InlineData("Central", "spa", "", "caminho")]
+    [InlineData("Central", "/spa/", "#dashboard?token=private", "rota")]
+    [InlineData("", "", "", "aplicativo")]
+    public async Task Preparing_reports_the_field_and_does_not_store_invalid_metadata(
+        string application, string path, string route, string field)
     {
         var f = new Fixture();
-        var invalid = await f.Handler.ExecuteAsync(new ExecutarChamadoSuporteInputCommand {
-            ChamadoId = f.Id, Operacao = "Preparar", Aplicativo = "Memorias", Caminho = "/spa?token=private" });
-        Assert.NotEqual(200, invalid.StatusCode); Assert.Equal(0, f.Inserted);
+        var prepare = new PrepararChamadoSuporteHandler(new Shered.Logger.Logger(), f.Context, f.Handler);
+        var invalid = await prepare.ExecuteAsync(new PrepararChamadoSuporteInputCommand {
+            Aplicativo = application, Caminho = path, Rota = route,
+        });
+        Assert.Equal(400, invalid.StatusCode);
+        Assert.Contains(field, invalid.Message);
+        Assert.DoesNotContain("private", invalid.Message);
+        Assert.Equal(0, f.Inserted);
+    }
+
+    [Fact]
+    public async Task Opening_requires_the_returned_id_subject_and_description()
+    {
+        var f = new Fixture();
+        var open = new AbrirChamadoSuporteHandler(new Shered.Logger.Logger(), f.Context, f.Handler);
+        var missingId = await open.ExecuteAsync(new AbrirChamadoSuporteInputCommand { Assunto = "Assunto", Descricao = "Relato" });
+        Assert.Equal(400, missingId.StatusCode);
+        Assert.Contains("chamadoId", missingId.Message);
+
         await f.Run("Preparar");
-        Assert.Equal(400, (await f.Run("Abrir", "Assunto", " ")).StatusCode);
+        var missingSubject = await f.Run("Abrir", " ", "Relato");
+        Assert.Equal(400, missingSubject.StatusCode);
+        Assert.Contains("assunto", missingSubject.Message);
+        var missingDescription = await f.Run("Abrir", "Assunto", " ");
+        Assert.Equal(400, missingDescription.StatusCode);
+        Assert.Contains("descricao", missingDescription.Message);
         Assert.Equal(0, f.Opened);
     }
 
@@ -167,7 +221,7 @@ public sealed class HelpSupportTests
         public Fixture()
         {
             var read = Fake<IChamadoSuporteReadRepository>((_, args) =>
-                Context.TenantID == 2 && Context.UserId == 7 && (string)args![0]! == Id ? Ticket : null);
+                Context.TenantID == 2 && Context.UserId == 7 && (string)args![0]! == Ticket?.Id ? Ticket : null);
             var write = Fake<IChamadoSuporteWriteRepository>((name, args) => {
                 if (name == "InserirRascunho") { Ticket = (SupportTicketData)args![0]!; Inserted++; }
                 if (name == "Abrir") { Opened++; return true; }

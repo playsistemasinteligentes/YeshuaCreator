@@ -26,9 +26,17 @@ public partial class ExecutarChamadoSuporteHandler
         State<ExecutarChamadoSuporteOutputCommand> state, ExecutarChamadoSuporteInputCommand comand, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (_executionContext.TenantID <= 0 || _executionContext.UserId <= 0
-            || !Guid.TryParse(comand.ChamadoId, out var identifier) || identifier == Guid.Empty)
-            return Task.FromResult(ValidationError("Chamado invalido.", new ExecutarChamadoSuporteOutputCommand()));
+        if (_executionContext.TenantID <= 0 || _executionContext.UserId <= 0)
+            return Invalid("Sessão inválida. Entre na Central antes de usar os chamados.");
+
+        Guid identifier;
+        if (comand.Operacao == "Preparar" && string.IsNullOrWhiteSpace(comand.ChamadoId))
+            identifier = Guid.NewGuid();
+        else if (!Guid.TryParse(comand.ChamadoId, out identifier) || identifier == Guid.Empty)
+            return Invalid(comand.Operacao == "Preparar"
+                ? "Omita chamadoId para a Central gerar o identificador ou informe um GUID válido e diferente de zero."
+                : "Informe em chamadoId o GUID devolvido ao preparar o rascunho.");
+
         var id = identifier.ToString("N");
         if (comand.Operacao is "Consultar" or "AutorizarGravacao")
         {
@@ -39,9 +47,13 @@ public partial class ExecutarChamadoSuporteHandler
         }
         if (comand.Operacao is not ("Preparar" or "Abrir"))
             return Task.FromResult(ValidationError("Operacao invalida.", new ExecutarChamadoSuporteOutputCommand()));
-        if (comand.Operacao == "Abrir" && (string.IsNullOrWhiteSpace(comand.Assunto) || comand.Assunto.Length > 200
-            || string.IsNullOrWhiteSpace(comand.Descricao) || comand.Descricao.Length > 20000))
-            return Task.FromResult(ValidationError("Preencha assunto e descricao. Limites: 200 e 20000 caracteres.", new ExecutarChamadoSuporteOutputCommand()));
+        if (comand.Operacao == "Abrir")
+        {
+            if (string.IsNullOrWhiteSpace(comand.Assunto) || comand.Assunto.Length > 200)
+                return Invalid("Preencha assunto com até 200 caracteres.");
+            if (string.IsNullOrWhiteSpace(comand.Descricao) || comand.Descricao.Length > 20000)
+                return Invalid("Preencha descricao com até 20000 caracteres.");
+        }
         _work.BeginTran();
         try
         {
@@ -50,15 +62,18 @@ public partial class ExecutarChamadoSuporteHandler
             if (ticket is null && comand.Operacao == "Preparar")
             {
                 ticket = new SupportTicketData {
-                    Id = id, Aplicativo = Metadata(comand.Aplicativo, 100), Modulo = Metadata(comand.Modulo, 100),
-                    Tela = Metadata(comand.Tela, 100), TituloTela = Metadata(comand.TituloTela, 160),
-                    Rota = Metadata(comand.Rota, 150), Caminho = Metadata(comand.Caminho, 300),
-                    FusoHorario = Metadata(comand.FusoHorario, 100), MomentoClienteUtc = Metadata(comand.MomentoClienteUtc, 40),
+                    Id = id, Aplicativo = Trim(comand.Aplicativo), Modulo = Trim(comand.Modulo),
+                    Tela = Trim(comand.Tela), TituloTela = Trim(comand.TituloTela),
+                    Rota = Trim(comand.Rota), Caminho = Trim(comand.Caminho),
+                    FusoHorario = Trim(comand.FusoHorario), MomentoClienteUtc = Trim(comand.MomentoClienteUtc),
                     Versao = InstalledVersion
                 };
-                if (ticket.Aplicativo.Length == 0 || !ticket.Caminho.StartsWith('/')
-                    || ticket.Caminho.IndexOfAny(['?', '#']) >= 0 || ticket.Rota.Contains('?'))
-                    throw new ArgumentException("Contexto de navegacao invalido.");
+                var error = ValidateDraftContext(ticket);
+                if (error is not null)
+                {
+                    _work.Rollback();
+                    return Invalid(error);
+                }
                 _write.InserirRascunho(ticket, _executionContext.TenantID, _executionContext.UserId);
             }
             if (ticket is null)
@@ -78,11 +93,31 @@ public partial class ExecutarChamadoSuporteHandler
         catch { _work.Rollback(); throw; }
     }
 
-    private static string Metadata(string? value, int limit)
+    private static Task<State<ExecutarChamadoSuporteOutputCommand>> Invalid(string message) =>
+        Task.FromResult(ValidationError(message, new ExecutarChamadoSuporteOutputCommand()));
+
+    private static string Trim(string? value) => value?.Trim() ?? "";
+
+    private static string? ValidateDraftContext(SupportTicketData ticket)
     {
-        value = (value ?? "").Trim();
-        if (value.Length > limit || value.Any(char.IsControl)) throw new ArgumentException("Contexto de navegacao invalido.");
-        return value;
+        if (ticket.Aplicativo.Length == 0)
+            return "Informe em aplicativo o identificador do aplicativo relacionado ao chamado.";
+        if (ticket.Caminho.Length > 0 && (!ticket.Caminho.StartsWith('/') || ticket.Caminho.IndexOfAny(['?', '#']) >= 0))
+            return "Em caminho, informe somente o caminho iniciado por /, sem ? nem #. Omita o campo se não houver uma tela.";
+        if (ticket.Rota.Contains('?'))
+            return "Em rota, informe somente a rota, sem ? nem parâmetros de URL.";
+
+        (string Name, string Value, int Limit)[] fields = [
+            ("aplicativo", ticket.Aplicativo, 100), ("modulo", ticket.Modulo, 100), ("tela", ticket.Tela, 100),
+            ("tituloTela", ticket.TituloTela, 160), ("rota", ticket.Rota, 150), ("caminho", ticket.Caminho, 300),
+            ("fusoHorario", ticket.FusoHorario, 100), ("momentoClienteUtc", ticket.MomentoClienteUtc, 40)
+        ];
+        foreach (var (name, value, limit) in fields)
+        {
+            if (value.Length > limit) return $"O campo {name} aceita até {limit} caracteres.";
+            if (value.Any(char.IsControl)) return $"Remova os caracteres de controle do campo {name}.";
+        }
+        return null;
     }
 
     private static ExecutarChamadoSuporteOutputCommand Output(SupportTicketData ticket)

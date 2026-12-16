@@ -254,13 +254,21 @@ enviar o histórico completo. Mostre o relato para revisão.
 
 A **Central** concentra o fluxo. Descubra “chamado” e leia as fichas de
 `PrepararChamadoSuporte`, `AbrirChamadoSuporte` e da consulta correspondente.
-Preparar pode gravar um rascunho. Quando a pessoa pedir a abertura, use
-o contexto real do aplicativo, o caminho da tela se exigido e preserve o
-ID do rascunho nas etapas seguintes. Se faltar um caminho real obrigatório
-em uma conversa sem tela, use o fluxo de Ajuda da interface ou mantenha o
-relato pronto; não invente uma rota. Confirme a abertura e o protocolo pela
-resposta. Triagem e abertura de chamado não autorizam editar código, criar
-issue em nome da pessoa ou publicar alterações.
+
+1. Quando a pessoa pedir a abertura, chame `PrepararChamadoSuporte` com o
+   `aplicativo` relacionado ao relato. A Central devolve o `chamadoId` do
+   rascunho. Em uma conversa sem tela, omita `caminho` e `rota`. Se houver uma
+   tela, informe somente o caminho iniciado por `/`, sem `?` nem `#`, e use
+   o campo `rota` para a rota interna, sem parâmetros da URL.
+2. Chame `AbrirChamadoSuporte` com o `chamadoId` retornado, o `assunto` e a
+   `descricao` revisada. Leia a mensagem do destino quando a API rejeitar um
+   campo. Confirme o protocolo quando a resposta indicar `aberto=true`.
+3. Se houver timeout na abertura, use `ConsultarChamadoSuporte` com o mesmo
+   ID para conferir o estado. Se a preparação expirou antes de retornar um
+   ID, evite repetição automática, pois ela pode ter gravado um rascunho.
+
+Triagem e abertura de chamado não autorizam editar código, criar issue em
+nome da pessoa ou publicar alterações.
 
 ## 9. Continuidade
 
