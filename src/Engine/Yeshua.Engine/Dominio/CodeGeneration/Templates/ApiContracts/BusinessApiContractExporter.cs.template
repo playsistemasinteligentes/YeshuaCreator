@@ -397,7 +397,9 @@ public static partial class BusinessApiContract
                 schema["maxLength"] = maximum.DeepClone();
             var valueSchema = schema["anyOf"] is JsonArray alternatives ? alternatives.First(n => n?["type"]?.ToString() != "null")!.AsObject() : schema;
             if (document["format"] is JsonValue format) valueSchema["format"] = format.GetValue<string>();
-            if (document["options"] is JsonArray choices)
+            // A separate list of observed values means that the documented options
+            // alone are not a complete enum for this field's wire type.
+            if (document["returnedValues"] is null && document["options"] is JsonArray choices)
             {
                 var ids = new JsonArray();
                 foreach (var choice in choices)

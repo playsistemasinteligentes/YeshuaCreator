@@ -84,14 +84,12 @@ public partial class M000001 : MigrationBase
             .AddColumn("SolicitadaEmUtc", "Solicitada em UTC").Campo("SolicitadaEmUtc").Documentacao(DocumentarCampoSolicitadaEmUtcDaEntidadePublicacaoAlbum).DateTime().NotNull().Group("Datas")
             .AddColumn("PublicadaEmUtc", "Publicada em UTC").Campo("PublicadaEmUtc").Documentacao(DocumentarCampoPublicadaEmUtcDaEntidadePublicacaoAlbum).DateTime().Group("Datas")
             .AddColumn("Status", "Status").Campo("Status").Documentacao(DocumentarCampoStatusDaEntidadePublicacaoAlbum).Int().NotNull().Group("Status")
-                .Enumerable(10, "Solicitada")
-                .Enumerable(20, "Manifesto preparado")
-                .Enumerable(30, "Renderizacao solicitada")
-                .Enumerable(40, "Video renderizado")
-                .Enumerable(45, "Aguardando configuracao ou conexao YouTube")
-                .Enumerable(50, "Publicada no YouTube")
-                .Enumerable(60, "Finalizada")
-                .Enumerable(90, "Falha");
+                .Enumerable(1, "Solicitada")
+                .Enumerable(2, "Preparando Manifesto")
+                .Enumerable(3, "Renderizando")
+                .Enumerable(4, "Enviando ao YouTube")
+                .Enumerable(5, "Publicada")
+                .Enumerable(6, "Falha");
 
         AddEntity("CanalStandard", "Canal da plataforma").Documentacao(DocumentarEntidadeCanalStandard).AddModule("MEM")
             .Global().InternalToUseCase("Memorias", "Canais", "ReservarCanalStandard")

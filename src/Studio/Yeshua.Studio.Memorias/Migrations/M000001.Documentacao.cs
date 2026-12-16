@@ -206,8 +206,15 @@ public partial class M000001
         .FuncionamentoERegras("É opcional até o envio concluir. Data ausente não é uma estimativa de conclusão.");
     private static void DocumentarCampoStatusDaEntidadePublicacaoAlbum(Documentacao d) => d
         .Descricao("Etapa efetiva do processamento da publicação.")
-        .HistoricoEDecisoes("A lista de opções da DSL foi alinhada aos códigos já usados pela saga. Não houve conversão de dados nem mudança das transições do processamento.")
-        .FuncionamentoERegras("Os códigos usados pela saga são 10=Solicitada, 20=Manifesto preparado, 30=Renderização solicitada, 40=Vídeo renderizado, 45=Aguardando configuração/conexão YouTube, 50=Publicada no YouTube, 60=Finalizada e 90=Falha. Consulte também Mensagem e YouTubeUrl. 40 ainda não é publicação, 45 pede solução da conexão e retomada, 90 não autoriza repetir cegamente. Um código desconhecido não deve ser interpretado como concluído.");
+        .FuncionamentoERegras("A lista de valores retornados descreve os estados gravados pela saga. A lista de opções é a do cadastro legado. Ao filtrar a leitura por um estado da saga, use o código do estado retornado. Consulte também Mensagem e YouTubeUrl. Um vídeo renderizado ainda não foi publicado. Se aguardar conexão, resolva a conexão antes de retomar. Em caso de falha, consulte a mensagem antes de repetir a operação. Um código desconhecido não indica conclusão.")
+        .ValorRetornado(10, "Solicitada")
+        .ValorRetornado(20, "Manifesto preparado")
+        .ValorRetornado(30, "Renderização solicitada")
+        .ValorRetornado(40, "Vídeo renderizado")
+        .ValorRetornado(45, "Aguardando configuração ou conexão YouTube")
+        .ValorRetornado(50, "Publicada no YouTube")
+        .ValorRetornado(60, "Finalizada")
+        .ValorRetornado(90, "Falha");
     private static void DocumentarEntidadeCanalStandard(Documentacao d) => d
         .Descricao("Cadastro global interno de canais da plataforma usados como destino automático.")
         .Objetivo("Atender internamente a alternativa automática de destino, preservando o proprietário da credencial.")

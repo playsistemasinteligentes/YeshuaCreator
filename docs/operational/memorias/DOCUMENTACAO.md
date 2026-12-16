@@ -38,11 +38,12 @@ O upload recebe multipart e a leitura de fotos/músicas retorna bytes. A
 documentação explica esses contratos; não transforma arquivos em JSON nem
 declara suporte a execução binária que o cliente não oferece.
 
-`PublicacaoAlbum.Status` tinha opções antigas 1–6 na DSL, enquanto a saga já
-usava 10, 20, 30, 40, 45, 50, 60 e 90. A lista de opções do contrato nativo passa a
-corresponder a esses valores existentes. Não há conversão de registros nem
-mudança nas transições de processamento. `Album.Status` permanece distinto;
-não deve ser usado para concluir o andamento do pedido.
+`PublicacaoAlbum.Status` conserva as opções 1–6 da DSL que geram as telas. A
+ficha expõe em `returnedValues` os estados 10, 20, 30, 40, 45, 50, 60 e 90
+usados pela saga. Como as opções do cadastro não descrevem todos os números
+retornados, o exportador mantém o campo como inteiro e não gera um `enum`
+a partir da lista antiga. Isso evita rejeitar a leitura de registros da saga
+ou de registros legados. `Album.Status` pertence ao cadastro do álbum.
 
 ## Preparação e validação
 
@@ -57,13 +58,14 @@ Os testes de preparação verificam autoria e cobertura de parâmetros reais.
 `MemoriasKnowledgeTests` usa o catálogo nativo informado explicitamente em
 `YESHUA_MEMORIAS_CATALOG` e a raiz em `YESHUA_KNOWLEDGE_REPOSITORY`: confere
 descoberta pelo vocabulário do usuário, relações navegáveis, exclusão dos
-elementos internos e correspondência das opções aos códigos da saga existente.
+elementos internos, preservação das opções legadas e correspondência dos valores
+retornados aos códigos da saga. Também valida a leitura de ambos como inteiros.
 Não faz login, upload, publicação no YouTube ou alteração no banco.
 
 Catálogo e índice de fontes devem ser publicados no mesmo SHA para navegação.
 A preparação local não publica esta documentação e não reindexa o servidor.
 
-Validação offline em 15/12/2026, commit
+Validação histórica da primeira versão da documentação em 15/12/2026, commit
 `2eccf4c4db97baab17a62e24153559a33c1921e9`: pacote completo preparado,
 1.761 arquivos e 24.354 símbolos coletados. As 923 chaves de fonte distintas
 referenciadas pelas fichas foram encontradas sem ausência ou ambiguidade;

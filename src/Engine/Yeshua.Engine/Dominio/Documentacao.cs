@@ -22,9 +22,10 @@ public sealed class Documentacao
         Array("examples").Add(value);
         return this;
     }
-    public Documentacao Opcao(int id, string descricao) => Option(JsonValue.Create(id)!, descricao);
-    public Documentacao Opcao(bool id, string descricao) => Option(JsonValue.Create(id)!, descricao);
-    public Documentacao Opcao(string id, string descricao) => Option(JsonValue.Create(id)!, descricao);
+    public Documentacao Opcao(int id, string descricao) => Option("options", JsonValue.Create(id)!, descricao);
+    public Documentacao Opcao(bool id, string descricao) => Option("options", JsonValue.Create(id)!, descricao);
+    public Documentacao Opcao(string id, string descricao) => Option("options", JsonValue.Create(id)!, descricao);
+    public Documentacao ValorRetornado(int id, string descricao) => Option("returnedValues", JsonValue.Create(id)!, descricao);
     public Documentacao TermosRelacionados(params string[] termos)
     {
         foreach (var termo in termos) Array("terms").Add(Required(termo));
@@ -40,11 +41,12 @@ public sealed class Documentacao
         Array("references").Add(new JsonObject { ["kind"] = kind, ["target"] = Required(target) });
         return this;
     }
-    private Documentacao Option(JsonNode id, string description)
+    private Documentacao Option(string key, JsonNode id, string description)
     {
-        if (Array("options").Any(item => item!["id"]!.ToJsonString() == id.ToJsonString()))
+        var values = Array(key);
+        if (values.Any(item => item!["id"]!.ToJsonString() == id.ToJsonString()))
             throw new InvalidOperationException("Identificador de opcao documental duplicado.");
-        Array("options").Add(new JsonObject { ["id"] = id, ["description"] = Required(description) });
+        values.Add(new JsonObject { ["id"] = id, ["description"] = Required(description) });
         return this;
     }
     private Documentacao Text(string key, string value) { data[key] = Required(value); return this; }
