@@ -1,18 +1,21 @@
+using Dominio;
 using Dominio.Migration;
 using Migration.Dominio.Schemas.CQRS;
 
 namespace Yeshua.Studio.Memorias.Migrations;
 
 [Migration(000004)]
-public sealed class M000004 : MigrationBase
+public sealed partial class M000004 : MigrationBase
 {
     public override void Up()
     {
         var commands = AddUsecaseGroup("Memorias").AddUseCaseSubGrup("YouTube");
         commands.AddCommand("ConsultarConfiguracaoYouTube", new YouTubeConfigurationReadInput(), new YouTubeConfigurationOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.configurar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.configurar").Documentacao(DocumentarMetodoConsultarConfiguracaoYouTube);
+        VincularParametrosDeConsultarConfiguracaoYouTube(commands);
         commands.AddCommand("SalvarConfiguracaoYouTube", new YouTubeConfigurationSaveInput(), new YouTubeConfigurationOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.configurar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.configurar").Documentacao(DocumentarMetodoSalvarConfiguracaoYouTube);
+        VincularParametrosDeSalvarConfiguracaoYouTube(commands);
     }
 }
 

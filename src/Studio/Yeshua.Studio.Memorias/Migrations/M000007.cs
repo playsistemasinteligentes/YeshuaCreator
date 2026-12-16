@@ -1,17 +1,19 @@
+using Dominio;
 using Dominio.Migration;
 using Migration.Dominio.Schemas.CQRS;
 
 namespace Yeshua.Studio.Memorias.Migrations;
 
 [Migration(000007)]
-public sealed class M000007 : MigrationBase
+public sealed partial class M000007 : MigrationBase
 {
     public override void Up()
     {
-        AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Apresentacao")
-            .AddCommand("ConsultarModelosVideo", new PresentationInput(), new PresentationOutput())
-            .Description("Consulta os modelos de vídeo e o catálogo de músicas disponíveis para montar a apresentação de um álbum. Não altera dados nem publica vídeos.")
-            .Authorization(Authorization.User).AddScope("memorias.album.consultar").ExposeToAgents();
+        var commands = AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Apresentacao");
+        commands.AddCommand("ConsultarModelosVideo", new PresentationInput(), new PresentationOutput())
+            .Description(DescricaoDoMetodoConsultarModelosVideo)
+            .Authorization(Authorization.User).AddScope("memorias.album.consultar").ExposeToAgents().Documentacao(DocumentarMetodoConsultarModelosVideo);
+        VincularParametrosDeConsultarModelosVideo(commands);
     }
 }
 

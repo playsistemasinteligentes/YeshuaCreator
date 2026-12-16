@@ -41,6 +41,22 @@ Os caminhos incluem configuração inicial, paciente, serviço/modelo, agendamen
 
 Uploads manuais que leem `HttpContext` têm os campos multipart explicados no texto. Não se inventa um binding tipado que a API não declarou; uma resposta opaca continua opaca no contrato. Cobertura documental não comprova que o executor genérico suporte todo arquivo ou operação real.
 
+## Documentação do Memórias
+
+As migrations existentes e seus arquivos parciais documentam o aplicativo,
+quatro entidades públicas de domínio, 45 campos, 11 comandos de negócio e 83
+caminhos de entrada/saída. Outras 35 operações herdadas/manuais/CRUD recebem
+orientação contextual; o contrato nativo contém 194 operações. As fichas de
+infraestrutura restantes mantêm a projeção técnica da Engine. A entidade
+`CanalStandard` e o command de reserva recebem documentação interna sem serem
+expostos. Fluxo, limites e validação em
+[DOCUMENTACAO.md](memorias/DOCUMENTACAO.md).
+
+A verificação de autoria usa a identidade do aplicativo (`missingDomainAuthoring`),
+mantendo `missingClinicalAuthoring` nos relatórios da Clínica. Preparar Clínica ou
+Memórias exige cobertura completa. Propriedades `readOnly` não contam como entrada
+preenchível e `writeOnly` não contam como saída, sem removê-las do contrato real.
+
 ## Limites
 
 Validação local em 15/12/2026: o comando completo terminou para o commit

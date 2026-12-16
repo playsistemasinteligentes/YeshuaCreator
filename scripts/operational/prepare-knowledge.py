@@ -77,9 +77,29 @@ def source_manifest(root, application, commit):
     return source
 
 
-def coverage(document):
+def document_application(document):
+    for key, node in document.get("x-yeshua-elements", {}).items():
+        return node.get("element", {}).get("application") or key.split("/")[0]
+    for methods in document.get("paths", {}).values():
+        for operation in methods.values():
+            if isinstance(operation, dict):
+                identifier = operation.get("operationId", "")
+                if identifier and not identifier.startswith("HTTP."):
+                    return identifier.split(".")[0]
+    return None
+
+
+def domain_operation(identifier, application):
+    if not application or not identifier.startswith(application + "."):
+        return False
+    local = identifier[len(application) + 1:]
+    return not local.startswith(("HTTP.", "Y.", "FileUpload.", "Saga."))
+
+
+def coverage(document, application=None):
+    application = application or document_application(document)
     nodes = document.get("x-yeshua-elements", {})
-    counts, gaps, authored, clinical_gaps = {}, [], {}, []
+    counts, gaps, authored, domain_gaps = {}, [], {}, []
     generated_fields = {"Changed", "Deleted", "OperationalEntityId", "TenantID", "UserId", "StandardKey"}
     for key, node in sorted(nodes.items()):
         kind = node["element"]["kind"]
@@ -91,18 +111,21 @@ def coverage(document):
         parts = key.split("/")
         if len(parts) >= 3 and parts[1] == "entity" and not parts[2].startswith("y"):
             if not (kind == "field" and node["element"]["name"] in generated_fields) and not node.get("documentationSource"):
-                clinical_gaps.append(key)
-        if kind == "operation" and ".Clinica." in node.get("operationId", "") and not node.get("documentationSource"):
-            clinical_gaps.append(key)
-    examined, missing_parameters = business_parameter_coverage(document)
+                domain_gaps.append(key)
+        if kind == "operation" and domain_operation(node.get("operationId", ""), application) and not node.get("documentationSource"):
+            domain_gaps.append(key)
+    examined, missing_parameters = business_parameter_coverage(document, application)
     return {"elements": counts, "authoredInDsl": authored, "missingExplanation": gaps,
-            "missingClinicalAuthoring": clinical_gaps, "businessParametersExamined": examined,
+            "missingDomainAuthoring": domain_gaps,
+            "missingClinicalAuthoring": domain_gaps if application == "Clinica" else [],
+            "businessParametersExamined": examined,
             "missingBusinessParameters": missing_parameters,
-            "complete": not gaps and not clinical_gaps and not missing_parameters}
+            "complete": not gaps and not domain_gaps and not missing_parameters}
 
 
-def business_parameter_coverage(document):
+def business_parameter_coverage(document, application=None):
     """Inspect actual HTTP types as well as DSL nodes, including custom partial fields."""
+    application = application or document_application(document)
     definitions = document.get("components", {}).get("schemas", {})
     missing, examined = [], 0
 
@@ -112,7 +135,7 @@ def business_parameter_coverage(document):
             value[key] = merge(value[key], item) if isinstance(item, dict) and isinstance(value.get(key), dict) else copy.deepcopy(item)
         return value
 
-    def walk(schema, path, seen=()):
+    def walk(schema, path, direction, seen=()):
         nonlocal examined
         if not isinstance(schema, dict): return
         reference = schema.get("$ref")
@@ -121,21 +144,23 @@ def business_parameter_coverage(document):
             seen += (reference,)
             schema = merge(definitions[reference.split("/")[-1]], {key: item for key, item in schema.items() if key != "$ref"})
         for name, item in schema.get("properties", {}).items():
+            if (direction == "input" and item.get("readOnly")) or (direction == "output" and item.get("writeOnly")):
+                continue
             examined += 1
             if not item.get("x-yeshua-documentation", {}).get("description"):
                 missing.append(path + "." + name)
-            walk(item, path + "." + name, seen)
-        if "items" in schema: walk(schema["items"], path + "[]", seen)
+            walk(item, path + "." + name, direction, seen)
+        if "items" in schema: walk(schema["items"], path + "[]", direction, seen)
         for kind in ("anyOf", "allOf", "oneOf"):
-            for item in schema.get(kind, []): walk(item, path, seen)
+            for item in schema.get(kind, []): walk(item, path, direction, seen)
 
     for methods in document.get("paths", {}).values():
         for operation in methods.values():
-            if not isinstance(operation, dict) or ".Clinica." not in operation.get("operationId", ""): continue
+            if not isinstance(operation, dict) or not domain_operation(operation.get("operationId", ""), application): continue
             for direction, sources in (("input", [operation.get("requestBody", {})]), ("output", operation.get("responses", {}).values())):
                 for source in sources:
                     for media in source.get("content", {}).values():
-                        walk(media.get("schema", {}), operation["operationId"] + "/" + direction)
+                        walk(media.get("schema", {}), operation["operationId"] + "/" + direction, direction)
     return examined, sorted(set(missing))
 
 
@@ -176,10 +201,10 @@ def prepare(root, output, applications, no_restore=False):
             document = read_json(app_dir / "catalog" / (app + ".openapi.json"))
             if document.get("x-yeshua-source", {}).get("commitSha") != commit:
                 raise ValueError("Catalog/source snapshot mismatch: " + app)
-            report = coverage(document)
+            report = coverage(document, app)
             write_json(app_dir / "coverage.json", report)
-            if app == "Clinica" and not report["complete"]:
-                raise ValueError("Clinic documentation has uncovered elements: " + ", ".join((report["missingExplanation"] + report["missingClinicalAuthoring"] + report["missingBusinessParameters"])[:20]))
+            if app in {"Clinica", "Memorias"} and not report["complete"]:
+                raise ValueError(app + " documentation has uncovered elements: " + ", ".join((report["missingExplanation"] + report["missingDomainAuthoring"] + report["missingBusinessParameters"])[:20]))
             summaries.append({"application": app, "commitSha": commit, "coverage": report})
         if snapshot(root) != commit:
             raise ValueError("The source snapshot changed during preparation.")

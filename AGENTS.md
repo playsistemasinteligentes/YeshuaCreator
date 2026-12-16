@@ -1,5 +1,17 @@
 ﻿# Contexto Do Projeto Yeshua
 
+- Documentacao Memorias em 2026-12-15: o mesmo modelo DSL documenta o aplicativo,
+  quatro entidades publicas, 45 campos, 11 comandos de negocio e 83 caminhos de
+  parametros; 35 operacoes herdadas/manuais/CRUD recebem contexto adicional nas
+  194 fichas nativas. CanalStandard e sua reserva continuam internos. As opcoes
+  de PublicacaoAlbum.Status refletem os codigos ja usados pela saga (10 a 90),
+  sem alterar transicoes ou dados. Cobertura de autoria agora identifica o app,
+  preservando o campo legado da Clinica; readOnly de entrada e writeOnly de
+  saida nao contam como parametros preenchiveis/retornados. Textos nas migrations
+  existentes e parciais, sem migration nova ou avaliacao documental no runner
+  normal. Guia: docs/operational/memorias/DOCUMENTACAO.md. Validacao offline nao
+  publica catalogos/fontes nem executa upload, OAuth Google ou negocio real.
+
 - Navegacao e orientacao MCP em 2026-12-15 (implementacao validada): a
   descoberta comum prepara links documentais/fontes ao carregar o catalogo,
   preservando symbolKey e commit. source_search aceita a mesma chave exata em
