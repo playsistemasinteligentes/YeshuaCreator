@@ -27,7 +27,7 @@ public sealed partial class McpCompatibilityTests
         {
             await using var client = await ConnectAsync(url);
             var tool = (await client.ListToolsAsync()).Single(t => t.Name == "yeshua_business_operations").ProtocolTool;
-            CollectionAssert.AreEquivalent(new[] { "application", "query", "operation", "offset", "limit" },
+            CollectionAssert.AreEquivalent(new[] { "application", "query", "operation", "element", "offset", "limit" },
                 tool.InputSchema.GetProperty("properties").EnumerateObject().Select(p => p.Name).ToArray());
             var input = global::Json.Schema.JsonSchema.FromText(tool.InputSchema.GetRawText());
             var output = global::Json.Schema.JsonSchema.FromText(tool.OutputSchema!.Value.GetRawText());

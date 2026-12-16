@@ -25,6 +25,8 @@ namespace AppClinicas
             .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos");
         private static void DocumentarEntidadeSesoes(Documentacao d) => d.Descricao("Consulta agendada ou atendimento de um paciente com o profissional.")
             .FuncionamentoERegras("A agenda inicia o fluxo. Uma série é preparada por PreverRecorrenciaConsultas e confirmada após revisão; RecorrenciaId vincula suas ocorrências. Somente consultas futuras e editáveis podem ser alteradas pelo fluxo de recorrência.")
+            .DerivacaoDeTermos("sessão", "consulta", "consulta agendada", "atendimento agendado", "agendamento")
+            .TermosRelacionados("agenda")
             .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas");
 
         public override void Up()

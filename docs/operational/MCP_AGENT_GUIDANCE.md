@@ -1,8 +1,8 @@
-# Orientação inicial do agente de suporte
+# Manutenção do MCP Read
 
 ## Estratégia e fonte oficial
 
-O ponto de entrada é o Explorer existente, em
+O MCP Read usa como ponto de entrada o Explorer existente, em
 `src/OperationalIntelligence/Yeshua.OperationalIntelligence.Api/Documentation/Explorer.md`.
 O mesmo texto é embutido no binário e entregue por `yeshua_explorer` e GET
 `/explorer`. As instruções do servidor já encaminham o agente para essa ferramenta.
@@ -41,18 +41,40 @@ descoberta e suas fichas. Não criar outro MCP, agente obrigatório, worker,
 sinopse por aplicativo ou busca documental paralela. O material para navegação
 humana permanece na etapa futura de Presença, issue #122.
 
-## Critérios de revisão
+## Critérios de revisão e atualização
 
-Revisar cenários de primeiro uso: descobrir um aplicativo desconhecido; executar
-consulta e alteração conforme schema; distinguir erro 400, acesso negado e login;
-conduzir uma operação em etapas como recorrência; resolver símbolo XML longo;
-chegar à implementação parcial; abrir chamado com o contexto da conversa.
+Antes de editar o guia, identifique a lacuna e confira o contrato ou a resposta
+real. Mantenha aqui a estratégia e no Explorer o único texto de instruções.
+Regras de um aplicativo pertencem às fichas da DSL. O guia muda com o código
+que o publica, por commit, junto com a capacidade descrita.
+
+Revise primeira entrada, consulta e gravação conforme o schema, diferença
+entre login e acesso negado, revisão de recorrência, acompanhamento de processo
+assíncrono, resolução e retorno de um símbolo de fonte, e relato de suporte.
+Use contas e dados autorizados quando houver execução real. A validação de
+descoberta e navegação é somente leitura.
 
 Os testes locais conferem os contratos, o mesmo guia por HTTP/MCP e a navegação
 documento/fonte. O ensaio do resolvedor com o índice real deve usar conexão de
 leitura, preservar o commit, não iniciar migrations e não executar negócios.
-Um teste com cliente/agente novo após a publicação complementa esses testes;
-eles não constituem homologação de todas as funcionalidades dos aplicativos.
+Para testar a autonomia, use o avaliador existente em sessões isoladas. A suíte
+`mcp-read` pergunta sobre a Clínica, o Memórias, um relato de suporte do Fiscal
+e a navegação da ficha até o fonte e de volta. O agente recebe apenas as
+ferramentas públicas de leitura e o ponto de entrada. O avaliador confere os
+contratos efetivamente abertos e o retorno à ficha no mesmo commit. Revise
+também a resposta escrita para detectar omissões ou conclusões sem evidência.
+
+```powershell
+node scripts/operational/evaluate-mcp-agent.mjs --suite mcp-read --output .artifacts/mcp-read-evaluation
+```
+
+O avaliador lê o guia servido pela conexão configurada em `--url`. Por padrão
+é o MCP público. Se o modelo padrão não estiver disponível, informe um modelo
+oferecido pela conta com `--model`. Registre qual versão foi avaliada e mantenha os resultados e
+as lacunas separados por cenário. Os resultados não substituem testes de
+consentimento, execução real ou do plugin instalado no cliente final. A
+[validação da issue 129](evidencias/issue-129/VALIDATION.md) separa a revisão
+local das observações feitas no catálogo público.
 
 Atualizar o guia junto da capacidade entregue. Conferir os schemas anunciados,
 as respostas reais e os exemplos. Atualização de conexão pode ser necessária em

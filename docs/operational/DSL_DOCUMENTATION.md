@@ -137,6 +137,27 @@ carregar; `query` normaliza acentos, caixa e palavras de ligacao, e procura os
 termos relevantes nos nomes e metadados. `operation` permanece a consulta exata.
 Nenhum acesso a SQL, fonte, Swagger ou servico semantico ocorre nessa pesquisa.
 
+### Derivação de termos
+
+`DerivacaoDeTermos` associa um termo principal e suas variantes ao elemento
+documentado na DSL. O catálogo exporta esse grupo como `termDerivations` na
+ficha, junto dos vínculos existentes. `TermosRelacionados` continua registrando
+conceitos associados, como `agenda` para a entidade `Sesoes`.
+
+```csharp
+// DocumentarEntidadeSesoes
+.DerivacaoDeTermos("sessão", "consulta", "agendamento")
+
+// DocumentarMetodoAgendarAtendimento
+.DerivacaoDeTermos("agendar consulta", "criar sessão", "criar consulta", "novo agendamento")
+```
+
+Quando a consulta normalizada coincide com uma expressão declarada diretamente
+na operação, ela vem antes das correspondências da busca textual. O vocabulário
+da entidade fica na sua ficha. Cada ação declara suas próprias expressões, como
+`começar a consulta` para `IniciarAtendimento`. A consulta por ID e a paginação
+usam a mesma ferramenta `yeshua_business_operations`.
+
 ## Piloto da Clinica
 
 - `M000002`: significado de Paciente, Servico e Sesoes; opcoes existentes sao

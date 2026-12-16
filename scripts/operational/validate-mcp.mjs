@@ -66,7 +66,7 @@ export class McpClient {
     const tool = this.tools.find(tool => tool.name === name);
     if (tool) validate(tool.inputSchema, args);
     const result = await this.rpc('tools/call', { name, arguments: args });
-    if (Boolean(result.isError) !== expectError) throw new Error(`${name}: unexpected tool outcome`);
+    if (expectError !== null && Boolean(result.isError) !== expectError) throw new Error(`${name}: unexpected tool outcome`);
     if (!result.isError) {
       if (!tool) throw new Error(`${name}: not in discovered catalog`);
       validate(tool.outputSchema, result.structuredContent);
