@@ -1,16 +1,18 @@
+using Dominio;
 using Dominio.Migration;
 using Migration.Dominio.Schemas.CQRS;
 
 namespace Yeshua.Studio.Memorias.Migrations;
 
 [Migration(000005)]
-public sealed class M000005 : MigrationBase
+public sealed partial class M000005 : MigrationBase
 {
     public override void Up()
     {
-        AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Fotos")
-            .AddCommand("GirarFoto", new GirarFotoInput(), new GirarFotoOutput())
-            .Authorization(Authorization.User).AddScope("memorias.foto.editar");
+        var commands = AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Fotos");
+        commands.AddCommand("GirarFoto", new GirarFotoInput(), new GirarFotoOutput())
+            .Authorization(Authorization.User).AddScope("memorias.foto.editar").Documentacao(DocumentarMetodoGirarFoto);
+        VincularParametrosDeGirarFoto(commands);
     }
 }
 

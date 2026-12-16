@@ -57,6 +57,41 @@ class KnowledgePreparationTests(unittest.TestCase):
         self.assertEqual(2, count)
         self.assertEqual(["Clinica.Clinica.Actions.Read/output.customPartial"], gaps)
 
+    def test_memorias_requires_authored_business_rules_and_real_parameter_explanations(self):
+        identifier = "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum"
+        node = {"element": {"kind": "operation", "name": "SolicitarPublicacaoAlbum", "application": "Memorias"},
+                "operationId": identifier, "description": "Generated description", "behavior": "Generated rule"}
+        album_id = {"type": "integer"}
+        document = {"x-yeshua-elements": {"Memorias/operation/" + identifier: node},
+                    "paths": {"/publish": {"post": {"operationId": identifier, "requestBody": {
+                        "content": {"application/json": {"schema": {"type": "object", "properties": {"albumId": album_id}}}}}}}}}
+        report = knowledge.coverage(document)
+        self.assertFalse(report["complete"])
+        self.assertEqual(["Memorias/operation/" + identifier], report["missingDomainAuthoring"])
+        node["documentationSource"] = {"symbolKey": "named-documentary-method"}
+        self.assertEqual([identifier + "/input.albumId"], knowledge.coverage(document)["missingBusinessParameters"])
+        album_id["x-yeshua-documentation"] = {"description": "Album escolhido a partir do cadastro."}
+        self.assertTrue(knowledge.coverage(document)["complete"])
+
+    def test_domain_coverage_keeps_shared_transport_separate_and_accepts_compound_app_names(self):
+        self.assertTrue(knowledge.domain_operation("APS.ADM.Cadastros.Alterar", "APS.ADM"))
+        self.assertTrue(knowledge.domain_operation("Memorias.Memorias.YouTube.ListarConexoesYouTube", "Memorias"))
+        for identifier in ["Memorias.FileUpload.Infra.SendFile", "Memorias.Y.Contas.Login",
+                           "Memorias.Saga.Operacao.RetrySagaStep", "Memorias.HTTP.POST./yapi/Album/PostAlbum",
+                           "Clinica.Clinica.Atendimentos.ConsultarAtendimentos"]:
+            self.assertFalse(knowledge.domain_operation(identifier, "Memorias"), identifier)
+
+    def test_readonly_inputs_and_writeonly_outputs_are_not_fillable_or_returned_fields(self):
+        identifier = "Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum"
+        properties = {"derived": {"type": "string", "readOnly": True},
+                      "secret": {"type": "string", "writeOnly": True}}
+        document = {"paths": {"/publish": {"post": {"operationId": identifier,
+                    "requestBody": {"content": {"application/json": {"schema": {"properties": properties}}}},
+                    "responses": {"200": {"content": {"application/json": {"schema": {"properties": properties}}}}}}}}}
+        count, missing = knowledge.business_parameter_coverage(document)
+        self.assertEqual(2, count)
+        self.assertEqual([identifier + "/input.secret", identifier + "/output.derived"], missing)
+
 
 if __name__ == "__main__":
     unittest.main()

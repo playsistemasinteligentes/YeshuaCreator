@@ -1,15 +1,17 @@
+using Dominio;
 using Dominio.Migration;
 
 namespace Yeshua.Studio.Memorias.Migrations;
 
 [Migration(000008)]
-public sealed class M000008 : MigrationBase
+public sealed partial class M000008 : MigrationBase
 {
     public override void Up()
     {
-        AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Canais")
-            .AddCommand("ReservarCanalStandard", new ReservarCanalStandardInput(), new ReservarCanalStandardOutput())
-            .Internal();
+        var commands = AddUsecaseGroup("Memorias").AddUseCaseSubGrup("Canais");
+        commands.AddCommand("ReservarCanalStandard", new ReservarCanalStandardInput(), new ReservarCanalStandardOutput())
+            .Internal().Documentacao(DocumentarMetodoReservarCanalStandard);
+        VincularParametrosDeReservarCanalStandard(commands);
     }
 }
 

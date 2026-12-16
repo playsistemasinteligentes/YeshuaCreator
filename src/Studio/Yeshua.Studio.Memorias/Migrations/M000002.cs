@@ -1,26 +1,33 @@
+using Dominio;
 using Dominio.Migration;
 using Migration.Dominio.Schemas.CQRS;
 
 namespace Yeshua.Studio.Memorias.Migrations;
 
 [Migration(000002)]
-public class M000002 : MigrationBase
+public partial class M000002 : MigrationBase
 {
     public override void Up()
     {
         var commands = AddUsecaseGroup("Memorias").AddUseCaseSubGrup("YouTube");
         commands.AddCommand("IniciarConexaoYouTube", new YouTubeInput(), new YouTubeConnectionOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar").Documentacao(DocumentarMetodoIniciarConexaoYouTube);
+        VincularParametrosDeIniciarConexaoYouTube(commands);
         commands.AddCommand("ConcluirConexaoYouTube", new YouTubeCallbackInput(), new YouTubeConnectionOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar").Documentacao(DocumentarMetodoConcluirConexaoYouTube);
+        VincularParametrosDeConcluirConexaoYouTube(commands);
         commands.AddCommand("ConsultarConexaoYouTube", new YouTubeInput(), new YouTubeConnectionOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.consultar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.consultar").Documentacao(DocumentarMetodoConsultarConexaoYouTube);
+        VincularParametrosDeConsultarConexaoYouTube(commands);
         commands.AddCommand("ListarConexoesYouTube", new YouTubeInput(), new YouTubeConnectionsOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.consultar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.consultar").Documentacao(DocumentarMetodoListarConexoesYouTube);
+        VincularParametrosDeListarConexoesYouTube(commands);
         commands.AddCommand("DesconectarYouTube", new YouTubeInput(), new YouTubeConnectionOutput())
-            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar");
+            .Authorization(Authorization.User).AddScope("memorias.youtube.conectar").Documentacao(DocumentarMetodoDesconectarYouTube);
+        VincularParametrosDeDesconectarYouTube(commands);
         commands.AddCommand("RetomarPublicacaoYouTube", new RetomarPublicacaoYouTubeInput(), new RetomarPublicacaoYouTubeOutput())
-            .Authorization(Authorization.User).AddScope("memorias.album.publicar");
+            .Authorization(Authorization.User).AddScope("memorias.album.publicar").Documentacao(DocumentarMetodoRetomarPublicacaoYouTube);
+        VincularParametrosDeRetomarPublicacaoYouTube(commands);
     }
 }
 
