@@ -42,7 +42,14 @@ public sealed class MemoriasKnowledgeTests
             Assert.IsTrue(linked.TryGetProperty("element", out _));
         }
 
-        var status = Page(new { application = "Memorias", element = "Memorias/entity/PublicacaoAlbum/field/Status" }).GetProperty("element");
+        const string StatusElement = "Memorias/entity/PublicacaoAlbum/field/Status";
+        const string ReadPublication = "Memorias.HTTP.POST./yapi/PublicacaoAlbum/ReadPublicacaoAlbum";
+        var readDoc = Page(new { application = "Memorias", operation = ReadPublication }).GetProperty("operations")
+            .EnumerateArray().Single().GetProperty("documentation");
+        var statusRelation = readDoc.GetProperty("relations").EnumerateArray()
+            .Single(relation => relation.GetProperty("kind").GetString() == "references"
+                && relation.GetProperty("target").GetString() == StatusElement);
+        var status = Page(statusRelation.GetProperty("navigation").GetProperty("arguments")).GetProperty("element");
         var optionIds = status.GetProperty("options").EnumerateArray().Select(option => option.GetProperty("id").GetInt32()).Order().ToArray();
         CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6 }, optionIds, "Keep the existing application options.");
         var source = File.ReadAllText(Path.Combine(repository!, "src/CQRS/Application/Yeshua.Memorias.CQRS.Application.Command/Receivers/Custon/Saga/PublicarAlbumYouTube/MemoriasPublicationSupport.cs"));
@@ -52,18 +59,21 @@ public sealed class MemoriasKnowledgeTests
         Assert.IsTrue(runtimeIds.Length > 0);
         CollectionAssert.AreEqual(runtimeIds, returnedIds, "The documentary return values must match the existing saga constants.");
 
-        var read = catalog.PublicOperations("Memorias").Single(operation => operation.Id == "Memorias.HTTP.POST./yapi/PublicacaoAlbum/ReadPublicacaoAlbum");
-        var outputField = read.OutputSchema.GetProperty("$defs").EnumerateObject()
-            .Where(type => type.Value.TryGetProperty("properties", out _))
-            .SelectMany(type => type.Value.GetProperty("properties").EnumerateObject())
-            .Single(field => field.Value.TryGetProperty("x-yeshua-documentation", out var document)
-                && document.TryGetProperty("element", out var element)
-                && element.GetProperty("id").GetString() == "Memorias/entity/PublicacaoAlbum/field/Status").Value;
-        var responseValue = JsonSchema.FromText(outputField.GetRawText());
-        Assert.IsTrue(responseValue.Evaluate(JsonValue.Create(1)).IsValid, "A historical integer status remains readable.");
-        Assert.IsTrue(responseValue.Evaluate(JsonValue.Create(10)).IsValid, "A status written by the saga must be readable.");
-        Assert.IsFalse(responseValue.Evaluate(JsonValue.Create("10")).IsValid, "The wire type stays an integer.");
-        Assert.IsTrue(outputField.GetProperty("x-yeshua-documentation").TryGetProperty("returnedValues", out _));
+        var operations = catalog.PublicOperations("Memorias");
+        var read = operations.Single(operation => operation.Id == ReadPublication);
+        var update = operations.Single(operation => operation.Id == "Memorias.HTTP.PUT./yapi/PublicacaoAlbum/PutPublicacaoAlbum");
+        JsonElement StatusSchema(BusinessOperation operation, string typeName) => operation.OutputSchema.GetProperty("$defs")
+            .EnumerateObject().Single(type => type.Name.StartsWith(typeName + "_", StringComparison.Ordinal))
+            .Value.GetProperty("properties").GetProperty("status");
+        var updatedEntityStatus = StatusSchema(update, "PublicacaoAlbumEntity");
+        Assert.IsTrue(updatedEntityStatus.GetProperty("x-yeshua-documentation").TryGetProperty("returnedValues", out _));
+        foreach (var field in new[] { StatusSchema(read, "PublicacaoAlbumDTO"), updatedEntityStatus })
+        {
+            var responseValue = JsonSchema.FromText(field.GetRawText());
+            Assert.IsTrue(responseValue.Evaluate(JsonValue.Create(1)).IsValid, "A historical integer status remains readable.");
+            Assert.IsTrue(responseValue.Evaluate(JsonValue.Create(10)).IsValid, "A status written by the saga must be readable.");
+            Assert.IsFalse(responseValue.Evaluate(JsonValue.Create("10")).IsValid, "The wire type stays an integer.");
+        }
 
         Assert.IsFalse(catalog.PublicOperations("Memorias").Any(operation => operation.Id.Contains("ReservarCanalStandard", StringComparison.Ordinal)));
         Assert.IsFalse(json.RootElement.GetProperty("x-yeshua-elements").TryGetProperty("Memorias/entity/CanalStandard", out _));
