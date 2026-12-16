@@ -31,6 +31,21 @@ public sealed class Documentacao
         foreach (var termo in termos) Array("terms").Add(Required(termo));
         return this;
     }
+    public Documentacao DerivacaoDeTermos(string termoPrincipal, params string[] variantes)
+    {
+        var canonical = Required(termoPrincipal);
+        var equivalents = variantes.Select(Required)
+            .Where(value => !StringComparer.OrdinalIgnoreCase.Equals(value, canonical))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (equivalents.Length == 0)
+            throw new ArgumentException("Declare ao menos uma variante do termo principal.", nameof(variantes));
+        Array("termDerivations").Add(new JsonObject
+        {
+            ["canonical"] = canonical,
+            ["variants"] = new JsonArray(equivalents.Select(value => (JsonNode)JsonValue.Create(value)!).ToArray())
+        });
+        return this;
+    }
     public Documentacao RelacionarOperacao(string identificador) => Reference("operation", identificador);
     public Documentacao RelacionarEntidade(string entidade) => Reference("entity", entidade);
     public Documentacao RelacionarCampo(string entidade, string campo) => Reference("field", Required(entidade) + "." + Required(campo));

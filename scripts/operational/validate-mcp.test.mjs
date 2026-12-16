@@ -31,6 +31,7 @@ test('task base readiness detects stale runtime without sending an order', async
 test('MCP transport negotiates, decodes SSE and validates the actual response', async () => {
   const received = [];
   let brokenOutput = false;
+  let rejectCall = false;
   const tool = { name: 'probe', inputSchema: { type: 'object', properties: { value: { type: 'integer' } }, required: ['value'], additionalProperties: false },
     outputSchema: { type: 'object', properties: { echoed: { type: 'integer' } }, required: ['echoed'], additionalProperties: false } };
   const server = createServer(async (request, response) => {
@@ -39,6 +40,7 @@ test('MCP transport negotiates, decodes SSE and validates the actual response', 
     if (message.method === 'notifications/initialized') { response.writeHead(202).end(); return; }
     const result = message.method === 'initialize' ? { protocolVersion: '2025-06-18', capabilities: {}, serverInfo: { name: 'test', version: '1' } }
       : message.method === 'tools/list' ? { tools: [tool] }
+      : rejectCall ? { isError: true, content: [{ type: 'text', text: 'snapshot indisponível' }] }
       : { content: [], structuredContent: brokenOutput ? {} : { echoed: message.params.arguments.value } };
     response.writeHead(200, { 'Content-Type': 'text/event-stream' });
     response.end(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result })}\n\n`);
@@ -51,6 +53,11 @@ test('MCP transport negotiates, decodes SSE and validates the actual response', 
     assert.equal(received.filter(item => item.method === 'tools/call').length, 1);
     brokenOutput = true;
     await assert.rejects(client.call('probe', { value: 7 }), /missing/);
+    rejectCall = true;
+    await assert.rejects(client.call('probe', { value: 7 }), /unexpected tool outcome/);
+    const rejection = await client.call('probe', { value: 7 }, null);
+    assert.equal(rejection.isError, true);
+    assert.equal(rejection.content[0].text, 'snapshot indisponível');
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 

@@ -7,7 +7,7 @@ public sealed class ExplorerTool(ExplorerDocument document) : IMcpTool
 {
     public string Name => "yeshua_explorer";
     public bool IsPublic => true;
-    public string Description => "Start here to help a user with Yeshua applications: discover operations, complete official login, fill contracts, execute and verify tasks, navigate matching source code or prepare a support ticket. Returns the general guide; application rules come from their operation sheets. Does not query application data or source code.";
+    public string Description => "MCP Read: start here to learn Yeshua, discover applications and operations, connect a Central account, read contracts, verify results, navigate versioned sources and prepare support requests. Returns the general guide without querying application data or source code.";
     public object InputSchema => McpToolSchemas.Empty();
 
     public Task<McpToolResult> CallAsync(JsonElement arguments, CancellationToken cancellationToken)

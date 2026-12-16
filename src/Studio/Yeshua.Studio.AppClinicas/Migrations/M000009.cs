@@ -37,7 +37,9 @@ public sealed partial class M000009 : MigrationBase
         .Objetivo("Permitir que o usuário revise todas as datas e resolva conflitos antes de confirmar uma série de consultas.")
         .MotivacaoEContexto("Use a partir da agenda para repetir consultas semanais ou quinzenais, alterar uma consulta futura ou reorganizar as próximas ocorrências de uma série.")
         .FuncionamentoERegras("Fluxo: consultar a agenda e os pacientes com ConsultarAtendimentos; escolher um serviço com ConsultarServicosAgendamento e usar seu modeloConsulta e versaoModeloConsulta; preencher paciente, serviço, horários, intervalo e data final; executar esta previsão; apresentar as ocorrências; depois chamar ConfirmarRecorrenciaConsultas com o planoId retornado e as escolhas revisadas. SessaoId=0 cria uma série; SessaoId existente com SerieFutura=false altera somente aquela consulta; SerieFutura=true altera as ocorrências futuras editáveis a partir da consulta escolhida. O usuário deve ter um único profissional vinculado na clínica. Datas e horas sem offset são locais de America/Sao_Paulo. O plano é gravado temporariamente por 30 minutos e ainda não agenda as ocorrências. Nunca invente IDs, modelo ou versão. Não exige superadministrador do datacenter; os acessos de negócio são verificados pela API.")
-        .TermosRelacionados("recorrência", "repetir consultas", "agendar toda semana", "consulta semanal", "consultas quinzenais", "agendamento recorrente", "remarcar série", "próximas consultas")
+        .TermosRelacionados("recorrência", "consulta semanal", "consultas quinzenais", "remarcar série", "próximas consultas")
+        .DerivacaoDeTermos("prever recorrência", "repetir consultas", "agendar toda semana", "agendamento recorrente",
+            "criar agendamento recorrente", "marcar consultas semanais", "marcar consultas quinzenais")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConfirmarRecorrenciaConsultas")
@@ -46,7 +48,8 @@ public sealed partial class M000009 : MigrationBase
         .Descricao("Confirma as ocorrências revisadas de um plano de agendamento recorrente.")
         .Objetivo("Gravar as decisões do usuário depois da previsão, incluindo ajustes de horários e exclusão de ocorrências da seleção.")
         .FuncionamentoERegras("Execute PreverRecorrenciaConsultas primeiro. Use exatamente o planoId recebido; apresente datas, conflitos e possíveis cancelamentos ao usuário. Envie revisado=true somente após a revisão, com uma escolha para CADA ocorrência, sem omitir ou repetir ordem. Agendar=false não cria a ocorrência nova e cancela uma ocorrência existente selecionada para alteração. Horários podem ser ajustados, mas devem ser futuros, sem sobreposição e com duração de até oito horas. A API revalida a agenda: uma prévia sem conflitos não reserva horários. Plano expirado ou série modificada exige nova previsão e revisão. Repetir o MESMO plano com as MESMAS escolhas retorna o resultado já confirmado; escolhas diferentes após confirmação falham. Após timeout, o resultado pode ser desconhecido: preserve o plano e as escolhas e consulte a agenda; não crie automaticamente outra previsão. O retorno confirmado=true e os sessaoId identificam as consultas afetadas; preserva os acessos usuais da Clínica.")
-        .TermosRelacionados("recorrência", "confirmar agendamento recorrente", "repetir consultas", "confirmar série", "agendar toda semana")
+        .TermosRelacionados("recorrência", "repetir consultas", "agendar toda semana")
+        .DerivacaoDeTermos("confirmar recorrência", "confirmar agendamento recorrente", "confirmar série", "confirmar consultas recorrentes")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos");
     private static void DocumentarParametroPacienteId(Documentacao d) => d.Descricao("Identificador do paciente escolhido na clínica.")

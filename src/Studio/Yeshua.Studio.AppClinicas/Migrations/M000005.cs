@@ -61,12 +61,18 @@ public sealed partial class M000005 : MigrationBase
         .Objetivo("Ponto de partida para escolher um paciente, verificar a agenda e iniciar um agendamento simples ou recorrente.")
         .FuncionamentoERegras("Informe o dia em Data e, opcionalmente, uma SessaoId para detalhar a consulta. Use os IDs dos pacientes devolvidos; obtenha o serviço e modelo em ConsultarServicosAgendamento. Para repetir consultas, use PreverRecorrenciaConsultas e depois ConfirmarRecorrenciaConsultas após revisão. Se configuracaoNecessaria=true, leia configuracaoMotivo e resolva o vínculo do profissional antes de agendar. Não pressupõe privilégio de datacenter.")
         .TermosRelacionados("agenda", "consultório", "agendar consulta", "agendamento recorrente", "repetir consultas")
+        .DerivacaoDeTermos("consultar agenda", "ver agenda", "listar agendamentos", "ver consultas marcadas")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento");
     private static void DocumentarMetodoAgendarAtendimento(Dominio.Documentacao d) => d
         .Descricao("Agenda uma única consulta com o paciente e serviço escolhidos.")
         .FuncionamentoERegras("Consulte a agenda e os serviços disponíveis antes de preencher o pedido. Para uma sequência semanal ou quinzenal, NÃO repita esta operação em um loop: use PreverRecorrenciaConsultas, revise as ocorrências e confirme com ConfirmarRecorrenciaConsultas. Os formatos de horários desta operação simples não devem ser presumidos como iguais aos da recorrência; consulte os contratos e a documentação da operação escolhida.")
-        .TermosRelacionados("agendar consulta", "marcar atendimento", "consulta individual", "repetir consultas")
+        .DerivacaoDeTermos("agendar consulta", "criar sessão", "criar consulta", "novo agendamento", "agendamento novo",
+            "criar sessão nova", "criar nova sessão", "nova sessão", "criar consulta nova", "criar nova consulta", "nova consulta",
+            "criar agendamento", "criar agendamento novo", "criar novo agendamento", "marcar consulta", "marcar sessão",
+            "marcar atendimento", "agendar sessão", "agendar atendimento", "agendar paciente", "agendar pacientes")
+        .TermosRelacionados("agenda", "consulta individual")
+        .RelacionarEntidade("Sesoes")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarAtendimentos")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.ConsultarServicosAgendamento")
         .RelacionarOperacao("Clinica.Clinica.Atendimentos.PreverRecorrenciaConsultas");

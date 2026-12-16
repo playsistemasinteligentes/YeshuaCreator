@@ -3,7 +3,7 @@ namespace Yeshua.OperationalIntelligence.Api.Modules.AgentTasks;
 public static class AgentTaskProtocol
 {
     public const string Instructions = """
-        Comece por yeshua_explorer para conhecer o sistema, orientar o usuario e aprender a escolher consultas e operacoes.
+        Comece por yeshua_explorer e leia structuredContent.guide. Este e o MCP Read oficial para orientar e operar no Yeshua.
         Use yeshua_app_explore para descobrir URLs e interfaces publicas antes de pedir esses dados ao usuario.
         Use yeshua_source_search para descobrir aplicativos/builds, ler DSL e trechos de fontes;
         siga navigation/next.arguments preservando application/commitSha/buildId e amplie maxDepth somente se necessario.

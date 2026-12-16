@@ -11,7 +11,8 @@ namespace Central.BusinessMcp;
 // versioned HTTP contracts produced by the approved application's Engine export.
 public sealed class TrustedBusinessCatalog
 {
-    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator, BusinessHttpOperation Http, string SearchText);
+    internal sealed record Entry(BusinessOperation Contract, Uri BaseAddress, string Grant, JsonSchema Validator,
+        BusinessHttpOperation Http, string SearchText, FrozenSet<string> SearchPhrases);
     private readonly FrozenDictionary<(string, string), Entry> entries;
     private readonly FrozenDictionary<string, Uri> applicationAddresses;
     public BusinessDocumentationIndex Documentation { get; }
@@ -59,7 +60,8 @@ public sealed class TrustedBusinessCatalog
                     operation.TryGetProperty("x-yeshua-documentation", out var documentation) ? documentation.Clone() : null);
                 result.Add((source.Application, id), new(contract, source.BaseAddress, exposure?.Grant ?? "application:" + source.Application,
                     JsonSchema.FromText(http.Input.GetRawText()), http,
-                    Normalize(id + " " + contract.Description + " " + Text(contract.Documentation) + " " + Text(contract.InputSchema) + " " + Text(contract.OutputSchema))));
+                    Normalize(id + " " + contract.Description + " " + Text(contract.Documentation) + " " + Text(contract.InputSchema) + " " + Text(contract.OutputSchema)),
+                    ReadSearchPhrases(contract.Documentation)));
             }
         }
         entries = result.ToFrozenDictionary();
@@ -91,10 +93,18 @@ public sealed class TrustedBusinessCatalog
         var offset = arguments.TryGetProperty("offset", out var start) ? start.GetInt32() : 0;
         var limit = arguments.TryGetProperty("limit", out var size) ? size.GetInt32() : 10;
         if (offset < 0 || limit is < 1 or > 50) throw new ArgumentException("Invalid catalog page.");
-        var terms = Normalize(query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(term => term is not ("a" or "o" or "as" or "os" or "de" or "da" or "do" or "das" or "dos" or "e" or "para" or "um" or "uma" or "quero" or "como" or "faco" or "fazer" or "posso" or "preciso" or "eu" or "me" or "por" or "favor")).ToArray();
-        var matches = PublicOperations(application).Where(o => (operation is null || o.Id == operation)
-            && terms.All(term => entries[(o.Application, o.Id)].SearchText.Contains(term, StringComparison.Ordinal))).ToArray();
+        var terms = SearchTerms(query ?? "");
+        var phrase = string.Join(' ', terms);
+        var matches = PublicOperations(application)
+            .Where(o => operation is null || o.Id == operation)
+            .Select(o =>
+            {
+                var entry = entries[(o.Application, o.Id)];
+                return (Operation: o, DocumentedIntent: entry.SearchPhrases.Contains(phrase), entry.SearchText);
+            })
+            .Where(match => match.DocumentedIntent || terms.All(term => match.SearchText.Contains(term, StringComparison.Ordinal)))
+            .OrderByDescending(match => match.DocumentedIntent)
+            .Select(match => match.Operation).ToArray();
         var operations = matches.Skip(offset).Take(limit).Select(Documentation.DescribeOperation).ToArray();
         var continuation = new Dictionary<string, object?> { ["application"] = application,
             ["offset"] = offset + operations.Length, ["limit"] = limit };
@@ -103,6 +113,33 @@ public sealed class TrustedBusinessCatalog
         object? next = offset + operations.Length < matches.Length ? new {
             tool = "yeshua_business_operations", arguments = continuation } : null;
         return new { operations, total = matches.Length, offset, limit, next };
+    }
+
+    private static string[] SearchTerms(string value) => Normalize(value).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Where(term => term is not ("a" or "o" or "as" or "os" or "de" or "da" or "do" or "das" or "dos" or "e" or "para" or "um" or "uma" or "quero" or "como" or "faco" or "fazer" or "posso" or "preciso" or "eu" or "me" or "por" or "favor")).ToArray();
+
+    private static FrozenSet<string> ReadSearchPhrases(JsonElement? documentation)
+    {
+        if (documentation is not JsonElement document || document.ValueKind != JsonValueKind.Object
+            || !document.TryGetProperty("termDerivations", out var groups) || groups.ValueKind != JsonValueKind.Array)
+            return FrozenSet<string>.Empty;
+
+        var phrases = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var group in groups.EnumerateArray())
+        {
+            if (group.ValueKind != JsonValueKind.Object) continue;
+            if (group.TryGetProperty("canonical", out var canonical)) Add(canonical);
+            if (group.TryGetProperty("variants", out var variants) && variants.ValueKind == JsonValueKind.Array)
+                foreach (var variant in variants.EnumerateArray()) Add(variant);
+        }
+        return phrases.ToFrozenSet(StringComparer.Ordinal);
+
+        void Add(JsonElement value)
+        {
+            if (value.ValueKind != JsonValueKind.String) return;
+            var terms = SearchTerms(value.GetString()!);
+            if (terms.Length > 0) phrases.Add(string.Join(' ', terms));
+        }
     }
 
     // Built once with the catalog. Queries only tokenize the user's text; no SQL, source reads or semantic service.
