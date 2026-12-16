@@ -1,0 +1,52 @@
+{
+  "sourceCommit": "2eccf4c4db97baab17a62e24153559a33c1921e9",
+  "coverage": {
+    "authoredInDsl": {
+      "application": 1,
+      "entity": 4,
+      "field": 45,
+      "operation": 46,
+      "parameter": 83
+    },
+    "businessParametersExamined": 83,
+    "complete": true,
+    "elements": {
+      "application": 1,
+      "entity": 22,
+      "field": 307,
+      "operation": 194,
+      "parameter": 83
+    },
+    "missingBusinessParameters": [],
+    "missingClinicalAuthoring": [],
+    "missingDomainAuthoring": [],
+    "missingExplanation": []
+  },
+  "indexedFiles": 1761,
+  "indexedSymbols": 24354,
+  "uniqueSymbolKeys": 24154,
+  "uniqueSourceBindings": 923,
+  "matchedSourceBindings": 923,
+  "missingSourceBindings": [],
+  "ambiguousSourceBindings": [],
+  "documentaryAuthorsWithFullSpan": 150,
+  "compressedSourcesVerified": 1090,
+  "missingSourceContents": [],
+  "artifacts": {
+    "Memorias/catalog/Memorias.openapi.json": "69eeccae9befd8a659f817eaa2479e5fe26e0a3d6951c763347e4f6b46db6723",
+    "Memorias/catalog/manifest.json": "e1c2edd58ffcb62382826667a14463c1d3122dee90f5f48d59190d8d4a67da60",
+    "Memorias/coverage.json": "41b34c6b71b8f0ad233cad70cab42485d6f5374c2bfce8ac4b2b0fb8bcf066d5",
+    "Memorias/source-manifest.json": "dbc8c76c1c914882c135759bbcedd488973af1c632d9a663f1c7682d9cb93c26",
+    "Memorias/sources/00-reference-index-schema.sql": "98e6c0ca59553b5c7e38b71acea7775f5b4421de07aa0f21322240207cd92701",
+    "Memorias/sources/01-reference-index-data.sql": "62e3f59d18f488e01260cd6f591761b75c875411afe7383c465e7249691ee81a",
+    "Memorias/sources/02-query-field-sources.sql": "3cc50cd16c69e6d74653c6f43a49aa620168d331efc9b1da1bca60a0d958b2bf",
+    "Memorias/sources/03-query-class-sources.sql": "b341392fd8eeddc40687778e3c0a9a1635776fb4fcc9bc69e9ded09e2f1823b4",
+    "Memorias/sources/04-query-function-sources.sql": "e11cca316cbdc7bdde50446aebdf7592ed7c3ecfb94a24014f68ad1b7e219217"
+  },
+  "tests": {
+    "knowledgePreparation": 8,
+    "nativeCatalogIntegration": 1
+  },
+  "databaseImported": false,
+  "deploymentPerformed": false
+}

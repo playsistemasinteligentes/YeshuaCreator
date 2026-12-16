@@ -62,3 +62,12 @@ Não faz login, upload, publicação no YouTube ou alteração no banco.
 
 Catálogo e índice de fontes devem ser publicados no mesmo SHA para navegação.
 A preparação local não publica esta documentação e não reindexa o servidor.
+
+Validação offline em 15/12/2026, commit
+`2eccf4c4db97baab17a62e24153559a33c1921e9`: pacote completo preparado,
+1.761 arquivos e 24.354 símbolos coletados. As 923 chaves de fonte distintas
+referenciadas pelas fichas foram encontradas sem ausência ou ambiguidade;
+os 150 autores documentais possuem spans completos. Hashes do pacote e dos
+conteúdos GZIP foram conferidos. Oito testes de preparação e um ensaio do
+catálogo nativo passaram. Resultado detalhado:
+[validation.json](../evidencias/memorias-documentation-20261215/validation.json).
