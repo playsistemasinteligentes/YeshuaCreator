@@ -183,7 +183,9 @@ def prepare(root, output, applications, no_restore=False):
         stage = Path(temporary) / "package"
         stage.mkdir()
         producer = root / "src/Engine/Yeshua.Engine.AIContextBuilder/Yeshua.Engine.AIContextBuilder.csproj"
+        producer_output = Path(temporary) / "source-producer"
         build = ["dotnet", "build", str(producer), "-c", "Release", "-m:1", "--disable-build-servers",
+                 "--output", str(producer_output),
                  "-p:BuildInParallel=false", "-p:UseSharedCompilation=false", "-p:WarningLevel=0"]
         if no_restore:
             build.append("--no-restore")
@@ -195,7 +197,7 @@ def prepare(root, output, applications, no_restore=False):
                               no_restore=no_restore, application=app)
             manifest_path = app_dir / "source-manifest.json"
             write_json(manifest_path, manifests[app])
-            subprocess.run(["dotnet", str(producer.parent / "bin/Release/net9.0" / (producer.stem + ".dll")),
+            subprocess.run(["dotnet", str(producer_output / (producer.stem + ".dll")),
                             "--export-source-index", "--manifest", str(manifest_path), "--output", str(app_dir / "sources")],
                            cwd=root, check=True, timeout=3600)
             document = read_json(app_dir / "catalog" / (app + ".openapi.json"))

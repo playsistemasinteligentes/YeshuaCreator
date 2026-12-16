@@ -18,6 +18,10 @@ python scripts/operational/prepare-knowledge.py --application Clinica --output C
 
 O pacote contém `knowledge.json` com SHA, hashes e cobertura; `<app>/catalog/` com fichas JSON e manifesto; `<app>/sources/` com schema/dados do índice e fontes comprimidos; `<app>/coverage.json`; e o manifesto do coletor.
 
+O indexador também é compilado e executado em uma saída temporária própria,
+evitando substituir o binário em uso por outra coleta. Isso não altera o produtor,
+o corpus ou o formato do índice.
+
 **Preparar não publica.** O comando não abre conexão SQL, aplica migrations, importa índices ou faz deploy. O host operacional continua consumidor: carrega o catálogo estático no início e consulta o índice existente quando solicitado. Distribuir catálogo ou importar SQL exige ação posterior explícita. O modo anterior `--reverse-engineering`, que publica no banco, permanece separado.
 
 Uma árvore suja ou alterada durante a preparação invalida o pacote. Não há fallback para outra versão. Fichas e fontes precisam da mesma aplicação e SHA para navegação. Preparar não atualiza o índice instalado no servidor.
