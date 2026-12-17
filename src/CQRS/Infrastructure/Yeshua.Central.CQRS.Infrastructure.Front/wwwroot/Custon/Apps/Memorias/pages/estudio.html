@@ -32,6 +32,15 @@
       </section>
       <section class="mem-section" aria-labelledby="mem-photos-title">
         <div class="mem-section-heading"><h2 id="mem-photos-title">Fotos</h2><button id="mem-refresh-photos" class="mem-icon" title="Atualizar fotos" aria-label="Atualizar fotos"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div>
+        <div id="mem-recovery" class="mem-publication-state" role="region" aria-label="Recuperacao de fotos" hidden>
+          <p id="mem-recovery-state" role="status" aria-live="polite"></p>
+          <p class="mem-muted">A recuperacao extrai imagens do video, com a qualidade, os efeitos e os cortes presentes nele. Nao substitui os arquivos originais.</p>
+          <div class="mem-actions">
+            <button id="mem-recover" class="mem-button" type="button"><i class="fa-solid fa-images" aria-hidden="true"></i> Recuperar fotos ausentes</button>
+            <label id="mem-recovery-upload" class="mem-button mem-file">Enviar MP4 desta publicacao<input id="mem-recovery-video" type="file" accept=".mp4,video/mp4" aria-label="Enviar MP4 desta publicacao"></label>
+          </div>
+          <p id="mem-recovery-source" class="mem-muted"></p>
+        </div>
         <div class="mem-actions"><label class="mem-button mem-file" title="As fotos são enviadas automaticamente após a seleção."><i class="fa-solid fa-images" aria-hidden="true"></i> Selecionar fotos<input id="mem-files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-label="Selecionar fotos"></label><button id="mem-upload" class="mem-button" type="button" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tentar novamente</button><button id="mem-clear-files" class="mem-icon" title="Limpar selecao de fotos" aria-label="Limpar selecao de fotos" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span id="mem-file-count" class="mem-muted"></span></div>
         <progress id="mem-upload-progress" max="1" value="0" aria-label="Fotos enviadas" hidden></progress>
         <div id="mem-photo-list" class="mem-photo-list">

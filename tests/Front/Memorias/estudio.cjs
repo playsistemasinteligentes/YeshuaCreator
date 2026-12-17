@@ -76,6 +76,7 @@ async function main() {
                 const body = req.headers()['content-type']?.includes('application/json') ? req.postDataJSON() : {};
                 calls.push({endpoint,body});
                 const respond = json => route.fulfill({json});
+                if (endpoint.includes('FotosConsultarDisponibilidadeFotos')) return respond({albumId:body.albumId,totalFotos:photos.length,fotosAusentes:0,fotosRecuperaveis:0,fotosRecuperadas:[]});
                 if (/\/Memorias\/musicas\/\d+\/arquivo$/.test(endpoint)) return route.fulfill({contentType:'audio/mpeg',body:fs.readFileSync(path.resolve(__dirname,'../../../infra/Memorias/DockerCompose/music/air-prelude-v1.mp3'))});
                 if (endpoint.includes('ApresentacaoConsultarModelosVideo')) return respond({
                     modelos:[{id:1,nome:'Classico',musicaSugeridaId:0},{id:2,nome:'Romantico',musicaSugeridaId:1},{id:3,nome:'Aventura',musicaSugeridaId:2},{id:4,nome:'Celebracao',musicaSugeridaId:3}],

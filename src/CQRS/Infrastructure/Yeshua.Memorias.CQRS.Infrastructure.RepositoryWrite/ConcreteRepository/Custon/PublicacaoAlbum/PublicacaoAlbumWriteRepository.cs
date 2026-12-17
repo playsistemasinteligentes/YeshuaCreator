@@ -23,6 +23,11 @@ public partial class PublicacaoAlbumWriteRepository
                 SELECT 1 FROM PublicacaoAlbum
                  WHERE AlbumId = @LockedAlbumId AND TenantID = @TenantId AND UserId = @UserId
                    AND SolicitadaEmUtc > @RequestedAfterUtc
+            ) AND NOT EXISTS (
+                SELECT 1 FROM ySaga s JOIN PublicacaoAlbum p ON s.EntityId=CONVERT(varchar(20),p.Id)
+                 WHERE p.AlbumId=@LockedAlbumId AND p.TenantID=@TenantId AND p.UserId=@UserId
+                   AND s.Type='RecuperarFotosAlbumSaga' AND s.EntityType='PublicacaoAlbumEntity'
+                   AND s.TenantID=@TenantId AND s.UserId=@UserId AND s.Deleted=0 AND s.Status IN(0,1)
             ) THEN 1 ELSE 0 END;
             """;
         return _UnitOfWork.ExecuteScalar<int>(sql, new

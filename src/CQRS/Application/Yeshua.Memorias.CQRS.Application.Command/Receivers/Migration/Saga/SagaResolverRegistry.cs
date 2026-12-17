@@ -23,16 +23,18 @@ namespace Command.Receivers.Migration.Saga
         private readonly Dictionary<string, ISagaHandlerResolver> _resolverMap;
         private readonly Dictionary<string, Func<SagaBase>> _factoryMap;
 
-        public SagaResolverRegistry(PublicarAlbumYouTubeSagaHandlerResolver PublicarAlbumYouTubeResolver)
+        public SagaResolverRegistry(PublicarAlbumYouTubeSagaHandlerResolver PublicarAlbumYouTubeResolver, RecuperarFotosAlbumSagaHandlerResolver RecuperarFotosAlbumResolver)
         {
             _resolverMap = new Dictionary<string, ISagaHandlerResolver>
             {
                 { nameof(PublicarAlbumYouTubeSaga), PublicarAlbumYouTubeResolver },
+                { nameof(RecuperarFotosAlbumSaga), RecuperarFotosAlbumResolver },
             };
 
             _factoryMap = new Dictionary<string, Func<SagaBase>>
             {
                 { nameof(PublicarAlbumYouTubeSaga), () => new PublicarAlbumYouTubeSaga() },
+                { nameof(RecuperarFotosAlbumSaga), () => new RecuperarFotosAlbumSaga() },
             };
         }
 

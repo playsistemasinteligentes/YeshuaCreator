@@ -39,11 +39,29 @@
       "publicMetadata": true
     },
     {
+      "operationId": "Memorias.Memorias.Fotos.ConsultarDisponibilidadeFotos",
+      "path": "/yapi/Memorias/FotosConsultarDisponibilidadeFotosUseCase",
+      "description": "Memorias.Memorias.Fotos.ConsultarDisponibilidadeFotos",
+      "excludedFromAgents": false,
+      "grant": "memorias.foto.consultar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
       "operationId": "Memorias.Memorias.Fotos.GirarFoto",
       "path": "/yapi/Memorias/FotosGirarFotoUseCase",
       "description": "Memorias.Memorias.Fotos.GirarFoto",
       "excludedFromAgents": false,
       "grant": "memorias.foto.editar",
+      "scope": "application:Memorias",
+      "publicMetadata": true
+    },
+    {
+      "operationId": "Memorias.Memorias.Fotos.RecuperarFotosAlbum",
+      "path": "/yapi/Memorias/FotosRecuperarFotosAlbumUseCase",
+      "description": "Memorias.Memorias.Fotos.RecuperarFotosAlbum",
+      "excludedFromAgents": false,
+      "grant": "memorias.foto.recuperar",
       "scope": "application:Memorias",
       "publicMetadata": true
     },

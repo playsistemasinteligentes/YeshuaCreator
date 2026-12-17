@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InserirAlbumQuery(IAlbumEntity Album)
         {
-            this.Query = $@" INSERT INTO [Album] ([Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId]) OUTPUT INSERTED.[Id] VALUES(@Titulo, @Descricao, @Privacidade, @SegundosPorFoto, @QualidadeVideo, @ModeloVideo, @MusicaId, @VolumeMusica, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId) ";
+            this.Query = $@" INSERT INTO [Album] ([Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc]) OUTPUT INSERTED.[Id] VALUES(@Titulo, @Descricao, @Privacidade, @SegundosPorFoto, @QualidadeVideo, @ModeloVideo, @MusicaId, @VolumeMusica, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @FotosAusentes, @FotosVerificadasEmUtc) ";
             this.Parameters = new
             {
                 Titulo = Album.Titulo,
@@ -47,6 +47,8 @@ namespace Query.Write
                 Changed = DateTime.Now,
                 UserId = _executionContext.UserId,
                 OperationalEntityId = Album.OperationalEntityId,
+                FotosAusentes = (string)null,
+                FotosVerificadasEmUtc = (string)null,
             };
             return new QueryModel(this.Query, this.Parameters);
         }

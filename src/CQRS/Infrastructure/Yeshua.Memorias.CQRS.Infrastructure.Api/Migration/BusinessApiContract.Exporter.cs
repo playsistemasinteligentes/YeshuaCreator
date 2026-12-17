@@ -7,6 +7,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -24,7 +26,9 @@ public static partial class BusinessApiContract
         var explorer = app.Services.GetRequiredService<IApiDescriptionGroupCollectionProvider>();
         var options = new JsonSerializerOptions(app.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions);
         options.TypeInfoResolver ??= new DefaultJsonTypeInfoResolver();
-        var schemas = new ContractSchemas(options);
+        var documentation = JsonNode.Parse(DocumentationManifest)!.AsObject();
+        var correlations = new ContractCorrelations(documentation["elements"] as JsonObject ?? new());
+        var schemas = new ContractSchemas(options, documentation["entities"]!.AsObject(), correlations);
         var paths = new JsonObject();
         foreach (var api in explorer.ApiDescriptionGroups.Items.SelectMany(g => g.Items)
             .OrderBy(a => a.RelativePath, StringComparer.Ordinal).ThenBy(a => a.HttpMethod, StringComparer.Ordinal))
@@ -48,6 +52,17 @@ public static partial class BusinessApiContract
                 ["description"] = string.IsNullOrWhiteSpace(description) ? method + " " + path : description,
                 ["security"] = metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any()
                     ? new JsonArray(new JsonObject { ["Bearer"] = new JsonArray() }) : new JsonArray() };
+            var declaredDocumentation = documentation["operations"]?[id];
+            if (declaredDocumentation?["documentation"] is JsonObject details && details.Count > 0)
+            {
+                operation["x-yeshua-documentation"] = details.DeepClone();
+                if (details["description"] is JsonValue title) operation["description"] = title.GetValue<string>();
+            }
+            else if (TransportDocumentation(path, method, documentation["entities"]!.AsObject()) is JsonObject generated)
+            {
+                operation["x-yeshua-documentation"] = generated;
+                operation["description"] = generated["description"]!.DeepClone();
+            }
             if (IsExcluded(path, declared)) operation["x-yeshua-agent-excluded"] = true;
             var parameters = new JsonArray();
             var forms = new JsonObject(); var requiredForms = new JsonArray();
@@ -58,7 +73,7 @@ public static partial class BusinessApiContract
                 {
                     var formats = api.SupportedRequestFormats.Select(f => f.MediaType).Where(f => !string.IsNullOrEmpty(f)).Distinct().ToArray();
                     operation["requestBody"] = new JsonObject { ["required"] = parameter.IsRequired,
-                        ["content"] = Content(formats.Length == 0 ? ["application/json"] : formats!, schemas.Build(type)) };
+                        ["content"] = Content(formats.Length == 0 ? ["application/json"] : formats!, schemas.Documented(type, declaredDocumentation?["input"] as JsonObject)) };
                     continue;
                 }
                 if (parameter.Source == BindingSource.Form || parameter.Source == BindingSource.FormFile)
@@ -91,9 +106,10 @@ public static partial class BusinessApiContract
                 responses[code] = entry;
             }
             if (declared?.OutputType is not null)
-                responses["200"] = new JsonObject { ["description"] = "OK", ["content"] = Content(["application/json"], schemas.Build(declared.OutputType)) };
+                responses["200"] = new JsonObject { ["description"] = "OK", ["content"] = Content(["application/json"], schemas.Documented(declared.OutputType, declaredDocumentation?["output"] as JsonObject)) };
             if (responses.Count == 0) responses["200"] = new JsonObject { ["description"] = "OK" };
             operation["responses"] = responses;
+            correlations.Operation(id, operation, declared?.ReceiverType, schemas.Definitions);
             var item = paths[path] as JsonObject;
             if (item is null) paths[path] = item = new JsonObject();
             if (item.ContainsKey(method.ToLowerInvariant())) throw new InvalidOperationException("Duplicate API contract: " + method + " " + path);
@@ -101,6 +117,9 @@ public static partial class BusinessApiContract
         }
         var document = new JsonObject { ["openapi"] = "3.1.0",
             ["info"] = new JsonObject { ["title"] = Application, ["version"] = "1" }, ["paths"] = paths,
+            ["x-yeshua-source"] = new JsonObject { ["commitSha"] = typeof(BusinessApiContract).Assembly
+                .GetCustomAttributes<AssemblyMetadataAttribute>().SingleOrDefault(a => a.Key == "YeshuaCommitSha")?.Value },
+            ["x-yeshua-elements"] = correlations.Export(),
             ["components"] = new JsonObject { ["schemas"] = schemas.Definitions,
                 ["securitySchemes"] = new JsonObject { ["Bearer"] = new JsonObject { ["type"] = "http", ["scheme"] = "bearer" } } } };
         File.WriteAllText(output, document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
@@ -113,7 +132,156 @@ public static partial class BusinessApiContract
         return content;
     }
 
-    private sealed class ContractSchemas(JsonSerializerOptions options)
+    private static JsonObject? TransportDocumentation(string path, string method, JsonObject entities)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        string? name = parts.Length >= 3 && parts[0] == "yapi" && entities.ContainsKey(parts[1]) ? parts[1]
+            : parts.Length == 2 && parts[1].StartsWith("getMetaData", StringComparison.Ordinal) ? parts[1][11..] : null;
+        if (name is null || entities[name] is not JsonObject entity) return null;
+        var action = parts[^1];
+        var purpose = entity["documentation"]?["description"]?.GetValue<string>() ?? name;
+        var behavior = action.StartsWith("Read", StringComparison.Ordinal)
+            ? "Consulta paginada: envie o contrato de filtros e paginação desta operação e use os IDs retornados. Uma página vazia não comprova inexistência em todo o cadastro."
+            : action.Contains("ReadFK", StringComparison.Ordinal)
+            ? "Consulta de seleção da chave estrangeira indicada na rota. Os IDs retornados pertencem ao cadastro relacionado, não ao registro de origem."
+            : method == "POST" ? "Cria um registro no cadastro. Envie os campos de entrada da ficha; não invente IDs, tenant ou dados pessoais. Verifique o estado e a mensagem devolvidos pela API."
+            : method == "PUT" ? "Altera o registro identificado pelo ID no contrato de entrada. Leia antes o estado atual e preserve os valores que deseja manter; não presuma comportamento de PATCH."
+            : method == "DELETE" ? "Exclui o registro identificado no contrato de entrada. Confira o alvo e o resultado; a resposta de sucesso pode ter data nulo, sem representar erro de transporte."
+            : "Consulta a metadata do cadastro: campos, opções e configuração da interface. Não consulta os registros nem concede acesso a eles.";
+        if (name.StartsWith('y')) behavior += " Recurso compartilhado de infraestrutura. Não use edição genérica de usuários, permissões, filas ou sagas para contornar os fluxos normais do aplicativo.";
+        else behavior += " Para transições de atendimento, configuração inicial e templates, prefira os comandos de negócio relacionados à entidade.";
+        var verb = action.Contains("ReadFK", StringComparison.Ordinal) ? "Seleciona referência de " : action.StartsWith("Read", StringComparison.Ordinal) ? "Consulta "
+            : method == "DELETE" ? "Exclui " : method == "PUT" ? "Altera " : method == "POST" ? "Cadastra " : "Descreve ";
+        return new JsonObject { ["description"] = verb + name + ". " + purpose, ["behavior"] = behavior,
+            ["provenance"] = "generated-transport", ["relations"] = new JsonArray(new JsonObject {
+                ["kind"] = "uses", ["target"] = Application + "/entity/" + Uri.EscapeDataString(name) }) };
+    }
+
+    // Same stable keys already stored by ReferenceSqlExporter: assembly + XML documentation ID.
+    // A source index is a separate snapshot; consumers must pin its commit before following these keys.
+    private sealed class ContractCorrelations(JsonObject declarations)
+    {
+        private readonly JsonObject nodes = (JsonObject)declarations.DeepClone();
+        public JsonObject Bind(JsonObject document, MemberInfo symbol, string role)
+        {
+            if (document["element"]?["id"]?.GetValue<string>() is not string id || nodes[id] is not JsonObject node) return document;
+            Symbol(node, symbol, role);
+            return (JsonObject)node.DeepClone();
+        }
+        private static void Symbol(JsonObject node, MemberInfo member, string role)
+        {
+            var type = member as Type ?? member.DeclaringType!;
+            var definition = type.IsConstructedGenericType ? type.GetGenericTypeDefinition() : type;
+            var owner = (definition.FullName ?? definition.Name).Replace('+', '.');
+            var kind = member is Type ? "class" : member is PropertyInfo or FieldInfo ? "field" : "function";
+            var suffix = member switch
+            {
+                Type => "T:" + owner,
+                PropertyInfo property => "P:" + owner + "." + property.Name,
+                FieldInfo field => "F:" + owner + "." + field.Name,
+                MethodInfo method when !method.Name.Contains('<') && !method.Name.Contains('.') => "M:" + owner + "." + method.Name
+                    + (method.IsGenericMethodDefinition ? "``" + method.GetGenericArguments().Length : "")
+                    + (method.GetParameters().Length == 0 ? "" : "(" + string.Join(",", method.GetParameters().Select(p => ParameterType(p.ParameterType))) + ")"),
+                _ => null
+            };
+            if (suffix is null) return;
+            AddSymbol(node, kind, type.Assembly.GetName().Name + "|" + suffix, role);
+        }
+        private static string ParameterType(Type type)
+        {
+            if (type.IsByRef) return ParameterType(type.GetElementType()!) + "@";
+            if (type.IsArray) return ParameterType(type.GetElementType()!) + (type.GetArrayRank() == 1 ? "[]" : "[" + string.Join(",", Enumerable.Repeat("0:", type.GetArrayRank())) + "]");
+            if (type.IsGenericParameter) return (type.DeclaringMethod is null ? "`" : "``") + type.GenericParameterPosition;
+            if (!type.IsGenericType) return (type.FullName ?? type.Name).Replace('+', '.');
+            var name = (type.GetGenericTypeDefinition().FullName ?? type.Name).Replace('+', '.');
+            // Generated API contracts/receivers use non-nested generic parameter types.
+            if (name.Count(c => c == '`') != 1) throw new NotSupportedException("Nested generic source identity requires an explicit supported contract: " + name);
+            return name[..name.IndexOf('`')] + "{" + string.Join(",", type.GetGenericArguments().Select(ParameterType)) + "}";
+        }
+        private static void AddSymbol(JsonObject node, string kind, string key, string role)
+        {
+            var symbols = node["sourceSymbols"] as JsonArray ?? new();
+            if (symbols.Parent is null) node["sourceSymbols"] = symbols;
+            if (!symbols.Any(s => s!["symbolKey"]!.GetValue<string>() == key && s["role"]!.GetValue<string>() == role))
+                symbols.Add(new JsonObject { ["kind"] = kind, ["symbolKey"] = key, ["role"] = role });
+        }
+        private static void Link(JsonObject node, string kind, string target)
+        {
+            var relations = node["relations"] as JsonArray ?? new();
+            if (relations.Parent is null) node["relations"] = relations;
+            if (!relations.Any(r => r!["kind"]!.GetValue<string>() == kind && r["target"]!.GetValue<string>() == target))
+                relations.Add(new JsonObject { ["kind"] = kind, ["target"] = target });
+        }
+        public void Operation(string operationId, JsonObject operation, Type? receiver, JsonObject definitions)
+        {
+            var id = Application + "/operation/" + Uri.EscapeDataString(operationId);
+            if (nodes[id] is not JsonObject node)
+            {
+                node = operation["x-yeshua-documentation"]?.DeepClone().AsObject() ?? new JsonObject { ["description"] = operation["description"]?.DeepClone() };
+                node["element"] = new JsonObject { ["id"] = id, ["kind"] = "operation", ["application"] = Application, ["name"] = operationId };
+                nodes[id] = node;
+            }
+            node["operationId"] = operationId;
+            node["element"]!["hidden"] = operation["x-yeshua-agent-excluded"]?.GetValue<bool>() == true;
+            if (receiver is not null)
+            {
+                Symbol(node, receiver, "implementation");
+                foreach (var method in receiver.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static).Where(m => m.DeclaringType == receiver && !m.IsSpecialName).OrderBy(m => m.ToString(), StringComparer.Ordinal))
+                {
+                    try { Symbol(node, method, "implementation"); }
+                    catch (NotSupportedException)
+                    {
+                        var warnings = node["sourceWarnings"] as JsonArray ?? new();
+                        if (warnings.Parent is null) node["sourceWarnings"] = warnings;
+                        warnings.Add("Source identity not supported for signature: " + method);
+                    }
+                }
+            }
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            Visit(operation["requestBody"]); Visit(operation["responses"]);
+            operation["x-yeshua-documentation"] = node.DeepClone();
+            void Visit(JsonNode? value)
+            {
+                if (value is JsonArray array) { foreach (var item in array) Visit(item); return; }
+                if (value is not JsonObject obj) return;
+                if (obj["x-yeshua-documentation"]?["element"]?["id"]?.GetValue<string>() is string target && target != id) Link(node, "uses", target);
+                if (obj["$ref"]?.GetValue<string>() is string reference && reference.StartsWith("#/components/schemas/", StringComparison.Ordinal) && visited.Add(reference))
+                    Visit(definitions[reference[21..].Replace("~1", "/").Replace("~0", "~")]);
+                foreach (var property in obj.Where(p => p.Key != "x-yeshua-documentation")) Visit(property.Value);
+            }
+        }
+        public JsonObject Export()
+        {
+            var visible = nodes.Where(p => p.Value?["element"]?["hidden"]?.GetValue<bool>() != true).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+            foreach (var id in visible.OrderBy(id => id, StringComparer.Ordinal))
+            {
+                var node = nodes[id]!.AsObject();
+                if (node["documentationSource"] is JsonObject source) AddSymbol(node, "function", source["symbolKey"]!.GetValue<string>(), "documentation");
+                foreach (var relation in (node["relations"] as JsonArray ?? new()).ToArray())
+                    if (!relation!["kind"]!.GetValue<string>().StartsWith("inverse:", StringComparison.Ordinal) && visible.Contains(relation["target"]!.GetValue<string>())) Link(nodes[relation["target"]!.GetValue<string>()]!.AsObject(), "inverse:" + relation["kind"]!.GetValue<string>(), id);
+            }
+            var result = new JsonObject();
+            foreach (var id in visible.OrderBy(id => id, StringComparer.Ordinal))
+            {
+                var node = (JsonObject)nodes[id]!.DeepClone();
+                if (node["relations"] is JsonArray relations)
+                {
+                    var unavailable = relations.Where(r => !visible.Contains(r!["target"]!.GetValue<string>())).Select(r => new JsonObject
+                    {
+                        ["kind"] = r!["kind"]!.DeepClone(), ["target"] = r["target"]!.DeepClone(),
+                        ["status"] = nodes.ContainsKey(r["target"]!.GetValue<string>()) ? "not-public" : "not-in-catalog"
+                    }).ToArray();
+                    if (unavailable.Length > 0) node["unavailableRelations"] = new JsonArray(unavailable.Select(r => (JsonNode)r).ToArray());
+                    node["relations"] = new JsonArray(relations.Where(r => visible.Contains(r!["target"]!.GetValue<string>())).OrderBy(r => r!["kind"]!.GetValue<string>(), StringComparer.Ordinal).ThenBy(r => r!["target"]!.GetValue<string>(), StringComparer.Ordinal).Select(r => r!.DeepClone()).ToArray());
+                }
+                if (node["sourceSymbols"] is JsonArray symbols) node["sourceSymbols"] = new JsonArray(symbols.OrderBy(s => s!["symbolKey"]!.GetValue<string>(), StringComparer.Ordinal).ThenBy(s => s!["role"]!.GetValue<string>(), StringComparer.Ordinal).Select(s => s!.DeepClone()).ToArray());
+                result[id] = node;
+            }
+            return result;
+        }
+    }
+
+    private sealed class ContractSchemas(JsonSerializerOptions options, JsonObject entityDocumentation, ContractCorrelations correlations)
     {
         public JsonObject Definitions { get; } = new();
         private readonly NullabilityInfoContext nullability = new();
@@ -129,16 +297,27 @@ public static partial class BusinessApiContract
             if (type == typeof(bool)) return Scalar("boolean");
             if (type == typeof(Guid)) return new JsonObject { ["type"] = "string", ["format"] = "uuid" };
             // DateTime permits an unspecified offset in the .NET JSON wire format.
-            if (type == typeof(DateTime)) return Scalar("string");
+            if (type == typeof(DateTime)) return new JsonObject { ["type"] = "string", ["format"] = "dotnet-date-time" };
             if (type == typeof(DateTimeOffset)) return new JsonObject { ["type"] = "string", ["format"] = "date-time" };
-            if (type == typeof(DateOnly) || type == typeof(TimeOnly) || type == typeof(TimeSpan)) return Scalar("string");
+            if (type == typeof(DateOnly)) return new JsonObject { ["type"] = "string", ["format"] = "date" };
+            if (type == typeof(TimeOnly)) return new JsonObject { ["type"] = "string", ["format"] = "local-time" };
+            if (type == typeof(TimeSpan)) return new JsonObject { ["type"] = "string", ["format"] = "dotnet-timespan" };
             if (type.IsEnum)
             {
-                var values = new JsonArray();
-                foreach (var value in Enum.GetValues(type)) values.Add(JsonNode.Parse(JsonSerializer.Serialize(value, type, options)));
-                return new JsonObject { ["type"] = values.FirstOrDefault() is JsonValue first && first.TryGetValue<string>(out _) ? "string" : "integer", ["enum"] = values };
+                var values = new JsonArray(); var labels = new JsonArray();
+                foreach (var value in Enum.GetValues(type))
+                {
+                    var id = JsonNode.Parse(JsonSerializer.Serialize(value, type, options)); values.Add(id);
+                    var enumName = Enum.GetName(type, value)!;
+                    var label = type.GetField(enumName)?.CustomAttributes.SingleOrDefault(attribute =>
+                        attribute.AttributeType == typeof(System.ComponentModel.DescriptionAttribute));
+                    var description = label?.ConstructorArguments.FirstOrDefault().Value as string ?? enumName;
+                    labels.Add(new JsonObject { ["id"] = id?.DeepClone(), ["description"] = description });
+                }
+                return new JsonObject { ["type"] = values.FirstOrDefault() is JsonValue first && first.TryGetValue<string>(out _) ? "string" : "integer", ["enum"] = values, ["x-yeshua-options"] = labels };
             }
-            if (type == typeof(float) || type == typeof(double) || type == typeof(decimal)) return Scalar("number");
+            if (type == typeof(float) || type == typeof(double) || type == typeof(decimal)) return new JsonObject { ["type"] = "number", ["format"] = type == typeof(float) ? "float" : type == typeof(double) ? "double" : "decimal" };
+            if (type == typeof(int) || type == typeof(long)) return new JsonObject { ["type"] = "integer", ["format"] = type == typeof(int) ? "int32" : "int64" };
             if (type.IsPrimitive) return Scalar("integer");
             var info = options.GetTypeInfo(type);
             var dictionary = type.GetInterfaces().Append(type).FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IDictionary<,>));
@@ -158,18 +337,85 @@ public static partial class BusinessApiContract
                 names[name] = type;
                 var properties = new JsonObject(); var required = new JsonArray();
                 Definitions[name] = new JsonObject { ["type"] = "object", ["properties"] = properties, ["additionalProperties"] = false };
+                var entity = entityDocumentation.FirstOrDefault(e => type.Name == e.Key + "Entity" || type.Name == e.Key + "DTO").Value;
+                if (entity?["documentation"] is JsonObject entityDoc && entityDoc.Count > 0) Annotate(Definitions[name]!.AsObject(), entityDoc, type, type);
                 foreach (var property in info.Properties.Where(p => p.Get is not null || p.Set is not null))
                 {
                     var schema = Build(property.PropertyType);
                     if (!property.PropertyType.IsValueType && (property.AttributeProvider is not PropertyInfo member
                         || nullability.Create(member).ReadState != NullabilityState.NotNull)) schema = Nullable(schema);
                     if (property.Set is null) schema["readOnly"] = true;
+                    var fieldName = (property.AttributeProvider as MemberInfo)?.Name ?? property.Name;
+                    if (entity?["fields"]?[fieldName] is JsonObject fieldDoc) Annotate(schema.AsObject(), fieldDoc, property.PropertyType, property.AttributeProvider as MemberInfo);
                     properties[property.Name] = schema;
                     if (property.IsRequired) required.Add(property.Name);
                 }
                 if (required.Count > 0) Definitions[name]!["required"] = required;
             }
             return new JsonObject { ["$ref"] = "#/components/schemas/" + name.Replace("~", "~0").Replace("/", "~1") };
+        }
+
+        public JsonNode Documented(Type type, JsonObject? fields)
+        {
+            var result = Build(type);
+            if (fields is null || fields.Count == 0) return result;
+            foreach (var field in fields.OrderBy(f => f.Key, StringComparer.Ordinal))
+            {
+                var current = result.AsObject(); var currentType = type;
+                var parts = field.Key.Split('.');
+                for (var index = 0; index < parts.Length; index++)
+                {
+                    var info = options.GetTypeInfo(currentType);
+                    var member = info.Properties.SingleOrDefault(p => ((p.AttributeProvider as MemberInfo)?.Name ?? p.Name) == parts[index])
+                        ?? throw new InvalidOperationException("Documented parameter not found in the actual JSON contract: " + field.Key);
+                    if (current["properties"] is not JsonObject properties) current["properties"] = properties = new JsonObject();
+                    var schema = properties[member.Name] as JsonObject ?? new JsonObject();
+                    if (schema.Parent is null) properties[member.Name] = schema;
+                    if (index == parts.Length - 1) Annotate(schema, field.Value!.AsObject(), member.PropertyType, member.AttributeProvider as MemberInfo);
+                    else
+                    {
+                        currentType = member.PropertyType;
+                        if (currentType != typeof(string) && currentType.GetInterfaces().Append(currentType)
+                            .FirstOrDefault(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(IEnumerable<>)) is { } list)
+                        {
+                            currentType = list.GetGenericArguments()[0];
+                            schema["items"] ??= new JsonObject(); current = schema["items"]!.AsObject();
+                        }
+                        else current = schema;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private void Annotate(JsonObject schema, JsonObject document, Type type, MemberInfo? member = null)
+        {
+            if (member is not null) document = correlations.Bind(document, member, "contract");
+            schema["x-yeshua-documentation"] = document.DeepClone();
+            if (document["description"] is JsonValue description) schema["description"] = description.GetValue<string>();
+            if (document["constraints"]?["maxLength"] is JsonValue maximum && (System.Nullable.GetUnderlyingType(type) ?? type) == typeof(string))
+                schema["maxLength"] = maximum.DeepClone();
+            var valueSchema = schema["anyOf"] is JsonArray alternatives ? alternatives.First(n => n?["type"]?.ToString() != "null")!.AsObject() : schema;
+            if (document["format"] is JsonValue format) valueSchema["format"] = format.GetValue<string>();
+            // A separate list of observed values means that the documented options
+            // alone are not a complete enum for this field's wire type.
+            if (document["returnedValues"] is null && document["options"] is JsonArray choices)
+            {
+                var ids = new JsonArray();
+                foreach (var choice in choices)
+                {
+                    var id = choice!["id"]!;
+                    _ = JsonSerializer.Deserialize(id.ToJsonString(), System.Nullable.GetUnderlyingType(type) ?? type, options);
+                    ids.Add(id.DeepClone());
+                }
+                valueSchema["enum"] = ids;
+                schema["x-yeshua-options"] = choices.DeepClone();
+            }
+            if (document["examples"] is JsonArray examples)
+            {
+                foreach (var example in examples) _ = JsonSerializer.Deserialize(example?.ToJsonString() ?? "null", type, options);
+                schema["examples"] = examples.DeepClone();
+            }
         }
 
         private static JsonObject Scalar(string type) => new() { ["type"] = type };

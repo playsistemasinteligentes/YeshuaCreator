@@ -1198,6 +1198,17 @@ app.MapDelete("/yapi/yUserGrant/DeleteyUserGrant", async ([FromServices] Command
                         [FromServices] Command.Receivers.UseCase.OpenApplicationSessionHandler sessionHandler) =>
                     {
                         const string applicationName = "Memorias";
+                        if (!StaticUsageRights.AllowsApplication(context.User))
+                        {
+                            context.Response.Headers.CacheControl = "no-store";
+                            return Results.Json(new
+                            {
+                                code = "USAGE_PERIOD_REQUIRED",
+                                message = "Você não possui um período de uso ativo para este aplicativo. Acesse a Central para contratar ou renovar o acesso.",
+                                application = applicationName,
+                                financeUrl = "/spa/?app=Central#central-financeiro"
+                            }, statusCode: StatusCodes.Status403Forbidden);
+                        }
                         var tokenOrigin = context.User.FindFirst("tokenOrigin")?.Value;
                         var tokenApplication = context.User.FindFirst("application")?.Value;
                         var modulesClaim = context.User.Claims.FirstOrDefault(c => c.Type == "userModules")?.Value;
@@ -1273,7 +1284,7 @@ app.MapDelete("/yapi/yUserGrant/DeleteyUserGrant", async ([FromServices] Command
                             claims.AddRange(context.User.Claims.Where(claim =>
                                 claim.Type == Dominio.Commercial.UsageRightClaims.Type
                                 || claim.Type.StartsWith("usageUntil.", StringComparison.Ordinal)));
-
+                            
                             var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
                             {
                                 Subject = new ClaimsIdentity(claims),
@@ -4338,7 +4349,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.Albuns.SolicitarPublicacaoAlbum")
+.WithDescription("")
+.Produces<Command.UseCase.SolicitarPublicacaoAlbumOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeIniciarConexaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.IniciarConexaoYouTubeHandler receiver, [FromBody] Command.UseCase.IniciarConexaoYouTubeInputCommand command) =>
@@ -4359,7 +4373,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.IniciarConexaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.IniciarConexaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeConcluirConexaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.ConcluirConexaoYouTubeHandler receiver, [FromBody] Command.UseCase.ConcluirConexaoYouTubeInputCommand command) =>
@@ -4380,7 +4397,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.ConcluirConexaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.ConcluirConexaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeConsultarConexaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarConexaoYouTubeHandler receiver, [FromBody] Command.UseCase.ConsultarConexaoYouTubeInputCommand command) =>
@@ -4401,7 +4421,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.ConsultarConexaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarConexaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeListarConexoesYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.ListarConexoesYouTubeHandler receiver, [FromBody] Command.UseCase.ListarConexoesYouTubeInputCommand command) =>
@@ -4422,7 +4445,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.ListarConexoesYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.ListarConexoesYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeDesconectarYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.DesconectarYouTubeHandler receiver, [FromBody] Command.UseCase.DesconectarYouTubeInputCommand command) =>
@@ -4443,7 +4469,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.DesconectarYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.DesconectarYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeRetomarPublicacaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.RetomarPublicacaoYouTubeHandler receiver, [FromBody] Command.UseCase.RetomarPublicacaoYouTubeInputCommand command) =>
@@ -4464,7 +4493,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.RetomarPublicacaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.RetomarPublicacaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeConsultarConfiguracaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarConfiguracaoYouTubeHandler receiver, [FromBody] Command.UseCase.ConsultarConfiguracaoYouTubeInputCommand command) =>
@@ -4485,7 +4517,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.ConsultarConfiguracaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarConfiguracaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/YouTubeSalvarConfiguracaoYouTubeUseCase", async ([FromServices] Command.Receivers.UseCase.SalvarConfiguracaoYouTubeHandler receiver, [FromBody] Command.UseCase.SalvarConfiguracaoYouTubeInputCommand command) =>
@@ -4506,7 +4541,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.YouTube.SalvarConfiguracaoYouTube")
+.WithDescription("")
+.Produces<Command.UseCase.SalvarConfiguracaoYouTubeOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/FotosGirarFotoUseCase", async ([FromServices] Command.Receivers.UseCase.GirarFotoHandler receiver, [FromBody] Command.UseCase.GirarFotoInputCommand command) =>
@@ -4527,7 +4565,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.Fotos.GirarFoto")
+.WithDescription("")
+.Produces<Command.UseCase.GirarFotoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Memorias/ApresentacaoConsultarModelosVideoUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarModelosVideoHandler receiver, [FromBody] Command.UseCase.ConsultarModelosVideoInputCommand command) =>
@@ -4548,7 +4589,58 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Memorias.Apresentacao.ConsultarModelosVideo")
+.WithDescription("Consulta os modelos de v\u00EDdeo e o cat\u00E1logo de m\u00FAsicas dispon\u00EDveis para montar a apresenta\u00E7\u00E3o de um \u00E1lbum. N\u00E3o altera dados nem publica v\u00EDdeos.")
+.Produces<Command.UseCase.ConsultarModelosVideoOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Memorias/FotosConsultarDisponibilidadeFotosUseCase", async ([FromServices] Command.Receivers.UseCase.ConsultarDisponibilidadeFotosHandler receiver, [FromBody] Command.UseCase.ConsultarDisponibilidadeFotosInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Memorias.Memorias.Fotos.ConsultarDisponibilidadeFotos")
+.WithDescription("")
+.Produces<Command.UseCase.ConsultarDisponibilidadeFotosOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
+
+
+app.MapPost("/yapi/Memorias/FotosRecuperarFotosAlbumUseCase", async ([FromServices] Command.Receivers.UseCase.RecuperarFotosAlbumHandler receiver, [FromBody] Command.UseCase.RecuperarFotosAlbumInputCommand command) =>
+{
+try
+{
+var result = await receiver.ExecuteAsync(command);
+if (result.StatusCode == 200)
+    return Results.Ok(result.Data);
+else if (result.StatusCode == 403)
+    return Results.Json(result, statusCode: 403);
+else if (result.StatusCode == 409)
+    return Results.Json(result, statusCode: 409);
+else
+    return Results.BadRequest(result);
+}
+catch (Exception ex)
+{
+return Results.Problem(ex.Message);
+}
+}).WithName("Memorias.Memorias.Fotos.RecuperarFotosAlbum")
+.WithDescription("")
+.Produces<Command.UseCase.RecuperarFotosAlbumOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraStarSessionUploadUseCase", async ([FromServices] Command.Receivers.UseCase.StarSessionUploadHandler receiver, [FromBody] Command.UseCase.StarSessionUploadInputCommand command) =>
@@ -4569,7 +4661,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.FileUpload.Infra.StarSessionUpload")
+.WithDescription("")
+.Produces<Command.UseCase.StarSessionUploadOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/FileUpload/InfraSendFileUseCase", async ([FromServices] Command.Receivers.UseCase.SendFileHandler receiver, [FromForm] Command.UseCase.SendFileInputCommand command) =>
@@ -4590,7 +4685,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).DisableAntiforgery()
+}).WithName("Memorias.FileUpload.Infra.SendFile")
+.WithDescription("")
+.Produces<Command.UseCase.SendFileOutputCommand>(StatusCodes.Status200OK)
+.DisableAntiforgery()
 .Accepts<Command.UseCase.SendFileInputCommand>("multipart/form-data")
 .RequireAuthorization();
 
@@ -4613,7 +4711,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Saga.Operacao.RetrySagaStep")
+.WithDescription("")
+.Produces<Command.UseCase.RetrySagaStepOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContascreateContaUseCase", async ([FromServices] Command.Receivers.UseCase.CreateContaHandler receiver, [FromBody] Command.UseCase.CreateContaInputCommand command) =>
@@ -4634,7 +4735,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-});
+}).WithName("Memorias.Y.Contas.CreateConta")
+.WithDescription("")
+.Produces<Command.UseCase.CreateContaOutputCommand>(StatusCodes.Status200OK)
+;
 
 
 app.MapPost("/yapi/Y/ContasLoginUseCase", async ([FromServices] Command.Receivers.UseCase.LoginHandler receiver, [FromBody] Command.UseCase.LoginInputCommand command) =>
@@ -4655,7 +4759,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Y.Contas.Login")
+.WithDescription("")
+.Produces<Command.UseCase.LoginOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasRecoveryAccountUseCase", async ([FromServices] Command.Receivers.UseCase.RecoveryAccountHandler receiver, [FromBody] Command.UseCase.RecoveryAccountInputCommand command) =>
@@ -4676,7 +4783,10 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Y.Contas.RecoveryAccount")
+.WithDescription("")
+.Produces<Command.UseCase.RecoveryAccountOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 app.MapPost("/yapi/Y/ContasOpenApplicationSessionUseCase", async ([FromServices] Command.Receivers.UseCase.OpenApplicationSessionHandler receiver, [FromBody] Command.UseCase.OpenApplicationSessionInputCommand command) =>
@@ -4697,10 +4807,24 @@ catch (Exception ex)
 {
 return Results.Problem(ex.Message);
 }
-}).RequireAuthorization();
+}).WithName("Memorias.Y.Contas.OpenApplicationSession")
+.WithDescription("")
+.Produces<Command.UseCase.OpenApplicationSessionOutputCommand>(StatusCodes.Status200OK)
+.RequireAuthorization();
 
 
 #endregion
+}
+}
+public sealed class YeshuaAuthorizationOperationFilter : Swashbuckle.AspNetCore.SwaggerGen.IOperationFilter
+{
+public void Apply(Microsoft.OpenApi.Models.OpenApiOperation operation, Swashbuckle.AspNetCore.SwaggerGen.OperationFilterContext context)
+{
+var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+var description = metadata.OfType<Microsoft.AspNetCore.Http.Metadata.IEndpointDescriptionMetadata>().LastOrDefault()?.Description;
+if (!string.IsNullOrWhiteSpace(description)) operation.Description = description;
+if (!metadata.OfType<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Any() || metadata.OfType<Microsoft.AspNetCore.Authorization.IAllowAnonymous>().Any()) return;
+operation.Security = new List<Microsoft.OpenApi.Models.OpenApiSecurityRequirement> { new() { [new() { Reference = new() { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() } };
 }
 }
 }

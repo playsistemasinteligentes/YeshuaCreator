@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InserirFotoQuery(IFotoEntity Foto)
         {
-            this.Query = $@" INSERT INTO [Foto] ([StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId]) OUTPUT INSERTED.[Id] VALUES(@StorageKey, @NomeOriginal, @ContentType, @HashArquivo, @CapturadaEmUtc, @Largura, @Altura, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId) ";
+            this.Query = $@" INSERT INTO [Foto] ([StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId]) OUTPUT INSERTED.[Id] VALUES(@StorageKey, @NomeOriginal, @ContentType, @HashArquivo, @CapturadaEmUtc, @Largura, @Altura, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @PublicacaoRecuperacaoId) ";
             this.Parameters = new
             {
                 StorageKey = Foto.StorageKey,
@@ -46,6 +46,7 @@ namespace Query.Write
                 Changed = DateTime.Now,
                 UserId = _executionContext.UserId,
                 OperationalEntityId = Foto.OperationalEntityId,
+                PublicacaoRecuperacaoId = (string)null,
             };
             return new QueryModel(this.Query, this.Parameters);
         }

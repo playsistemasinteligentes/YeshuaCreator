@@ -567,6 +567,8 @@ public class YouTubePublicationTests
         public RenderedRig()
         {
             Saga.Start("3", nameof(PublicacaoAlbumEntity));
+            // A borda do executor marca a tentativa antes de invocar o handler.
+            Step.SetInProgress();
             Handler = new(TestProxy.For<IPublicacaoAlbumReadRepository>((_, _) => Publication),
                 TestProxy.For<IPublicacaoAlbumWriteRepository>((method, args) =>
                 {

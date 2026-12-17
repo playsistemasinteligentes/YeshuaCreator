@@ -10,7 +10,9 @@ RESULT_QUEUE = "media.album.rendered.inbox"
 RESULT_ROUTING_KEY = "media.album.rendered"
 
 
-def publish_render_result(message: dict) -> None:
+def publish_render_result(message: dict, recovery: bool = False) -> None:
+    queue = "media.album.photos.recovered.inbox" if recovery else RESULT_QUEUE
+    routing_key = "media.album.photos.recovered" if recovery else RESULT_ROUTING_KEY
     connection = pika.BlockingConnection(_connection_parameters())
     try:
         channel = connection.channel()
@@ -19,15 +21,15 @@ def publish_render_result(message: dict) -> None:
             exchange_type="topic",
             durable=True,
         )
-        channel.queue_declare(queue=RESULT_QUEUE, durable=True)
+        channel.queue_declare(queue=queue, durable=True)
         channel.queue_bind(
             exchange=RESULT_EXCHANGE,
-            queue=RESULT_QUEUE,
-            routing_key=RESULT_ROUTING_KEY,
+            queue=queue,
+            routing_key=routing_key,
         )
         channel.basic_publish(
             exchange=RESULT_EXCHANGE,
-            routing_key=RESULT_ROUTING_KEY,
+            routing_key=routing_key,
             body=json.dumps(message, ensure_ascii=True).encode("utf-8"),
             properties=pika.BasicProperties(
                 content_type="application/json",

@@ -45,7 +45,8 @@ public sealed class MediaOutboxTransportWorker
 
         foreach (var outbox in pending)
         {
-            if (outbox.id <= 0 || outbox.type != RenderRequestedType)
+            var recovery = outbox.type == "media.album.photos.recover.requested";
+            if (outbox.id <= 0 || (!recovery && outbox.type != RenderRequestedType))
                 continue;
 
             claimed++;
@@ -72,8 +73,8 @@ public sealed class MediaOutboxTransportWorker
             var sent = await _queuePublisher.PublishCeleryAsync(
                 "memorias-media-render",
                 "media.tasks",
-                "media.album.render",
-                "app.tasks.render_album",
+                recovery ? "media.album.photos.recover" : "media.album.render",
+                recovery ? "app.tasks.recover_photos" : "app.tasks.render_album",
                 message,
                 cancellationToken);
 

@@ -22,13 +22,19 @@ celery_app.conf.update(
     task_default_exchange=TASK_EXCHANGE.name,
     task_default_exchange_type=TASK_EXCHANGE.type,
     task_default_routing_key="media.album.render",
-    task_queues=(TASK_QUEUE,),
+    task_queues=(TASK_QUEUE, Queue("media.album.photos.recover.outbox", exchange=TASK_EXCHANGE,
+                                 routing_key="media.album.photos.recover", durable=True)),
     task_routes={
         "app.tasks.render_album": {
             "queue": TASK_QUEUE.name,
             "exchange": TASK_EXCHANGE.name,
             "routing_key": "media.album.render",
-        }
+        },
+        "app.tasks.recover_photos": {
+            "queue": "media.album.photos.recover.outbox",
+            "exchange": TASK_EXCHANGE.name,
+            "routing_key": "media.album.photos.recover",
+        },
     },
     task_serializer="json",
     accept_content=["json"],

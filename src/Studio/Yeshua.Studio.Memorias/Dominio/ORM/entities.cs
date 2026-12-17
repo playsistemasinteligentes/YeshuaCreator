@@ -30,6 +30,7 @@ namespace Yeshua.Studio.Memorias.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public int? PublicacaoRecuperacaoId { get; set; }
 
         public static MyApp.QueryBuilder.Query<Foto> Query() => new MyApp.QueryBuilder.Query<Foto>();
     }
@@ -53,6 +54,8 @@ namespace Yeshua.Studio.Memorias.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public int? FotosAusentes { get; set; }
+        public DateTime? FotosVerificadasEmUtc { get; set; }
 
         public static MyApp.QueryBuilder.Query<Album> Query() => new MyApp.QueryBuilder.Query<Album>();
     }
@@ -108,6 +111,7 @@ namespace Yeshua.Studio.Memorias.Domain.Entities
         public int? UserId { get; set; }
         public yUser yUser { get; set; }
         public string OperationalEntityId { get; set; }
+        public string? MapaRecuperacao { get; set; }
 
         public static MyApp.QueryBuilder.Query<PublicacaoAlbum> Query() => new MyApp.QueryBuilder.Query<PublicacaoAlbum>();
     }
@@ -341,6 +345,7 @@ namespace Yeshua.Studio.Memorias.Domain.Entities
 
     public class yTenant
     {
+        public string? SystemRole { get; set; }
         public int Id { get; set; }
         public string OperationalEntityId { get; set; }
         public string CnpjCpf { get; set; }

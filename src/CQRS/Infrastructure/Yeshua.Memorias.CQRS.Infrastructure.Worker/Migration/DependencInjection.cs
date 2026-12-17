@@ -375,6 +375,10 @@ builder.Services.AddTransient<PrepararManifestoAlbumHandler>();
 builder.Services.AddTransient<RenderizarVideoAlbumHandler>();
 builder.Services.AddTransient<EnviarVideoParaYouTubeHandler>();
 builder.Services.AddTransient<FinalizarPublicacaoAlbumHandler>();
+builder.Services.AddTransient<Dominio.Saga.RecuperarFotosAlbumSaga>();
+builder.Services.AddTransient<Command.Receivers.RecuperarFotosAlbumSagaHandlerResolver>();
+builder.Services.AddTransient<ExtrairFotosVideoHandler>();
+builder.Services.AddTransient<AplicarFotosRecuperadasHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.SolicitarPublicacaoAlbumHandler>();
 
@@ -399,6 +403,10 @@ builder.Services.AddTransient<Command.Receivers.UseCase.GirarFotoHandler>();
 builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarModelosVideoHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.ReservarCanalStandardHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.ConsultarDisponibilidadeFotosHandler>();
+
+builder.Services.AddTransient<Command.Receivers.UseCase.RecuperarFotosAlbumHandler>();
 
 builder.Services.AddTransient<Command.Receivers.UseCase.StarSessionUploadHandler>();
 
@@ -437,6 +445,11 @@ return new Command.Interfaces.Patterns.Queue.QueueTopology
                     QueueName = "media.album.render.outbox",
                     RoutingKey = "media.album.render"
                 },
+                new Command.Interfaces.Patterns.Queue.QueueBindingDefinition
+                {
+                    QueueName = "media.album.photos.recover.outbox",
+                    RoutingKey = "media.album.photos.recover"
+                },
             }
         },
         new Command.Interfaces.Patterns.Queue.ExchangeDefinition
@@ -449,6 +462,11 @@ return new Command.Interfaces.Patterns.Queue.QueueTopology
                 {
                     QueueName = "media.album.rendered.inbox",
                     RoutingKey = "media.album.rendered"
+                },
+                new Command.Interfaces.Patterns.Queue.QueueBindingDefinition
+                {
+                    QueueName = "media.album.photos.recovered.inbox",
+                    RoutingKey = "media.album.photos.recovered"
                 },
             }
         },
