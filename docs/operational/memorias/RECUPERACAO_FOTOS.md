@@ -1,7 +1,39 @@
 # Recuperação das fotos a partir do vídeo
 
-Implementação de 16/12/2026. Preparada para publicação; esta entrega não executa
-migration, limpeza de mídia, upload real, OAuth ou deploy em produção.
+Implementação de 16/12/2026. Escopo revisto com o operador em 17/12/2026.
+
+## Decisão: somente o YouTube como origem permanente
+
+O operador confirmou que fotos e MP4 locais poderão ser removidos juntos.
+O YouTube deve ser a única cópia permanente; não introduzir armazenamento
+permanente de MP4 em outro serviço. O arquivo local é apenas um atalho enquanto
+existir, e os arquivos necessários à recuperação continuam temporários.
+
+**A recuperação automática após essa limpeza total ainda não está implementada
+nem validada.** A versão atual extrai fotos de MP4 local ou enviado pelo usuário;
+o envio manual não satisfaz o objetivo de recuperação automática pelo YouTube.
+
+A autorização atual de upload/consulta do canal não entrega um MP4 para download.
+A [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/videos)
+não declara um método de download de vídeo. As
+[políticas da API](https://developers.google.com/youtube/terms/developer-policies#e.-handling-youtube-data-and-content)
+também exigem aprovação prévia por escrito para download do audiovisual por
+clientes da API. Não tratar o link de reprodução como URL de arquivo nem
+reutilizar cookies de navegador como credencial de produção.
+
+A [Data Portability API](https://developers.google.com/data-portability/schema-reference/youtube)
+oferece exportação oficial de vídeos, com autorização e aprovação próprias,
+mas sua disponibilidade depende da região da conta. Na
+[lista publicada pelo Google](https://support.google.com/accounts/answer/14452558?hl=pt-BR),
+o Brasil não está entre as regiões atendidas. Não considerar essa integração
+disponível para nossas contas sem confirmação efetiva.
+
+O aceite da etapa automática exige recuperar um álbum sem fotos nem MP4 local,
+usando somente a publicação vinculada, inclusive conforme a privacidade do vídeo
+e o canal próprio ou standard. Até validar uma obtenção autorizada e suportada
+do vídeo, essa etapa permanece pendente; não anunciar recuperação garantida após
+limpeza total. A extração e a aplicação já existentes continuam na mesma saga
+e no mesmo container de mídia, sem necessidade de infraestrutura paralela.
 
 ## Uso na tela
 
