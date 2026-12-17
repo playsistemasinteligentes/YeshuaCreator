@@ -1188,6 +1188,19 @@ Regra resumida:
 
 ## Memorias E Processamento De Midia
 
+- Decisao de recuperacao em 2026-12-17: o operador escolheu exclusivamente
+  YouTube como copia permanente. A limpeza normalmente remove fotos E MP4;
+  MP4 local e somente atalho temporario. Nao criar armazenamento permanente
+  alternativo. A entrega de 16/12 recupera de MP4 local/enviado e NAO cumpre
+  ainda a recuperacao automatica apos limpeza total. OAuth atual do canal nao
+  fornece download pela YouTube Data API; obtencao autorizada do audiovisual
+  segue pendente de validacao. Portability exige fluxo/aprovacao proprios e
+  regiao elegivel (Brasil ausente na lista consultada). Nao prometer download
+  com o token de upload nem usar cookies de navegador como credencial de
+  producao. Aceite inclui ausencia de fotos/MP4, privacidade e canal proprio/
+  standard; preservar saga/worker de midia existentes. Detalhes/fontes em
+  docs/operational/memorias/RECUPERACAO_FOTOS.md.
+
 - Recuperacao de fotos (2026-12-16): M000009 adiciona mapa interno por publicacao,
   contagem/data de fotos ausentes no album e origem da recuperacao na Foto.
   O mapa v1 empacota FPS, frames por foto, frame de referencia, IDs ordenados e
