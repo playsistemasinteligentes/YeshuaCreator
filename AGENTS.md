@@ -1444,7 +1444,593 @@ Regra resumida:
   especifica do tenant continua pendente de definicao, sem inventar roles locais.
 - Canais standard pertencem a plataforma e atendem tenants sem canais proprios.
   O servidor seleciona e reserva um destino elegivel com protecao contra
-  concorrencia; o navegador nao escolhe o …9280 tokens truncated…equivalente
+  concorrencia; o navegador nao escolhe o titular da credencial de servico.
+  A selecao fica fixa na publicacao. Perda de autorizacao de canal proprio nao
+  autoriza fallback silencioso para outro canal ou para a plataforma.
+- Preparacao futura para N aplicativos Google: distinguir projeto/aplicativo
+  OAuth, conexao autorizada e canal. Cada conexao deve ficar vinculada ao
+  aplicativo que a autorizou; cada publicacao deve preservar esse vinculo e a
+  identidade do tenant responsavel pela credencial em todas as retomadas.
+  A integracao atual permanece o aplicativo inicial, sem trocar seu Client ID.
+  A transicao descartavel para o cofre v2 exige reconectar canais. Cadastros/runtime para N
+  aplicativos, projetos e dominios ainda sao pendencia, nao capacidade entregue.
+- Dominios e callbacks pertencem a configuracao da implantacao/integracao;
+  adicionar um dominio ou uma conta Google nao cria cota adicional de API.
+  Aplicativos adicionais atendem usos legitimamente distintos, sem sharding
+  de projetos ou troca automatica de contas/aplicativos para evadir cotas,
+  bloqueios ou restricoes do YouTube. Esgotamento da cota do projeto exige
+  espera ou ampliacao oficial, nao failover para outra credencial.
+- A tela permanece unica: sem canais proprios do tenant, ocultar o seletor e
+  usar o destino gerenciado; com canais proprios, mostrar o seletor. A gestao
+  opcional fica na configuracao existente. Selecao de fotos deve iniciar o
+  upload sem exigir outro clique. Varias publicacoes do mesmo album permanecem
+  registros separados, com seus respectivos destinos e links. O seletor
+  condicional e o balanceamento estao implementados.
+- No estudio, Novo album abre apenas um rascunho local. Digitar, sair do campo
+  ou pressionar Enter nao salva. Selecionar fotos valida e salva o album antes
+  de abrir o seletor; Publicar salva alteracoes pendentes antes de solicitar a
+  publicacao. Nao existe botao Salvar album nem autosave por tempo.
+  Se a espera pelo servidor expirar a permissao do navegador para abrir o
+  seletor, um segundo toque usa o album ja confirmado, sem cria-lo novamente.
+  Confirmar fotos inicia o upload sequencial existente. Falhas conservam sessoes
+  e fotos confirmadas para Tentar novamente, sem retry automatico ou polling.
+  Essa retomada e local a pagina aberta, nao uma promessa apos fechar/recarregar.
+- A publicacao captura `ConexaoYouTubeId`, `CanalYouTubeId` e
+  `YouTubeCredentialTenantId` quando e solicitada. O Worker usa esse destino,
+  nunca a ultima conta conectada ou um canal padrao implicito. Desconexao ou
+  perda de autorizacao deixa a publicacao pendente para retomada manual, sem
+  trocar de canal. O CRUD de publicacao nao altera esses vinculos: a entidade
+  e controlada pelos comandos de solicitar/retomar e pela saga.
+- No prototipo, os tokens de N conexoes sao cifrados com AES-256-GCM em um
+  repository privado do aplicativo, por escopo/tenant/conexao. O volume
+  `/root/YeshuaMemoriasSecrets` pertence somente a API e Worker .NET; nao e
+  storage de midia e nao e montado no renderer Python ou no gateway. A chave
+  e o Client Secret permanecem fora do repositorio, na configuracao protegida
+  carregada pelo deploy padrao.
+- A modalidade simplificada futura tambem usa usuario autenticado: o cliente
+  recebe uma identidade/perfil limitado dentro do tenant vinculado a essa
+  modalidade, mesmo quando a experiencia comercial for chamada de anonima.
+  Ela reutiliza Album, Foto, PublicacaoAlbum e a saga, com canal gerenciado
+  pelo servico e configuracoes YouTube ocultas do cliente. O solicitante e o
+  responsavel pela credencial sao papeis distintos; a autorizacao para usar
+  conexao de servico deve vir de politica confiavel do tenant, nunca de um
+  UserId/tenant/canal enviado livremente pelo navegador.
+- `pendencia`: entrada simplificada, perfil limitado, confirmacao idempotente
+  de pagamento e entrega do link ao cliente.
+  Pagamento precisa ser confirmado no servidor antes de liberar a publicacao;
+  nao criar endpoints abertos de upload/publicacao nem inferir pagamento por
+  retorno de tela. Esta modalidade nao foi implementada no primeiro ciclo OAuth.
+- O Front do Memorias nao deve usar polling automatico de status de publicacao
+  nesta fase. Para evitar milhares de requisicoes passivas, a primeira versao
+  deve expor um botao manual de atualizar status/consultar publicacao. Polling
+  automatico, backoff, SSE ou WebSocket ficam como revisao futura explicita,
+  somente apos decisao operacional sobre carga, limites e experiencia.
+
+## Front Central
+
+- `Yeshua.Central.CQRS.Infrastructure.Front` e a unica fonte da verdade do
+  Front, o unico host publicavel e o unico lugar onde melhorias visuais,
+  paginas genericas, catalogo e customizacoes de tela devem ser alterados.
+- A Engine nao cria, sincroniza, replica nem compoe projetos de Front. A DSL
+  dos Studios continua gerando menus, permissoes e metadata entregues pelas
+  APIs, mas nao gera arquivos, manifestos ou projetos de Front.
+- Os projetos de Front dos aplicativos e o antigo
+  `Yeshua.CQRS.Infrastructure.Front` foram removidos depois da consolidacao.
+  Nao recriar Front por aplicativo nem manter copias da implementacao central.
+- O catalogo de aplicativos, suas rotas logicas e os caminhos de assets sao
+  mantidos diretamente no Front Central, inicialmente em `applications.json`.
+- Entradas diretas como `/memorias` abrem a mesma SPA com `app=Memorias`.
+  O parametro preserva a selecao durante o login da Central e, quando autorizado,
+  seleciona o aplicativo pelo fluxo existente de `GET /getMenu`. A selecao e
+  consumida apos a entrada para permitir trocar de aplicativo normalmente;
+  nao cria login, token ou Front separado nem concede acesso ao aplicativo.
+- O Front chama rotas logicas como `/apps/clinica/yapi` e
+  `/apps/fiscal/yapi`; Nginx ou outro gateway resolve a API fisica. O navegador
+  nao deve conhecer portas ou nomes internos dos containers.
+- A central autentica e emite o token. Cada API de aplicativo valida o mesmo
+  token e continua sendo dona das suas regras e dados.
+- O catalogo do Front Central e mantido diretamente no proprio projeto. Criar
+  uma conta registra somente Tenant e usuario proprietario, sem conceder
+  modulos nem acoplar identidade ao catalogo.
+- A Central conhece apenas catalogos de aplicativos e suas rotas logicas. Ela
+  nao declara, replica nem reconstrui os modulos ou menus internos dos outros
+  Studios.
+- O Front mantem somente um token ativo em `localStorage.token`. Nao guarda em
+  paralelo token da Central e tokens de cada aplicativo.
+- Todo token da plataforma preserva o `TenantId` numerico global, a identidade
+  operacional global do usuario e a lista completa de catalogos autorizados. O
+  token tambem informa `tokenOrigin` e `application`, deixando explicito quem o
+  emitiu e para qual aplicativo ele esta escopado.
+- A entrada em um aplicativo acontece pelo `GET /getMenu`, que ja representa a
+  abertura do modulo. Quando o token atual pertence a outro escopo, essa borda
+  valida o catalogo, cria ou localiza `yTenant` com o mesmo `TenantId` da
+  Central, cria ou localiza o `yUser` local e devolve em
+  `X-Yeshua-Application-Token` um novo token escopado ao aplicativo. O Front
+  substitui o token atual e segue usando o fluxo existente.
+- APIs de negocio aceitam somente o token escopado ao proprio aplicativo. Um
+  token de outro aplicativo pode ser usado apenas na politica de entrada do
+  modulo, nunca diretamente nos endpoints internos.
+- `yTenant.Id` e uma identidade numerica global: somente a Central reserva o
+  valor por `yTenantIdGlobalSequence`, e os demais aplicativos persistem o mesmo
+  numero sem `IDENTITY`, sem nova alocacao e sem tabela de de/para. A DSL marca
+  essa propriedade com `GlobalIdentity("Central")`; geradores e schema so
+  expoem o alocador no aplicativo declarado como autoridade.
+- `yUser.Id` tambem e uma identidade numerica global reservada exclusivamente
+  pela Central. Ao abrir um aplicativo, o token leva o mesmo `UserId` e a
+  aplicacao materializa `yUser` com esse valor explicito, sem identity local,
+  `centralUserId`, `userIdentity`, `OperationalEntityId` ou tabela de de/para.
+  Isso faz o `UserId` dos campos standard, logs e auditorias ter o mesmo
+  significado em todos os modulos.
+- Usuarios tecnicos entre modulos seguem a mesma identidade global, mas devem
+  ser provisionados explicitamente no aplicativo de destino. A recepcao de um
+  evento rejeita configuracao ausente e usuario tecnico ainda nao provisionado;
+  nunca cria usuario silenciosamente a partir de uma chamada de infraestrutura.
+- Eventos entre modulos carregam obrigatoriamente o `TenantId` global. O
+  transporte HTTP assina metodo, caminho, modulo de origem, timestamp,
+  `MessageId` e corpo com HMAC SHA-256; a API de destino valida assinatura,
+  janela de tempo, contrato, tenant previamente provisionado e configura um
+  usuario tecnico local antes de gravar o `yInbox`.
+- A renovacao futura pertence a Central: ela podera reemitir o token a partir
+  das identidades globais preservadas em qualquer token Yeshua. Ate essa borda
+  ser implementada, expiracao exige novo login e nao justifica armazenar dois
+  tokens no navegador.
+- Definicoes centrais de autorizacao continuam tendo a DSL de cada Studio como
+  fonte. Na execucao normal do Studio, `CentralAuthorizationSchema` projeta no
+  banco Central somente modulos e scopes declarados pelas migrations daquele
+  aplicativo; nao existe chamada para a API Central nem copia de fonte entre
+  projetos.
+- A projecao central preserva semantica de migration e usa a identidade
+  composta `(ApplicationKey, MigrationId)`, permitindo que diferentes Studios
+  possuam `M000001`. O ledger `yAuthorizationMigrationVersion` e independente
+  da `MigrationVersion` do banco de cada aplicativo.
+- O hash da parte de autorizacao impede alteracao silenciosa de migration ja
+  aplicada. Mudancas posteriores de modulo ou permissao devem nascer em nova
+  migration.
+- O catalogo central armazena definicoes e sua origem; concessoes para tenant,
+  perfil e usuario continuam sendo responsabilidade da Central e nunca podem
+  ser sobrescritas pela execucao de um Studio.
+- A aquisicao de um aplicativo grava uma concessao de catalogo para o Tenant,
+  sem usar `yTenantModule` ou `yUserModule`. Um novo login inclui os catalogos
+  permitidos na claim `userCatalogs`.
+- O Front mostra os catalogos permitidos e nao carrega todos os menus durante o
+  login. Quando o usuario entra em um aplicativo, o Front aponta para a API
+  indicada no catalogo central e executa `GET /getMenu`.
+- Cada API gera e entrega seu proprio menu a partir da DSL do respectivo Studio.
+  A claim de catalogo autoriza a entrada no aplicativo; modulos e grupos
+  internos continuam pertencendo exclusivamente ao aplicativo.
+- `userModules` permanece temporariamente como compatibilidade de autorizacao,
+  mas nao controla o catalogo central.
+- A troca de aplicativo no Front altera apenas a rota logica da API e recarrega
+  os assets customizados correspondentes que ja pertencem ao Front Central. A
+  primeira versao recarrega a pagina ao trocar de aplicativo para evitar estado
+  e extensoes cruzadas.
+- As tabelas internas Y continuam presentes em todos os aplicativos. Esta
+  mudanca nao centraliza, remove nem inventaria tabelas Y; preserva a futura
+  possibilidade de replicacao.
+- `yTenantApplication` e a tabela Y padrao que representa quais aplicativos de
+  primeiro nivel estao autorizados para um tenant. Sua estrutura nasce em
+  migration S da Engine e existe em todos os bancos; no modelo atual, somente a
+  Central concede ou revoga aplicativos. Catalogo comercial, apresentacao e
+  precificacao continuam sendo conceitos exclusivos da Central.
+- `yTenantApplication` nao substitui `yTenantModule`: a primeira controla a
+  entrada do tenant em um aplicativo, enquanto a segunda controla modulos
+  internos do proprio aplicativo.
+- Customizacoes visuais de aplicativos devem ser migradas conscientemente para
+  o Front Central; nao existe copia automatica nem projeto de Front intermediario.
+- Executar qualquer Studio nao pode criar Front nem alterar arquivos do Front
+  Central.
+- `wwwroot/Custon` do Front Central e codigo normal da aplicacao e deve ser
+  editado diretamente, sem sobrescrita ou regeneracao pela Engine.
+- Telas customizadas completas de aplicativo devem ter ancora pequena na DSL
+  como metadata de modulo, por exemplo `AddCustomPage`, para permitir menu,
+  permissao, descoberta e operacao; HTML, CSS, JS e provedores ficam no Front
+  Central em `wwwroot/Custon/Apps/<Aplicativo>`.
+- Todo artefato visual especifico de aplicativo deve ficar no Front Central em
+  `wwwroot/Custon/Apps/<Aplicativo>`. O arquivo raiz
+  `wwwroot/Custon/extensions.js` permanece apenas como carregador das
+  customizacoes mantidas no proprio Front Central.
+- Paginas operacionais genericas pertencem ao Front Central. O catalogo de
+  entidades e campos dessas paginas e gerado estaticamente pela Engine na API
+  de cada aplicativo, sem reflection; a pagina generica compoe a interface a
+  partir desse catalogo local.
+- Agrupamentos de menu devem nascer na DSL como metadata de modulo, por
+  exemplo `AddMenuGroup`, `AddMenuGroupByPrefix` e `AddRemainingMenuGroup`.
+  O front padrao apenas renderiza a arvore entregue por `/getMenu`; regras
+  especificas de organizacao nao devem ficar escondidas em extensoes custom
+  quando forem parte da navegacao/permissao do aplicativo.
+- Melhorias genericas devem ser feitas diretamente no Front Central e nao sao
+  propagadas pela Engine.
+- Gravacao, upload de audio e futura transcricao sao capacidades genericas do
+  Front Central, nao funcionalidades exclusivas de Clinica.
+- Configuracoes de banco, certificados e outros dados de um aplicativo nao
+  pertencem ao Front Central.
+- A ajuda contextual e unica no cabecalho e no menu da conta de todos os
+  aplicativos. `help-prompt.js` copia um prompt para o GPT com metadata de
+  navegacao, IDs tecnicos de tenant/usuario/registro e horario, orientando o uso
+  autorizado do conector Yeshua Inteligencia Operacional. Paginas customizadas
+  identificam a tela por `data-help-screen`/`data-help-title` ou pela metadata
+  do menu; nunca obter contexto varrendo textos ou valores dos formularios.
+  A copia e local, sem consultar APIs, criar tarefas, recarregar a tela ou
+  interromper gravacoes. Nao copiar tokens, senhas, query string nem conteudo
+  dos registros. Se a area de transferencia for bloqueada, oferecer copia manual.
+
+## Smoke Tests De API Por Aplicativo
+
+- `Yeshua.CQRS.Tests.Integration.Api.TestKit` contem apenas a infraestrutura
+  estatica e generica para testes de integracao HTTP.
+- A Engine cria um projeto de smoke tests para cada aplicativo, seguindo
+  `Yeshua.<Aplicativo>.CQRS.Tests.Integration.Api.Smoke`.
+- Cada projeto recebe somente entidades, ordem de dependencias, configuracao e
+  customizacoes do proprio aplicativo.
+- Sagas declaradas na DSL podem gerar smoke tests E2E opt-in no projeto do
+  aplicativo. A borda gerada valida a estrutura da saga, autentica, chama API,
+  consulta `ySaga`/`ySagaStep` e espera um resultado; o miolo customizado
+  define como iniciar a saga e qual evidencia de negocio/infraestrutura prova
+  que o fluxo avancou.
+- Testes E2E de saga devem exercitar API, banco, worker, repositorios e
+  observabilidade real quando possivel. Testes mockados continuam uteis para
+  regras finas, mas nao substituem a validacao do caminho operacional completo.
+- Endpoints gerados sao relativos a `BaseUrl`, permitindo hospedar um
+  aplicativo na raiz e outro em um prefixo como `/mdfe/`.
+- Smoke tests sao executados pelo Test Explorer ou `dotnet test`; iniciar o
+  projeto com F5 nao representa a execucao da suite.
+
+## Studio Como Camada De Especificacao
+
+`src/Studio` representa a camada de especificacao da Engenharia Yeshua.
+Dentro dela podem existir varios projetos de dominio diferentes. Cada projeto
+de Studio deve ser entendido como um conjunto de especificacoes que alimenta a
+engine, nao como a aplicacao final em si.
+
+Um projeto de Studio pode declarar, via DSL/metalinguagem:
+
+- Modulos.
+- Entidades.
+- Colunas.
+- Relacionamentos.
+- Enumeradores.
+- Queries.
+- Permissoes.
+- Agentes.
+- Menus.
+- Use cases.
+- Sagas.
+- Policies de execucao.
+- Integracoes e topologias de fila.
+
+A engine deve permanecer generica e independente do dominio especificado no
+Studio. Projetos concretos dentro de `src/Studio`, como o exemplo de clinicas,
+servem como referencias praticas e fixtures de validacao, mas nenhuma regra da
+engine deve ficar acoplada a um dominio especifico.
+
+A relacao correta e:
+
+`Studio/*` especifica -> `Yeshua.Engine` interpreta -> `CQRS/Application`,
+`CQRS/Domain` e `CQRS/Infrastructure` recebem codigo gerado -> IA/dev preenche
+os miolos customizados.
+
+## Conectores Externos E Tokens
+
+- Conectores externos representam bordas tecnicas para integracao com sistemas
+  de terceiros, legados ou clientes que precisam manter contratos existentes.
+- A DSL declara o conector por mnemônico neutro, protocolo e operacoes; nomes
+  reais de fabricantes nao devem aparecer quando houver risco comercial ou
+  confidencial.
+- A Engine gera as rotas/adapters iniciais dentro da API do proprio aplicativo,
+  preservando a organizacao logica por conector, protocolo, servico e operacao.
+- A borda do conector deve aceitar token desde o primeiro momento, pois o token
+  sera o caminho para resolver tenant, cliente, permissoes e contexto
+  operacional sem exigir uma instancia de API por cliente.
+- Em conectores SOAP que copiam contratos legados, o token de autenticacao deve
+  respeitar o contrato externo. No primeiro conector APS, o legado le o token no
+  SOAP Header `Token` com namespace `Token`; headers HTTP como
+  `X-Yeshua-Token`, `Authorization: Bearer` e query string sao apenas fallback
+  tecnico para testes e integracoes novas.
+- Em conectores SOAP, a Engine gera a casca tecnica `.svc` e `.svc?wsdl`,
+  extrai token, identifica operacao e protege rotas/aliases previsiveis. O WSDL
+  e os XSDs reais sao artefatos customizados do aplicativo em
+  `Custon/ExternalConnectors` e nao devem ser modelados integralmente na DSL.
+- Para compatibilidade com clientes legados, a Engine pode gerar alias de rota
+  como `/SGT.WebService/{Service}.svc`; o contrato servido deve reescrever o
+  `soap:address` para o host atual.
+- `yToken` pertence as migrations internas padrao do Yeshua, nao a um dominio
+  especifico de negocio. A primeira versao garante a existencia do token; regras
+  de hash, validade, auditoria, permissoes finas e rotacao serao aprofundadas
+  depois.
+- Payloads recebidos por conectores podem ser processados sincronamente ou
+  apenas armazenados para processamento posterior. A decisao pertence ao miolo
+  do aplicativo/receiver, nao ao contrato externo.
+- Conectores SOAP/REST/arquivo/planilha sao bordas externas de compatibilidade
+  com clientes, fabricantes, contingencia e sistemas legados; nao devem ser
+  usados como integracao normal entre modulos Yeshua.
+- `pendencia`: resolver token em `yToken`, carregar `TenantID`/contexto e
+  encaminhar para receivers customizados de integracao.
+- `pendencia`: definir se o payload bruto de conectores sera persistido em
+  `yInbox` ou em tabelas especificas de integracao.
+
+## Fiscal CT-e E MDF-e
+
+- Parametros fiscais efetivos formam um conceito explicito do plano de emissao.
+  Todo valor de negocio inferido, calculado ou preenchido por default no backend
+  deve ser devolvido pelo Preview com seu valor efetivo e, quando relevante, a
+  origem do valor. A tela deve exibir esses parametros e permitir a correcao dos
+  que forem editaveis antes da confirmacao.
+- A confirmacao congela exatamente o ultimo plano validado pelo Preview. As
+  sagas de CT-e e MDF-e devem consumir os valores desse plano sem recalculo
+  oculto. Regras como CFOP podem sugerir um valor no Preview, mas a solicitacao
+  fiscal usa o valor efetivo confirmado.
+- Configuracoes puramente tecnicas, como endpoint SEFAZ, timeout e caminho
+  interno do certificado, nao sao parametros fiscais efetivos e permanecem na
+  infraestrutura.
+- Modulos fiscais devem partir dos manuais, schemas XML e notas tecnicas
+  oficiais do Portal CT-e/MDF-e; regras fiscais nao devem ser inferidas apenas
+  por comportamento observado em bibliotecas ou sistemas legados.
+- O primeiro recorte de CT-e e o modelo 57 em versao 4.00, com autorizacao
+  sincrona por `CTeRecepcaoSincV4`, assinatura digital, validacao XSD,
+  interpretacao do retorno e persistencia do XML/protocolo.
+- Em CT-e 4.00, o MOC registra a eliminacao do SOAP Header dos webservices e da
+  autorizacao assincrona; novos clientes SEFAZ devem seguir o contrato 4.00 em
+  vez de copiar o modelo usado no teste isolado de MDF-e.
+- Autorizador, endpoint, contingencia e QR Code sao configuracoes por UF e
+  ambiente. Para PE, AP e RR o autorizador CT-e e a SVSP; a contingencia desses
+  estados usa SVC-RS.
+- CT-e, MDF-e e NF-e passam a ser pensados como modulos internos de um
+  aplicativo fiscal unificado (`Yeshua.Studio.Fiscal`) sempre que isso reduzir
+  duplicacao de SEFAZ, certificado, XML, protocolo, eventos e observabilidade.
+  A separacao comercial continua possivel por modulo/permissao, sem exigir um
+  Studio ou aplicativo tecnico separado para cada documento.
+- Na configuracao atual da plataforma, o aplicativo Fiscal possui um unico
+  modulo de acesso, `FIS`. CT-e, MDF-e, NF-e, entrada fiscal, SEFAZ e
+  contingencia sao grupos funcionais descendentes do menu Fiscal, nao modulos
+  independentes nem concessoes separadas no token.
+- Dentro do CT-e, separar entrada, normalizacao, orquestracao de emissao,
+  rateio de frete, calculo fiscal, numeracao/chave, XML SEFAZ, assinatura,
+  validacao XSD, cliente SEFAZ, interpretacao de retorno, eventos, DACTE,
+  consulta/distribuicao e contingencia.
+- Funcoes oficiais da SEFAZ devem ser mapeadas para capacidades internas do
+  modulo, nao copiadas como um monolito tecnico. `CTeRecepcaoEventoV4`, por
+  exemplo, e uma borda unica, mas cancelamento, carta de correcao, comprovante
+  de entrega e outros eventos devem nascer como fluxos separados.
+- Dentro do modulo CT-e, CT-e carga modelo 57, CT-e Simplificado, CT-e OS,
+  GTV-e, eventos, distribuicao, DACTE/QR Code e contingencia continuam sendo
+  familias distintas, com miolos bem separados dentro do aplicativo Fiscal.
+- Dentro do modulo MDF-e, encerramento, consulta, nao encerrados, eventos,
+  emissao rodoviaria, DAMDFE, distribuicao, CIOT/contrato/pagamento, MDF-e
+  Integrado, InfraSA/DTe, PAA/NFF e modais especiais continuam sendo familias
+  distintas, com miolos bem separados dentro do aplicativo Fiscal.
+- O primeiro recorte de MDF-e e encerramento de MDF-e autorizado via evento
+  `110112` no webservice `MDFeRecepcaoEvento` versao 3.00, com assinatura
+  digital, validacao XSD, interpretacao do retorno e persistencia do XML,
+  protocolo, `cStat` e `xMotivo`.
+- O playground `tools/Yeshua.Engine.Playground` preserva a prova isolada do
+  encerramento real de MDF-e. Esse conhecimento deve migrar para miolo
+  customizado do modulo MDF-e dentro do aplicativo Fiscal; o playground nao e
+  arquitetura final.
+- A implementacao customizada do aplicativo Fiscal tambem ja provou autorizacao
+  MDF-e em homologacao via `MDFeRecepcaoSinc`: em 2026-09-06 retornou
+  `cStat=100`, chave `26260963249950000174580019229056541859087469` e
+  protocolo `926260000004392`. O Playground chama essa implementacao apenas
+  como prova isolada; o codigo oficial fica no Fiscal.
+- O playground `tools/Yeshua.Engine.Playground` tambem preserva a prova
+  isolada de comunicacao CT-e em homologacao: `CTeStatusServicoV4` com
+  `cStat=107` e `CTeRecepcaoSincV4` com autorizacao homologada `cStat=100`
+  em 2026-09-05, chave `26260963249950000174570018377596831037056271` e
+  protocolo `526260000515491`. Isso prova transporte, certificado A1,
+  assinatura, XML CT-e 4.00, IBS/CBS, SOAP 1.2, GZip/Base64 e interpretacao de
+  retorno; o codigo deve migrar depois para miolos customizados do aplicativo
+  Fiscal, nao para a Engine.
+- MDF-e usa a relacao oficial de servicos do Portal MDF-e/SVRS por ambiente.
+  Endpoints, QR Code, timeout, certificado e versao de schema sao configuracoes
+  do aplicativo fiscal, nunca constantes escondidas na Engine.
+- `pendencia`: toda contingencia fiscal deve pertencer a um Tenant e apontar
+  para o transportador utilizado. Dados reutilizaveis preenchidos durante a
+  contingencia devem alimentar o cadastro do Tenant, especialmente o
+  transportador e sua referencia de certificado. No recorte inicial, a tela
+  deve aceitar certificado A1/PFX e senha, armazenar o arquivo no storage e
+  disponibiliza-lo para novas contingencias do mesmo Tenant/transportador sem
+  carregar certificado ou senha em payloads e logs. No futuro, o armazenamento
+  deve migrar para uma API/cofre de certificados instalavel localmente pelo
+  cliente; o modulo Fiscal deve conhecer somente uma referencia segura.
+- A pesquisa de CT-e deve evoluir por subassuntos pequenos, conforme
+  `docs/Fiscal/CTe/CTE_PLANO_DE_PESQUISA.md`; implementar somente quando houver
+  fonte oficial, contrato de entrada, persistencia, erro esperado e evidencia
+  minima definidos.
+- `docs/Fiscal/CTe/CTE_DOSSIE_ASSUNTOS.md` e o mapa detalhado dos subassuntos
+  CT-e; `docs/Fiscal/CTe/CTE_BACKLOG_IMPLEMENTACAO.md` traduz esse mapa para
+  fases executaveis, separando Engine, aplicativo fiscal, conectores e
+  pendencias.
+- A pesquisa de MDF-e deve evoluir por subassuntos pequenos, conforme
+  `docs/Fiscal/MDFe/MDFE_PLANO_DE_PESQUISA.md`; implementar somente quando
+  houver fonte oficial, contrato de entrada, persistencia, erro esperado e
+  evidencia minima definidos.
+- `docs/Fiscal/MDFe/MDFE_DOSSIE_ASSUNTOS.md` e o mapa detalhado dos
+  subassuntos MDF-e; `docs/Fiscal/MDFe/MDFE_BACKLOG_IMPLEMENTACAO.md` traduz
+  esse mapa para fases executaveis, separando Engine, aplicativo fiscal,
+  conectores e pendencias.
+- CT-e deve receber snapshots/requests de pedido, carga e nota fiscal; nao deve
+  acessar diretamente o miolo ou tabelas internas de outros modulos como forma
+  normal de integracao.
+- A compilacao do plano de emissao fiscal e uma unica regra de aplicacao:
+  `FiscalEmissionPlanCompiler`. Preview, confirmacao da contingencia,
+  publicacao para a saga fiscal e toda futura entrada APS/ERP devem usar a
+  mesma compilacao, que devolve plano imutavel, hash, versao de regras e lista
+  de pendencias. Nenhum fluxo pode pular regras por marcar um plano como
+  prevalidado; confirmar recompila a entrada persistida e congela o resultado
+  que sera entregue a emissao. Validacoes posteriores nos clientes XML/SEFAZ
+  ficam restritas a pre-condicoes tecnicas, integridade e defesa contra estado
+  corrompido, nunca uma segunda implementacao das regras de negocio.
+- `FiscalEmissionPlan.v1` e o primeiro contrato canonico de contingencia. A
+  entrada APS/ERP que ainda nao entrega plano completo deve evoluir seu
+  snapshot/contrato para alimentar esse mesmo compilador antes de tentar
+  duplicar agrupamento, rateio, participantes, rota ou validacao fiscal em
+  handlers da saga.
+- O agente/dev responsavel por CT-e pode evoluir planejamento e implementacao
+  real de SEFAZ dentro do miolo customizado do modulo Fiscal. A orquestracao
+  entre agentes deve preservar: contrato de entrada canonico, nomes de steps da
+  saga, versionamento do evento de modulo Yeshua, e testes E2E que provem o
+  caminho APS -> Fiscal -> retorno APS antes de substituir simulacoes por
+  comunicacao fiscal real.
+- No primeiro recorte do Fiscal.CTe, conectores legados nao ficam dentro do
+  modulo fiscal. Eles pertencem aos modulos anteriores de recepcao,
+  montagem/execucao de carga ou integracao, que convertem contratos externos
+  para mensagens oficiais Yeshua.
+- `docs/Fiscal/CTe/CTE_INTERFACE_ENTRADA.md` define a entrada canonica do
+  modulo CT-e. Antes de ligar modulos anteriores ou adapters externos, usar
+  esse contrato como regua: a mensagem oficial alimenta classificacao,
+  emissao, eventos e integracao SEFAZ.
+- `docs/Fiscal/CTe/CTE_FLUXO_ENTRADA_SEFAZ_MDFE.md` define o fluxo de
+  algoritmo, negocio e arquitetura da entrada CT-e ate a autorizacao SEFAZ e a
+  saida para MDF-e. CT-e publica snapshot/evento autorizado em outbox; MDF-e
+  consome por inbox/worker e executa command proprio, sem acessar tabelas
+  internas do CT-e nem usar SOAP/REST interno como caminho normal.
+- `docs/Fiscal/CICLO_PRODUCAO_APS_CTE_MDFE.md` define o ciclo para retirar
+  mocagens do fluxo APS -> Fiscal, persistir dados reais e chegar ate CT-e e
+  MDF-e autorizados com XML armazenado e retorno para o APS.
+- MDF-e deve receber snapshots/requests de documentos originarios, carga,
+  veiculo, condutor, percurso e dados rodoviarios; nao deve acessar diretamente
+  o miolo ou tabelas internas de CT-e, NF-e, pedido, carga ou APS como forma
+  normal de integracao.
+- A Engine gera bordas, comandos, receivers, endpoints, workers, repositorios e
+  pontos de extensao. XML fiscal, assinatura, schemas, DACTE/DAMDFE, tratamento
+  de `cStat` e comunicacao SEFAZ pertencem ao aplicativo fiscal.
+- A contingencia fiscal deve ser tratada como uma saga de preparacao/assistente
+  dentro do proprio modulo Fiscal. Ela recebe NF-es e dados operacionais,
+  simula agrupamento CT-e, rateio de frete e plano de emissao, confirma o plano
+  e entao publica para a saga fiscal quente `EmissaoFiscalCargaStandard`. A
+  saga quente continua responsavel por CT-e, MDF-e, XML, SEFAZ e retorno.
+- A tela de contingencia fiscal deve operar como assistente sobre a propria
+  saga: inicia a saga, consulta o step atual sob acao explicita do usuario e
+  envia estimulos para os `StepWait` por commands HTTP gerados pela DSL. A tela
+  nao deve chamar um endpoint generico de "atualizar etapa" como caminho
+  principal nem avancar steps por mecanismo paralelo.
+- O material oficial inicial de CT-e fica em `docs/Fiscal/CTe`; atualizar esse
+  dossie antes de implementar mudancas fiscais relevantes.
+- Referencias open-source de CT-e sao apoio tecnico, nao fonte fiscal oficial.
+  As primeiras referencias locais baixadas sao DFe.NET em
+  `C:\Users\AngeloRicardoFontana\Documents\Yeshua\ReferenciasOpenSource\DFe.NET`;
+  e Unimake.DFe em
+  `C:\Users\AngeloRicardoFontana\Documents\Yeshua\ReferenciasOpenSource\Unimake.DFe`;
+  consultar `docs/Fiscal/CTe/REFERENCIAS_CODIGO_ABERTO.md` antes de decidir
+  entre biblioteca pronta e implementacao propria.
+- O material oficial inicial de MDF-e fica em `docs/Fiscal/MDFe`; atualizar
+  esse dossie antes de implementar mudancas fiscais relevantes.
+- Referencias open-source de MDF-e ficam em
+  `docs/Fiscal/MDFe/REFERENCIAS_CODIGO_ABERTO.md`. Elas sao apoio tecnico para
+  SOAP, assinatura, parser, transporte, DAMDFE e organizacao de codigo, mas nao
+  fonte fiscal oficial. Os snapshots locais atuais de DFe.NET e Unimake.DFe
+  ainda precisam ser ampliados com as pastas MDF-e completas antes de qualquer
+  decisao definitiva de biblioteca.
+
+## Estrutura Atual Do Repositorio
+
+- `src/Engine/Yeshua.Engine`: motor principal de geracao.
+- `src/Engine/Yeshua.Engine/AGENTS.md`: contexto especifico para agentes que evoluem a engine.
+- `src/Engine/Yeshua.Engine.AIContextBuilder`: apoio para montar contexto de IA.
+- `tools/Yeshua.Engine.Playground`: area de experimentacao do motor.
+- `src/CQRS/Application`: comandos, receivers e contratos de aplicacao.
+- `src/CQRS/Domain`: entidades e regras de dominio.
+- `src/CQRS/Infrastructure`: API, front, worker, repositorios, shared e infraestrutura.
+- `src/Studio`: projetos de especificacao que alimentam a engine.
+- `tests`: testes do motor, dominio, aplicacao e smoke tests de API.
+- `infra`: docker, deploy, certificados e mapas operacionais.
+
+## Direcao De Evolucao
+
+Ao evoluir o Yeshua, pensar primeiro no motor como um gerador de bordas.
+A pergunta principal deve ser:
+
+"Isso e estrutura padronizavel ou regra especifica?"
+
+`docs/Arquitetura/OBJETOS_DA_ARQUITETURA_YESHUA.md` e a referencia dos
+conceitos reconhecidos pela DSL e pela arquitetura. Se surgir um conceito fora
+desse inventario, ele deve ser definido la antes de virar padrao de geracao,
+fonte, projeto ou decisao arquitetural.
+
+Se for estrutura padronizavel, tende a pertencer ao motor/template.
+Se for regra especifica, tende a pertencer ao miolo escrito por IA/dev.
+
+O objetivo nao e criar uma arquitetura eterna e perfeita.
+O objetivo e reduzir custo e risco de mudanca, mantendo:
+
+- Nucleo pequeno.
+- Bordas substituiveis.
+- Padroes consistentes.
+- Alta performance.
+- Regeneracao segura.
+- Customizacao preservada.
+
+## Forma De Trabalho Com O Codex
+
+- Antes de implementar, entender se a mudanca e no motor, no codigo gerado ou no codigo customizado.
+- Quando uma decisao nova sobre a arquitetura ficar clara, atualizar este arquivo.
+- Preferir evoluir templates do motor quando o problema se repetir em muitos artefatos.
+- Preferir customizacao local quando o comportamento for especifico de um caso de uso.
+- Nunca sobrescrever customizacoes sem confirmar a intencao.
+
+### Issues E Pull Requests
+
+- Toda PR deve identificar as issues relacionadas, quando existirem, e declarar
+  se a entrega e completa ou parcial. Nao inventar issue nem criar uma sem necessidade.
+- Para entrega completa, incluir `Closes #numero` na descricao da PR, de modo
+  que o GitHub encerre a issue somente apos o merge na branch padrao.
+- Para entrega parcial, usar `Refs #numero`, registrar o que falta e manter a
+  issue aberta. Nao usar palavras-chave de fechamento para entregas parciais.
+- PR aberta para revisao indica Em revisao; review aprovada indica Aprovada,
+  aguardando merge. Somente o merge de uma entrega completa indica Concluida.
+  Atualizar o status correspondente quando houver campo de acompanhamento configurado.
+- Nao fechar issue por conclusao local, commit, push ou aprovacao de review.
+  O agente deve fornecer as referencias e o resumo de validacao ao mecanismo
+  de publicacao existente, sem contornar as protecoes de Git ou da main.
+
+### Versao Global
+
+- A diretriz final substitui integralmente releases por aplicativo/componente.
+  `Directory.Build.props` na raiz e a unica fonte de Version, AssemblyVersion,
+  FileVersion e InformationalVersion para todos os projetos .NET.
+- Cada PR incorporada na main incrementa o patch uma vez por automacao pos-merge;
+  um commit adicional grava a versao e a tag global tem exatamente esse valor.
+  Review aprovada nao e merge. Nao versionar na abertura/atualizacao da PR.
+- Nao usar Aplicativos:, tags por componente, version.json ou Version.cs.
+- A Central consulta uma unica vez por carregamento a versao compilada da API,
+  sem GitHub nem polling. Deploy segue a main mais recente e nunca calcula versao.
+- Respeitar protecao da main; permissao administrativa para o bot e externa
+  ao codigo. Falha de permissao bloqueia publicacao, sem force push.
+- O aplicativo publica commit/push/PR em rascunho apos a resposta; nao contornar
+  `.git` protegido. Merge, tags reais e deploy nao estao autorizados nesta tarefa.
+- Ver `docs/operational/GLOBAL_VERSION.md`.
+
+## Marcação De Pendencias Entre Studios
+
+Use esta marcação quando houver algo que dependa da separacao ou harmonizacao
+entre mais de um projeto dentro de `src/Studio`.
+
+Formato sugerido:
+
+- `pendencia: <resumo curto>`
+- `observacao: <detalhe da restricao, conflito ou proximo passo>`
+
+Exemplo:
+
+- `pendencia: separar dependencias entre Studio Clinicas e Studio MDF-e`
+- `observacao: registrar apenas o que for do projeto ativo para evitar conflitos no DI e na geracao`
+
+Use essa marcação para lembrar pontos que devem ser retomados quando a base de
+projetos de Studio estiver isolada ou quando a engine passar a tratar varios
+aplicativos sem misturar registries, rotas, sagas ou dependencias.
+
+## Dicionario De Entidades Por Studio
+
+- Cada projeto de Studio possui seu proprio `Dominio/ORM/entities.cs`.
+- A Engine gera esse arquivo a partir da DSL do aplicativo ativo.
+- O namespace do dicionario e especifico do projeto Studio para impedir colisao entre aplicativos.
+- A copia existente na Engine permanece temporariamente para o bootstrap e para migrations internas.
+- `pendencia`: separar as entidades internas da Engine das entidades declaradas por cada aplicativo.
+- `observacao`: uma entidade nova somente fica disponivel para uso tipado na DSL depois da primeira geracao; resolver esse delay futuramente.
+
+## Infraestrutura Paralela
+
+- Decisao arquitetural de 2026-10-22: o repositorio atual em
+  /root/YeshuaBackup/repository representa um DESTINO de backup, equivalente
   conceitualmente a um volume externo. Esta fisicamente na VPS apenas para
   desenvolver/testar a arquitetura antes da contratacao dos destinos remotos.
   Nao transformar esse diretorio em repositorio interno obrigatorio, origem
