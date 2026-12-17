@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Teste de reprodução em TV</title>
+  <link rel="stylesheet" href="./player.css">
+  <script defer src="./player.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Teste de reprodução em TV</h1>
+    <p>Prova de conceito: teste cada player separadamente. Esta página não conecta sua TV ao Memórias.</p>
+    <section aria-labelledby="youtube-title">
+      <h2 id="youtube-title">1. YouTube incorporado</h2>
+      <p>Informe o ID de um vídeo cuja incorporação seja permitida. Observe anúncios, áudio e três repetições completas.</p>
+      <form id="youtube-form">
+        <label for="youtube-id">ID do vídeo do YouTube</label>
+        <input id="youtube-id" autocomplete="off" maxlength="11" required>
+        <button type="submit">Abrir player do YouTube</button>
+      </form>
+      <p id="youtube-message" role="status" aria-live="polite"></p>
+      <div id="youtube-player" class="player"></div>
+      <button id="youtube-stop" type="button">Fechar player do YouTube</button>
+    </section>
+    <section aria-labelledby="mp4-title">
+      <h2 id="mp4-title">2. Vídeo MP4</h2>
+      <p>Informe uma URL HTTPS autorizada para um MP4 H.264/AAC. A URL deve continuar válida durante o teste.</p>
+      <form id="mp4-form">
+        <label for="mp4-url">URL do MP4</label>
+        <input id="mp4-url" type="url" autocomplete="off" required>
+        <button type="submit">Abrir player MP4</button>
+      </form>
+      <p id="mp4-message" role="status" aria-live="polite"></p>
+      <video id="mp4-player" class="player" controls loop playsinline preload="metadata"></video>
+      <div class="actions">
+        <button id="mp4-play" type="button">Reproduzir MP4</button>
+        <button id="mp4-fullscreen" type="button">Tela cheia MP4</button>
+        <button id="mp4-stop" type="button">Fechar player MP4</button>
+      </div>
+    </section>
+    <p>Use as setas e o botão de seleção do controle remoto. Se a reprodução automática ou a tela cheia não funcionar, tente os controles do player e registre o resultado.</p>
+  </main>
+</body>
+</html>
