@@ -1188,6 +1188,22 @@ Regra resumida:
 
 ## Memorias E Processamento De Midia
 
+- Extensao solicitada em 2026-12-17: dois caminhos Python para obter video,
+  no MESMO memorias-media-renderer, sem novo container, daemon, fila ou saga.
+  Download direto yt-dlp (fixado, EJS empacotado, Node como dependencia do mesmo
+  Docker) usa somente ID/canal capturados em publicacao 50/60 publica/nao listada;
+  privado nao usa cookies nem token de upload. MP4 local tem precedencia; remoto
+  e temporario, validado antes da extracao e removido ao encerrar a tentativa.
+  Cliente Data Portability implementa initiate/state/download separados, sem
+  polling longo no Celery: consentimento e escopos proprios, token somente em
+  memoria/stdin, exportacao pendente devolve estado; nao e fallback automatico
+  da tela nem OAuth novo implementado. ZIP e metadados devem identificar video
+  e canal, com limites de bytes/tempo e sem extractall. Teste real local no
+  video proprio XsgvyIglPZU baixou 216650 bytes e extraiu JPEG de 59047 bytes;
+  API oficial testada com respostas/arquivos sinteticos, ainda sem grant real.
+  Publicacao remota/merge autorizados; sem deploy nesta entrega.
+  Guia operacional: docs/operational/memorias/RECUPERACAO_FOTOS.md.
+
 - Decisao de recuperacao em 2026-12-17: o operador escolheu exclusivamente
   YouTube como copia permanente. A limpeza normalmente remove fotos E MP4;
   MP4 local e somente atalho temporario. Nao criar armazenamento permanente

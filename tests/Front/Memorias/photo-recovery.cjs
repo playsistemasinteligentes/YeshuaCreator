@@ -33,7 +33,7 @@ async function main() {
         if(endpoint.includes('ListarConexoes'))return respond({configurado:true,publicacaoAutomaticaDisponivel:true,conexoes:[]});
         if(endpoint.includes('/Album/ReadAlbum'))return read([{id:5,userid:8,titulo:'Album de familia',privacidade:2,segundosporfoto:4,qualidadevideo:2,status:4}]);
         if(endpoint.includes('/AlbumFoto/ReadAlbumFoto'))return read([{id:1,albumid:5,fotoid:1,ordem:1},{id:2,albumid:5,fotoid:2,ordem:2}]);
-        if(endpoint.includes('/PublicacaoAlbum/ReadPublicacaoAlbum'))return read([{id:3,albumid:5,userid:8,status:60,correlationid:'publication',youtubeurl:'https://www.youtube.com/watch?v=synthetic',youtubevideoid:'synthetic',canalstandardid:1,privacidadeyoutube:2}]);
+        if(endpoint.includes('/PublicacaoAlbum/ReadPublicacaoAlbum'))return read([{id:3,albumid:5,userid:8,status:60,correlationid:'publication',youtubeurl:'https://www.youtube.com/watch?v=abcdefghijk',youtubevideoid:'abcdefghijk',canalyoutubeid:'UC'+'a'.repeat(22),canalstandardid:1,privacidadeyoutube:2}]);
         if(endpoint.includes('/ySaga/ReadySaga'))return read([{id:1,status:2}]);
         if(endpoint.includes('/ySagaStep/ReadySagaStep'))return read([]);
         if(endpoint.includes('/fotos/'))return route.fulfill({status:404,json:{message:'Foto indisponivel.'}});
@@ -58,6 +58,11 @@ async function main() {
       await page.getByLabel('Enviar MP4 desta publicacao',{exact:true}).setInputFiles({name:'album.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(4*1024*1024+12)});
       await page.waitForFunction(()=>document.getElementById('mem-recovery-state').textContent.includes('andamento'));
       assert.equal(chunks,2);assert.equal(requests,2);
+      recovery={...recovery,emRecuperacao:false,videoDisponivel:false};
+      await page.getByRole('button',{name:'Atualizar fotos',exact:true}).click();
+      await page.getByRole('button',{name:'Recuperar fotos ausentes',exact:true}).click();
+      await page.waitForFunction(()=>document.getElementById('mem-recovery-state').textContent.includes('andamento'));
+      assert.equal(requests,3);assert.equal(chunks,2,'Download pelo YouTube nao pede envio de MP4.');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Sem rolagem horizontal.');
       fs.mkdirSync(path.join(__dirname,'artifacts'),{recursive:true});
       await page.locator('#mem-recovery').scrollIntoViewIfNeeded();

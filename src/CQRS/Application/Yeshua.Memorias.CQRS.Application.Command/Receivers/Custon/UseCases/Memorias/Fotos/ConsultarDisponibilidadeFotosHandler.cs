@@ -26,11 +26,12 @@ public partial class ConsultarDisponibilidadeFotosHandler
                 EmRecuperacao = result.Active, RecuperacaoFalhou = result.Failed,
                 FotosRecuperadas = result.Photos.Where(photo => photo.RecoveredFrom > 0).Select(photo => photo.Id).ToList(),
                 Mensagem = result.Active ? "Recuperacao em andamento. Use Atualizar fotos para consultar."
-                    : result.Failed && result.Missing.Count > 0 ? "A ultima recuperacao falhou. Verifique o MP4 desta publicacao e tente novamente."
+                    : result.Failed && result.Missing.Count > 0 ? "A ultima recuperacao falhou. O YouTube pode exigir autorizacao ou limitar o download. Envie o MP4 ou tente novamente mais tarde."
                     : result.Missing.Count == 0 ? "Todas as fotos estao disponiveis."
                     : result.Recoverable == 0 ? "As fotos expiraram e esta publicacao nao possui referencia para recupera-las."
                     : result.VideoAvailable ? "Existem fotos ausentes que podem ser recuperadas do video."
-                    : "O video local tambem expirou. Envie o MP4 desta publicacao para recuperar as fotos."
+                    : result.Publication?.CanDownloadDirect == true ? "O video local expirou. Podemos tentar recuperar as fotos baixando a publicacao do YouTube."
+                    : "O video local expirou. A recuperacao exige uma exportacao autorizada pela API ou o MP4 desta publicacao."
             });
         }
         catch (PhotoRecoveryException error) { return ValidationError(error.Message); }

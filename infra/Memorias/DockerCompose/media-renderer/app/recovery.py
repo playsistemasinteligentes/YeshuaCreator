@@ -1,4 +1,4 @@
-"""Extrai uma imagem de cada vez. Nunca consulta banco, credenciais ou YouTube."""
+"""Extrai uma imagem de cada vez; videos remotos sao temporarios e vinculados ao manifesto."""
 import json
 import math
 import os
@@ -7,6 +7,8 @@ import tempfile
 from pathlib import Path
 
 from app.render import _storage_path, _record_creation
+from app.direct_download import download_video
+from app.video_download import VideoIdentity
 
 
 def recover_photos(manifest_storage_key: str) -> dict:
@@ -35,8 +37,6 @@ def recover_photos(manifest_storage_key: str) -> dict:
     if not source_key.startswith(allowed_source) or ".." in source_key.split("/"):
         raise ValueError("Video fora da publicacao.")
     source = _storage_path(root, source_key)
-    if not source.is_file():
-        raise FileNotFoundError("Video local indisponivel.")
     seen = set()
     # Validar o lote inteiro antes de criar qualquer arquivo.
     for photo in photos:
@@ -50,6 +50,18 @@ def recover_photos(manifest_storage_key: str) -> dict:
         expected = f"volatile/memorias/photos/{tenant}/{upload}/{parts[5]}-{identifier}.jpg"
         if photo.get("outputStorageKey") != expected:
             raise ValueError("Destino fora da foto autorizada.")
+    if source.is_file():
+        return _recover_from_source(root, photos, source, fps, total, manifest_storage_key)
+    remote = manifest.get("youtubeSource")
+    if not isinstance(remote, dict) or remote.get("provider") != "direct":
+        raise FileNotFoundError("Video local indisponivel.")
+    identity = VideoIdentity(remote.get("videoId"), remote.get("channelId"), remote.get("privacy"))
+    with tempfile.TemporaryDirectory(prefix=".download-", dir=manifest_path.parent) as directory:
+        source = download_video(identity, Path(directory), expected_duration=total / fps)
+        return _recover_from_source(root, photos, source, fps, total, manifest_storage_key)
+
+
+def _recover_from_source(root, photos, source, fps, total, manifest_storage_key):
     _validate_video(source, fps, total)
     for photo in photos:
         output = _storage_path(root, photo["outputStorageKey"])
@@ -89,5 +101,7 @@ def _validate_video(source: Path, fps: int, total_frames: int):
     width, height = int(stream.get("width", 0)), int(stream.get("height", 0))
     if width <= 0 or height <= 0 or width * height > 3840 * 2160:
         raise ValueError("A resolucao do MP4 excede os perfis suportados.")
-    if not all(math.isfinite(value) for value in (duration, numerator, denominator)) or abs(duration - total_frames / fps) > max(0.15, 2 / fps) or denominator <= 0 or abs(numerator / denominator - fps) > .02:
-        raise ValueError("O MP4 nao possui a duracao e os frames desta publicacao. Envie o video correto sem edicao.")
+    if (not all(math.isfinite(value) for value in (duration, numerator, denominator))
+            or abs(duration - total_frames / fps) > max(0.15, 2 / fps) or denominator <= 0
+            or not 1 <= numerator / denominator <= 240):
+        raise ValueError("O video nao possui a duracao desta publicacao ou uma taxa de frames valida. Envie o video correto sem edicao.")

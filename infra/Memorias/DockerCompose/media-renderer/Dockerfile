@@ -1,3 +1,5 @@
+FROM node:24-bookworm-slim AS downloader-runtime
+
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -8,6 +10,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+COPY --from=downloader-runtime /usr/local/bin/node /usr/local/bin/node
+ENV YTDLP_JS_RUNTIME=node
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

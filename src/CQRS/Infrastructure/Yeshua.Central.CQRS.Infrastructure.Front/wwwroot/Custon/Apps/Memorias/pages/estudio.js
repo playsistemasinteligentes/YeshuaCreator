@@ -405,8 +405,12 @@ class Studio {
         const state = this.photoAvailability;
         this.el('recovery').hidden = !state || !(state.fotosAusentes > 0 || state.emRecuperacao || state.recuperacaoFalhou);
         this.text('recovery-state', state ? `${state.fotosAusentes} de ${state.totalFotos} foto(s) indisponivel(is). ${state.mensagem}` : '');
-        this.text('recovery-source', state?.publicacaoAlbumId ? `Referencia: publicacao #${state.publicacaoAlbumId}. Selecione outra publicacao no historico para usar seu video. Envie somente o MP4 correspondente, sem edicao, obtido por uma forma autorizada.` : '');
-        this.el('recover').hidden = !state?.videoDisponivel || !(state?.fotosRecuperaveis > 0) || state.emRecuperacao;
+        const direct = state?.publicacaoAlbumId === this.publication?.id
+            && [50,60].includes(this.publication?.status) && [2,3].includes(this.publication?.privacidadeyoutube)
+            && /^[A-Za-z0-9_-]{11}$/.test(this.publication?.youtubevideoid || '')
+            && /^UC[A-Za-z0-9_-]{22}$/.test(this.publication?.canalyoutubeid || '');
+        this.text('recovery-source', state?.publicacaoAlbumId ? `Referencia: publicacao #${state.publicacaoAlbumId}. ${direct && !state.videoDisponivel ? 'A recuperacao tentara obter esse video do YouTube. ' : ''}Voce tambem pode enviar o MP4 correspondente, sem edicao, obtido por uma forma autorizada.` : '');
+        this.el('recover').hidden = (!state?.videoDisponivel && !direct) || !(state?.fotosRecuperaveis > 0) || state.emRecuperacao;
         this.el('recovery-upload').hidden = state?.videoDisponivel || !(state?.fotosRecuperaveis > 0) || state?.emRecuperacao;
     }
     async recoverPhotos(video = null) {

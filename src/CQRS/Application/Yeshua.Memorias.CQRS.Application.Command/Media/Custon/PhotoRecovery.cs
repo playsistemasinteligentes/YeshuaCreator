@@ -65,8 +65,13 @@ public sealed class PhotoRecovery(IAlbumReadRepository albums, IPublicacaoAlbumR
         if (!source.StartsWith($"{MemoriasStorage.Publications.Path.Replace('\\','/')}/{publication.Id}/", StringComparison.Ordinal)
             || source.Split('/').Any(part => part is ".." or "."))
             throw new PhotoRecoveryException("Video nao pertence a esta publicacao.");
+        RecoveryYouTubeSource? youtubeSource = null;
         if (!await Exists(source, ct))
-            throw new PhotoRecoveryException("O video local tambem expirou. Envie o MP4 desta publicacao obtido por uma forma autorizada.");
+        {
+            if (!publication.CanDownloadDirect || !string.IsNullOrWhiteSpace(videoToken))
+                throw new PhotoRecoveryException("O video local tambem expirou. Videos privados exigem exportacao autorizada pela API ou envio do MP4 desta publicacao.");
+            youtubeSource = new("direct", publication.YouTubeVideoId!, publication.ChannelId!, publication.Privacy == 3 ? "public" : "unlisted");
+        }
 
         var recoveryId = Guid.NewGuid();
         var correlation = recoveryId.ToString("D");
@@ -82,7 +87,7 @@ public sealed class PhotoRecovery(IAlbumReadRepository albums, IPublicacaoAlbumR
         }
         var manifestKey = ManifestKey(publication.Id, correlation);
         var manifest = new RecoveryManifest(1, albumId, publication.Id, context.TenantID, context.UserId,
-            source.Replace('\\', '/'), map.Fps, map.TotalFrames, frames);
+            source.Replace('\\', '/'), map.Fps, map.TotalFrames, frames, youtubeSource);
         var saga = new RecuperarFotosAlbumSaga { CreatedAt = DateTime.UtcNow, NextExecutionAt = DateTime.UtcNow };
         saga.SetCorrelationId(correlation);
         saga.Start(publication.Id.ToString(), "PublicacaoAlbumEntity");
@@ -156,6 +161,7 @@ public sealed record RecoveryAvailability(IReadOnlyList<RecoveryPhoto> Photos, I
     RecoveryPublication? Publication, PhotoRecoveryMap? Map, int Recoverable, bool VideoAvailable, bool Active, bool Failed);
 public sealed record RecoveryRequest(string ManifestPath);
 public sealed record RecoveryManifest(int Version, int AlbumId, int PublicationId, int TenantId, int UserId,
-    string SourceVideoStorageKey, int Fps, long TotalFrames, IReadOnlyList<RecoveryFrame> Photos);
+    string SourceVideoStorageKey, int Fps, long TotalFrames, IReadOnlyList<RecoveryFrame> Photos, RecoveryYouTubeSource? YouTubeSource = null);
+public sealed record RecoveryYouTubeSource(string Provider, string VideoId, string ChannelId, string Privacy);
 public sealed record RecoveryFrame(int PhotoId, int UploadId, string PreviousKey, string OutputStorageKey, long Frame, int Rotation);
 public sealed class PhotoRecoveryException(string message) : Exception(message);

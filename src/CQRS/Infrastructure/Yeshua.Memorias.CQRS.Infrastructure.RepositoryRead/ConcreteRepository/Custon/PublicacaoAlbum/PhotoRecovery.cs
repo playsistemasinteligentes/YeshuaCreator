@@ -7,7 +7,8 @@ public partial class PublicacaoAlbumReadRepository
     public RecoveryPublication? GetRecoveryPublication(int albumId, int publicationId, int tenantId, int userId)
     {
         const string sql = """
-            SELECT TOP (1) Id, AlbumId, MapaRecuperacao AS Map, VideoStorageKey AS VideoKey
+            SELECT TOP (1) Id, AlbumId, MapaRecuperacao AS Map, VideoStorageKey AS VideoKey,
+                   YouTubeVideoId, CanalYouTubeId AS ChannelId, PrivacidadeYouTube AS Privacy, Status
               FROM PublicacaoAlbum
              WHERE AlbumId = @AlbumId AND TenantID = @TenantId AND UserId = @UserId AND Deleted = 0
                AND Status IN (40,45,50,60) AND MapaRecuperacao IS NOT NULL
