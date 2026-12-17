@@ -2,6 +2,9 @@
 
 Implementação de 16/12/2026. Escopo revisto com o operador em 17/12/2026.
 
+A extensão de download descrita abaixo ainda não foi implantada. O registro de deploy
+ao final corresponde à versão anterior, sem esses dois provedores.
+
 ## Decisão: somente o YouTube como origem permanente
 
 O operador confirmou que fotos e MP4 locais poderão ser removidos juntos.
@@ -9,9 +12,16 @@ O YouTube deve ser a única cópia permanente; não introduzir armazenamento
 permanente de MP4 em outro serviço. O arquivo local é apenas um atalho enquanto
 existir, e os arquivos necessários à recuperação continuam temporários.
 
-**A recuperação automática após essa limpeza total ainda não está implementada
-nem validada.** A versão atual extrai fotos de MP4 local ou enviado pelo usuário;
-o envio manual não satisfaz o objetivo de recuperação automática pelo YouTube.
+O caminho sem API oficial já foi implementado e ligado à recuperação para
+publicações públicas/não listadas (50/60). Sem MP4 local, o mesmo renderer tenta
+obter o vídeo pelo `yt-dlp`, conferindo ID e canal imutáveis da publicação.
+O download usa o disco temporário da tentativa, termina a extração e é removido;
+nenhuma mídia permanente foi acrescentada fora do YouTube.
+
+O cliente da API oficial também foi implementado, mas ainda depende de consentimento
+de portabilidade e validação real com uma conta elegível. Vídeos privados não
+usam o caminho anônimo nem cookies de navegador. A API oficial é, nesta etapa,
+uma entrada operacional separada, não um fallback automático do botão da tela.
 
 A autorização atual de upload/consulta do canal não entrega um MP4 para download.
 A [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/videos)
@@ -28,12 +38,12 @@ mas sua disponibilidade depende da região da conta. Na
 o Brasil não está entre as regiões atendidas. Não considerar essa integração
 disponível para nossas contas sem confirmação efetiva.
 
-O aceite da etapa automática exige recuperar um álbum sem fotos nem MP4 local,
-usando somente a publicação vinculada, inclusive conforme a privacidade do vídeo
-e o canal próprio ou standard. Até validar uma obtenção autorizada e suportada
-do vídeo, essa etapa permanece pendente; não anunciar recuperação garantida após
-limpeza total. A extração e a aplicação já existentes continuam na mesma saga
-e no mesmo container de mídia, sem necessidade de infraestrutura paralela.
+O caminho direto foi ensaiado localmente com o vídeo próprio da Irena
+`XsgvyIglPZU`: download de 216.650 bytes e extração de JPEG de 59.047 bytes
+com FFmpeg real, usando somente arquivos temporários. Isso não garante que todo
+vídeo será acessível: mudança de privacidade, remoção, bloqueio ou limite do
+YouTube pode impedir o download. A recuperação completa de álbum real pelas
+filas e a obtenção pela API oficial ainda exigem homologação.
 
 ## Uso na tela
 
@@ -43,8 +53,10 @@ e no mesmo container de mídia, sem necessidade de infraestrutura paralela.
    aparece **Recuperar fotos ausentes**. Confirme a publicação indicada.
 3. O pedido fica em processamento. Use **Atualizar fotos** para consultar o
    resultado. As imagens recuperadas recebem a identificação **Recuperada do vídeo**.
-4. Se o MP4 local também expirou, envie o MP4 correspondente à publicação,
-   sem edição, obtido por uma forma autorizada. A tela envia partes de 4 MB;
+4. Sem MP4 local, publicações públicas/não listadas oferecem a tentativa de
+   recuperação pelo YouTube. O envio do MP4 correspondente, sem edição e obtido
+   de forma autorizada, continua disponível. Para privados, é necessário o MP4
+   ou a obtenção operacional pela API oficial. O envio usa partes de 4 MB;
    a API aceita até 8 MB por parte e 2 GB no arquivo completo.
 5. O histórico permite escolher outra publicação do mesmo álbum. Somente as
    fotos ausentes e presentes no mapa dessa publicação entram no pedido.
@@ -61,11 +73,93 @@ vídeo continuam na imagem. A rotação manual capturada é desfeita para que a
 orientação atual do vínculo não seja aplicada duas vezes. Não há promessa de
 qualidade original, remoção de efeitos, aumento de detalhes ou backup de fotos.
 
-O vídeo deve conservar a duração e a taxa de frames capturadas. A validação
-recusa arquivos incompatíveis, mas não identifica semanticamente a cena: o
-usuário deve selecionar o vídeo correto. Um download em outra resolução pode
-ter menos detalhes. Não existe download automático do audiovisual do YouTube.
-O link de reprodução, isoladamente, não substitui o acesso ao MP4.
+O vídeo deve conservar a duração capturada e ter taxa de frames válida. Uma taxa
+convertida é aceita, inclusive ao enviar um MP4 exportado pelo Google, porque os
+pontos de extração são tempos derivados do mapa original. IDs e canal são
+conferidos no download; um envio manual ainda depende da escolha do vídeo correto.
+Outra resolução ou compressão pode reduzir detalhes. O link de reprodução é
+resolvido pelo provedor de download, nunca tratado como URL direta de MP4.
+
+## Os dois provedores Python
+
+Ambos estão em `infra/Memorias/DockerCompose/media-renderer/app`, no container
+existente. `direct_download.py` usa `yt-dlp[default]==2026.12.12`, sem configurações
+globais, plugins externos, cookies, proxies alternativos ou repetição automática.
+Node 24 e EJS são dependências incluídas nessa imagem; não há serviço Node separado.
+IDs e canal vêm do repository e do manifesto, não de parâmetros de URL do usuário.
+Privados falham com necessidade de autorização; bloqueios do provedor não provocam
+troca de conta/IP. Há limite de 2 GB, prazo padrão de 10 minutos, socket de 20 s
+e um único fragmento por vez. O processo de download é encerrado ao exceder os
+limites. Downloads não são guardados entre tentativas de extração.
+
+`portability.py` implementa os endpoints oficiais de iniciar exportação e consultar
+seu estado. Consulta pendente devolve `IN_PROGRESS`, sem loop por horas/dias. O
+operador conserva o `jobId` e consulta novamente após o intervalo recomendado pelo
+Google (5–60 minutos), sem reiniciar a exportação. Quando pronta, o cliente baixa
+as partes ZIP em blocos de 64 KB, com limite global de bytes. Procura o ID exato
+do vídeo em CSV com `Video ID`/`Channel ID` e em nome de MP4 identificado por ID;
+não adivinha a associação por título. Aceita nomes `ID.mp4`, `titulo[ID].mp4` ou
+`titulo-ID.mp4`. Outro layout de exportação é recusado até validação explícita.
+Sem `extractall`, sem gravações nos caminhos trazidos pelo ZIP e sem sobrescrever
+o vídeo existente. O bearer só vai à API; URLs assinadas Cloud Storage não recebem
+o token e não aparecem nos resultados. Exportações maiores que os limites,
+diretórios centrais além dos limites ou arquivos sem correspondência inequívoca
+são recusados.
+
+### Entrada operacional no mesmo container
+
+O módulo `app.download_cli` oferece `direct`, `api-start`, `api-status` e
+`api-download`. Não é um endpoint público. O operador deve obter ID da publicação,
+ID do vídeo, canal, FPS e total de frames dos registros correspondentes; não
+usar valores de outro álbum. Os comandos de download validam o vídeo e gravam
+somente `volatile/memorias/publicacoes/<id>/video.mp4` caso esse arquivo não exista.
+Esse MP4 é volátil, tem metadado de criação e passa a ser usado pelo fluxo normal
+de recuperação. A tentativa automática da saga não precisa desta etapa manual.
+
+Exemplo sem API oficial (substitua referências pelo mesmo registro publicado):
+
+```sh
+python -m app.download_cli direct --publication-id 123 --video-id VIDEO_ID_11 \
+  --channel-id UC_CANAL_DE_24_CARACTERES --visibility unlisted --fps 30 --total-frames 480
+```
+
+Para a API, habilite a Data Portability API no projeto Google, obtenha a aprovação
+e confirme a elegibilidade regional. Solicite consentimento próprio para
+`https://www.googleapis.com/auth/dataportability.youtube.unlisted_videos`
+(ou `public_videos`/`private_videos` conforme o vídeo). Não misture com escopos
+de upload, `openid` ou identidade; `include_granted_scopes` deve ser falso. O
+consentimento não foi acrescentado à tela atual de conexão do canal.
+
+Cada comando `api-*` lê pelo stdin um JSON com `accessToken` e `scopes` do grant
+de portabilidade. Use o gerenciador privado autorizado para entregá-lo ao processo;
+não coloque token na linha de comando, exemplo versionado ou manifesto. Um token
+expirado exige renovação/autorização pelo titular, fora do worker de extração.
+
+```sh
+python -m app.download_cli api-start --resource youtube.unlisted_videos
+python -m app.download_cli api-status --resource youtube.unlisted_videos --job-id JOB_ID
+python -m app.download_cli api-download --resource youtube.unlisted_videos --job-id JOB_ID \
+  --publication-id 123 --video-id VIDEO_ID_11 --channel-id UC_CANAL_DE_24_CARACTERES \
+  --fps 30 --total-frames 480
+```
+
+São chamadas separadas, cada uma com seu JSON de credencial pelo stdin. A saída
+contém somente estado, ID do job ou referência de storage; não há token ou URL
+assinada. `api-download` termina com código 75 se o Google ainda está preparando
+a exportação. Não há renovação implícita, novo cofre ou reenvio de uma exportação.
+
+Fontes: [yt-dlp/EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS),
+[métodos de portabilidade](https://developers.google.com/data-portability/user-guide/methods),
+[regras do OAuth separado](https://developers.google.com/data-portability/user-guide/configure-oauth).
+
+Validação local desta extensão em 17/12: 218 testes de negócio aprovados, 47
+testes de mídia/provedores aprovados (suíte de 46 mais o teste adicional de
+materialização/arquivo existente), tela de recuperação em 1366 e 375 px,
+compilação do Studio com zero erros e o download/extrator real descrito acima.
+O cliente oficial usa respostas HTTP e ZIPs sintéticos nos testes; não houve
+exportação Google real. A máquina de desenvolvimento não tem CLI/daemon Docker,
+portanto a nova imagem ainda precisa de build e ensaio na próxima publicação.
+Não houve alteração de serviços, credenciais ou dados no servidor nesta extensão.
 
 Fotos, vídeos, manifestos e partes de upload permanecem no armazenamento
 **volátil**, sob a política de limpeza existente. A funcionalidade não preserva

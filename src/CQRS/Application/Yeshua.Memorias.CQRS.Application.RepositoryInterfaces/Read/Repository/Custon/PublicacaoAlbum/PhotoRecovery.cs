@@ -14,6 +14,14 @@ public sealed class RecoveryPublication
     public int AlbumId { get; set; }
     public string? Map { get; set; }
     public string? VideoKey { get; set; }
+    public string? YouTubeVideoId { get; set; }
+    public string? ChannelId { get; set; }
+    public int? Privacy { get; set; }
+    public int Status { get; set; }
+
+    public bool CanDownloadDirect => Status is 50 or 60 && Privacy is 2 or 3
+        && System.Text.RegularExpressions.Regex.IsMatch(YouTubeVideoId ?? "", "\\A[A-Za-z0-9_-]{11}\\z")
+        && System.Text.RegularExpressions.Regex.IsMatch(ChannelId ?? "", "\\AUC[A-Za-z0-9_-]{22}\\z");
 }
 
 public sealed class RecoveryPhoto

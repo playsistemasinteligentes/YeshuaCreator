@@ -6,6 +6,7 @@ from app.celery_app import celery_app
 from app.messaging import publish_render_result
 from app.render import render_album
 from app.recovery import recover_photos
+from app.video_download import VideoDownloadError
 
 
 @celery_app.task(name="app.tasks.render_album")
@@ -54,6 +55,7 @@ def recover_photos_task(correlationId, payload):
         response.update(status="media.album.photos.recover.completed", result=recover_photos(key), error=None)
     except Exception as exception:
         response.update(status="media.album.photos.recover.failed", result=None,
-                        error={"type": type(exception).__name__, "message": "Nao foi possivel extrair as fotos deste video."})
+                        error={"type": "VideoDownload:" + exception.code if isinstance(exception, VideoDownloadError) else type(exception).__name__,
+                               "message": str(exception) if isinstance(exception, VideoDownloadError) else "Nao foi possivel extrair as fotos deste video."})
     publish_render_result(response, recovery=True)
     return response

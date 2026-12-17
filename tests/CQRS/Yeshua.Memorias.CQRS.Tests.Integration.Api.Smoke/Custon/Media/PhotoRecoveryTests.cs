@@ -87,6 +87,42 @@ public class PhotoRecoveryTests
     }
 
     [Fact]
+    public async Task MissingLocalVideoUsesOnlyThePublishedVideoAndChannelWithoutCredentials()
+    {
+        var rig=new Rig { VideoId="abcdefghijk", ChannelId="UC"+new string('a',22), Privacy=2 };
+        rig.Files.Remove(rig.VideoKey);
+        var correlation=await rig.Service.Request(5,3,null,default);
+        var json=System.Text.Encoding.UTF8.GetString(rig.Files[PhotoRecovery.ManifestKey(3,correlation)]);
+        var manifest=JsonSerializer.Deserialize<RecoveryManifest>(json,PhotoRecovery.JsonOptions)!;
+        Assert.Equal(new RecoveryYouTubeSource("direct",rig.VideoId,rig.ChannelId,"unlisted"),manifest.YouTubeSource);
+        Assert.Equal(rig.VideoKey,manifest.SourceVideoStorageKey);
+        Assert.DoesNotContain("accessToken",json,StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("clientSecret",json,StringComparison.OrdinalIgnoreCase);
+        Assert.Single(manifest.Photos);
+    }
+
+    [Theory]
+    [InlineData(1,60,"abcdefghijk")]
+    [InlineData(2,40,"abcdefghijk")]
+    [InlineData(2,60,"https://foreign.test/video")]
+    public async Task PrivateUnpublishedOrInvalidReferencesNeverStartAnonymousDownloads(int privacy,int status,string video)
+    {
+        var rig=new Rig { VideoId=video,ChannelId="UC"+new string('a',22),Privacy=privacy,PublicationStatus=status };
+        rig.Files.Remove(rig.VideoKey);
+        await Assert.ThrowsAsync<PhotoRecoveryException>(()=>rig.Service.Request(5,3,null,default));
+        Assert.Null(rig.SavedSaga);
+    }
+
+    [Fact]
+    public async Task LocalVideoTakesPrecedenceOverRemoteDownload()
+    {
+        var rig=new Rig { VideoId="abcdefghijk",ChannelId="UC"+new string('a',22),Privacy=2 };
+        var correlation=await rig.Service.Request(5,3,null,default);
+        var manifest=JsonSerializer.Deserialize<RecoveryManifest>(rig.Files[PhotoRecovery.ManifestKey(3,correlation)],PhotoRecovery.JsonOptions)!;
+        Assert.Null(manifest.YouTubeSource);
+    }
+
+    [Fact]
     public async Task WrongUploadTokenOrFailedConcurrencyGuardCannotStartRecovery()
     {
         var rig=new Rig();
@@ -149,6 +185,9 @@ public class PhotoRecoveryTests
     private sealed class Rig
     {
         public int Owner=8, AvailabilityWrites;
+        public string? VideoId, ChannelId;
+        public int? Privacy;
+        public int PublicationStatus=60;
         public bool AllowLock=true;
         public Exception? StorageFailure;
         public RecoveryJob? Job;
@@ -166,7 +205,8 @@ public class PhotoRecoveryTests
             var map=PhotoRecoveryMap.Create(30,120,[new(1,0),new(2,180),new(3,0)]).Encode();
             var read=TestProxy.For<IPublicacaoAlbumReadRepository>((method,args)=>method switch {
                 "GetRecoveryPhotos"=>photos,
-                "GetRecoveryPublication"=>new RecoveryPublication {Id=3,AlbumId=5,Map=map,VideoKey=VideoKey},
+                "GetRecoveryPublication"=>new RecoveryPublication {Id=3,AlbumId=5,Map=map,VideoKey=VideoKey,
+                    YouTubeVideoId=VideoId,ChannelId=ChannelId,Privacy=Privacy,Status=PublicationStatus},
                 "GetRecoveryJob"=>Job,_=>null});
             var write=TestProxy.For<IPublicacaoAlbumWriteRepository>((method,args)=> {
                 if(method=="SavePhotoAvailability") AvailabilityWrites++;

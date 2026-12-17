@@ -58,11 +58,11 @@ class RecoveryTests(unittest.TestCase):
                 with self.assertRaises(ValueError): recovery.recover_photos(self.key)
                 run.assert_not_called(); self.manifest = original
 
-    def test_video_must_have_captured_duration_and_rate(self):
+    def test_video_must_preserve_captured_duration_with_valid_rate(self):
         for duration, rate in [(2, "30/1"), (2, "24/1"), (5, "30/1"), (2, "0/0")]:
             response = subprocess.CompletedProcess([], 0, json.dumps({"streams": [{"duration": str(duration), "avg_frame_rate": rate, "width": 1920, "height": 1080}]}).encode())
             with self.subTest(duration=duration, rate=rate), patch.object(recovery.subprocess, "run", return_value=response):
-                if duration == 2 and rate == "30/1": recovery._validate_video(Path("video.mp4"), 30, 60)
+                if duration == 2 and rate in ("30/1", "24/1"): recovery._validate_video(Path("video.mp4"), 30, 60)
                 else:
                     with self.assertRaises(ValueError): recovery._validate_video(Path("video.mp4"), 30, 60)
 
@@ -80,6 +80,33 @@ class RecoveryTests(unittest.TestCase):
             result = tasks.recover_photos_task.run("correlation", {"ManifestPath": self.key})
         self.assertEqual("media.album.photos.recover.failed", result["status"])
         self.assertNotIn("private internal path", json.dumps(result)); publish.assert_called_once()
+
+    def test_missing_video_downloads_bound_source_temporarily_in_same_recovery_task(self):
+        (self.root / self.source).unlink()
+        self.manifest['youtubeSource'] = {'provider':'direct','videoId':'abcdefghijk','channelId':'UC'+'a'*22,'privacy':'unlisted'}
+        self.write_manifest()
+        def download(identity,directory,**kwargs):
+            self.assertEqual('abcdefghijk',identity.video_id)
+            self.assertEqual(2,kwargs['expected_duration'])
+            video=directory/'source.webm';video.write_bytes(b'synthetic');return video
+        with patch.object(recovery,'download_video',side_effect=download) as remote, patch.object(recovery,'_recover_from_source',return_value={'photoCount':1}) as extract:
+            self.assertEqual({'photoCount':1},recovery.recover_photos(self.key))
+        remote.assert_called_once()
+        self.assertEqual('source.webm',extract.call_args.args[2].name)
+        self.assertEqual([],list((self.root/self.key).parent.glob('.download-*')))
+
+    def test_invalid_photo_prevents_even_attempting_remote_download(self):
+        (self.root/self.source).unlink()
+        self.manifest['youtubeSource']={'provider':'direct','videoId':'abcdefghijk','channelId':'UC'+'a'*22,'privacy':'unlisted'}
+        self.manifest['photos'][0]['outputStorageKey']='../../escape.jpg';self.write_manifest()
+        with patch.object(recovery,'download_video') as remote:
+            with self.assertRaises(ValueError): recovery.recover_photos(self.key)
+            remote.assert_not_called()
+
+    def test_transcoded_rate_uses_captured_time_for_both_downloaded_and_exported_video(self):
+        response=subprocess.CompletedProcess([],0,json.dumps({'streams':[{'duration':'2','avg_frame_rate':'25/1','width':1920,'height':1080}]}).encode())
+        with patch.object(recovery.subprocess,'run',return_value=response):
+            recovery._validate_video(Path('video'),30,60)
 
     @unittest.skipUnless(FFMPEG, "FFmpeg is required for extraction")
     def test_extracts_requested_frame_reverses_rotation_and_never_overwrites(self):
