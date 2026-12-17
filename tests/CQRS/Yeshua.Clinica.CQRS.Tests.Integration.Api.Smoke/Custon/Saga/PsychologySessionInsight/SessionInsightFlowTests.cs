@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Aplication.Interfaces.Services;
 using Command.Interfaces.Patterns.FileStore;
@@ -26,6 +28,45 @@ public class SessionInsightFlowTests
 {
     private static readonly string UploadOperationId = Guid.NewGuid().ToString("N");
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+    private const string UploadSigningKey = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+
+    private static string LegacyUploadToken(int userId = 7, int tenantId = 1, string? key = null)
+    {
+        var payload = $"71:{userId}:{tenantId}:1"; // Original format, expired since 1970.
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key ?? UploadSigningKey));
+        var signature = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload)));
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes($"{payload}:{signature}"));
+    }
+
+    [Fact]
+    public void Expired_legacy_upload_token_preserves_identity_and_requires_the_original_signature()
+    {
+        var helper = new UploadTokenHelper(UploadSigningKey);
+        Assert.Equal((71, 7, 1), helper.ValidateAndExtract(LegacyUploadToken()));
+        Assert.ThrowsAny<Exception>(() => helper.ValidateAndExtract(LegacyUploadToken(key: new string('y', 32))));
+        Assert.Equal((71, 7, 1), helper.ValidateAndExtract(helper.Generate(71, 7, 1)));
+    }
+
+    [Theory]
+    [InlineData(8, 1)]
+    [InlineData(7, 2)]
+    public async Task Expired_upload_token_for_another_actor_is_rejected_before_storage(int userId, int tenantId)
+    {
+        var fixture = new Fixture();
+        var handler = new SendFileHandler(Fake<IUnitOfWork>((_, _) => throw new InvalidOperationException("Unexpected transaction")),
+            Fake<IyFileUploadReadRepository>((_, _) => throw new InvalidOperationException("Unexpected read")),
+            Fake<IyFileUploadWriteRepository>((_, _) => throw new InvalidOperationException("Unexpected write")),
+            fixture.Storage, new UploadTokenHelper(UploadSigningKey),
+            Fake<IySagaReadRepository>((_, _) => throw new InvalidOperationException("Unexpected saga read")),
+            Fake<IySagaWriteRepository>((_, _) => throw new InvalidOperationException("Unexpected saga write")),
+            Fake<ISesoesReadRepository>((_, _) => throw new InvalidOperationException("Unexpected session read")),
+            fixture.Sessions, fixture.Logger, new Context());
+        var result = await handler.ExecuteAsync(new SendFileInputCommand {
+            token = LegacyUploadToken(userId, tenantId), ChunkIndex = 0,
+            FileStream = new FormFile(new MemoryStream(new byte[] { 1 }), 0, 1, "audio", "audio.webm")
+        });
+        Assert.True(result.StatusCode >= 400);
+    }
 
     [Fact]
     public void Audio_without_credit_waits_and_resumes_the_same_step_after_purchase()
@@ -171,12 +212,12 @@ public class SessionInsightFlowTests
         var sagaReads = Fake<IySagaReadRepository>((_, _) => new ySagaDTO { id = 80, correlationid = Guid.Parse(UploadOperationId).ToString("D") });
         var saves = 0;
         var sagaWrites = Fake<IySagaWriteRepository>((_, _) => { saves++; return null; });
-        var token = new UploadTokenHelper(new string('x', 32));
+        var token = new UploadTokenHelper(UploadSigningKey);
         var handler = new SendFileHandler(work, uploads, write, fixture.Storage, token, sagaReads, sagaWrites,
             Fake<ISesoesReadRepository>((_, _) => new global::Clinica.Atendimentos.RegistroAtendimentoInfo(Id: 509)), fixture.Sessions, fixture.Logger, context);
         var input = new SendFileInputCommand
         {
-            token = token.Generate(71, 7, 1), IsFinalChunk = true, ChunkIndex = 2,
+            token = LegacyUploadToken(), IsFinalChunk = true, ChunkIndex = 2,
             FileStream = new FormFile(new MemoryStream(new byte[] { 1 }), 0, 1, "audio", "audio.webm")
         };
         var result = handler.ExecuteAsync(input).GetAwaiter().GetResult();

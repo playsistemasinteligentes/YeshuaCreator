@@ -58,9 +58,6 @@ namespace Command.Patterns.FileUpload
                 Encoding.UTF8.GetBytes(signature), Encoding.UTF8.GetBytes(computedSignature)))
                 throw new Exception("Assinatura inválida");
 
-            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expires)
-                throw new Exception("Token expirado");
-
             return (uploadId, userId, tenantId);
         }
     }
