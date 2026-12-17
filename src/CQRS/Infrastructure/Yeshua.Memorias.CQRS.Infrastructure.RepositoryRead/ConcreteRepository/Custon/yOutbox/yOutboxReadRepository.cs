@@ -17,7 +17,7 @@ public partial class yOutboxReadRepository
         const string sql = """
             SELECT TOP (@BatchSize) * FROM yOutbox
             WHERE ProcessingScope = @ProcessingScope AND Deleted = 0
-              AND Status = 0 AND Type = 'media.album.render.requested'
+              AND Status = 0 AND Type IN ('media.album.render.requested','media.album.photos.recover.requested')
             ORDER BY Id;
             """;
         return _unitOfWork.Query<Repositorio.Outputs.yOutboxDTO>(sql, new

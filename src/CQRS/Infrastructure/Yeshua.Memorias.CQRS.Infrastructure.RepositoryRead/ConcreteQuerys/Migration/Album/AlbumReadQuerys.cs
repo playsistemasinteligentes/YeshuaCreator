@@ -34,7 +34,7 @@ namespace Query.Read
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $@" select [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] from [Album] ";
+            this.Query = $@" select [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] from [Album] ";
 if (Command.Id.HasValue) dict["Id"] = Command.Id.Value;
 if (Command.Id.HasValue) whereClauses.Add($"[Id] = @Id");
 if (!string.IsNullOrEmpty(Command.Titulo)) dict["Titulo"] = $"%{Command.Titulo}%";
@@ -409,7 +409,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -426,7 +426,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -443,7 +443,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -460,7 +460,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -477,7 +477,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -494,7 +494,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -511,7 +511,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -528,7 +528,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -545,7 +545,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -562,7 +562,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -579,7 +579,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -596,7 +596,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -613,7 +613,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -630,7 +630,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -647,7 +647,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Album] ";
+            this.Query = $"SELECT [Id], [Titulo], [Descricao], [Privacidade], [SegundosPorFoto], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [FotosAusentes], [FotosVerificadasEmUtc] FROM [Album] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;

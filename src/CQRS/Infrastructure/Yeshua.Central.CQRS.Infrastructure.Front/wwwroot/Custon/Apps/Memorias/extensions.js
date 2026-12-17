@@ -1,7 +1,7 @@
 window.yeshuaExtensions = window.yeshuaExtensions || {};
 window.yeshuaExtensions.pages = window.yeshuaExtensions.pages || {};
 window.yeshuaExtensions.pages['memorias-estudio'] = async () => {
-    const page = await import('/Custon/Apps/Memorias/pages/estudio.js?v=20261028-help02');
+    const page = await import('/Custon/Apps/Memorias/pages/estudio.js?v=20261216-photo-recovery01');
     await page.renderMemoriasStudio();
 };
 window.yeshuaExtensions.dashboard = window.yeshuaExtensions.pages['memorias-estudio'];

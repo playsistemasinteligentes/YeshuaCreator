@@ -68,6 +68,8 @@ namespace Dominio
         public bool FrontVisibol { get; set; } = true;
         public bool WhereCanTakeOff { get; set; } = false;
         public bool IsBackEndField { get; set; } = false;
+        // Dados internos volumosos sao consultados explicitamente pelo repository do caso de uso.
+        public bool ReadOnDemand { get; set; }
         public bool WhereNeedBe { get; set; } = false;
         public string WhereValueDefault { get; private set; } = string.Empty;
         public string DisplayGroup { get; set; } = "Geral";

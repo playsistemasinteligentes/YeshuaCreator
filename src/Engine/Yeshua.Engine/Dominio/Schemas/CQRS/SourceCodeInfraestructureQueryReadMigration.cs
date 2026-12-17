@@ -461,7 +461,7 @@ namespace Dominio.Schemas.CQRS
 
         private string BuildReadSelectColumns(Entity entity, IEnumerable<Column> columns)
         {
-            return string.Join(", ", columns.Select(column =>
+            return string.Join(", ", columns.Where(column => !column.ReadOnDemand).Select(column =>
             {
                 var sqlColumnName = entity.IsFromView && column.HasLegacyColumn ? column.LegacyColumnName : column.Name;
                 var sqlColumn = SqlIdentifier(sqlColumnName);

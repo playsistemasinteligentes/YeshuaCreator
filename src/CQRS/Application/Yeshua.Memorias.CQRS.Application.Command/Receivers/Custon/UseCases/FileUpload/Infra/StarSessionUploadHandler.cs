@@ -27,13 +27,15 @@ namespace Command.Receivers.UseCase
         private readonly IDomainTrackingPolicy _domainTrackingPolicy = default!;
         private readonly IyFileUploadWriteRepository _repWriteyFileUpload = default!;
         private readonly IAlbumReadRepository _albumReadRepository = default!;
+        private readonly IPublicacaoAlbumReadRepository? _publications;
         public StarSessionUploadHandler(
             IUnitOfWork unitOfWork,
             ILogger logger,
             IExecutionContext executionContext,
             IDomainTrackingPolicy domainTrackingPolicy,
             IyFileUploadWriteRepository repWriteyFileUpload,
-            IAlbumReadRepository albumReadRepository)
+            IAlbumReadRepository albumReadRepository,
+            IPublicacaoAlbumReadRepository? publications = null)
             : base(logger, executionContext)
         {
             _unitOfWork = unitOfWork;
@@ -42,12 +44,14 @@ namespace Command.Receivers.UseCase
             _domainTrackingPolicy = domainTrackingPolicy;
             _repWriteyFileUpload = repWriteyFileUpload;
             _albumReadRepository = albumReadRepository;
+            _publications = publications;
         }
         protected partial Task<State<StarSessionUploadOutputCommand>> CustomActionHookAsync(State<StarSessionUploadOutputCommand> state, StarSessionUploadInputCommand comand, CancellationToken cancellationToken)
         {
             try
             {
-                if (!string.Equals(comand.entityType, "Album", StringComparison.OrdinalIgnoreCase)
+                var video = string.Equals(comand.entityType, "RecuperacaoFotosAlbum", StringComparison.Ordinal);
+                if ((!video && !string.Equals(comand.entityType, "Album", StringComparison.OrdinalIgnoreCase))
                     || !int.TryParse(comand.entityId, out var albumId)
                     || albumId <= 0)
                 {
@@ -55,8 +59,12 @@ namespace Command.Receivers.UseCase
                         ValidationError("Informe um album valido para iniciar o upload."));
                 }
 
-                var album = _albumReadRepository.FirstById(albumId);
-                if (album is null || album.userid != _executionContext.UserId)
+                var publication = video ? _publications?.FirstById(albumId) : null;
+                if (video && (publication is null || publication.deleted || publication.tenantid != _executionContext.TenantID
+                    || publication.userid != _executionContext.UserId || !Dominio.Media.PhotoRecoveryMap.TryDecode(_publications?.GetRecoveryMap(albumId), out _)))
+                    throw new ReceiverException<StarSessionUploadOutputCommand>(ValidationError("Publicacao sem referencia para recuperar fotos."));
+                var album = _albumReadRepository.FirstById(video ? publication!.albumid : albumId);
+                if (album is null || album.deleted || album.tenantid != _executionContext.TenantID || album.userid != _executionContext.UserId)
                 {
                     throw new ReceiverException<StarSessionUploadOutputCommand>(
                         ValidationError("Album nao encontrado para o usuario atual."));
@@ -77,11 +85,11 @@ namespace Command.Receivers.UseCase
                 var upload = new yFileUploadFactory(_logger, _domainTrackingPolicy).Create(
                     context: context,
                     id: null,
-                    type: "memorias.photo",
+                    type: video ? "memorias.recovery-video" : "memorias.photo",
                     status: 0,
                     filepath: null,
                     filesize: null,
-                    entitytype: "Album",
+                    entitytype: video ? "PublicacaoAlbum" : "Album",
                     entityid: albumId.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     createdat: DateTime.UtcNow,
                     completedat: null);

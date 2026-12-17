@@ -1188,6 +1188,22 @@ Regra resumida:
 
 ## Memorias E Processamento De Midia
 
+- Recuperacao de fotos (2026-12-16): M000009 adiciona mapa interno por publicacao,
+  contagem/data de fotos ausentes no album e origem da recuperacao na Foto.
+  O mapa v1 empacota FPS, frames por foto, frame de referencia, IDs ordenados e
+  rotacoes opcionais em Base64/varchar(max); cerca de 5,4 KB por mil fotos.
+  Column.ReadOnDemand exclui esse campo das consultas geradas comuns. Nao existe
+  tabela por frame, varredura periodica nem deteccao de cenas de videos antigos.
+  ConsultarDisponibilidadeFotos verifica arquivos somente sob demanda e distingue
+  ausencia de erro de I/O. RecuperarFotosAlbum inicia saga propria nas bordas
+  Outbox/Inbox existentes; Python extrai uma imagem por vez e nao acessa banco
+  ou YouTube. Aplica somente fotos ausentes, preservando vinculos/legendas/ordem,
+  e identifica imagens derivadas do video, sem prometer pixels originais.
+  Manifestos, MP4s e imagens recuperadas continuam volateis. Se o MP4 expirou,
+  reutiliza StarSessionUpload/SendFile com sessao vinculada a publicacao e envio
+  sequencial em partes; nao baixa audiovisual do YouTube. Sem backfill de
+  publicacoes anteriores sem mapa. Guia: docs/operational/memorias/RECUPERACAO_FOTOS.md.
+
 - As colunas atuais de Album, AlbumFoto e PublicacaoAlbum foram consolidadas
   em M000001 para recriacao da base de testes do Memorias. Nao aplicar essa
   reorganizacao como upgrade de uma base antiga: ela exige recriacao explicita

@@ -56,27 +56,46 @@ namespace Command.Receivers
             if (!VideoPresentation.TryModel(publicacao.modelovideo, out var model) || !VideoPresentation.ValidMusic(publicacao.musicaid) || !VideoPresentation.ValidVolume(publicacao.volumemusica))
                 throw new SagaStepExecutionException("Apresentacao da publicacao invalida.", retryable: false);
 
-            var fotos = _albumFotoReadRepository
+            var links = _albumFotoReadRepository
                 .GetAllByAlbumId(album.id)
                 .Where(albumFoto => !albumFoto.deleted)
                 .OrderBy(albumFoto => albumFoto.ordem)
-                .Select(albumFoto =>
+                .ThenBy(albumFoto => albumFoto.id)
+                .ToArray();
+            var storedMap = _publicacaoReadRepository.GetRecoveryMap(publicacaoId);
+            PhotoRecoveryMap map;
+            if (storedMap is not null)
+            {
+                if (!PhotoRecoveryMap.TryDecode(storedMap, out var captured))
+                    throw new SagaStepExecutionException("Mapa da publicacao invalido.", retryable: false);
+                map = captured!;
+            }
+            else
+            {
+                if (links.Length == 0)
+                    throw new SagaStepExecutionException("O album nao possui fotos para publicacao.", retryable: false);
+                if (links.Any(link => link.rotacao is not (0 or 90 or 180 or 270)))
+                    throw new SagaStepExecutionException("Rotacao da foto invalida para renderizacao.", retryable: false);
+                map = PhotoRecoveryMap.Create(30, checked(Math.Max(1, album.segundosporfoto) * 30),
+                    links.Select(link => new RecoveryMapPhoto(link.fotoid, link.rotacao)).ToArray());
+            }
+            var captions = links.GroupBy(link => link.fotoid).ToDictionary(group => group.Key, group => group.First().legenda ?? string.Empty);
+            var fotos = Enumerable.Range(0, map.PhotoCount).Select(index =>
                 {
-                    var foto = _fotoReadRepository.FirstById(albumFoto.fotoid)
-                        ?? throw new SagaStepExecutionException($"Foto {albumFoto.fotoid} nao encontrada.", retryable: false);
+                    var photoId = map.PhotoId(index);
+                    var foto = _fotoReadRepository.FirstById(photoId)
+                        ?? throw new SagaStepExecutionException($"Foto {photoId} nao encontrada.", retryable: false);
                     if (foto.deleted || string.IsNullOrWhiteSpace(foto.storagekey))
-                        throw new SagaStepExecutionException($"Foto {albumFoto.fotoid} invalida para renderizacao.", retryable: false);
+                        throw new SagaStepExecutionException($"Foto {photoId} invalida para renderizacao.", retryable: false);
                     var photoPath = StoragePathBuilder.BuildFromFullPath(Command.Media.MemoriasStorage.Photos, foto.storagekey);
                     if (!_fileStorage.ExistsAsync(photoPath, CancellationToken.None).GetAwaiter().GetResult())
-                        throw new SagaStepExecutionException($"Foto {albumFoto.fotoid} indisponivel no armazenamento volatil. Reenvie a foto e solicite uma nova publicacao.", retryable: false);
-                    if (albumFoto.rotacao is not (0 or 90 or 180 or 270))
-                        throw new SagaStepExecutionException("Rotacao da foto invalida para renderizacao.", retryable: false);
+                        throw new SagaStepExecutionException($"Foto {photoId} indisponivel no armazenamento volatil. Reenvie a foto e solicite uma nova publicacao.", retryable: false);
 
                     return new AlbumRenderPhoto(
                         foto.storagekey.Replace('\\', '/'),
-                        Math.Max(1, album.segundosporfoto),
-                        albumFoto.legenda ?? string.Empty,
-                        albumFoto.rotacao);
+                        map.FramesPerPhoto / map.Fps,
+                        captions.GetValueOrDefault(photoId, string.Empty),
+                        map.Rotation(index));
                 })
                 .ToArray();
 
@@ -92,14 +111,17 @@ namespace Command.Receivers
                 outputStorageKey,
                 quality.Width,
                 quality.Height,
-                30,
-                Math.Max(1, album.segundosporfoto),
+                map.Fps,
+                map.FramesPerPhoto / map.Fps,
                 fotos,
                 (int)quality.Quality,
                 quality.Crf,
                 model.Motion, model.Transition, model.TransitionSeconds, model.Zoom,
                 music == null ? null : Command.Media.MemoriasStorage.MusicPath(music).Value.Replace('\\', '/'),
                 publicacao.volumemusica / 100d);
+
+            if (!_publicacaoWriteRepository.CaptureRecoveryMap(publicacaoId, map.Encode()))
+                throw new SagaStepExecutionException("Outra referencia ja foi capturada para esta publicacao.", retryable: false);
 
             using (var stream = _fileStorage.OpenWrite(manifestPath))
             {

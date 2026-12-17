@@ -2,7 +2,7 @@ import { apiFetch } from '/spa/scripts/ServicesGlobal/apiFetch.js?v=20260919-par
 import { createPaginationState, buildPaginationRequest, readPaginatedResult, applyPaginationResult } from '/spa/scripts/components/pagination.js?v=20261005-contingencia02';
 
 const assets = '/Custon/Apps/Memorias/pages';
-const version = '20261016-youtube-guide01';
+const version = '20261216-photo-recovery01';
 const publicationRequestInterval = 5 * 60 * 1000;
 const qualityNames = {1:'Economica (HD 720p)',2:'Padrao (Full HD 1080p)',3:'Alta (4K 2160p)'};
 const stepNames = [
@@ -59,6 +59,7 @@ class Studio {
         this.channelsLoaded = false; this.automaticAvailable = false;
         this.photos = []; this.photoEdits = new Set(); this.publications = []; this.publication = null; this.steps = [];
         this.photosLoaded = false; this.publicationsLoaded = false;
+        this.photoAvailability = null;
         this.photoPreview = null;
         this.thumbnails = null;
         this.thumbnailObserver = new IntersectionObserver(entries => {
@@ -149,6 +150,7 @@ class Studio {
         on('history', 'change', () => this.run(async () => {
             this.publication = this.publications.find(item => item.id === Number(this.el('history').value)) || null;
             await this.loadSteps(); this.renderPublication();
+            await this.loadPhotoAvailability();
         }));
         on('new', 'click', () => {
             if (this.busy || !this.canLeave()) return;
@@ -162,6 +164,12 @@ class Studio {
             if (!this.photoEdits.size || window.confirm('Descartar as alteracoes nao salvas das fotos?')) await this.loadPhotos(1);
         });
         click('more-photos', () => this.loadPhotos(this.photosPage.page + 1, true));
+        click('recover', () => this.recoverPhotos());
+        on('recovery-video', 'change', () => {
+            const file = this.el('recovery-video').files[0];
+            this.el('recovery-video').value = '';
+            if (file) this.run(() => this.recoverPhotos(file));
+        });
         click('refresh-channels', () => this.loadChannels());
         click('configure', async () => { await this.loadConfiguration(); if (this.configuration?.podeConfigurar) this.el('config-dialog').showModal(); });
         on('config-close', 'click', () => this.el('config-dialog').close());
@@ -210,6 +218,7 @@ class Studio {
         return (!this.dirty && !this.photoEdits.size && !this.queue.some(photo => !photo.done)) || window.confirm('Descartar alteracoes e fotos ainda nao enviadas?');
     }
     openNewAlbum() {
+        this.photoAvailability = null; this.renderRecovery();
         this.resetThumbnails();
         this.clearQueue(); this.photoEdits.clear(); this.album = null; this.dirty = false; this.photos = []; this.publications = []; this.publication = null; this.steps = [];
         this.photosLoaded = false; this.publicationsLoaded = false; sessionStorage.removeItem('memorias.studio.album');
@@ -240,6 +249,7 @@ class Studio {
         if (selected && list.scrollHeight > list.clientHeight) list.scrollTop = selected.offsetTop - list.offsetTop;
     }
     async openAlbum(id) {
+        this.photoAvailability = null; this.renderRecovery();
         const response = await this.read('Album', {id}, createPaginationState({pageSize:1}));
         const album = readPaginatedResult(response, {page:1,pageSize:1}).items[0];
         if (!album || album.userid !== this.userId) throw new Error('Album nao encontrado.');
@@ -374,6 +384,60 @@ class Studio {
         }
         if (!append) this.photoEdits.clear();
         this.photosLoaded = true; this.renderPhotos(); this.renderQueue();
+        if (!append) await this.loadPhotoAvailability();
+    }
+    async loadPhotoAvailability() {
+        if (!this.album?.id) return;
+        this.photoAvailability = null;
+        try {
+            this.photoAvailability = await this.command('FotosConsultarDisponibilidadeFotos', {
+                albumId:this.album.id, publicacaoAlbumId:this.publication?.id || 0
+            });
+        } catch (error) {
+            this.text('recovery-state', error.message || 'Nao foi possivel verificar as fotos. Use Atualizar fotos.');
+            this.el('recovery').hidden = false;
+            this.el('recover').hidden = true; this.el('recovery-upload').hidden = true;
+            return;
+        }
+        this.renderRecovery(); this.renderPhotos();
+    }
+    renderRecovery() {
+        const state = this.photoAvailability;
+        this.el('recovery').hidden = !state || !(state.fotosAusentes > 0 || state.emRecuperacao || state.recuperacaoFalhou);
+        this.text('recovery-state', state ? `${state.fotosAusentes} de ${state.totalFotos} foto(s) indisponivel(is). ${state.mensagem}` : '');
+        this.text('recovery-source', state?.publicacaoAlbumId ? `Referencia: publicacao #${state.publicacaoAlbumId}. Selecione outra publicacao no historico para usar seu video. Envie somente o MP4 correspondente, sem edicao, obtido por uma forma autorizada.` : '');
+        this.el('recover').hidden = !state?.videoDisponivel || !(state?.fotosRecuperaveis > 0) || state.emRecuperacao;
+        this.el('recovery-upload').hidden = state?.videoDisponivel || !(state?.fotosRecuperaveis > 0) || state?.emRecuperacao;
+    }
+    async recoverPhotos(video = null) {
+        const state = this.photoAvailability;
+        if (!state || state.emRecuperacao || !state.fotosRecuperaveis || this.photoEdits.size)
+            throw new Error('Atualize as fotos e salve as alteracoes antes de recuperar.');
+        if (!window.confirm(`Recuperar ${state.fotosRecuperaveis} foto(s) ausente(s) usando o video da publicacao #${state.publicacaoAlbumId}? A qualidade sera a disponivel no video.`)) return;
+        let token = '';
+        if (video) {
+            if (!/\.mp4$/i.test(video.name) || video.size <= 0 || video.size > 2 * 1024 * 1024 * 1024)
+                throw new Error('Selecione o MP4 desta publicacao, com ate 2 GB.');
+            token = (await this.api('/FileUpload/InfraStarSessionUploadUseCase', {
+                entityType:'RecuperacaoFotosAlbum',entityId:String(state.publicacaoAlbumId)
+            })).uploadToken;
+            if (!token) throw new Error('A API nao confirmou o envio do video.');
+            const chunkSize = 4 * 1024 * 1024;
+            for (let start = 0, index = 0; start < video.size; start += chunkSize, index++) {
+                this.feedback(`Enviando video: ${Math.floor(start / video.size * 100)}%`);
+                const end = Math.min(video.size, start + chunkSize), final = end === video.size;
+                const form = new FormData(); form.append('token',token); form.append('ChunkIndex',String(index));
+                form.append('IsFinalChunk',String(final)); form.append('FileName',video.name); form.append('ContentType','video/mp4');
+                form.append('FileStream',video.slice(start,end),'video.mp4');
+                const uploaded = await this.api('/FileUpload/InfraSendFileUseCase',form);
+                if (!uploaded.success || (final && !uploaded.isFinalized)) throw new Error('A API nao confirmou o envio do video.');
+            }
+        }
+        const result = await this.command('FotosRecuperarFotosAlbum', {
+            albumId:this.album.id,publicacaoAlbumId:state.publicacaoAlbumId,videoUploadToken:token
+        });
+        if (!result.aceito) throw new Error(result.mensagem || 'Recuperacao nao confirmada.');
+        this.feedback(result.mensagem); await this.loadPhotoAvailability();
     }
     renderPhotosEmpty() {
         const message = this.el('photo-empty');
@@ -397,6 +461,7 @@ class Studio {
             if (cached) this.showThumbnail(thumbnail,cached); else this.thumbnailObserver.observe(thumbnail);
             const fields = document.createElement('div'); fields.className = 'mem-photo-fields';
             const id = document.createElement('span'); id.className = 'mem-photo-id'; id.textContent = `#${photo.fotoid}`; id.title = `Foto ${photo.fotoid}`;
+            if (this.photoAvailability?.fotosRecuperadas?.includes(photo.fotoid)) { id.textContent += ' · Recuperada do video'; id.title += ' - Imagem derivada do video'; }
             const captionLabel = document.createElement('label'); captionLabel.className = 'mem-photo-caption'; captionLabel.textContent = 'Legenda';
             const caption = document.createElement('input'); caption.maxLength = 500; caption.value = photo.legenda || ''; caption.setAttribute('aria-label', `Legenda da foto ${photo.fotoid}`); captionLabel.append(caption);
             const orderLabel = document.createElement('label'); orderLabel.textContent = 'Ordem';
@@ -721,6 +786,8 @@ class Studio {
         if (this.queue.some(photo => !photo.done)) return this.uploadFailed ? 'Ha fotos pendentes de envio.' : 'Aguarde o envio das fotos.';
         if (!this.photosLoaded || !this.publicationsLoaded) return 'Consulte as fotos e o status antes de publicar.';
         if (!this.photos.length) return 'Adicione fotos ao album.';
+        if (this.photoAvailability?.emRecuperacao) return 'Aguarde a recuperacao das fotos.';
+        if (this.photoAvailability?.fotosAusentes > 0) return 'Recupere ou reenvie as fotos ausentes antes de publicar.';
         const next = this.nextPublicationAt();
         if (next > Date.now()) return `Novo envio deste album disponivel as ${new Date(next).toLocaleTimeString('pt-BR')}.`;
         if (!this.channelsLoaded) return 'Consulte os canais antes de publicar.';
@@ -767,6 +834,8 @@ class Studio {
         this.el('clear-files').hidden = !this.uploadFailed;
         this.el('clear-files').disabled = this.busy || !this.queue.length;
         this.el('refresh-photos').disabled = this.busy || !this.album?.id;
+        this.el('recover').disabled = this.busy || publishing || this.photoEdits.size > 0 || this.photoAvailability?.emRecuperacao;
+        this.el('recovery-video').disabled = this.busy || publishing || this.photoEdits.size > 0 || this.photoAvailability?.emRecuperacao;
         this.el('refresh-status').disabled = this.busy || !this.album?.id;
         this.el('more-photos').disabled = this.busy || !this.album?.id || this.photoEdits.size > 0;
         this.el('channel').disabled = this.busy || !this.channels.length;

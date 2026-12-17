@@ -72,9 +72,13 @@ namespace Command.Receivers.UseCase
 
             try
             {
+                var session = string.IsNullOrWhiteSpace(comand.token) ? null
+                    : _repReadyFileUpload.FirstByOperationalEntityId(comand.token);
+                if (session?.type == "memorias.recovery-video")
+                    return await SendRecoveryVideo(comand, cancellationToken);
                 ValidateCommand(comand);
 
-                var upload = _repReadyFileUpload.FirstByOperationalEntityId(comand.token);
+                var upload = session;
                 if (upload is null
                     || upload.userid != _executionContext.UserId
                     || (upload.status != 0 && upload.status != 1)

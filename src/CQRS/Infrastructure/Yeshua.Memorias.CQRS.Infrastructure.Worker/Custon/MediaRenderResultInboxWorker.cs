@@ -40,8 +40,11 @@ public sealed class MediaRenderResultInboxWorker
 
         var step = _steps.FirstByCorrelationId(command.CorrelationId, TakeOffTenantID: true);
         var saga = step is null ? null : _sagas.FirstById(step.sagaid, TakeOffTenantID: true);
-        if (step is null || step.stepkey != "RenderizarVideoAlbum" || saga is null
-            || saga.type != "PublicarAlbumYouTubeSaga" || saga.tenantid <= 0 || saga.userid <= 0
+        var render = step?.stepkey == "RenderizarVideoAlbum" && saga?.type == "PublicarAlbumYouTubeSaga"
+            && command.Status is "media.album.render.completed" or "media.album.render.failed";
+        var recovery = step?.stepkey == "ExtrairFotosVideo" && saga?.type == "RecuperarFotosAlbumSaga"
+            && command.Status is "media.album.photos.recover.completed" or "media.album.photos.recover.failed";
+        if (step is null || saga is null || (!render && !recovery) || saga.tenantid <= 0 || saga.userid <= 0
             || saga.processingscope != _context.ProcessingScope)
         {
             return Task.FromResult(ValidationError("Resultado sem saga de renderizacao no escopo atual.",

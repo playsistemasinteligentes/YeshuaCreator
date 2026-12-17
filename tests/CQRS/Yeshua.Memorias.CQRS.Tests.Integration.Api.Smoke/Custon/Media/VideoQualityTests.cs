@@ -123,8 +123,8 @@ public class VideoQualityTests
     }
 
     private static PrepararManifestoAlbumHandler ManifestHandler(int quality, Stream output, bool photosExist = true) => new(
-        TestProxy.For<IPublicacaoAlbumReadRepository>((_, _) => new PublicacaoAlbumDTO { id = 3, albumid = 5, qualidadevideo = quality, modelovideo = 3, musicaid = 2, volumemusica = 0 }),
-        TestProxy.For<IPublicacaoAlbumWriteRepository>(),
+        TestProxy.For<IPublicacaoAlbumReadRepository>((method, _) => method == "GetRecoveryMap" ? null : new PublicacaoAlbumDTO { id = 3, albumid = 5, qualidadevideo = quality, modelovideo = 3, musicaid = 2, volumemusica = 0 }),
+        TestProxy.For<IPublicacaoAlbumWriteRepository>((method, _) => method == "CaptureRecoveryMap" ? true : null),
         TestProxy.For<IAlbumReadRepository>((_, _) => new AlbumDTO { id = 5, segundosporfoto = 4, qualidadevideo = 99 }),
         TestProxy.For<IAlbumFotoReadRepository>((_, _) => new[] { new AlbumFotoDTO { fotoid = 1, rotacao = 180 } }),
         TestProxy.For<IFotoReadRepository>((_, _) => new FotoDTO { storagekey = "volatile/memorias/photos/7/9/1.png" }),

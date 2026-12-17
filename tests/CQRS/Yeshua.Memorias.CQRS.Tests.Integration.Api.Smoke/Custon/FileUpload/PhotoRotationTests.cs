@@ -219,8 +219,8 @@ public class PhotoRotationTests
     }
 
     private static PrepararManifestoAlbumHandler CreateManifestHandler(AlbumFotoDTO[] photos, MemoryStream stream) => new(
-        TestProxy.For<IPublicacaoAlbumReadRepository>((_, _) => new PublicacaoAlbumDTO { id = 3, albumid = 5 }),
-        TestProxy.For<IPublicacaoAlbumWriteRepository>(),
+        TestProxy.For<IPublicacaoAlbumReadRepository>((method, _) => method == "GetRecoveryMap" ? null : new PublicacaoAlbumDTO { id = 3, albumid = 5 }),
+        TestProxy.For<IPublicacaoAlbumWriteRepository>((method, _) => method == "CaptureRecoveryMap" ? true : null),
         TestProxy.For<IAlbumReadRepository>((_, _) => new AlbumDTO { id = 5, segundosporfoto = 4 }),
         TestProxy.For<IAlbumFotoReadRepository>((_, _) => photos),
         TestProxy.For<IFotoReadRepository>((_, args) => new FotoDTO { storagekey = $"volatile/memorias/photos/7/9/{args[0]}.png" }),

@@ -125,6 +125,9 @@ public sealed class ApiSmokeCrudSuiteTests
             var step22 = new Saga.PublicarAlbumYouTube.PublicarAlbumYouTubeSagaApiSmokeTests();
             await step22.PublicarAlbumYouTube_saga_should_run_with_real_api_and_infrastructure();
 
+            var step23 = new Saga.RecuperarFotosAlbum.RecuperarFotosAlbumSagaApiSmokeTests();
+            await step23.RecuperarFotosAlbum_saga_should_run_with_real_api_and_infrastructure();
+
         }
         catch (Exception ex)
         {

@@ -30,7 +30,7 @@ namespace Query.Write
         }
         public QueryModel InserirPublicacaoAlbumQuery(IPublicacaoAlbumEntity PublicacaoAlbum)
         {
-            this.Query = $@" INSERT INTO [PublicacaoAlbum] ([AlbumId], [CorrelationId], [ManifestStorageKey], [VideoStorageKey], [YouTubeVideoId], [YouTubeUrl], [ConexaoYouTubeId], [CanalYouTubeId], [YouTubeCredentialTenantId], [CanalStandardId], [PrivacidadeYouTube], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Mensagem], [SolicitadaEmUtc], [PublicadaEmUtc], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId]) OUTPUT INSERTED.[Id] VALUES(@AlbumId, @CorrelationId, @ManifestStorageKey, @VideoStorageKey, @YouTubeVideoId, @YouTubeUrl, @ConexaoYouTubeId, @CanalYouTubeId, @YouTubeCredentialTenantId, @CanalStandardId, @PrivacidadeYouTube, @QualidadeVideo, @ModeloVideo, @MusicaId, @VolumeMusica, @Mensagem, @SolicitadaEmUtc, @PublicadaEmUtc, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId) ";
+            this.Query = $@" INSERT INTO [PublicacaoAlbum] ([AlbumId], [CorrelationId], [ManifestStorageKey], [VideoStorageKey], [YouTubeVideoId], [YouTubeUrl], [ConexaoYouTubeId], [CanalYouTubeId], [YouTubeCredentialTenantId], [CanalStandardId], [PrivacidadeYouTube], [QualidadeVideo], [ModeloVideo], [MusicaId], [VolumeMusica], [Mensagem], [SolicitadaEmUtc], [PublicadaEmUtc], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [MapaRecuperacao]) OUTPUT INSERTED.[Id] VALUES(@AlbumId, @CorrelationId, @ManifestStorageKey, @VideoStorageKey, @YouTubeVideoId, @YouTubeUrl, @ConexaoYouTubeId, @CanalYouTubeId, @YouTubeCredentialTenantId, @CanalStandardId, @PrivacidadeYouTube, @QualidadeVideo, @ModeloVideo, @MusicaId, @VolumeMusica, @Mensagem, @SolicitadaEmUtc, @PublicadaEmUtc, @Status, @TenantID, @Deleted, @Changed, @UserId, @OperationalEntityId, @MapaRecuperacao) ";
             this.Parameters = new
             {
                 AlbumId = PublicacaoAlbum.AlbumId,
@@ -57,6 +57,7 @@ namespace Query.Write
                 Changed = DateTime.Now,
                 UserId = _executionContext.UserId,
                 OperationalEntityId = PublicacaoAlbum.OperationalEntityId,
+                MapaRecuperacao = (string)null,
             };
             return new QueryModel(this.Query, this.Parameters);
         }

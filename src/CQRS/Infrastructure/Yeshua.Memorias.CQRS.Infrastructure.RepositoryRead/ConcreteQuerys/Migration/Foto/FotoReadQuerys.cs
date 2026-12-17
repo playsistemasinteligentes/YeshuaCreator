@@ -34,7 +34,7 @@ namespace Query.Read
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $@" select [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] from [Foto] ";
+            this.Query = $@" select [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] from [Foto] ";
 if (Command.Id.HasValue) dict["Id"] = Command.Id.Value;
 if (Command.Id.HasValue) whereClauses.Add($"[Id] = @Id");
 if (!string.IsNullOrEmpty(Command.StorageKey)) dict["StorageKey"] = $"%{Command.StorageKey}%";
@@ -376,7 +376,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -393,7 +393,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -410,7 +410,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -427,7 +427,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -444,7 +444,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -461,7 +461,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -478,7 +478,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -495,7 +495,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -512,7 +512,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -529,7 +529,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -546,7 +546,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -563,7 +563,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -580,7 +580,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
@@ -597,7 +597,7 @@ if (!string.IsNullOrEmpty(Command.OperationalEntityId)) whereClauses.Add($"[Oper
             var whereClauses = new List<string>();
             dynamic parameters = new ExpandoObject();
             var dict = (IDictionary<string, object>)parameters;
-            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId] FROM [Foto] ";
+            this.Query = $"SELECT [Id], [StorageKey], [NomeOriginal], [ContentType], [HashArquivo], [CapturadaEmUtc], [Largura], [Altura], [Status], [TenantID], [Deleted], [Changed], [UserId], [OperationalEntityId], [PublicacaoRecuperacaoId] FROM [Foto] ";
  dict["TenantID"] = _executionContext.TenantID;
  whereClauses.Add($"[TenantID] = @TenantID");
  dict["Deleted"] = 0;
