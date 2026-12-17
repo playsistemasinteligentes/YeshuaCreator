@@ -129,6 +129,38 @@ em 1366 px e 375 px. O parser de ffprobe tem testes isolados; o teste local de
 extração usa FFmpeg real. SQL/RabbitMQ/ffprobe do container completo ainda exigem
 ensaio no ambiente de implantação, sem usar dados reais como fixture destrutiva.
 
+### Publicação e verificações de 17/12/2026
+
+O código da PR #134 foi integrado e publicado no commit
+`7cbcb8d3e87c4b3edfaa36c89014a3abca880eae`, pelas entradas oficiais:
+
+- Memórias: `memorias-photo-recovery-20261217-01`, concluído com sucesso;
+- Central/tela: `memorias-photo-recovery-20261217-central-01`, concluído com sucesso.
+
+Verificações realizadas no servidor:
+
+- Ledger do Memórias contém M000009; os quatro campos novos existem.
+- Os grants `memorias.foto.consultar` e `memorias.foto.recuperar` estão ativos
+  na projeção da Central, com origem na migration 9.
+- API e Worker do Memórias responderam Healthy com o SHA publicado.
+- As filas de pedido e retorno de recuperação têm um consumidor cada, sem
+  mensagens prontas ou não confirmadas na consulta; renderização também ativa.
+- O renderer registra as duas tarefas, mantém ACK antecipado e prefetch 1.
+- FFmpeg e ffprobe reais extraíram um JPEG de um vídeo sintético em diretório
+  temporário, com metadado de criação. A segunda execução preservou o arquivo.
+- As novas rotas retornaram 401 sem autenticação. Os arquivos da tela nas duas
+  instâncias da Central coincidem com os arquivos publicados; HTTP público 200.
+
+Essas provas não incluem recuperação completa de um álbum real pelas filas nem
+download do YouTube. O álbum de teste da Irena (tenant 12, álbum 3, publicação 1)
+permaneceu publicado e sem mapa, pois antecede a feature. Uma nova publicação
+enquanto suas fotos existirem é necessária para capturar o mapa; não foi feita
+republicação ou limpeza dos arquivos desse álbum durante a validação.
+
+O número global ainda é 1.0.42: o workflow Global release da PR #134 terminou
+com startup_failure antes de iniciar jobs. O deploy acima foi confirmado pelo
+SHA, sem inventar uma nova versão numérica ou alterar o versionamento à mão.
+
 Ao publicar, API e Worker precisam da M000009 e da projeção de autorização da
 Central pelo fluxo de migration existente. O renderer Docker precisa ser
 reconstruído junto, para consumir também a fila de recuperação. Não publicar
